@@ -1,0 +1,27 @@
+# apps/server
+
+Effect 4 `HttpApi` app. It has no listener of its own: `apps/web` mounts `handler` on `/api/$`, so `vp dev` from the repo root serves it on `:3000/api`.
+
+## Layout
+
+The folders are layers of one dependency direction: `domain` ← `api` ← `handlers` ← `app.ts` ← `handler.ts`.
+
+- `src/domain/`: `Schema` classes shared by contract and handlers.
+- `src/api/`: the contract, one `HttpApiGroup` per file, merged in `api.ts`. Exported as `@wishlist/server/api` so clients derive a typed `HttpApiClient` from it, so it imports only `domain` and `effect`, never handlers or services.
+- `src/handlers/`: one `HttpApiBuilder.group` per group, returned as a `Layer`.
+- `src/app.ts`: wires handler layers, OpenAPI (`/api/openapi.json`) and Scalar docs (`/api/docs`) into `AppLayer`.
+- `src/handler.ts`: turns `AppLayer` into the web handler, exported as `@wishlist/server/handler`.
+
+## Adding an endpoint
+
+1. Schemas in `src/domain/`.
+2. Endpoint on a group in `src/api/` (new group: `.add` it in `api.ts`). Paths are relative; `/api` is the `Api` prefix.
+3. Implementation in the matching `src/handlers/` group, with `Effect.fn("Group.endpoint")` so it gets a span.
+4. New handler layer: `Layer.provide` it to `ApiRoutes` in `app.ts`.
+5. Test in `tests/` through `HttpRouter.toWebHandler(AppLayer, { disableLogger: true })` with plain `Request`s, as `tests/health.test.ts` does.
+
+## Conventions
+
+- Relative imports carry the `.ts` extension.
+- `effect/http` and `effect/http-api` are unstable in Effect 4; `tsconfig.json` allows them. Import from those subpaths, not `@effect/platform`.
+- Lint adds the `@effect/tsgo` strict preset (`oxlint.config.ts`); its rules only run through the patched toolchain the root `prepare` script installs, or `effect-tsgo vp check`.
