@@ -29,3 +29,6 @@ dist-ssr
 .tanstack
 .output
 .vinxi
+
+# Vitest browser attachments and failure screenshots
+.vitest

@@ -26,6 +26,18 @@ catalog:
   kysely-codegen: 0.20.0
   pg: 8.23.1
   "@tanstack/react-query": 5.108.4
+  "@tailwindcss/vite": 4.3.5
+  "@types/react": ~19.3.3
+  "@types/react-dom": ~19.3.0
+  "@vitejs/plugin-react": 6.3.0
+  # The version of the Vitest that Vite+ bundles.
+  "@vitest/browser-playwright": 5.1.1
+  lucide-react: 1.81.0
+  playwright: 1.65.1
+  react: 19.3.1
+  react-dom: 19.3.1
+  tailwindcss: 4.3.5
+  vitest-browser-react: 2.3.0
 
 overrides:
   vite@*: "catalog:"
@@ -41,6 +53,8 @@ permissions:
     skills: [react-router, router-query]
   "@tanstack/react-start":
     skills: false
+  "@ui-sdk/core":
+    skills: true
   ultracite:
     skills: true
 

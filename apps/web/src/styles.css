@@ -1,15 +1,7 @@
-@import "tailwindcss";
-
-* {
-  box-sizing: border-box;
-}
+@import "@wishlist/ui/globals.css";
 
 html,
 body,
 #app {
   min-height: 100%;
-}
-
-body {
-  margin: 0;
 }

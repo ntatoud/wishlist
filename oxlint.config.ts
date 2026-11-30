@@ -38,6 +38,27 @@ export default defineConfig({
       },
     },
     {
+      // packages/ui and packages/form come from ntatoud/quack-starter and keep its
+      // style (function declarations, arbitrary sizes in the theme's components,
+      // React Compiler memoization), so they stay in sync with it.
+      files: ["packages/ui/**", "packages/form/**"],
+      rules: {
+        "eslint/func-style": "off",
+        "react-doctor/context-provider-value-from-unmemoized-local-literal":
+          "off",
+        "react-doctor/rerender-lazy-ref-init": "off",
+        "shadcn/no-arbitrary-values": "off",
+        "unicorn/consistent-function-scoping": "off",
+      },
+    },
+    {
+      // A test sizes the box it renders into with the numbers it asserts on.
+      files: ["packages/ui/src/**/*.test.tsx"],
+      rules: {
+        "shadcn/no-inline-styles": "off",
+      },
+    },
+    {
       // A server module of src/modules is used through its index.ts only.
       files: ["apps/server/src/**"],
       rules: { "wishlist/module-boundaries": "error" },
