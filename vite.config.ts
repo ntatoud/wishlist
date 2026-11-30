@@ -25,6 +25,7 @@ export default defineConfig({
     overrides: [
       ...scopeTo("apps/web", webPresets),
       ...scopeTo("apps/server", serverPresets),
+      ...scopeTo("packages/effect-kysely", serverPresets),
     ],
   },
   run: {

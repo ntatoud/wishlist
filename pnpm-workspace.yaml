@@ -18,6 +18,13 @@ catalog:
   oxc-transform-react: ~0.156.0
   effect: 4.1.7
   "@effect/tsgo": 0.74.1
+  "@effect/platform-node": 4.1.7
+  "@effect/sql-pg": 4.1.7
+  "@effect/sql-pglite": 4.1.7
+  "@effect/vitest": 4.1.7
+  kysely: 0.29.9
+  kysely-codegen: 0.20.0
+  pg: 8.23.1
 
 overrides:
   vite@*: "catalog:"

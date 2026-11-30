@@ -10,7 +10,15 @@ The folders are layers of one dependency direction: `domain` ← `api` ← `hand
 - `src/api/`: the contract, one `HttpApiGroup` per file, merged in `api.ts`. Exported as `@wishlist/server/api` so clients derive a typed `HttpApiClient` from it, so it imports only `domain` and `effect`, never handlers or services.
 - `src/handlers/`: one `HttpApiBuilder.group` per group, returned as a `Layer`.
 - `src/app.ts`: wires handler layers, OpenAPI (`/api/openapi.json`) and Scalar docs (`/api/docs`) into `AppLayer`.
-- `src/handler.ts`: turns `AppLayer` into the web handler, exported as `@wishlist/server/handler`.
+- `src/handler.ts`: turns `AppLayer` into the web handler, exported as `@wishlist/server/handler`, and provides it the `Database` layer.
+- `src/database/`: Postgres client (`database.ts`), migrations, and the Kysely `db` typed by the generated `db.gen.ts`. Config comes from `src/config.ts` (`DATABASE_URL`).
+
+## Database
+
+- Build queries with `db` (`src/database/db.ts`) and run them with `executor` from `@wishlist/effect-kysely/kysely`, never Kysely's own `.execute()`: the executor runs them on the `SqlClient`, so they join the fiber's transaction and fail with a `SqlError`.
+- Columns are snake_case in SQL and camelCase in TypeScript; the client and Kysely's `CamelCasePlugin` translate both ways.
+- New table: add `src/database/migrations/<NNNN>-<name>.ts` exporting an Effect, register it in `src/database/migrations.ts` under `<NNNN>_<name>` (listed by hand: the server is bundled into the web app, so the files are not read at runtime), then `vpr db:gen` and commit `db.gen.ts`.
+- Migrations run when `Database` is built, so on the server's first request. `vpr db:migrate` runs them by hand.
 
 ## Adding an endpoint
 
