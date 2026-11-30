@@ -9,7 +9,8 @@ import { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";
 /**
  * The pages of a signed-in User. Below `md`, tabs fixed at the bottom of the
  * screen; from `md`, a top bar. CSS alone switches them, so the server renders
- * both and the right one shows before hydration.
+ * both and the right one shows before hydration. Admin, for a User who may
+ * list Users, is in the avatar menu and on the Account page.
  */
 export const AppLayout = ({
   user,

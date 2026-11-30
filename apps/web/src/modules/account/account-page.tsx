@@ -1,9 +1,16 @@
+import { Link } from "@tanstack/react-router";
+
 import type { User } from "@wishlist/contracts/auth/current-user";
 
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { SignOutButton } from "#/modules/auth/sign-out-button.tsx";
+import { WithPermission } from "#/modules/auth/with-permission.tsx";
 
-/** Who is signed in, and Sign out. Account settings come later. */
+/**
+ * Who is signed in, Admin for a User who may list Users (a phone has no
+ * avatar menu),
+ * and Sign out. Account settings come later.
+ */
 export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
   <div className="flex flex-col gap-6">
     <PageHeader title="Account" />
@@ -17,6 +24,11 @@ export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
         <dd>{user.email}</dd>
       </div>
     </dl>
+    <WithPermission permission="users:list" user={user}>
+      <Link className="text-sm underline underline-offset-4" to="/admin/users">
+        Admin
+      </Link>
+    </WithPermission>
     <div>
       <SignOutButton />
     </div>

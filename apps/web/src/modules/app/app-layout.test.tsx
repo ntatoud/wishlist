@@ -20,6 +20,14 @@ const ada = {
   role: null,
 };
 
+/** An Admin: her Role grants `users:list`, the Permission of Admin. */
+const grace = {
+  displayName: "Grace Hopper",
+  email: "grace@example.com",
+  id: "0196f0c4-0000-7000-8000-000000000002",
+  role: "admin" as const,
+};
+
 const PAGES = [
   { heading: "My Wishlist page", path: "/" },
   { heading: "Friends page", path: "/friends" },
@@ -28,10 +36,13 @@ const PAGES = [
 ] as const;
 
 /** The layout around a page per tab, opened on `path`. */
-const renderAt = async (path: string) => {
+const renderAt = async (
+  path: string,
+  { user = ada }: { readonly user?: typeof ada | typeof grace } = {}
+) => {
   const rootRoute = createRootRoute({
     component: () => (
-      <AppLayout user={ada}>
+      <AppLayout user={user}>
         <Outlet />
       </AppLayout>
     ),
@@ -173,5 +184,30 @@ describe("from a desktop width", () => {
     await expect
       .element(page.getByRole("menuitem", { name: "Sign out" }))
       .toBeVisible();
+  });
+
+  it("offers Admin in the avatar menu to a User who holds its Permission", async () => {
+    await page.viewport(DESKTOP.width, DESKTOP.height);
+    await renderAt("/", { user: grace });
+
+    await page.getByRole("button", { name: "Account menu" }).click();
+
+    await expect
+      .element(page.getByRole("menuitem", { name: "Admin" }))
+      .toHaveAttribute("href", "/admin/users");
+  });
+
+  it("offers no Admin in the avatar menu to a User without it", async () => {
+    await page.viewport(DESKTOP.width, DESKTOP.height);
+    await renderAt("/");
+
+    await page.getByRole("button", { name: "Account menu" }).click();
+
+    await expect
+      .element(page.getByRole("menuitem", { name: "Sign out" }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("menuitem", { name: "Admin" }))
+      .not.toBeInTheDocument();
   });
 });
