@@ -19,7 +19,11 @@ export class Users extends Context.Service<
   {
     readonly signUp: (
       input: typeof SignUpInput.Type
-    ) => Effect.Effect<SignedUpUser, EmailAlreadyUsed, Auth.AuthRequest>;
+    ) => Effect.Effect<
+      SignedUpUser,
+      typeof EmailAlreadyUsed.Type,
+      Auth.AuthRequest
+    >;
   }
 >()("@wishlist/server/auth/Users") {
   static readonly layer = Layer.effect(
