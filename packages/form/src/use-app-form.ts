@@ -10,6 +10,7 @@ import { FormSelectField } from "#/form-select-field.tsx";
 import { FormSubmitButton } from "#/form-submit-button.tsx";
 import { FormSwitchField } from "#/form-switch-field.tsx";
 import { FormTextField } from "#/form-text-field.tsx";
+import { FormTextareaField } from "#/form-textarea-field.tsx";
 import { Form } from "#/form.tsx";
 
 const fieldComponents = {
@@ -21,6 +22,7 @@ const fieldComponents = {
   Select: FormSelectField,
   Switch: FormSwitchField,
   Text: FormTextField,
+  Textarea: FormTextareaField,
 };
 
 /** What `field.` gives in the children of `form.AppField`, for a part of a form rendered by a component of its own. */

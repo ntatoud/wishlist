@@ -237,6 +237,55 @@ describe("field.Text", () => {
   });
 });
 
+const Note = Schema.Struct({
+  note: Schema.String.check(
+    Schema.isMaxLength(5, { message: "Keep it to 5 characters" })
+  ),
+});
+
+function NoteForm(): ReactElement {
+  const form = useAppForm(schemaFormOptions(Note, { note: "" }));
+
+  return (
+    <form.AppForm>
+      <form.Root className="flex w-80 flex-col gap-2 p-4">
+        <form.AppField name="note">
+          {(field) => (
+            <field.Root>
+              <field.Label>Note</field.Label>
+              <field.Textarea />
+            </field.Root>
+          )}
+        </form.AppField>
+        <form.SubmitButton>Save</form.SubmitButton>
+      </form.Root>
+    </form.AppForm>
+  );
+}
+
+describe("field.Textarea", () => {
+  it("takes lines of text, and is described by its error after a submit that fails", async () => {
+    expect.hasAssertions();
+
+    await render(<NoteForm />);
+    const textarea = page.getByRole("textbox", { name: "Note" });
+
+    await textarea.fill("Blue\nlarge");
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect.element(textarea).toHaveValue("Blue\nlarge");
+    await expect.element(textarea).toHaveFocus();
+    await expect.element(textarea).toBeInvalid();
+    await expect
+      .element(textarea)
+      .toHaveAccessibleDescription("Keep it to 5 characters");
+
+    await textarea.fill("Blue");
+
+    await expect.element(textarea).toBeValid();
+  });
+});
+
 // A check of a contract names its message by a key, with the values it shows; the form words it.
 const ShortName = Schema.Struct({
   name: Schema.String.check(
