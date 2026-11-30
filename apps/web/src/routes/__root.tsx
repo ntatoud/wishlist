@@ -19,7 +19,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     links: [{ href: appCss, rel: "stylesheet" }],
     meta: [
       { charSet: "utf-8" },
-      { content: "width=device-width, initial-scale=1", name: "viewport" },
+      {
+        content: "width=device-width, initial-scale=1, viewport-fit=cover",
+        name: "viewport",
+      },
       { title: "Wishlist" },
     ],
   }),

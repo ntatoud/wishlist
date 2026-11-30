@@ -5,3 +5,14 @@ body,
 #app {
   min-height: 100%;
 }
+
+/* Below the bottom tabs, clear of the home indicator of a phone (the viewport
+   is `viewport-fit=cover`). */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Page content clears the bottom tabs: their height and the safe area. */
+@utility pb-tab-bar {
+  padding-bottom: calc(--spacing(20) + env(safe-area-inset-bottom));
+}
