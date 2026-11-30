@@ -1,10 +1,10 @@
 import { m } from "@wishlist/i18n/messages";
 
-const SEPARATOR = " · ";
+const SEPARATOR = " | ";
 
 /**
  * The title of a page in the browser tab: the page, then the pages that lead
- * to it, then the app. `pageTitle("Users", "Admin")` is "Users · Admin ·
+ * to it, then the app. `pageTitle("Users", "Admin")` is "Users | Admin |
  * Wishlist". A blank segment, such as a name not read yet, is left out.
  */
 export const pageTitle = (
