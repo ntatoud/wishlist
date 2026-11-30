@@ -15,10 +15,7 @@ import type { WishlistChanges } from "#/modules/wishlists/lib/queries.ts";
 
 type NotFound = typeof WishlistNotFound.Type;
 
-const found = <A>(option: Option.Option<A>) =>
-  Effect.fromOption(option).pipe(
-    Effect.mapError(() => WishlistNotFound.make({}))
-  );
+const found = Effect.fromOption(() => WishlistNotFound.make({}));
 
 /**
  * The Wishlists of their Owner. Every action takes the Owner's id and touches

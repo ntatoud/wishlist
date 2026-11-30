@@ -16,11 +16,9 @@ export { seedDevUsers } from "#/modules/auth/lib/seed.ts";
 
 /**
  * The auth endpoints of the `Api`: yielded's `session` group (Sign-in,
- * Session reads, Sign-out) and our `auth` group (Sign-up, Dev
- * sign-in), all under
- * `/api/auth`. Requires the database, `withAuth` around the Api routes, and
- * `AuthenticatedLive`. Nothing outside this module imports its
- * `lib/`.
+ * Session reads, Sign-out) and our `auth` group (Sign-up, Dev sign-in), all
+ * under `/api/auth`. Requires the database, `withAuth` around the Api routes,
+ * and `AuthenticatedLive`. Nothing outside this module imports its `lib/`.
  */
 export const AuthModule = Layer.unwrap(
   AuthHttp.pipe(

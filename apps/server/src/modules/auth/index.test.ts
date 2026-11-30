@@ -25,13 +25,14 @@ import { SignedUpUser } from "@wishlist/contracts/auth/sign-up";
 import { AppLayer } from "#/app.ts";
 import {
   AuthenticatedLive,
-  DEV_USER_PASSWORD,
   seedDevUsers,
   withAuth,
 } from "#/modules/auth/index.ts";
 import {
   browserHeaders,
   cookiesOf,
+  SeededDatabase,
+  signInRequest as signIn,
   signUpRequest as signUp,
   TEST_APP_URL,
   TestDatabase,
@@ -46,16 +47,6 @@ const getSession = (cookie: string): Request =>
   new Request(`${TEST_APP_URL}/api/auth/getSession`, {
     body: JSON.stringify({}),
     headers: { ...browserHeaders, cookie },
-    method: "POST",
-  });
-
-const signIn = (body: {
-  readonly email: string;
-  readonly password: string;
-}): Request =>
-  new Request(`${TEST_APP_URL}/api/auth/signIn`, {
-    body: JSON.stringify({ payload: body }),
-    headers: browserHeaders,
     method: "POST",
   });
 
@@ -484,11 +475,6 @@ const devSignIn = (email: string): Request =>
     method: "POST",
   });
 
-/** A fresh database holding the dev Users, as after `pnpm db:seed`. */
-const SeededDatabase = Layer.effectDiscard(seedDevUsers).pipe(
-  Layer.provideMerge(TestDatabase)
-);
-
 describe("pnpm db:seed", () => {
   const { handler, dispose } = HttpRouter.toWebHandler(
     AppLayer.pipe(Layer.provide([SeededDatabase, TestEnv])),
@@ -504,9 +490,7 @@ describe("pnpm db:seed", () => {
   ])(
     "creates %s, with the Role %s, who signs in with the dev password",
     async (email, role) => {
-      const response = await handler(
-        signIn({ email, password: DEV_USER_PASSWORD })
-      );
+      const response = await handler(signIn({ email }));
 
       expect(response.status).toBe(200);
       const user = await handler(me(cookiesOf(response)));
@@ -598,9 +582,7 @@ describe("pnpm db:seed run twice", () => {
   afterAll(dispose);
 
   it("keeps the Admin an Admin", async () => {
-    const response = await handler(
-      signIn({ email: "admin@wishlist.dev", password: DEV_USER_PASSWORD })
-    );
+    const response = await handler(signIn({ email: "admin@wishlist.dev" }));
 
     expect(response.status).toBe(200);
     const user = await handler(me(cookiesOf(response)));
@@ -683,7 +665,7 @@ describe("an endpoint whose Permission only an Admin holds", () => {
   });
 
   const signedInAs = async (email: string): Promise<string> =>
-    cookiesOf(await handler(signIn({ email, password: DEV_USER_PASSWORD })));
+    cookiesOf(await handler(signIn({ email })));
 
   it("lets an Admin through", async () => {
     const response = await handler(
