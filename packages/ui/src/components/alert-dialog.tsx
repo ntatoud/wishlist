@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  createAlertDialogController,
   AlertDialogBackdrop as AlertDialogBackdropPrimitive,
   AlertDialogClose,
   AlertDialogContent as AlertDialogContentPrimitive,
@@ -8,6 +9,7 @@ import {
   AlertDialogTitle as AlertDialogTitlePrimitive,
 } from "@ui-sdk/react/alert-dialog";
 import { cn } from "cn";
+import { useState } from "react";
 import type { ComponentProps, ReactElement } from "react";
 
 import { Button } from "@wishlist/ui/button";
@@ -148,5 +150,17 @@ export {
   AlertDialogMedia,
   AlertDialogTitle,
 };
+
+/** The controller of an alert dialog its component creates once: open it from a menu item or any code (ui-sdk controllers). */
+function useAlertDialogController(): AlertDialogController {
+  return useState(createAlertDialogController)[0];
+}
+
+/** What `useAlertDialogController` gives: pass it to `AlertDialog` and call its `open()`. */
+type AlertDialogController = ReturnType<typeof createAlertDialogController>;
+
+export { useAlertDialogController };
+
+export type { AlertDialogController };
 
 export { AlertDialog, AlertDialogTrigger } from "@ui-sdk/react/alert-dialog";

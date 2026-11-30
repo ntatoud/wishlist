@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Schema } from "effect";
 
 import { ChangeCurrency } from "@wishlist/contracts/wishlists/wishlist";
+import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { orSubmitFailed, schemaFormOptions, useAppForm } from "@wishlist/form";
 import { m } from "@wishlist/i18n/messages";
 import {
@@ -12,10 +13,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@wishlist/ui/dialog";
+import type { DialogController } from "@wishlist/ui/dialog";
 
 import { api } from "#/lib/api.ts";
 import { currencyOptions } from "#/modules/wishlists/currency-options.ts";
-import type { WishlistDialogProps } from "#/modules/wishlists/wishlist-dialog-props.ts";
 import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
 
 const decodeChangeCurrency = Schema.decodeSync(ChangeCurrency);
@@ -23,9 +24,11 @@ const decodeChangeCurrency = Schema.decodeSync(ChangeCurrency);
 /** A form to change the currency of the Wishlist, in a dialog. */
 export const CurrencyDialog = ({
   wishlist,
-  open,
-  onOpenChange,
-}: WishlistDialogProps) => {
+  controller,
+}: {
+  readonly wishlist: Wishlist;
+  readonly controller: DialogController;
+}) => {
   const change = useMutation(
     api.wishlists.changeCurrency.mutationOptions({
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
@@ -44,12 +47,20 @@ export const CurrencyDialog = ({
         }),
         m.wishlists_currency_failed()
       );
-      onOpenChange(false);
+      controller.close();
     },
   });
 
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
+    <Dialog
+      controller={controller}
+      // Mounted while closed: each open starts from the Wishlist as it is now.
+      onOpenChange={(open) => {
+        if (open) {
+          form.reset({ currency: wishlist.currency });
+        }
+      }}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{m.wishlists_currency_title()}</DialogTitle>

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  createDialogController,
   DialogBackdrop as DialogBackdropPrimitive,
   DialogClose,
   DialogContent as DialogContentPrimitive,
@@ -8,6 +9,7 @@ import {
   DialogTitle as DialogTitlePrimitive,
 } from "@ui-sdk/react/dialog";
 import { cn } from "cn";
+import { useState } from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 
 import { m } from "@wishlist/i18n/messages";
@@ -126,5 +128,17 @@ export {
   DialogHeader,
   DialogTitle,
 };
+
+/** The controller of a dialog its component creates once: open it from a menu item or any code (ui-sdk controllers). */
+function useDialogController(): DialogController {
+  return useState(createDialogController)[0];
+}
+
+/** What `useDialogController` gives: pass it to `Dialog` and call its `open()`. */
+type DialogController = ReturnType<typeof createDialogController>;
+
+export { useDialogController };
+
+export type { DialogController };
 
 export { Dialog, DialogClose, DialogTrigger } from "@ui-sdk/react/dialog";

@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { Schema } from "effect";
 
 import { Rename } from "@wishlist/contracts/wishlists/wishlist";
+import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { orSubmitFailed, schemaFormOptions, useAppForm } from "@wishlist/form";
 import { m } from "@wishlist/i18n/messages";
 import {
@@ -11,9 +12,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@wishlist/ui/dialog";
+import type { DialogController } from "@wishlist/ui/dialog";
 
 import { api } from "#/lib/api.ts";
-import type { WishlistDialogProps } from "#/modules/wishlists/wishlist-dialog-props.ts";
 import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
 
 const decodeRename = Schema.decodeSync(Rename);
@@ -21,9 +22,11 @@ const decodeRename = Schema.decodeSync(Rename);
 /** A form to rename the Wishlist, in a dialog. */
 export const RenameDialog = ({
   wishlist,
-  open,
-  onOpenChange,
-}: WishlistDialogProps) => {
+  controller,
+}: {
+  readonly wishlist: Wishlist;
+  readonly controller: DialogController;
+}) => {
   const rename = useMutation(
     api.wishlists.rename.mutationOptions({
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
@@ -42,12 +45,20 @@ export const RenameDialog = ({
         }),
         m.wishlists_rename_failed()
       );
-      onOpenChange(false);
+      controller.close();
     },
   });
 
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
+    <Dialog
+      controller={controller}
+      // Mounted while closed: each open starts from the Wishlist as it is now.
+      onOpenChange={(open) => {
+        if (open) {
+          form.reset({ name: wishlist.name });
+        }
+      }}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{m.wishlists_rename_title()}</DialogTitle>

@@ -1,8 +1,9 @@
 import { CoinsIcon, EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
-import { useState } from "react";
 
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { m } from "@wishlist/i18n/messages";
+import { useAlertDialogController } from "@wishlist/ui/alert-dialog";
+import { useDialogController } from "@wishlist/ui/dialog";
 import {
   Menu,
   MenuContent,
@@ -15,15 +16,13 @@ import { CurrencyDialog } from "#/modules/wishlists/currency-dialog.tsx";
 import { DeleteDialog } from "#/modules/wishlists/delete-dialog.tsx";
 import { RenameDialog } from "#/modules/wishlists/rename-dialog.tsx";
 
-type Action = "rename" | "currency" | "delete";
-
 /** Rename, change the currency of, and delete the Wishlist. */
 export const WishlistMenu = ({ wishlist }: { readonly wishlist: Wishlist }) => {
-  const [action, setAction] = useState<Action | null>(null);
-
-  const openChange = (opened: Action) => (open: boolean) => {
-    setAction(open ? opened : null);
-  };
+  // Each item opens its dialog, rendered outside the menu, through the
+  // dialog's controller (ui-sdk: "Opening from a Menu Item").
+  const rename = useDialogController();
+  const currency = useDialogController();
+  const remove = useAlertDialogController();
 
   return (
     <>
@@ -40,55 +39,24 @@ export const WishlistMenu = ({ wishlist }: { readonly wishlist: Wishlist }) => {
           <EllipsisIcon aria-hidden />
         </MenuTrigger>
         <MenuContent>
-          <MenuItem
-            onSelect={() => {
-              setAction("rename");
-            }}
-          >
+          <MenuItem onSelect={async () => await rename.open()}>
             <PencilIcon aria-hidden />
             {m.wishlists_rename()}
           </MenuItem>
-          <MenuItem
-            onSelect={() => {
-              setAction("currency");
-            }}
-          >
+          <MenuItem onSelect={async () => await currency.open()}>
             <CoinsIcon aria-hidden />
             {m.wishlists_change_currency()}
           </MenuItem>
           <MenuSeparator />
-          <MenuItem
-            destructive
-            onSelect={() => {
-              setAction("delete");
-            }}
-          >
+          <MenuItem destructive onSelect={async () => await remove.open()}>
             <Trash2Icon aria-hidden />
             {m.wishlists_delete()}
           </MenuItem>
         </MenuContent>
       </Menu>
-      {action === "rename" && (
-        <RenameDialog
-          onOpenChange={openChange("rename")}
-          open
-          wishlist={wishlist}
-        />
-      )}
-      {action === "currency" && (
-        <CurrencyDialog
-          onOpenChange={openChange("currency")}
-          open
-          wishlist={wishlist}
-        />
-      )}
-      {action === "delete" && (
-        <DeleteDialog
-          onOpenChange={openChange("delete")}
-          open
-          wishlist={wishlist}
-        />
-      )}
+      <RenameDialog controller={rename} wishlist={wishlist} />
+      <CurrencyDialog controller={currency} wishlist={wishlist} />
+      <DeleteDialog controller={remove} wishlist={wishlist} />
     </>
   );
 };

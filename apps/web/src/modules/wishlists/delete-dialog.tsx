@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 
+import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { m } from "@wishlist/i18n/messages";
 import {
   AlertDialog,
@@ -11,32 +12,34 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@wishlist/ui/alert-dialog";
+import type { AlertDialogController } from "@wishlist/ui/alert-dialog";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
-import type { WishlistDialogProps } from "#/modules/wishlists/wishlist-dialog-props.ts";
 import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
 
 /** Asks before deleting the Wishlist, which its Owner never sees again. */
 export const DeleteDialog = ({
   wishlist,
-  open,
-  onOpenChange,
-}: WishlistDialogProps) => {
+  controller,
+}: {
+  readonly wishlist: Wishlist;
+  readonly controller: AlertDialogController;
+}) => {
   const remove = useMutation(
     api.wishlists.delete.mutationOptions({
       onError: () => {
         toast.error(m.wishlists_delete_failed());
       },
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
-        onOpenChange(false);
+        controller.close();
         await refetchMine(context);
       },
     })
   );
 
   return (
-    <AlertDialog onOpenChange={onOpenChange} open={open}>
+    <AlertDialog controller={controller}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>

@@ -1,4 +1,5 @@
 import { checkPattern } from "@ui-sdk/core/testing";
+import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import type { Locator } from "vite-plus/test/browser";
@@ -13,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  useDialogController,
 } from "@wishlist/ui/dialog";
 
 vi.setConfig({ testTimeout: 15_000 });
@@ -97,6 +99,49 @@ describe("the Dialog", () => {
     expect(close.elements()).toHaveLength(1);
 
     await close.click();
+    await expect.element(dialog()).not.toBeInTheDocument();
+  });
+});
+
+/** A dialog with no trigger of its own, opened by its controller from another control, as a menu item does. */
+function OpenedByController(): ReactElement {
+  const profile = useDialogController();
+
+  return (
+    <>
+      <Button
+        onClick={() => {
+          void profile.open();
+        }}
+      >
+        Edit profile
+      </Button>
+      <Dialog controller={profile}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Profile</DialogTitle>
+          </DialogHeader>
+          <Button
+            onClick={() => {
+              profile.close();
+            }}
+          >
+            Done
+          </Button>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+describe(useDialogController, () => {
+  it("opens and closes a dialog from outside it", async () => {
+    await render(<OpenedByController />);
+
+    await trigger().click();
+    await expect.element(dialog()).toBeVisible();
+
+    await page.getByRole("button", { name: "Done" }).click();
     await expect.element(dialog()).not.toBeInTheDocument();
   });
 });
