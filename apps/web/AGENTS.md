@@ -16,7 +16,7 @@ Routes stay thin: a route file holds the route options and renders a component f
 
 - `src/modules/root`: `RootDocument`, the HTML shell of `__root.tsx`.
 - `src/modules/placeholders`: `PlaceholdersPage`, rendered by `/`, with its form and list.
-- `src/modules/auth`: `PublicLayout`, the `_public` layout route (`routes/_public/route.tsx`), `SignUpPage`, rendered by `/sign-up`, and `SignInPage`, rendered by `/sign-in`, each with its form. `redirectAfterSignIn` (`redirect.ts`) keeps the `redirect` search param only when it is a path of the app.
+- `src/modules/auth`: `PublicLayout`, the `_public` layout route (`routes/_public/route.tsx`), `SignUpPage`, rendered by `/sign-up`, and `SignInPage`, rendered by `/sign-in`, each with its form. The `/sign-in` route checks its `redirect` search param with `redirectAfterSignIn` (`redirect.ts`), which keeps it only when it is a path of the app, so the page gets a safe path. `SwitchPageLink` is the line under each form that leads to the other.
 
 ## Conventions
 

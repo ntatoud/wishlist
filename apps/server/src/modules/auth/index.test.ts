@@ -327,31 +327,29 @@ describe("/api/auth/signIn", () => {
     expect(response.headers.getSetCookie()).not.toStrictEqual([]);
   });
 
-  it("refuses a wrong password, without a Session", async () => {
-    await signedUp("alan@example.com");
+  // One answer for both: Sign-in never says whether an email belongs to a User.
+  // Each case signs up its own User: the unknown email is not Mae's.
+  it.each([
+    [
+      "a wrong password",
+      "alan@example.com",
+      "alan@example.com",
+      "not the password",
+    ],
+    ["an unknown email", "mae@example.com", "nobody@example.com", PASSWORD],
+  ])(
+    "refuses %s with PasswordRejected, without a Session",
+    async (_case, registered, email, password) => {
+      await signedUp(registered);
 
-    const response = await handler(
-      signIn({ email: "alan@example.com", password: "not the password" })
-    );
+      const response = await handler(signIn({ email, password }));
 
-    expect(response.status).toBe(400);
-    await expect(response.json()).resolves.toStrictEqual({
-      _tag: "Failure",
-      error: { _tag: "PasswordRejected" },
-    });
-    expect(response.headers.getSetCookie()).toStrictEqual([]);
-  });
-
-  it("refuses an unknown email the same way as a wrong password", async () => {
-    const response = await handler(
-      signIn({ email: "nobody@example.com", password: PASSWORD })
-    );
-
-    expect(response.status).toBe(400);
-    await expect(response.json()).resolves.toStrictEqual({
-      _tag: "Failure",
-      error: { _tag: "PasswordRejected" },
-    });
-    expect(response.headers.getSetCookie()).toStrictEqual([]);
-  });
+      expect(response.status).toBe(400);
+      await expect(response.json()).resolves.toStrictEqual({
+        _tag: "Failure",
+        error: { _tag: "PasswordRejected" },
+      });
+      expect(response.headers.getSetCookie()).toStrictEqual([]);
+    }
+  );
 });

@@ -17,9 +17,13 @@ export const redirectAfterSignIn = (redirect: string | undefined): string => {
   // would.
   const url = new URL(redirect, APP_ORIGIN);
 
-  if (url.origin !== APP_ORIGIN) {
+  // Dot segments can normalize to `//host` too (`/.//host`): the path the
+  // parser gives back must not read as another origin either.
+  const path = `${url.pathname}${url.search}${url.hash}`;
+
+  if (url.origin !== APP_ORIGIN || path.startsWith("//")) {
     return HOME;
   }
 
-  return `${url.pathname}${url.search}${url.hash}`;
+  return path;
 };

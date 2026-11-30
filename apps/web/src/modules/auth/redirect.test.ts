@@ -17,6 +17,8 @@ describe("the redirect after Sign-in", () => {
     ["an absolute URL", "https://evil.example/steal"],
     ["a protocol-relative URL", "//evil.example/steal"],
     ["a backslash that browsers read as a slash", "/\\evil.example"],
+    ["a path that normalizes to //host", "/.//evil.example"],
+    ["an encoded dot that normalizes to //host", "/%2e//evil.example"],
     ["a relative path", "lists/42"],
     ["an empty string", ""],
   ])("ignores %s", (_case, redirect) => {

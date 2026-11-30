@@ -9,7 +9,6 @@ import {
 import { Schema } from "effect";
 
 import { api } from "#/lib/api.ts";
-import { redirectAfterSignIn } from "#/modules/auth/redirect.ts";
 
 // The password is only checked by the API: a rule here would tell what a
 // password of this app looks like before it says the password is wrong.
@@ -29,11 +28,8 @@ const emptySignIn: typeof SignInInput.Encoded = { email: "", password: "" };
 // whether an email belongs to a User.
 const isSignInRefused = Schema.is(Schema.TaggedStruct("Failure", {}));
 
-export const SignInForm = ({
-  redirect,
-}: {
-  readonly redirect: string | undefined;
-}) => {
+/** `redirect` is a path of the app, checked by the route. */
+export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
   const navigate = useNavigate();
   const signIn = useMutation(api.session.signIn.mutationOptions());
 
@@ -54,7 +50,7 @@ export const SignInForm = ({
         });
       }
 
-      await navigate({ href: redirectAfterSignIn(redirect) });
+      await navigate({ href: redirect });
     },
   });
 
