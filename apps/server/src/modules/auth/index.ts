@@ -7,9 +7,13 @@ import { AuthHttp } from "#/modules/auth/lib/http.ts";
 import { AuthLive } from "#/modules/auth/lib/live.ts";
 import { Users } from "#/modules/auth/lib/service.ts";
 
+/** The password of every User `pnpm db:seed` creates. */
+export { DEV_USER_PASSWORD } from "#/modules/auth/lib/dev-users.ts";
+
 /**
  * The auth endpoints of the `Api`: yielded's `session` group (Sign-in,
- * Session reads, Sign-out) and our `auth` group (Sign-up), all under
+ * Session reads, Sign-out) and our `auth` group (Sign-up, Dev
+ * sign-in), all under
  * `/api/auth`. Requires the database, `withAuth` around the Api routes, and
  * `AuthenticatedLive`. Nothing outside this module imports its
  * `lib/`.

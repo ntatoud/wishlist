@@ -1,10 +1,13 @@
+import { DevSignInUnavailable } from "@wishlist/contracts/auth/dev-sign-in";
 import { EmailAlreadyUsed } from "@wishlist/contracts/auth/email-already-used";
 import { SignedUpUser } from "@wishlist/contracts/auth/sign-up";
 import type { SignUpInput } from "@wishlist/contracts/auth/sign-up";
 import type { Auth } from "@yielded/auth";
 import { Context, Effect, Layer, Option } from "effect";
 
+import { DevTools } from "#/env.ts";
 import { AppAuth } from "#/modules/auth/lib/auth.ts";
+import { DEV_USER_PASSWORD } from "#/modules/auth/lib/dev-users.ts";
 import { makeUserQueries } from "#/modules/auth/lib/queries.ts";
 
 /**
@@ -13,6 +16,9 @@ import { makeUserQueries } from "#/modules/auth/lib/queries.ts";
  * email first, and after registering looks for the User it asked for, by the
  * id it handed to the registration; the unique email is the backstop of a
  * race.
+ *
+ * Dev sign-in, in development only, signs in as a User of `pnpm db:seed` with
+ * their shared password.
  */
 export class Users extends Context.Service<
   Users,
@@ -24,6 +30,13 @@ export class Users extends Context.Service<
       typeof EmailAlreadyUsed.Type,
       Auth.AuthRequest
     >;
+    readonly devSignIn: (
+      email: string
+    ) => Effect.Effect<
+      void,
+      typeof DevSignInUnavailable.Type,
+      Auth.AuthRequest
+    >;
   }
 >()("@wishlist/server/auth/Users") {
   static readonly layer = Layer.effect(
@@ -31,6 +44,7 @@ export class Users extends Context.Service<
     Effect.gen(function* layer() {
       const queries = yield* makeUserQueries;
       const auth = yield* AppAuth;
+      const devTools = yield* DevTools;
 
       const refuseUsedEmail = (email: string) =>
         queries.userWithEmail(email).pipe(
@@ -84,7 +98,22 @@ export class Users extends Context.Service<
         return SignedUpUser.make(user);
       });
 
-      return Users.of({ signUp });
+      // Refused outside development; a failed sign-in means the User was not
+      // seeded, or their password changed.
+      const devSignIn = Effect.fn("Users.devSignIn")(function* devSignIn(
+        email: string
+      ) {
+        if (!devTools) {
+          return yield* Effect.fail(DevSignInUnavailable.make({}));
+        }
+
+        return yield* auth.signIn({ email, password: DEV_USER_PASSWORD }).pipe(
+          Effect.asVoid,
+          Effect.mapError(() => DevSignInUnavailable.make({}))
+        );
+      });
+
+      return Users.of({ devSignIn, signUp });
     })
   );
 }

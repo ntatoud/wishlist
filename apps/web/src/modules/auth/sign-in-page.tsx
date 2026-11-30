@@ -1,5 +1,6 @@
 import { getRouteApi } from "@tanstack/react-router";
 
+import { DevSignIn } from "#/modules/auth/dev-sign-in.tsx";
 import { PublicPageHeader } from "#/modules/auth/public-page-header.tsx";
 import { SignInForm } from "#/modules/auth/sign-in-form.tsx";
 import { SwitchPageLink } from "#/modules/auth/switch-page-link.tsx";
@@ -19,6 +20,7 @@ export const SignInPage = () => {
       <SwitchPageLink prompt="No account yet?" to="/sign-up">
         Sign up
       </SwitchPageLink>
+      {import.meta.env.DEV ? <DevSignIn redirect={redirect} /> : null}
     </>
   );
 };
