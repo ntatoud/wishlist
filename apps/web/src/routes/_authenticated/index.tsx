@@ -1,10 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { PlaceholdersPage } from "#/modules/placeholders/placeholders-page.tsx";
+import { MyWishlistStub } from "#/modules/prototype-layout/stub-pages.tsx";
 
+// PROTOTYPE: the placeholders page is swapped for a stub My Wishlist.
 export const Route = createFileRoute("/_authenticated/")({
-  component: PlaceholdersPage,
-  // Rendered in the browser only: a server-rendered form drops what is typed
-  // before hydration.
-  ssr: false,
+  component: MyWishlistStub,
 });

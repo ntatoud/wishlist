@@ -1,15 +1,15 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-import { AuthenticatedLayout } from "#/modules/auth/authenticated-layout.tsx";
+import { PrototypeAppLayout } from "#/modules/prototype-layout/prototype-app-layout.tsx";
 import { assertSignedIn } from "#/modules/auth/guard.ts";
 
 const Layout = () => {
   const { currentUser } = Route.useRouteContext();
 
   return (
-    <AuthenticatedLayout user={currentUser}>
+    <PrototypeAppLayout name={currentUser.displayName}>
       <Outlet />
-    </AuthenticatedLayout>
+    </PrototypeAppLayout>
   );
 };
 
