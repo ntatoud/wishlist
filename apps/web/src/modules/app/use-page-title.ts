@@ -1,7 +1,7 @@
 import { useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-import { pageTitle } from "#/modules/app/page-title.ts";
+import { headTitle, pageTitle } from "#/modules/app/page-title.ts";
 
 /**
  * Titles the tab with data the page reads in the browser, once it arrives.
@@ -24,18 +24,10 @@ export const usePageTitle = (
     // its back: when the next page's `head` title is the same string, the
     // router leaves it as is, and the tab would keep `text`. Put it back.
     return () => {
-      const { matches } = router.state;
+      const routeTitle = headTitle(router.state.matches);
 
-      for (let index = matches.length - 1; index >= 0; index -= 1) {
-        const headTitle = matches[index]?.meta?.find(
-          (meta) => meta?.title !== undefined
-        )?.title;
-
-        if (headTitle !== undefined) {
-          document.title = headTitle;
-
-          return;
-        }
+      if (routeTitle !== undefined) {
+        document.title = routeTitle;
       }
     };
   }, [router, text]);

@@ -13,3 +13,24 @@ export const pageTitle = (
   [...segments, m.common_app_name()]
     .filter((segment) => segment !== undefined && segment.trim() !== "")
     .join(SEPARATOR);
+
+/** What `headTitle` reads of a router match: the meta its `head` returned. */
+interface HeadMatch {
+  readonly meta?: readonly ({ readonly title?: string } | undefined)[];
+}
+
+/**
+ * The title the router puts in the tab for `matches`: the deepest one a
+ * route's `head` returns.
+ */
+export const headTitle = (
+  matches: readonly HeadMatch[]
+): string | undefined => {
+  let title: string | undefined;
+
+  for (const meta of matches.flatMap((match) => match.meta ?? [])) {
+    title = meta?.title ?? title;
+  }
+
+  return title;
+};
