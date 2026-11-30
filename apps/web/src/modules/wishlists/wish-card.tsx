@@ -1,4 +1,5 @@
 import {
+  ArchiveIcon,
   ExternalLinkIcon,
   GiftIcon,
   LinkIcon,
@@ -21,11 +22,12 @@ import {
 } from "@wishlist/ui/menu";
 import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
+import { ArchiveWishDialog } from "#/modules/wishlists/archive-wish-dialog.tsx";
 import { DeleteWishDialog } from "#/modules/wishlists/delete-wish-dialog.tsx";
 import { WishDialog } from "#/modules/wishlists/wish-dialog.tsx";
 import { linkDomain } from "#/modules/wishlists/wish-display.ts";
 
-/** A Wish of My Wishlist as a card: tapping it opens its actions: open its link, edit, delete. */
+/** A Wish of My Wishlist as a card: tapping it opens its actions: open its link, edit, archive, delete. */
 export const WishCard = ({
   wishlist,
   wish,
@@ -41,6 +43,7 @@ export const WishCard = ({
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
   const showImage = wish.imageUrl !== null && wish.imageUrl !== failedImageUrl;
   const edit = useResponsiveDialogController();
+  const archive = useResponsiveDialogController();
   const remove = useAlertDialogController();
 
   return (
@@ -124,6 +127,10 @@ export const WishCard = ({
             <PencilIcon aria-hidden />
             {m.wishes_edit()}
           </MenuItem>
+          <MenuItem onSelect={async () => await archive.open()}>
+            <ArchiveIcon aria-hidden />
+            {m.wishes_archive()}
+          </MenuItem>
           <MenuSeparator />
           <MenuItem destructive onSelect={async () => await remove.open()}>
             <Trash2Icon aria-hidden />
@@ -132,6 +139,7 @@ export const WishCard = ({
         </MenuContent>
       </Menu>
       <WishDialog controller={edit} wish={wish} wishlist={wishlist} />
+      <ArchiveWishDialog controller={archive} wish={wish} />
       <DeleteWishDialog controller={remove} wish={wish} />
     </li>
   );
