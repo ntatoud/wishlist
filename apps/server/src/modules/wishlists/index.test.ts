@@ -200,6 +200,7 @@ describe("/api/wishlists", () => {
     ["an empty name", { currency: "EUR", name: "   " }],
     ["a name over 100 characters", { currency: "EUR", name: "a".repeat(101) }],
     ["an unknown currency", { currency: "ABC", name: "Birthday" }],
+    ["a NUL character in the name", { currency: "EUR", name: "a\u0000b" }],
   ])("refuses %s", async (_case, body) => {
     const session = await signUp();
 

@@ -12,8 +12,8 @@ import {
 } from "@wishlist/ui/dialog";
 
 import { api } from "#/lib/api.ts";
+import type { WishlistDialogProps } from "#/modules/wishlists/wishlist-dialog-props.ts";
 import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
-import type { WishlistDialogProps } from "#/modules/wishlists/wishlist-mutations.ts";
 
 const decodeRename = Schema.decodeSync(Rename);
 

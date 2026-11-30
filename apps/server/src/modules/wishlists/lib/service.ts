@@ -11,6 +11,7 @@ import type {
 } from "@wishlist/contracts/wishlists/wishlist";
 
 import { makeWishlistQueries } from "#/modules/wishlists/lib/queries.ts";
+import type { WishlistChanges } from "#/modules/wishlists/lib/queries.ts";
 
 type NotFound = typeof WishlistNotFound.Type;
 
@@ -82,7 +83,7 @@ export class Wishlists extends Context.Service<
       const update = (
         ownerId: string,
         id: string,
-        changes: { readonly name?: string; readonly currency?: string }
+        changes: typeof WishlistChanges.Type
       ) => queries.update({ id, ownerId }, changes).pipe(Effect.flatMap(found));
 
       return Wishlists.of({

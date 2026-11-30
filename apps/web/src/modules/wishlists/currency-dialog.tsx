@@ -14,8 +14,8 @@ import {
 
 import { api } from "#/lib/api.ts";
 import { currencyOptions } from "#/modules/wishlists/currency-options.ts";
+import type { WishlistDialogProps } from "#/modules/wishlists/wishlist-dialog-props.ts";
 import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
-import type { WishlistDialogProps } from "#/modules/wishlists/wishlist-mutations.ts";
 
 const decodeChangeCurrency = Schema.decodeSync(ChangeCurrency);
 

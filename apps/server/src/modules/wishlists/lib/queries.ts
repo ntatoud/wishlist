@@ -21,6 +21,12 @@ const NewRow = Schema.Struct({
   ownerId: Schema.String,
 });
 
+/** What a rename or a change of currency writes. */
+export const WishlistChanges = Schema.Struct({
+  currency: Schema.optionalKey(Schema.String),
+  name: Schema.optionalKey(Schema.String),
+});
+
 const OwnedBy = Schema.Struct({ id: Schema.String, ownerId: Schema.String });
 
 /**
@@ -62,10 +68,7 @@ export const makeWishlistQueries = Effect.gen(function* makeWishlistQueries() {
   const update = SqlSchema.findOneOption({
     Request: Schema.Struct({
       ...OwnedBy.fields,
-      changes: Schema.Struct({
-        currency: Schema.optionalKey(Schema.String),
-        name: Schema.optionalKey(Schema.String),
-      }),
+      changes: WishlistChanges,
     }),
     Result: Wishlist,
     execute: ({ id, ownerId, changes }) =>
@@ -103,7 +106,7 @@ export const makeWishlistQueries = Effect.gen(function* makeWishlistQueries() {
       softDelete(owned).pipe(Effect.orDie),
     update: (
       owned: typeof OwnedBy.Type,
-      changes: { readonly name?: string; readonly currency?: string }
+      changes: typeof WishlistChanges.Type
     ) => update({ ...owned, changes }).pipe(Effect.orDie),
   };
 });

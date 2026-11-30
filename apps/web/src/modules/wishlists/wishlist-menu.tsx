@@ -81,11 +81,13 @@ export const WishlistMenu = ({ wishlist }: { readonly wishlist: Wishlist }) => {
           wishlist={wishlist}
         />
       )}
-      <DeleteDialog
-        onOpenChange={openChange("delete")}
-        open={action === "delete"}
-        wishlist={wishlist}
-      />
+      {action === "delete" && (
+        <DeleteDialog
+          onOpenChange={openChange("delete")}
+          open
+          wishlist={wishlist}
+        />
+      )}
     </>
   );
 };

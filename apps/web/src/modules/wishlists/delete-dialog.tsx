@@ -13,8 +13,8 @@ import {
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
+import type { WishlistDialogProps } from "#/modules/wishlists/wishlist-dialog-props.ts";
 import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
-import type { WishlistDialogProps } from "#/modules/wishlists/wishlist-mutations.ts";
 
 /** Asks before deleting the Wishlist, which its Owner never sees again. */
 export const DeleteDialog = ({

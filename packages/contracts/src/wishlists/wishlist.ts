@@ -19,6 +19,10 @@ export const WishlistName = Schema.String.pipe(
   Schema.isNonEmpty({ message: "Enter a name." }),
   Schema.isMaxLength(NAME_MAX_LENGTH, {
     message: `Keep it to ${NAME_MAX_LENGTH} characters.`,
+  }),
+  // Postgres refuses a NUL in `text`: refused here, it answers 400, not 500.
+  Schema.makeFilter((value: string) => !value.includes("\u0000"), {
+    message: "Remove the invisible character.",
   })
 );
 
