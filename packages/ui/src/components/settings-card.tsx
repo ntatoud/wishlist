@@ -4,7 +4,7 @@ import type { ComponentProps, ReactElement } from "react";
 /**
  * A card of settings, one per row: each `Field` it holds is a row, what it is on the left (`SettingsRowText`), its
  * control on the right (`SettingsRowControl`), stacked while the card is narrow (`@xl` and its variants, not `sm`: the
- * width of the card follows the sidebar and the menu next to it, not the window alone).
+ * width of the card follows the layout around it, not the window alone).
  */
 export function SettingsCard({
   className,
