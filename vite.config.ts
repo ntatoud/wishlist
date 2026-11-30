@@ -1,6 +1,7 @@
 import type { OxlintConfig, OxlintOverride } from "oxlint";
 import { defineConfig } from "vite-plus";
 
+import { presets as serverPresets } from "./apps/server/oxlint.config.ts";
 import { presets as webPresets } from "./apps/web/oxlint.config.ts";
 import fmt from "./oxfmt.config.ts";
 import lint from "./oxlint.config.ts";
@@ -21,7 +22,10 @@ export default defineConfig({
   fmt,
   lint: {
     ...lint,
-    overrides: scopeTo("apps/web", webPresets),
+    overrides: [
+      ...scopeTo("apps/web", webPresets),
+      ...scopeTo("apps/server", serverPresets),
+    ],
   },
   run: {
     cache: true,
