@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ShieldXIcon } from "lucide-react";
 
+import { m } from "@wishlist/i18n/messages";
 import {
   Empty,
   EmptyContent,
@@ -18,14 +19,12 @@ export const ForbiddenPage = () => (
         <EmptyMedia variant="icon">
           <ShieldXIcon />
         </EmptyMedia>
-        <EmptyTitle>You may not open this page</EmptyTitle>
-        <EmptyDescription>
-          Your account does not hold the Permission it requires.
-        </EmptyDescription>
+        <EmptyTitle>{m.auth_forbidden_title()}</EmptyTitle>
+        <EmptyDescription>{m.auth_forbidden_description()}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Link className="text-sm underline underline-offset-4" to="/">
-          Back to your Wishlist
+          {m.auth_forbidden_back()}
         </Link>
       </EmptyContent>
     </Empty>
