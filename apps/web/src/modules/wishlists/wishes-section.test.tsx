@@ -1,0 +1,276 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Schema } from "effect";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { page } from "vite-plus/test/browser";
+import { render } from "vitest-browser-react";
+
+import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
+
+import { WishesSection } from "#/modules/wishlists/wishes-section.tsx";
+
+vi.setConfig({ testTimeout: 15_000 });
+
+const wishlist = Schema.decodeUnknownSync(Wishlist)({
+  createdAt: new Date(),
+  currency: "EUR",
+  id: "0196f0c4-0000-7000-8000-00000000000a",
+  name: "Birthday",
+});
+
+const bike = {
+  contentUpdatedAt: "2026-11-30T10:00:00.000Z",
+  createdAt: "2026-11-30T10:00:00.000Z",
+  id: "0196f0c4-0000-7000-8000-000000000b01",
+  imageUrl: "https://www.example.com/bike.jpg",
+  note: "The blue one",
+  price: 24_999,
+  title: "A bike",
+  url: "https://www.example.com/bike",
+};
+
+const book = {
+  ...bike,
+  id: "0196f0c4-0000-7000-8000-000000000b02",
+  imageUrl: null,
+  note: null,
+  price: null,
+  title: "A book",
+  url: null,
+};
+
+interface Sent {
+  readonly method: string;
+  readonly path: string;
+  readonly body: unknown;
+}
+
+/**
+ * Answers the API as a server holding `wishes` would, and keeps what the
+ * page sent. A POST answers a Wish of its own: the tests read what was sent.
+ */
+const serve = (wishes: readonly object[]) => {
+  const sent: Sent[] = [];
+
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async (input, init) => {
+      const request = new Request(input, init);
+      const { pathname } = new URL(request.url);
+      const text = await request.text();
+      const body: unknown = text === "" ? null : JSON.parse(text);
+
+      sent.push({ body, method: request.method, path: pathname });
+
+      if (request.method === "POST") {
+        return Response.json(
+          { ...bike, id: "0196f0c4-0000-7000-8000-000000000b03" },
+          { status: 201 }
+        );
+      }
+
+      return Response.json(wishes);
+    })
+  );
+
+  return sent;
+};
+
+const renderSection = async () => {
+  await render(
+    <QueryClientProvider client={new QueryClient()}>
+      <WishesSection wishlist={wishlist} />
+    </QueryClientProvider>
+  );
+};
+
+describe("the Wishes of My Wishlist", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("invites the Owner to add a first Wish when there is none", async () => {
+    serve([]);
+
+    await renderSection();
+
+    await expect.element(page.getByText("No Wish yet")).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Add a Wish" }).first())
+      .toBeVisible();
+  });
+
+  it("shows each Wish as a card: image, title, price, link domain and note", async () => {
+    serve([bike, book]);
+
+    await renderSection();
+
+    const card = page.getByRole("button", { name: "A bike" });
+    await expect
+      .element(card)
+      .toHaveTextContent("A bikeThe blue one€249.99example.com");
+    // The image is decorative: the card's title names the Wish.
+    expect(card.element().querySelector("img")?.getAttribute("src")).toBe(
+      bike.imageUrl
+    );
+    expect(
+      page
+        .getByRole("button", { name: "A book" })
+        .element()
+        .querySelector("img")
+    ).toBeNull();
+    // Newest first, as the API lists them.
+    expect(
+      page
+        .getByRole("button", { name: /^A b/u })
+        .elements()
+        .map((element) => element.textContent.slice(0, 6))
+    ).toStrictEqual(["A bike", "A book"]);
+  });
+
+  it("shows no image when its link does not load", async () => {
+    serve([{ ...bike, imageUrl: "https://image.invalid/bike.jpg" }]);
+
+    await renderSection();
+    const card = page.getByRole("button", { name: "A bike" });
+    await expect.element(card).toBeVisible();
+
+    await expect.poll(() => card.element().querySelector("img")).toBeNull();
+  });
+
+  it("opens the actions of a Wish when its card is tapped", async () => {
+    serve([bike]);
+
+    await renderSection();
+    await page.getByRole("button", { name: "A bike" }).click();
+
+    await expect
+      .element(page.getByRole("menuitem", { name: "Edit" }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("menuitem", { name: "Delete" }))
+      .toBeVisible();
+  });
+
+  it("opens the link of a Wish in a new tab from its actions", async () => {
+    serve([bike]);
+
+    await renderSection();
+    await page.getByRole("button", { name: "A bike" }).click();
+
+    const open = page.getByRole("menuitem", { name: "Open link" });
+    await expect.element(open).toHaveAttribute("href", bike.url);
+    await expect.element(open).toHaveAttribute("target", "_blank");
+    await expect.element(open).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("offers no link to open for a Wish without one", async () => {
+    serve([book]);
+
+    await renderSection();
+    await page.getByRole("button", { name: "A book" }).click();
+
+    await expect
+      .element(page.getByRole("menuitem", { name: "Edit" }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("menuitem", { name: "Open link" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("edits a Wish from its card, the form starting from the Wish", async () => {
+    const sent = serve([bike]);
+
+    await renderSection();
+    await page.getByRole("button", { name: "A bike" }).click();
+    await page.getByRole("menuitem", { name: "Edit" }).click();
+
+    const price = page.getByRole("textbox", {
+      name: "Price in EUR (optional)",
+    });
+
+    await expect.element(price).toHaveValue("249.99");
+    await price.fill("199,50");
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect
+      .poll(() => sent.find(({ method }) => method === "PUT"))
+      .toStrictEqual({
+        body: {
+          imageUrl: "https://www.example.com/bike.jpg",
+          note: "The blue one",
+          price: 19_950,
+          title: "A bike",
+          url: "https://www.example.com/bike",
+        },
+        method: "PUT",
+        path: `/api/wishes/${bike.id}`,
+      });
+  });
+
+  it("asks before deleting a Wish", async () => {
+    const sent = serve([bike]);
+
+    await renderSection();
+    await page.getByRole("button", { name: "A bike" }).click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
+
+    await expect
+      .element(page.getByRole("alertdialog", { name: "Delete A bike?" }))
+      .toBeVisible();
+    expect(sent.some(({ method }) => method === "DELETE")).toBeFalsy();
+
+    await page.getByRole("button", { name: "Delete" }).click();
+
+    await expect
+      .poll(() => sent.find(({ method }) => method === "DELETE")?.path)
+      .toBe(`/api/wishes/${bike.id}`);
+  });
+
+  it("adds a Wish from the floating button, its price in minor units", async () => {
+    const sent = serve([bike]);
+
+    await renderSection();
+    await page.getByRole("button", { name: "Add a Wish" }).click();
+    await page.getByRole("textbox", { name: "Title" }).fill("  A kite ");
+    await page
+      .getByRole("textbox", { name: "Price in EUR (optional)" })
+      .fill("12.5");
+    await page
+      .getByRole("textbox", { name: "Image link (optional)" })
+      .fill("https://example.com/kite.png");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+
+    await expect
+      .poll(() => sent.find(({ method }) => method === "POST"))
+      .toStrictEqual({
+        body: {
+          imageUrl: "https://example.com/kite.png",
+          note: null,
+          price: 1250,
+          title: "A kite",
+          url: null,
+        },
+        method: "POST",
+        path: `/api/wishlists/${wishlist.id}/wishes`,
+      });
+  });
+
+  it("refuses a link that is not a web link, and sends nothing", async () => {
+    const sent = serve([]);
+
+    await renderSection();
+    await page.getByRole("button", { name: "Add a Wish" }).first().click();
+    await page.getByRole("textbox", { name: "Title" }).fill("A kite");
+    await page
+      .getByRole("textbox", { name: "Link (optional)" })
+      .fill("kite shop");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+
+    await expect
+      .element(page.getByRole("textbox", { name: "Link (optional)" }))
+      .toHaveAccessibleDescription(
+        "Enter a link that starts with http:// or https://."
+      );
+    expect(sent.some(({ method }) => method === "POST")).toBeFalsy();
+  });
+});

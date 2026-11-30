@@ -27,12 +27,20 @@ export const formatDate = (date: Date): string =>
   dateFormats[getLocale()].format(date);
 
 /**
- * An amount of money in `currency` (ISO 4217, "EUR"), as people write it in the current Language: "€1,234.50",
- * "1 234,50 €". The Language sets the separators and where the symbol goes, never the currency.
+ * The digits after the decimal point of `currency`'s minor unit (ISO 4217): 2 for EUR, 0 for JPY, 3 for KWD. The same
+ * in every Language.
  */
-export const formatPrice = (amount: number, currency: string): string =>
+export const currencyFractionDigits = (currency: string): number =>
+  new Intl.NumberFormat("en", { currency, style: "currency" }).resolvedOptions()
+    .maximumFractionDigits ?? 2;
+
+/**
+ * A price kept in minor units of `currency` (ISO 4217, "EUR"), as people write it in the current Language: 123450 is
+ * "€1,234.50", "1 234,50 €". The Language sets the separators and where the symbol goes, never the currency.
+ */
+export const formatPrice = (minor: number, currency: string): string =>
   new Intl.NumberFormat(getLocale(), { currency, style: "currency" }).format(
-    amount
+    minor / 10 ** currencyFractionDigits(currency)
   );
 
 const currencyNamesOf = (locale: Locale): Intl.DisplayNames =>

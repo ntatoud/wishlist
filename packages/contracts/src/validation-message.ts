@@ -17,6 +17,14 @@ export interface ValidationMessages {
   readonly validation_password_required: undefined;
   readonly validation_password_too_long: { readonly max: number };
   readonly validation_password_too_short: { readonly min: number };
+  readonly validation_wish_forbidden_character: undefined;
+  readonly validation_wish_note_too_long: { readonly max: number };
+  readonly validation_wish_price_invalid: undefined;
+  readonly validation_wish_price_too_high: undefined;
+  readonly validation_wish_title_required: undefined;
+  readonly validation_wish_title_too_long: { readonly max: number };
+  readonly validation_wish_url_invalid: undefined;
+  readonly validation_wish_url_too_long: { readonly max: number };
   readonly validation_wishlist_name_forbidden_character: undefined;
   readonly validation_wishlist_name_required: undefined;
   readonly validation_wishlist_name_too_long: { readonly max: number };

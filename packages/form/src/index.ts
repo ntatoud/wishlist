@@ -4,6 +4,8 @@ export { schemaFormOptions } from "#/schema-form-options.ts";
 
 export type { SchemaFormOptions } from "#/schema-form-options.ts";
 
+export { optionalText } from "#/optional-text.ts";
+
 export { orSubmitFailed, SubmitFailedError } from "#/submit-failed.ts";
 
 export { useAppForm } from "#/use-app-form.ts";

@@ -59,6 +59,15 @@ body,
   height: var(--tab-bar-height);
 }
 
+/* A floating button sits above the bottom tabs and the safe area, with a gap. */
+@utility bottom-above-tab-bar {
+  bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + var(--spacing) * 4);
+}
+
+@utility right-safe-* {
+  right: calc(var(--safe-right) + --spacing(--value(number)));
+}
+
 /* Page content clears the bottom tabs, the safe area, and a gap. */
 @utility pb-tab-bar {
   padding-bottom: calc(

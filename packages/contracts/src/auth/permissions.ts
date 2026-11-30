@@ -15,6 +15,10 @@ export const DEFAULT_PERMISSIONS = [
   "friends:add",
   "invite-link:read",
   "invite-link:regenerate",
+  "wishes:read",
+  "wishes:create",
+  "wishes:update",
+  "wishes:delete",
 ] as const;
 
 /** What each Role adds to the default Permissions. */

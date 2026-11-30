@@ -10,10 +10,16 @@ export function FormTextField({
   disabled,
   placeholder,
   type,
+  inputMode,
   "aria-label": ariaLabel,
 }: Pick<
   ComponentProps<typeof Input>,
-  "autoComplete" | "disabled" | "placeholder" | "type" | "aria-label"
+  | "autoComplete"
+  | "disabled"
+  | "placeholder"
+  | "type"
+  | "inputMode"
+  | "aria-label"
 >): ReactElement {
   const control = useFieldControl();
   const { field, id, size, invalid, describedBy } = control;
@@ -25,6 +31,7 @@ export function FormTextField({
         disabled={disabled}
         placeholder={placeholder}
         type={type}
+        inputMode={inputMode}
         aria-label={ariaLabel}
         id={id}
         name={field.name}

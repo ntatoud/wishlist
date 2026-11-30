@@ -10,8 +10,9 @@ import { api } from "#/lib/api.ts";
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { CreateWishlistCard } from "#/modules/wishlists/create-wishlist-card.tsx";
 import { OwnedWishlistHeader } from "#/modules/wishlists/owned-wishlist-header.tsx";
+import { WishesSection } from "#/modules/wishlists/wishes-section.tsx";
 
-/** My Wishlist: the User's Wishlist, or the card to create it. */
+/** My Wishlist: the User's Wishlist and its Wishes, or the card to create it. */
 export const MyWishlistPage = () => {
   const mine = useQuery(api.wishlists.mine.queryOptions());
 
@@ -56,7 +57,10 @@ export const MyWishlistPage = () => {
             <CreateWishlistCard />
           </>
         ) : (
-          <OwnedWishlistHeader wishlist={data} />
+          <>
+            <OwnedWishlistHeader wishlist={data} />
+            <WishesSection wishlist={data} />
+          </>
         )}
       </div>
     ),
