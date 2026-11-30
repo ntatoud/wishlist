@@ -1,7 +1,14 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
-import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
+import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
+import {
+  HeadContent,
+  Scripts,
+  createRootRouteWithContext,
+} from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import type { ReactNode } from "react";
+
+import type { RouterContext } from "#/router.tsx";
 
 import appCss from "#/styles.css?url";
 
@@ -19,6 +26,10 @@ const RootDocument = ({ children }: { children: ReactNode }) => (
             name: "TanStack Router",
             render: <TanStackRouterDevtoolsPanel />,
           },
+          {
+            name: "TanStack Query",
+            render: <ReactQueryDevtoolsPanel />,
+          },
         ]}
       />
       <Scripts />
@@ -26,7 +37,7 @@ const RootDocument = ({ children }: { children: ReactNode }) => (
   </html>
 );
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<RouterContext>()({
   head: () => ({
     links: [{ href: appCss, rel: "stylesheet" }],
     meta: [

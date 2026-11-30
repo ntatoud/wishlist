@@ -1,20 +1,26 @@
 import { Api } from "@wishlist/contracts/api";
-import { Effect } from "effect";
+import { makeHttpApiProcedures } from "@wishlist/effect-query/http-api-procedures";
+import { Context, Effect, Layer, ManagedRuntime } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
 
-type ApiClient = HttpApiClient.ForApi<typeof Api>;
+class ApiClient extends Context.Service<
+  ApiClient,
+  HttpApiClient.ForApi<typeof Api>
+>()("@wishlist/web/ApiClient") {
+  // No base URL: the browser resolves the contract's /api paths on the page's
+  // origin, where the web app serves the API.
+  static readonly layer = Layer.effect(ApiClient, HttpApiClient.make(Api)).pipe(
+    Layer.provide(FetchHttpClient.layer)
+  );
+}
 
 /**
- * Calls the API from the browser with the typed client derived from `Api`.
- * Rejects with the call's error, so a route's error boundary shows it.
+ * TanStack Query options for every endpoint of `Api`, e.g.
+ * `useQuery(api.placeholders.list.queryOptions())`. A failed call rejects with
+ * the endpoint's typed error.
  */
-export const callApi = async <A, E>(
-  call: (client: ApiClient) => Effect.Effect<A, E>
-): Promise<A> =>
-  await Effect.runPromise(
-    HttpApiClient.make(Api, { baseUrl: window.location.origin }).pipe(
-      Effect.flatMap(call),
-      Effect.provide(FetchHttpClient.layer)
-    )
-  );
+export const api = makeHttpApiProcedures(Api, {
+  client: Effect.service(ApiClient),
+  runtime: ManagedRuntime.make(ApiClient.layer),
+});

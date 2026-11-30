@@ -1,14 +1,28 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 
 import { routeTree } from "#/routeTree.gen.ts";
 
-export const getRouter = () =>
-  createTanStackRouter({
+export interface RouterContext {
+  readonly queryClient: QueryClient;
+}
+
+export const getRouter = () => {
+  // One client per router: on the server that is one per request, so no cache
+  // is shared between users.
+  const queryClient = new QueryClient();
+
+  return createTanStackRouter({
+    context: { queryClient } satisfies RouterContext,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
     routeTree,
     scrollRestoration: true,
+    Wrap: ({ children }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    ),
   });
+};
 
 declare module "@tanstack/react-router" {
   interface Register {

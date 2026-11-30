@@ -15,11 +15,14 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/react-devtools": "0.10.15",
+    "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "1.170.46",
     "@tanstack/react-router-devtools": "1.167.4",
     "@tanstack/react-start": "1.170.0",
     "@wishlist/contracts": "workspace:*",
+    "@wishlist/effect-query": "workspace:*",
     "@wishlist/server": "workspace:*",
+    "@wishlist/ui-state": "workspace:*",
     "effect": "catalog:",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -28,6 +31,7 @@
   "devDependencies": {
     "@effect/tsgo": "catalog:",
     "@tanstack/devtools-vite": "0.8.7",
+    "@tanstack/react-query-devtools": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
