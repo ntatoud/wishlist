@@ -1,4 +1,4 @@
-import { useRouter } from "@tanstack/react-router";
+import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { headTitle, pageTitle } from "#/modules/app/page-title.ts";
@@ -13,22 +13,31 @@ export const usePageTitle = (
   ...parents: readonly string[]
 ) => {
   const router = useRouter();
+
+  // The router rewrites `<title>` when a `head` gives a new string, as after a
+  // Language switch: the effect runs again then, and writes `text` over it.
+  const routeTitle = useRouterState({
+    select: (state) => headTitle(state.matches),
+  });
+
   const text = title === undefined ? undefined : pageTitle(title, ...parents);
 
   useEffect(() => {
-    if (text !== undefined) {
-      document.title = text;
+    const tabTitle = text ?? routeTitle;
+
+    if (tabTitle !== undefined) {
+      document.title = tabTitle;
     }
 
     // Writing `document.title` changes the `<title>` the router renders behind
     // its back: when the next page's `head` title is the same string, the
     // router leaves it as is, and the tab would keep `text`. Put it back.
     return () => {
-      const routeTitle = headTitle(router.state.matches);
+      const current = headTitle(router.state.matches);
 
-      if (routeTitle !== undefined) {
-        document.title = routeTitle;
+      if (current !== undefined) {
+        document.title = current;
       }
     };
-  }, [router, text]);
+  }, [router, routeTitle, text]);
 };
