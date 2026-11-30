@@ -39,6 +39,16 @@ const getSession = (cookie: string): Request =>
     method: "POST",
   });
 
+const signIn = (body: {
+  readonly email: string;
+  readonly password: string;
+}): Request =>
+  new Request(`${TEST_APP_URL}/api/auth/signIn`, {
+    body: JSON.stringify({ payload: body }),
+    headers: browserHeaders,
+    method: "POST",
+  });
+
 /** The `name=value` pairs of the response's cookies, as a browser sends them back. */
 const cookiesOf = (response: Response): string =>
   response.headers
@@ -272,5 +282,76 @@ describe("/api/auth/sign-up on HTTPS", () => {
     expect(response.status).toBe(201);
     const [cookie] = response.headers.getSetCookie();
     expect(cookie).toContain("Secure");
+  });
+});
+
+describe("/api/auth/signIn", () => {
+  const { handler, dispose } = HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    { disableLogger: true }
+  );
+
+  afterAll(dispose);
+
+  const signedUp = async (email: string): Promise<SignedUpUser> => {
+    const response = await handler(
+      signUp({ displayName: "Ada", email, password: PASSWORD })
+    );
+
+    return decodeUser(await response.json());
+  };
+
+  it("signs the User in, with a Session readable afterwards", async () => {
+    const user = await signedUp("ada@example.com");
+
+    const response = await handler(
+      signIn({ email: "ada@example.com", password: PASSWORD })
+    );
+
+    expect(response.status).toBe(200);
+    const session = await handler(getSession(cookiesOf(response)));
+    await expect(session.json()).resolves.toMatchObject({
+      _tag: "Success",
+      value: { claims: { displayName: "Ada" }, subjectId: user.id },
+    });
+  });
+
+  it("finds the User whatever the letter case of the email", async () => {
+    await signedUp("grace@example.com");
+
+    const response = await handler(
+      signIn({ email: "  Grace@EXAMPLE.com ", password: PASSWORD })
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.getSetCookie()).not.toStrictEqual([]);
+  });
+
+  it("refuses a wrong password, without a Session", async () => {
+    await signedUp("alan@example.com");
+
+    const response = await handler(
+      signIn({ email: "alan@example.com", password: "not the password" })
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toStrictEqual({
+      _tag: "Failure",
+      error: { _tag: "PasswordRejected" },
+    });
+    expect(response.headers.getSetCookie()).toStrictEqual([]);
+  });
+
+  it("refuses an unknown email the same way as a wrong password", async () => {
+    const response = await handler(
+      signIn({ email: "nobody@example.com", password: PASSWORD })
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toStrictEqual({
+      _tag: "Failure",
+      error: { _tag: "PasswordRejected" },
+    });
+    expect(response.headers.getSetCookie()).toStrictEqual([]);
   });
 });
