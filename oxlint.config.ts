@@ -38,8 +38,8 @@ export default defineConfig({
       },
     },
     {
-      // A module of src/modules is used through its index.ts only.
-      files: ["apps/*/src/**"],
+      // A server module of src/modules is used through its index.ts only.
+      files: ["apps/server/src/**"],
       rules: { "wishlist/module-boundaries": "error" },
     },
   ],
