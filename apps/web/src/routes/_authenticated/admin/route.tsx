@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-import { mayOpenAdminPage } from "#/modules/admin/admin-pages.ts";
+import { mayOpenAdminPage } from "#/modules/admin/admin-access.ts";
 import { answerForbidden } from "#/modules/auth/answer-forbidden.ts";
 import { ForbiddenPage } from "#/modules/auth/forbidden-page.tsx";
 

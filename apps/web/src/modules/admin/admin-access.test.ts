@@ -5,7 +5,7 @@ import {
   isAdminPage,
   mayOpenAdminPage,
   USERS_PAGE,
-} from "#/modules/admin/admin-pages.ts";
+} from "#/modules/admin/admin-access.ts";
 import { hasPermission } from "#/modules/auth/has-permission.ts";
 import { getRouter } from "#/router.tsx";
 
