@@ -11,11 +11,12 @@ import {
 } from "#/modules/auth/index.ts";
 import { PlaceholdersModule } from "#/modules/placeholders/index.ts";
 import { SystemModule } from "#/modules/system/index.ts";
+import { UsersModule } from "#/modules/users/index.ts";
 
 const ApiRoutes = HttpApiBuilder.layer(Api, {
   openapiPath: "/api/openapi.json",
 }).pipe(
-  Layer.provide([SystemModule, PlaceholdersModule, AuthModule]),
+  Layer.provide([SystemModule, PlaceholdersModule, AuthModule, UsersModule]),
   // The middleware of every endpoint only a signed-in User reaches.
   Layer.provide(AuthenticatedLive),
   withAuth
