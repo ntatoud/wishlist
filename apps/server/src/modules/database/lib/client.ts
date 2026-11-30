@@ -5,10 +5,12 @@ import type { SqlClient } from "effect/sql";
 import type { MigrationError } from "effect/sql/Migrator";
 import type { SqlError } from "effect/sql/SqlError";
 
-import { DatabaseConfig } from "#/modules/database/lib/config.ts";
-import type { DatabaseSettings } from "#/modules/database/lib/config.ts";
+import { Env } from "#/env.ts";
+import type { EnvValues } from "#/env.ts";
 import { migrations } from "#/modules/database/lib/migrations.ts";
 import { nameTransforms } from "#/modules/database/lib/names.ts";
+
+type DatabaseSettings = EnvValues["database"];
 
 const POSTGRES_PROTOCOLS = new Set(["postgres:", "postgresql:"]);
 
@@ -85,5 +87,5 @@ const databaseAt = (
 
 /** The database of DATABASE_URL, migrated. */
 export const Database = Layer.unwrap(
-  DatabaseConfig.pipe(Effect.map(databaseAt))
+  Env.pipe(Effect.map(({ database }) => databaseAt(database)))
 );

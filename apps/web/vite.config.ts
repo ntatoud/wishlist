@@ -5,6 +5,7 @@ import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
+import type { Plugin } from "vite-plus";
 
 import lint from "./oxlint.config.ts";
 
@@ -16,6 +17,15 @@ if (existsSync(rootEnv)) {
   process.loadEnvFile(rootEnv);
 }
 
+// Vite loads the API handler on the first request. Load it when the dev server
+// starts instead, so the server's own checks (its env) stop it at once.
+const loadApiOnStart = (): Plugin => ({
+  configureServer: async (server) => {
+    await server.ssrLoadModule("@wishlist/server/handler");
+  },
+  name: "wishlist:load-api-on-start",
+});
+
 export default defineConfig({
   lint,
   plugins: [
@@ -23,6 +33,7 @@ export default defineConfig({
     // end, e.g. the "aborted" a cancelled /api request logs.
     devtools({ consolePiping: { enabled: false } }),
     tailwindcss(),
+    loadApiOnStart(),
     tanstackStart(),
     viteReact({ compiler: true }),
   ],

@@ -16,9 +16,10 @@ src/modules/<name>/
 ```
 
 - `packages/contracts` (`@wishlist/contracts`): one folder per feature (`placeholders/placeholder.ts` for schemas, `placeholders/api.ts` for the `HttpApiGroup`), merged into the `Api` in `src/api.ts`. It imports only `effect`. The handlers implement it; the web app derives its `HttpApiClient` from it.
+- `src/env.ts`: `Env`, every environment variable the server reads, and the only place that reads one. A new variable goes there; code takes it from `Env`, never `process.env` or its own `Config`. It stays inside the server: `handler.ts` calls `assertEnv` when it loads, and `apps/web` loads the handler as its dev server starts, so a missing or invalid variable stops the server. The web app declares its own env if it needs one.
 - `src/app.ts`: wires every `<Name>Module`, OpenAPI (`/api/openapi.json`) and Scalar docs (`/api/docs`) into `AppLayer`.
 - `src/handler.ts`: turns `AppLayer` into the web handler, exported as `@wishlist/server/handler`, and provides it the `Database` layer.
-- `src/modules/database`: the database, a module like the others. Its `index.ts` gives `Database` (Postgres at `DATABASE_URL`, migrated), `db` (the Kysely query builder), `migrate` and `nameTransforms`; its config, client, migration list and generated `db.gen.ts` stay in its `lib/`.
+- `src/modules/database`: the database, a module like the others. Its `index.ts` gives `Database` (Postgres at `DATABASE_URL`, migrated), `db` (the Kysely query builder), `migrate` and `nameTransforms`; its client, migration list and generated `db.gen.ts` stay in its `lib/`.
 - `src/modules/system`: `/health`, which touches no database. `src/modules/testing`: `TestDatabase`, a fresh PGlite migrated through `migrate`.
 
 ## Database
