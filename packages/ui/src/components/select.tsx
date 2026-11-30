@@ -1,0 +1,156 @@
+"use client";
+
+import {
+  SelectContent as SelectContentPrimitive,
+  SelectGroupLabel as SelectGroupLabelPrimitive,
+  SelectItem as SelectItemPrimitive,
+  SelectItemIndicator,
+  SelectSeparator as SelectSeparatorPrimitive,
+  SelectTrigger as SelectTriggerPrimitive,
+  SelectValue as SelectValuePrimitive,
+} from "@ui-sdk/react/select";
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
+import { cn } from "cn";
+import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
+
+function SelectValue({
+  className,
+  ...props
+}: WithClassName<ComponentProps<typeof SelectValuePrimitive>>): ReactElement {
+  return (
+    <SelectValuePrimitive
+      className={cn(
+        "line-clamp-1 flex flex-1 items-center gap-1.5 text-left",
+        className
+      )}
+      {...props}
+    />
+  );
+}
+
+// The heights of the Input sizes, so a select lines up with the inputs of a form.
+const selectTriggerVariants = cva("", {
+  defaultVariants: { size: "md" },
+  variants: {
+    size: {
+      lg: "h-9",
+      md: "h-8",
+      sm: "h-7 rounded-[min(var(--radius-md),10px)]",
+    },
+  },
+});
+
+function SelectTrigger({
+  className,
+  size = "md",
+  children,
+  ...props
+}: WithClassName<
+  Omit<ComponentProps<typeof SelectTriggerPrimitive>, "children">
+> & {
+  children?: ReactNode;
+  size?: NonNullable<VariantProps<typeof selectTriggerVariants>["size"]>;
+}): ReactElement {
+  return (
+    <SelectTriggerPrimitive
+      data-size={size}
+      className={cn(
+        "border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 flex w-fit items-center justify-between gap-1.5 rounded-lg border bg-transparent py-2 pr-2 pl-2.5 text-sm whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:ring-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        selectTriggerVariants({ size }),
+        className
+      )}
+      {...props}
+    >
+      {children}
+      <ChevronDownIcon
+        aria-hidden="true"
+        className="text-muted-foreground pointer-events-none size-4"
+      />
+    </SelectTriggerPrimitive>
+  );
+}
+
+function SelectContent({
+  className,
+  ...props
+}: WithClassName<ComponentProps<typeof SelectContentPrimitive>>): ReactElement {
+  return (
+    <SelectContentPrimitive
+      className={cn(
+        "bg-popover text-popover-foreground ring-foreground/10 z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg p-1 shadow-md ring-1 transition-[opacity,scale] duration-100 outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+        className
+      )}
+      {...props}
+    />
+  );
+}
+
+function SelectGroupLabel({
+  className,
+  ...props
+}: WithClassName<
+  ComponentProps<typeof SelectGroupLabelPrimitive>
+>): ReactElement {
+  return (
+    <SelectGroupLabelPrimitive
+      className={cn("text-muted-foreground px-1.5 py-1 text-xs", className)}
+      {...props}
+    />
+  );
+}
+
+function SelectItem<Value = string>({
+  className,
+  children,
+  ...props
+}: WithClassName<
+  Omit<ComponentProps<typeof SelectItemPrimitive<Value>>, "children">
+> & {
+  children?: ReactNode;
+}): ReactElement {
+  return (
+    <SelectItemPrimitive
+      className={cn(
+        "data-highlighted:bg-accent data-highlighted:text-accent-foreground data-highlighted:**:text-accent-foreground relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        className
+      )}
+      {...props}
+    >
+      {children}
+      <SelectItemIndicator className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
+        <CheckIcon />
+      </SelectItemIndicator>
+    </SelectItemPrimitive>
+  );
+}
+
+function SelectSeparator({
+  className,
+  ...props
+}: WithClassName<
+  ComponentProps<typeof SelectSeparatorPrimitive>
+>): ReactElement {
+  return (
+    <SelectSeparatorPrimitive
+      className={cn("bg-border pointer-events-none -mx-1 my-1 h-px", className)}
+      {...props}
+    />
+  );
+}
+
+export type WithClassName<Props> = Omit<Props, "className"> & {
+  className?: string | undefined;
+};
+
+export {
+  SelectContent,
+  SelectGroupLabel,
+  SelectItem,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+};
+
+export { Select, SelectGroup } from "@ui-sdk/react/select";
