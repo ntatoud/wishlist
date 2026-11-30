@@ -1,8 +1,9 @@
+import { stripSearchParams } from "@tanstack/react-router";
 import { Effect, Option, Schema, SchemaTransformation } from "effect";
 
 const APP_ORIGIN = "http://app.invalid";
 
-export const HOME = "/";
+const HOME = "/";
 
 const redirectAfterSignIn = (redirect: string): string => {
   if (!redirect.startsWith("/")) {
@@ -36,3 +37,8 @@ const Redirect = Schema.String.pipe(
 );
 
 export const SignInSearch = Schema.Struct({ redirect: Redirect });
+
+/** `redirect` defaults to `/`, so a URL to `/sign-in` leaves it out then. */
+export const stripRedirectHome = stripSearchParams<typeof SignInSearch.Type>({
+  redirect: HOME,
+});
