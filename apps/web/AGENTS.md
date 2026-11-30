@@ -22,7 +22,7 @@ Routes stay thin: a route file holds the route options and renders a component f
 - Import app code through the `#/*` subpath import (`package.json` `imports`; not a tsconfig `paths` alias, which would also apply to the `apps/server` sources the web app type-checks), e.g. `#/lib/api.ts`; lint refuses relative imports in `src/`.
 - React Compiler is on (`viteReact({ compiler: true })`): it memoizes, so write plain components without `useMemo`, `useCallback` or `memo`.
 - Style with Tailwind classes; `src/styles.css` is the single stylesheet, loaded in `__root.tsx`. It imports the theme of `@wishlist/ui/globals.css`: use its tokens (`bg-background`, `text-muted-foreground`), not the raw palette.
-- Build screens from `@wishlist/ui/*` before writing markup of your own; `packages/ui/AGENTS.md` says how a component is made. Show a toast with `toast` from `@wishlist/ui/toast`: `__root.tsx` renders the `Toaster`.
+- Build screens from `@wishlist/ui/*` before writing markup of your own; `packages/ui/AGENTS.md` says how a component is made. Show a toast with `toast` from `@wishlist/ui/toast`: `RootDocument` renders the `Toaster`.
 - Lint adds Ultracite's React and TanStack presets (`oxlint.config.ts`).
 - `README.md` here is the TanStack template's; the repo root README and `vp` commands are the source of truth.
 

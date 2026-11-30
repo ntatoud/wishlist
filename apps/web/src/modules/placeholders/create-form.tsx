@@ -1,18 +1,21 @@
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
-import type { SubmitEvent } from "react";
+import { NewPlaceholder } from "@wishlist/contracts/placeholders/placeholder";
+import { orSubmitFailed, schemaFormOptions, useAppForm } from "@wishlist/form";
+import { Equal, Schema } from "effect";
 
 import { api } from "#/lib/api.ts";
 
-const LABEL_MAX_LENGTH = 200;
+const PlaceholderDraft = Schema.Struct({
+  label: Schema.Trim.pipe(Schema.decodeTo(NewPlaceholder.fields.label)),
+});
+
+const decodePlaceholderDraft = Schema.decodeSync(PlaceholderDraft);
+const emptyPlaceholderDraft: typeof PlaceholderDraft.Encoded = { label: "" };
 
 export const CreateForm = () => {
-  const [label, setLabel] = useState("");
-
   const create = useMutation(
     api.placeholders.create.mutationOptions({
       onSuccess: async (_data, _variables, _onMutateResult, { client }) => {
-        setLabel("");
         await client.invalidateQueries({
           queryKey: api.placeholders.list.key(),
         });
@@ -20,41 +23,42 @@ export const CreateForm = () => {
     })
   );
 
-  const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    create.mutate({ payload: { label } });
-  };
+  const form = useAppForm({
+    ...schemaFormOptions(PlaceholderDraft, emptyPlaceholderDraft),
+    onSubmit: async ({ value, formApi }) => {
+      await orSubmitFailed(
+        create.mutateAsync({ payload: decodePlaceholderDraft(value) }),
+        "Could not add the placeholder. Try again."
+      );
+
+      // What was typed meanwhile becomes the value, not the new default.
+      const next = Equal.equals(formApi.state.values, value)
+        ? emptyPlaceholderDraft
+        : formApi.state.values;
+
+      formApi.reset(next, { keepDefaultValues: true });
+    },
+  });
 
   return (
-    <form className="mt-6" onSubmit={onSubmit}>
-      <div className="flex gap-2">
-        <label className="sr-only" htmlFor="placeholder-label">
-          Label
-        </label>
-        <input
-          className="flex-1 rounded border px-3 py-2"
-          id="placeholder-label"
-          maxLength={LABEL_MAX_LENGTH}
-          onChange={(event) => {
-            setLabel(event.target.value);
-          }}
-          placeholder="New placeholder"
-          required
-          value={label}
-        />
-        <button
-          className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
-          disabled={create.isPending || label.trim() === ""}
-          type="submit"
-        >
-          Add
-        </button>
-      </div>
-      {create.isError && (
-        <p className="mt-2 text-sm" role="alert">
-          Could not add the placeholder.
-        </p>
-      )}
-    </form>
+    <form.AppForm>
+      <form.Root className="flex flex-col gap-2">
+        <div className="flex items-start gap-2">
+          <form.AppField name="label">
+            {(field) => (
+              <field.Root className="flex-1">
+                <field.Label className="sr-only">Label</field.Label>
+                <field.Text placeholder="New placeholder" />
+              </field.Root>
+            )}
+          </form.AppField>
+          <form.SubmitButton>Add</form.SubmitButton>
+        </div>
+        {/* The list is not announced when it changes, so a screen reader hears the success here. */}
+        <output className="sr-only">
+          {create.isSuccess && `Added ${create.data.label}`}
+        </output>
+      </form.Root>
+    </form.AppForm>
   );
 };

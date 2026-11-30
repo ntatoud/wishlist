@@ -6,12 +6,16 @@ import { List } from "#/modules/placeholders/list.tsx";
  * `/api/placeholders`.
  */
 export const PlaceholdersPage = () => (
-  <main className="mx-auto max-w-xl p-8">
-    <h1 className="text-4xl font-bold">Wishlist</h1>
-    <p className="mt-2 opacity-70">
-      Placeholders, read from and written to Postgres through{" "}
-      <code>/api/placeholders</code>.
-    </p>
+  <main className="mx-auto flex max-w-xl flex-col gap-6 p-8">
+    <header className="flex flex-col gap-2">
+      <h1 className="font-heading text-3xl font-semibold tracking-tight">
+        Wishlist
+      </h1>
+      <p className="text-muted-foreground">
+        Placeholders, read from and written to Postgres through{" "}
+        <code className="font-mono text-sm">/api/placeholders</code>.
+      </p>
+    </header>
     <CreateForm />
     <List />
   </main>
