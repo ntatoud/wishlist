@@ -6,26 +6,26 @@ import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { orSubmitFailed, schemaFormOptions, useAppForm } from "@wishlist/form";
 import { m } from "@wishlist/i18n/messages";
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@wishlist/ui/dialog";
-import type { DialogController } from "@wishlist/ui/dialog";
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogFooter,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+} from "@wishlist/ui/responsive-dialog";
+import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
 import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
 
 const decodeRename = Schema.decodeSync(Rename);
 
-/** A form to rename the Wishlist, in a dialog. */
+/** A form to rename the Wishlist, in a dialog, or a sheet on a phone. */
 export const RenameDialog = ({
   wishlist,
   controller,
 }: {
   readonly wishlist: Wishlist;
-  readonly controller: DialogController;
+  readonly controller: ResponsiveDialogController;
 }) => {
   const rename = useMutation(
     api.wishlists.rename.mutationOptions({
@@ -50,7 +50,7 @@ export const RenameDialog = ({
   });
 
   return (
-    <Dialog
+    <ResponsiveDialog
       controller={controller}
       // Mounted while closed: each open starts from the Wishlist as it is now.
       onOpenChange={(open) => {
@@ -59,10 +59,12 @@ export const RenameDialog = ({
         }
       }}
     >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{m.wishlists_rename_title()}</DialogTitle>
-        </DialogHeader>
+      <ResponsiveDialogContent>
+        <ResponsiveDialogHeader>
+          <ResponsiveDialogTitle>
+            {m.wishlists_rename_title()}
+          </ResponsiveDialogTitle>
+        </ResponsiveDialogHeader>
         <form.AppForm>
           <form.Root className="flex flex-col gap-6">
             <form.AppField name="name">
@@ -73,12 +75,12 @@ export const RenameDialog = ({
                 </field.Root>
               )}
             </form.AppField>
-            <DialogFooter>
+            <ResponsiveDialogFooter>
               <form.SubmitButton>{m.wishlists_rename()}</form.SubmitButton>
-            </DialogFooter>
+            </ResponsiveDialogFooter>
           </form.Root>
         </form.AppForm>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   );
 };

@@ -1,0 +1,131 @@
+import type { ReactElement } from "react";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
+import { render } from "vitest-browser-react";
+
+import { Button } from "@wishlist/ui/button";
+import {
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogFooter,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  useResponsiveDialogController,
+} from "@wishlist/ui/responsive-dialog";
+
+vi.setConfig({ testTimeout: 15_000 });
+
+const onOpenChange = vi.fn<(open: boolean) => void>();
+
+function Example(): ReactElement {
+  const controller = useResponsiveDialogController();
+
+  return (
+    <>
+      <Button onClick={async () => await controller.open()}>Rename</Button>
+      <ResponsiveDialog controller={controller} onOpenChange={onOpenChange}>
+        <ResponsiveDialogContent>
+          <ResponsiveDialogHeader>
+            <ResponsiveDialogTitle>Rename</ResponsiveDialogTitle>
+            <ResponsiveDialogDescription>
+              Give the list a new name.
+            </ResponsiveDialogDescription>
+          </ResponsiveDialogHeader>
+          <input aria-label="Name" />
+          <ResponsiveDialogFooter>
+            <Button onClick={() => controller.close()}>Save</Button>
+          </ResponsiveDialogFooter>
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
+    </>
+  );
+}
+
+async function openAt(width: number): Promise<void> {
+  await page.viewport(width, 800);
+  await render(<Example />);
+  await page.getByRole("button", { name: "Rename" }).click();
+}
+
+const dialog = () => page.getByRole("dialog", { name: "Rename" });
+
+describe("the ResponsiveDialog", () => {
+  afterEach(() => {
+    onOpenChange.mockClear();
+  });
+
+  it.each([
+    ["a laptop", 1280],
+    ["a phone", 390],
+  ])(
+    "on %s, opens from its controller, named and described",
+    async (_, width) => {
+      expect.hasAssertions();
+
+      await openAt(width);
+
+      await expect.element(dialog()).toBeVisible();
+      await expect
+        .element(dialog())
+        .toHaveAccessibleDescription("Give the list a new name.");
+      expect(onOpenChange).toHaveBeenLastCalledWith(true);
+    }
+  );
+
+  it("is a centered dialog on a laptop", async () => {
+    expect.hasAssertions();
+
+    await openAt(1280);
+
+    const box = dialog().element().getBoundingClientRect();
+
+    expect(box.top).toBeGreaterThan(0);
+    expect(Math.round(box.left + box.width / 2)).toBe(640);
+    await expect
+      .element(page.getByRole("heading", { name: "Rename" }))
+      .toHaveStyle({ textAlign: "start" });
+  });
+
+  it("is a card floating over the bottom edge of a phone, its title centered, the page dimmed", async () => {
+    expect.hasAssertions();
+
+    await openAt(390);
+
+    await expect.element(dialog()).toBeVisible();
+    await vi.waitFor(() => {
+      const box = dialog().element().getBoundingClientRect();
+
+      expect(Math.round(box.bottom)).toBe(792);
+      expect(Math.round(box.width)).toBe(374);
+    });
+    await expect
+      .element(page.getByRole("heading", { name: "Rename" }))
+      .toHaveStyle({ textAlign: "center" });
+
+    const backdrop = document
+      .querySelector("[data-slot=drawer-backdrop]")
+      ?.getBoundingClientRect();
+
+    expect([backdrop?.width, backdrop?.height]).toStrictEqual([390, 800]);
+  });
+
+  it.each([
+    ["a laptop", 1280],
+    ["a phone", 390],
+  ])("on %s, closes from its controller and from Escape", async (_, width) => {
+    expect.hasAssertions();
+
+    await openAt(width);
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect.element(dialog()).not.toBeInTheDocument();
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+
+    await page.getByRole("button", { name: "Rename" }).click();
+    await expect.element(dialog()).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+
+    await expect.element(dialog()).not.toBeInTheDocument();
+  });
+});

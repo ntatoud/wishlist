@@ -27,7 +27,7 @@ function SheetContent({
 }): ReactElement {
   return (
     <>
-      <SheetBackdropPrimitive className="bg-black/30 supports-backdrop-filter:backdrop-blur-sm" />
+      <SheetBackdropPrimitive className="fixed inset-0 size-full bg-black/30 supports-backdrop-filter:backdrop-blur-sm" />
       {/* `fixed` to the edges of the window, which `viewport-fit=cover` takes under the notch and the home indicator of
           an iPhone: the content keeps clear of them, on the sides the sheet touches. */}
       <SheetContentPrimitive
