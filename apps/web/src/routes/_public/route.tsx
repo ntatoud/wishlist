@@ -1,6 +1,5 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-import { getCurrentUser } from "#/modules/auth/current-user.ts";
 import { refuseSignedIn } from "#/modules/auth/guard.ts";
 import { PublicLayout } from "#/modules/auth/public-layout.tsx";
 
@@ -9,8 +8,8 @@ import { PublicLayout } from "#/modules/auth/public-layout.tsx";
  * signed-in User is sent to `/`.
  */
 export const Route = createFileRoute("/_public")({
-  beforeLoad: async () => {
-    refuseSignedIn(await getCurrentUser());
+  beforeLoad: ({ context }) => {
+    refuseSignedIn(context.currentUser);
   },
   component: () => (
     <PublicLayout>

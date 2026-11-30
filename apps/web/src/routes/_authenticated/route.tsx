@@ -1,14 +1,13 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 import { AuthenticatedLayout } from "#/modules/auth/authenticated-layout.tsx";
-import { getCurrentUser } from "#/modules/auth/current-user.ts";
 import { assertSignedIn } from "#/modules/auth/guard.ts";
 
 const Layout = () => {
-  const { user } = Route.useRouteContext();
+  const { currentUser } = Route.useRouteContext();
 
   return (
-    <AuthenticatedLayout user={user}>
+    <AuthenticatedLayout user={currentUser}>
       <Outlet />
     </AuthenticatedLayout>
   );
@@ -19,12 +18,12 @@ const Layout = () => {
  * before any of them renders, on the server as in the browser.
  */
 export const Route = createFileRoute("/_authenticated")({
-  beforeLoad: async ({ location }) => {
-    const user = await getCurrentUser();
+  beforeLoad: ({ context, location }) => {
+    const { currentUser } = context;
 
-    assertSignedIn(user, location.href);
+    assertSignedIn(currentUser, location.href);
 
-    return { user };
+    return { currentUser };
   },
   component: Layout,
 });

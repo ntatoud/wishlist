@@ -14,6 +14,7 @@ import {
 import { Effect, Schema } from "effect";
 
 import { api } from "#/lib/api.ts";
+import { useForgetCurrentUser } from "#/modules/auth/current-user.ts";
 
 const decodeSignUp = Schema.decodeSync(SignUpInput);
 
@@ -27,6 +28,7 @@ const isEmailAlreadyUsed = Schema.is(EmailAlreadyUsed);
 
 export const SignUpForm = () => {
   const navigate = useNavigate();
+  const forgetCurrentUser = useForgetCurrentUser();
   const signUp = useMutation(api.auth.signUp.mutationOptions());
 
   const form = useAppForm({
@@ -49,6 +51,7 @@ export const SignUpForm = () => {
         }).pipe(
           Effect.flatMap(() =>
             Effect.promise(async () => {
+              forgetCurrentUser();
               await navigate({ to: "/" });
             })
           )

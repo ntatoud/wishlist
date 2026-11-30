@@ -1,3 +1,4 @@
+import { queryOptions, useQueryClient } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { Api } from "@wishlist/contracts/api";
@@ -17,7 +18,7 @@ const inProcessFetch: typeof globalThis.fetch = async (input, init) =>
  * `api.auth.me` with the request's cookies through the typed client of `Api`,
  * served in process, so the Session is verified by the API itself.
  */
-export const getCurrentUser = createServerFn({ method: "GET" }).handler(
+const getCurrentUser = createServerFn({ method: "GET" }).handler(
   async (): Promise<typeof User.Type | null> => {
     const request = getRequest();
     const cookie = request.headers.get("cookie") ?? "";
@@ -37,3 +38,24 @@ export const getCurrentUser = createServerFn({ method: "GET" }).handler(
     );
   }
 );
+
+/**
+ * The current User, read once per router: the root route's `beforeLoad` puts
+ * it in the router context as `currentUser`.
+ */
+export const currentUserQueryOptions = queryOptions({
+  queryFn: async () => await getCurrentUser(),
+  queryKey: ["currentUser"],
+});
+
+/**
+ * After a Sign-in or a Sign-up: drops every query of the User before, the
+ * current User included, so the next navigation reads the new one.
+ */
+export const useForgetCurrentUser = (): (() => void) => {
+  const queryClient = useQueryClient();
+
+  return () => {
+    queryClient.removeQueries();
+  };
+};
