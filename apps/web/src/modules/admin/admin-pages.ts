@@ -4,8 +4,9 @@ import type {
 } from "@tanstack/react-router";
 
 import type { User } from "@wishlist/contracts/auth/current-user";
-import { permissionsOf } from "@wishlist/contracts/auth/permissions";
 import type { Permission } from "@wishlist/contracts/auth/permissions";
+
+import { hasPermission } from "#/modules/auth/has-permission.ts";
 
 declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
@@ -23,13 +24,6 @@ export const USERS_PAGE = "/_authenticated/admin/users" satisfies RouteId;
 export const isAdminPage = (routeId: string): boolean =>
   routeId.startsWith(`${ADMIN_AREA}/`) && routeId !== `${ADMIN_AREA}/`;
 
-/** Whether `user` holds `permission`; none declared refuses, even an Admin. */
-export const holds = (
-  user: typeof User.Type,
-  permission: typeof Permission.Type | undefined
-): boolean =>
-  permission !== undefined && permissionsOf(user.role).has(permission);
-
 /** Whether `user` holds the Permission of the deepest Admin page of `matches`. */
 export const mayOpenAdminPage = (
   user: typeof User.Type,
@@ -41,5 +35,8 @@ export const mayOpenAdminPage = (
   const pages = matches.filter(({ routeId }) => isAdminPage(routeId));
   const page = pages.at(-1);
 
-  return page === undefined || holds(user, page.staticData.requiredPermission);
+  return (
+    page === undefined ||
+    hasPermission(user, page.staticData.requiredPermission)
+  );
 };

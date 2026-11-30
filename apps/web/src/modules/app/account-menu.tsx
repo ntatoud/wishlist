@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { LogOutIcon, ShieldIcon, UserIcon } from "lucide-react";
 
 import type { User } from "@wishlist/contracts/auth/current-user";
+import type { Permission } from "@wishlist/contracts/auth/permissions";
 import { Avatar, AvatarFallback } from "@wishlist/ui/avatar";
 import {
   Menu,
@@ -12,16 +13,17 @@ import {
 } from "@wishlist/ui/menu";
 
 import { useSignOut } from "#/modules/auth/use-sign-out.ts";
+import { WithPermission } from "#/modules/auth/with-permission.tsx";
 
 /**
- * The avatar of the top bar, with Account, Admin when `mayOpenAdmin`, and
- * Sign out.
+ * The avatar of the top bar, with Account, Admin when `user` holds
+ * `adminPermission`, and Sign out.
  */
 export const AccountMenu = ({
-  mayOpenAdmin,
+  adminPermission,
   user,
 }: {
-  readonly mayOpenAdmin: boolean;
+  readonly adminPermission: typeof Permission.Type | undefined;
   readonly user: typeof User.Type;
 }) => {
   const signOut = useSignOut();
@@ -46,12 +48,12 @@ export const AccountMenu = ({
           <UserIcon aria-hidden />
           Account
         </MenuItem>
-        {mayOpenAdmin && (
+        <WithPermission permission={adminPermission} user={user}>
           <MenuItem render={<Link to="/admin/users" />}>
             <ShieldIcon aria-hidden />
             Admin
           </MenuItem>
-        )}
+        </WithPermission>
         <MenuSeparator />
         <MenuItem
           destructive

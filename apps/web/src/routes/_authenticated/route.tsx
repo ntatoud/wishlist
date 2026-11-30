@@ -1,15 +1,15 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-import { useMayOpenAdmin } from "#/modules/admin/use-may-open-admin.ts";
+import { useAdminPermission } from "#/modules/admin/use-admin-permission.ts";
 import { AppLayout } from "#/modules/app/app-layout.tsx";
 import { assertSignedIn } from "#/modules/auth/guard.ts";
 
 const Layout = () => {
   const { currentUser } = Route.useRouteContext();
-  const mayOpenAdmin = useMayOpenAdmin(currentUser);
+  const adminPermission = useAdminPermission();
 
   return (
-    <AppLayout mayOpenAdmin={mayOpenAdmin} user={currentUser}>
+    <AppLayout adminPermission={adminPermission} user={currentUser}>
       <Outlet />
     </AppLayout>
   );

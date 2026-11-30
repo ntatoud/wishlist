@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AccountPage } from "#/modules/account/account-page.tsx";
-import { useMayOpenAdmin } from "#/modules/admin/use-may-open-admin.ts";
+import { useAdminPermission } from "#/modules/admin/use-admin-permission.ts";
 
 const Account = () => {
   const { currentUser } = Route.useRouteContext();
-  const mayOpenAdmin = useMayOpenAdmin(currentUser);
+  const adminPermission = useAdminPermission();
 
-  return <AccountPage mayOpenAdmin={mayOpenAdmin} user={currentUser} />;
+  return <AccountPage adminPermission={adminPermission} user={currentUser} />;
 };
 
 export const Route = createFileRoute("/_authenticated/account")({

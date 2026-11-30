@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
   ADMIN_AREA,
-  holds,
   isAdminPage,
   mayOpenAdminPage,
   USERS_PAGE,
 } from "#/modules/admin/admin-pages.ts";
+import { hasPermission } from "#/modules/auth/has-permission.ts";
 import { getRouter } from "#/router.tsx";
 
 // The route tree imports the API's handler, which reads the server's env as it
@@ -48,6 +48,14 @@ describe("the pages of the Admin area", () => {
 
     expect(undeclared).toStrictEqual([]);
   });
+
+  // The Admin link reads the Permission of Users alone (use-admin-permission.ts).
+  // A second page must make it check every page's Permission (ADR 0003).
+  it("are Users alone, the page the Admin link checks", () => {
+    expect(Object.keys(router.routesById).filter(isAdminPage)).toStrictEqual([
+      USERS_PAGE,
+    ]);
+  });
 });
 
 describe("opening a page of the Admin area", () => {
@@ -78,14 +86,14 @@ describe("the Admin link", () => {
     router.routesById[USERS_PAGE].options.staticData?.requiredPermission;
 
   it("shows for an Admin, who holds the Permission of Users", () => {
-    expect(holds(admin, usersPermission)).toBeTruthy();
+    expect(hasPermission(admin, usersPermission)).toBeTruthy();
   });
 
   it("is not there for a User without a Role", () => {
-    expect(holds(user, usersPermission)).toBeFalsy();
+    expect(hasPermission(user, usersPermission)).toBeFalsy();
   });
 
   it("is not there, even for an Admin, without a declared Permission", () => {
-    expect(holds(admin, undefined)).toBeFalsy();
+    expect(hasPermission(admin, undefined)).toBeFalsy();
   });
 });
