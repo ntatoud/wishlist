@@ -11,7 +11,7 @@ import {
   SubmitFailedError,
   useAppForm,
 } from "@wishlist/form";
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 import { api } from "#/lib/api.ts";
 
@@ -32,24 +32,28 @@ export const SignUpForm = () => {
   const form = useAppForm({
     ...schemaFormOptions(SignUpInput, emptySignUp),
     onSubmit: async ({ value }) => {
-      try {
-        await signUp.mutateAsync({ payload: decodeSignUp(value) });
-      } catch (error) {
-        // The API refused the email: the message goes on its field.
-        if (isEmailAlreadyUsed(error)) {
-          throw new FieldRefusedError(
-            "email",
-            "This email is already used. Sign in instead.",
-            { cause: error }
-          );
-        }
-
-        throw new SubmitFailedError("Could not sign you up. Try again.", {
-          cause: error,
-        });
-      }
-
-      await navigate({ to: "/" });
+      await Effect.runPromise(
+        Effect.tryPromise({
+          catch: (error) =>
+            isEmailAlreadyUsed(error)
+              ? new FieldRefusedError(
+                  "email",
+                  "This email is already used. Sign in instead.",
+                  { cause: error }
+                )
+              : new SubmitFailedError("Could not sign you up. Try again.", {
+                  cause: error,
+                }),
+          try: async () =>
+            await signUp.mutateAsync({ payload: decodeSignUp(value) }),
+        }).pipe(
+          Effect.flatMap(() =>
+            Effect.promise(async () => {
+              await navigate({ to: "/" });
+            })
+          )
+        )
+      );
     },
   });
 
