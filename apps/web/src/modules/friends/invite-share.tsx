@@ -42,24 +42,19 @@ const RegenerateDialog = ({
 }) => {
   const regenerate = useMutation(
     api.friends.regenerateInviteLink.mutationOptions({
+      onError: () => {
+        toast.error(m.friends_invite_regenerate_failed());
+      },
       onSuccess: (link, _variables, _onMutateResult, { client }) => {
         client.setQueryData(
           api.friends.inviteLink.queryOptions().queryKey,
           link
         );
+        onOpenChange(false);
+        toast.success(m.friends_invite_regenerated());
       },
     })
   );
-
-  const onRegenerate = async () => {
-    try {
-      await regenerate.mutateAsync();
-      onOpenChange(false);
-      toast.success(m.friends_invite_regenerated());
-    } catch {
-      toast.error(m.friends_invite_regenerate_failed());
-    }
-  };
 
   return (
     <AlertDialog onOpenChange={onOpenChange} open={open}>
@@ -74,7 +69,12 @@ const RegenerateDialog = ({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{m.common_cancel()}</AlertDialogCancel>
-          <Button disabled={regenerate.isPending} onClick={onRegenerate}>
+          <Button
+            disabled={regenerate.isPending}
+            onClick={() => {
+              regenerate.mutate();
+            }}
+          >
             {m.friends_invite_regenerate_confirm()}
           </Button>
         </AlertDialogFooter>
@@ -93,12 +93,10 @@ const LinkRow = ({
   const url = inviteUrl(token);
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      toast.success(m.friends_invite_copied());
-    } catch {
-      toast.error(m.friends_invite_copy_failed());
-    }
+    await navigator.clipboard
+      .writeText(url)
+      .then(() => toast.success(m.friends_invite_copied()))
+      .catch(() => toast.error(m.friends_invite_copy_failed()));
   };
 
   return (

@@ -28,36 +28,38 @@ const AcceptButton = ({ token }: { readonly token: string }) => {
 
   const accept = useMutation(
     api.friends.accept.mutationOptions({
-      onSuccess: async (_data, _variables, _onMutateResult, { client }) => {
+      onError: async (error) => {
+        if (isInviteNotFound(error)) {
+          // Regenerated away meanwhile: the loader answers the dead-link page.
+          await router.invalidate();
+
+          return;
+        }
+
+        toast.error(m.invite_accept_failed());
+      },
+      onSuccess: async (
+        { inviterId },
+        _variables,
+        _onMutateResult,
+        { client }
+      ) => {
         await client.invalidateQueries({ queryKey: api.friends.list.key() });
+        await navigate({
+          params: { friendId: inviterId },
+          to: "/friends/$friendId",
+        });
       },
     })
   );
-
-  const onAccept = async () => {
-    try {
-      const { inviterId } = await accept.mutateAsync({ params: { token } });
-      await navigate({
-        params: { friendId: inviterId },
-        to: "/friends/$friendId",
-      });
-    } catch (error) {
-      if (isInviteNotFound(error)) {
-        // Regenerated away meanwhile: the loader answers the dead-link page.
-        await router.invalidate();
-
-        return;
-      }
-
-      toast.error(m.invite_accept_failed());
-    }
-  };
 
   return (
     <Button
       className="w-full"
       disabled={accept.isPending}
-      onClick={onAccept}
+      onClick={() => {
+        accept.mutate({ params: { token } });
+      }}
       size="lg"
     >
       <UserPlusIcon aria-hidden />
