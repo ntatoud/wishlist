@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import type { User } from "@wishlist/contracts/auth/current-user";
 import type { Permission } from "@wishlist/contracts/auth/permissions";
 
-import { useWithPermission } from "#/modules/auth/use-with-permission.ts";
+import { hasPermission } from "#/modules/auth/has-permission.ts";
 
 /**
  * Renders `children`, one element, only when `user` holds `permission`; none
@@ -18,4 +18,4 @@ export const WithPermission = ({
   readonly children: ReactElement;
   readonly permission: typeof Permission.Type | undefined;
   readonly user: typeof User.Type;
-}) => (useWithPermission(user, permission) ? children : null);
+}) => (hasPermission(user, permission) ? children : null);

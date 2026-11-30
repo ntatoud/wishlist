@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import type { User } from "@wishlist/contracts/auth/current-user";
-import type { Permission } from "@wishlist/contracts/auth/permissions";
 
 import { AccountMenu } from "#/modules/app/account-menu.tsx";
 import { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";
@@ -10,15 +9,13 @@ import { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";
 /**
  * The pages of a signed-in User. Below `md`, tabs fixed at the bottom of the
  * screen; from `md`, a top bar. CSS alone switches them, so the server renders
- * both and the right one shows before hydration. Admin, for a User who holds
- * `adminPermission`, is in the avatar menu and on the Account page.
+ * both and the right one shows before hydration. Admin, for a User who may
+ * list Users, is in the avatar menu and on the Account page.
  */
 export const AppLayout = ({
-  adminPermission,
   user,
   children,
 }: {
-  readonly adminPermission: typeof Permission.Type | undefined;
   readonly user: typeof User.Type;
   readonly children: ReactNode;
 }) => (
@@ -44,7 +41,7 @@ export const AppLayout = ({
             </Link>
           ))}
         </nav>
-        <AccountMenu adminPermission={adminPermission} user={user} />
+        <AccountMenu user={user} />
       </div>
     </header>
     <main className="pb-tab-bar px-safe-4 pt-safe-5 md:px-safe-6 mx-auto flex w-full max-w-3xl flex-1 flex-col md:pt-8 md:pb-8">

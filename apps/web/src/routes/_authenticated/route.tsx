@@ -1,15 +1,13 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-import { useAdminPermission } from "#/modules/admin/use-admin-permission.ts";
 import { AppLayout } from "#/modules/app/app-layout.tsx";
 import { assertSignedIn } from "#/modules/auth/guard.ts";
 
 const Layout = () => {
   const { currentUser } = Route.useRouteContext();
-  const adminPermission = useAdminPermission();
 
   return (
-    <AppLayout adminPermission={adminPermission} user={currentUser}>
+    <AppLayout user={currentUser}>
       <Outlet />
     </AppLayout>
   );

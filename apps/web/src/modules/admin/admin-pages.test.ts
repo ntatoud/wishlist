@@ -49,12 +49,16 @@ describe("the pages of the Admin area", () => {
     expect(undeclared).toStrictEqual([]);
   });
 
-  // The Admin link reads the Permission of Users alone (use-admin-permission.ts).
-  // A second page must make it check every page's Permission (ADR 0003).
-  it("are Users alone, the page the Admin link checks", () => {
+  // The Admin link checks `users:list`, the Permission of Users
+  // (account-menu.tsx, account-page.tsx). A second page, or another Permission
+  // on Users, must change what the link checks (ADR 0003).
+  it("are Users alone, behind users:list, which the Admin link checks", () => {
     expect(Object.keys(router.routesById).filter(isAdminPage)).toStrictEqual([
       USERS_PAGE,
     ]);
+    expect(
+      router.routesById[USERS_PAGE].options.staticData?.requiredPermission
+    ).toBe("users:list");
   });
 });
 
@@ -81,19 +85,16 @@ describe("opening a page of the Admin area", () => {
   });
 });
 
-describe("the Admin link", () => {
-  const usersPermission =
-    router.routesById[USERS_PAGE].options.staticData?.requiredPermission;
-
-  it("shows for an Admin, who holds the Permission of Users", () => {
-    expect(hasPermission(admin, usersPermission)).toBeTruthy();
+describe("checking a Permission", () => {
+  it("grants users:list to an Admin", () => {
+    expect(hasPermission(admin, "users:list")).toBeTruthy();
   });
 
-  it("is not there for a User without a Role", () => {
-    expect(hasPermission(user, usersPermission)).toBeFalsy();
+  it("refuses users:list to a User without a Role", () => {
+    expect(hasPermission(user, "users:list")).toBeFalsy();
   });
 
-  it("is not there, even for an Admin, without a declared Permission", () => {
+  it("refuses an undeclared Permission, even to an Admin", () => {
     expect(hasPermission(admin, undefined)).toBeFalsy();
   });
 });

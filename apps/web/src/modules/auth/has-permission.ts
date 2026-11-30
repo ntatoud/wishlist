@@ -4,8 +4,8 @@ import type { Permission } from "@wishlist/contracts/auth/permissions";
 
 /**
  * Whether `user` holds `permission`, from their Role (ADR 0003). No declared
- * Permission refuses, even an Admin. Outside React, as in a `beforeLoad`; in a
- * component, `useWithPermission` or `WithPermission`.
+ * Permission refuses, even an Admin. A `beforeLoad` or a component calls it;
+ * `WithPermission` wraps it to show UI.
  */
 export const hasPermission = (
   user: typeof User.Type,

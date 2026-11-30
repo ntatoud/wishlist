@@ -42,7 +42,7 @@ const renderAt = async (
 ) => {
   const rootRoute = createRootRoute({
     component: () => (
-      <AppLayout adminPermission="users:list" user={user}>
+      <AppLayout user={user}>
         <Outlet />
       </AppLayout>
     ),
