@@ -126,4 +126,7 @@ const Home = () => (
 
 export const Route = createFileRoute("/")({
   component: Home,
+  // Rendered in the browser only: a server-rendered form drops what is typed
+  // before hydration.
+  ssr: false,
 });
