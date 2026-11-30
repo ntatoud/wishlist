@@ -5,6 +5,9 @@ import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { AppLayer } from "#/app.ts";
 import {
+  browserHeaders,
+  cookiesOf,
+  signUpRequest as signUp,
   TEST_APP_URL,
   TestDatabase,
   TestEnv,
@@ -12,25 +15,7 @@ import {
 
 const decodeUser = Schema.decodeUnknownSync(Schema.toCodecJson(SignedUpUser));
 
-// What the web app sends: its own origin, and the CSRF header of its client.
-const browserHeaders = {
-  "content-type": "application/json",
-  origin: TEST_APP_URL,
-  "x-effect-auth-csrf": "1",
-};
-
 const PASSWORD = "correct horse battery";
-
-const signUp = (body: {
-  readonly email: string;
-  readonly displayName: string;
-  readonly password: string;
-}): Request =>
-  new Request(`${TEST_APP_URL}/api/auth/sign-up`, {
-    body: JSON.stringify(body),
-    headers: browserHeaders,
-    method: "POST",
-  });
 
 const getSession = (cookie: string): Request =>
   new Request(`${TEST_APP_URL}/api/auth/getSession`, {
@@ -53,13 +38,6 @@ const me = (cookie?: string): Request =>
   new Request(`${TEST_APP_URL}/api/auth/me`, {
     headers: cookie === undefined ? {} : { cookie },
   });
-
-/** The `name=value` pairs of the response's cookies, as a browser sends them back. */
-const cookiesOf = (response: Response): string =>
-  response.headers
-    .getSetCookie()
-    .map((cookie) => cookie.split(";")[0])
-    .join("; ");
 
 describe("/api/auth/sign-up", () => {
   const { handler, dispose } = HttpRouter.toWebHandler(

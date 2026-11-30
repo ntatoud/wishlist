@@ -5,6 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { AppLayer } from "#/app.ts";
 import {
+  cookiesOf,
+  signUpRequest,
   TEST_APP_URL,
   TestDatabase,
   TestEnv,
@@ -41,13 +43,6 @@ const list = (cookie?: string): Request =>
     headers: headersWith(cookie),
   });
 
-/** The `name=value` pairs of the response's cookies, as a browser sends them back. */
-const cookiesOf = (response: Response): string =>
-  response.headers
-    .getSetCookie()
-    .map((cookie) => cookie.split(";")[0])
-    .join("; ");
-
 describe("/api/placeholders", () => {
   const { handler, dispose } = HttpRouter.toWebHandler(
     AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
@@ -58,18 +53,10 @@ describe("/api/placeholders", () => {
 
   beforeAll(async () => {
     const signedUp = await handler(
-      new Request(`${TEST_APP_URL}/api/auth/sign-up`, {
-        body: JSON.stringify({
-          displayName: "Ada",
-          email: "ada@example.com",
-          password: "correct horse battery",
-        }),
-        headers: {
-          "content-type": "application/json",
-          origin: TEST_APP_URL,
-          "x-effect-auth-csrf": "1",
-        },
-        method: "POST",
+      signUpRequest({
+        displayName: "Ada",
+        email: "ada@example.com",
+        password: "correct horse battery",
       })
     );
 
