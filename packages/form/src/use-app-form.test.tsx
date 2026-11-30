@@ -1,4 +1,3 @@
-import { detectPlatform } from "@tanstack/react-hotkeys";
 import { Schema } from "effect";
 import type { ReactElement } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
@@ -348,10 +347,12 @@ describe("form.SubmitButton", () => {
 });
 
 describe("form.Root", () => {
-  it("submits with Command+Enter, or Control+Enter off macOS, from a field", async () => {
+  it.each([
+    ["Command", "Meta"],
+    ["Control", "Control"],
+  ])("submits with %s+Enter from a field", async (_name, modifier) => {
     expect.hasAssertions();
 
-    const modifier = detectPlatform() === "mac" ? "Meta" : "Control";
     const onSubmit = vi.fn<() => void>();
     await render(<NameForm onSubmit={onSubmit} />);
 

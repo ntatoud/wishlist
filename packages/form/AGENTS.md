@@ -1,6 +1,6 @@
 # Form package
 
-TanStack Form with the repo's components, validated by Effect schemas. `form.Root` submits on Command+Enter (Control+Enter off macOS) from any of its controls, through `useHotkey` of `@tanstack/react-hotkeys`. It imports `@wishlist/ui`; `@wishlist/ui` knows no form library. Its one entry point is `src/index.ts`: export from there what an app may import. Using a form: see `apps/web/AGENTS.md`.
+TanStack Form with the repo's components, validated by Effect schemas. `form.Root` submits on Command+Enter or Control+Enter, on any platform, from any of its controls, through `useHotkeys` of `@tanstack/react-hotkeys`. It imports `@wishlist/ui`; `@wishlist/ui` knows no form library. Its one entry point is `src/index.ts`: export from there what an app may import. Using a form: see `apps/web/AGENTS.md`.
 
 To add a control:
 

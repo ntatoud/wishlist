@@ -1,6 +1,6 @@
 import { useSelector } from "@tanstack/react-form";
 import type { ValidationError } from "@tanstack/react-form";
-import { useHotkey } from "@tanstack/react-hotkeys";
+import { useHotkeys } from "@tanstack/react-hotkeys";
 import { Effect } from "effect";
 import { useRef, useState } from "react";
 import type { ComponentProps, SubmitEvent, ReactElement } from "react";
@@ -32,8 +32,18 @@ export function Form({
   const form = useFormContext();
   const ref = useRef<HTMLFormElement>(null);
 
-  // Command+Enter (Control+Enter off macOS) submits from any control of the form, as Enter does from a text field.
-  useHotkey("Mod+Enter", () => ref.current?.requestSubmit(), { target: ref });
+  // Command+Enter or Control+Enter, on any platform, submits from any control of the form, as Enter does from a text field.
+  function requestSubmit(): void {
+    ref.current?.requestSubmit();
+  }
+
+  useHotkeys(
+    [
+      { callback: requestSubmit, hotkey: "Meta+Enter" },
+      { callback: requestSubmit, hotkey: "Control+Enter" },
+    ],
+    { target: ref }
+  );
 
   const errors = useSelector(
     form.store,
