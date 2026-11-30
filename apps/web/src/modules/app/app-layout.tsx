@@ -53,7 +53,7 @@ export const AppLayout = ({
       {[...PAGE_TABS, ACCOUNT_TAB].map((tab) => (
         <Link
           activeOptions={{ exact: tab.exact }}
-          className="text-muted-foreground aria-[current=page]:text-primary flex flex-col items-center gap-1 py-2.5 text-xs"
+          className="text-muted-foreground aria-[current=page]:text-primary h-tab-bar flex flex-col items-center justify-center gap-1 text-xs"
           key={tab.to}
           to={tab.to}
         >

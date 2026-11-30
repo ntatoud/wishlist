@@ -12,7 +12,19 @@ body,
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* Page content clears the bottom tabs: their height and the safe area. */
+/* The height of a bottom tab: the bar's height above the safe area, which
+   `pb-tab-bar` clears. */
+:root {
+  --tab-bar-height: calc(var(--spacing) * 16);
+}
+
+@utility h-tab-bar {
+  height: var(--tab-bar-height);
+}
+
+/* Page content clears the bottom tabs, the safe area, and a gap. */
 @utility pb-tab-bar {
-  padding-bottom: calc(--spacing(20) + env(safe-area-inset-bottom));
+  padding-bottom: calc(
+    var(--tab-bar-height) + env(safe-area-inset-bottom) + var(--spacing) * 4
+  );
 }
