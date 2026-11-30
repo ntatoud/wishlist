@@ -23,7 +23,9 @@ Read the matching file before changing code in that area; the factory's Review e
 
 ## Code graph
 
-T3 Code gives agents in this project the `graphify` MCP server, which reads a local code graph of the worktree from `graphify-out/` (gitignored; `.vite-hooks/graphify-refresh` rebuilds it on `vp install`, and after a branch switch, a pull or a rebase). Ask it first about structure: where a symbol is defined, what depends on it, how two pieces connect. Grep stays the tool for literal strings and config. The graph only sees code as of its last build: after changing code, run `graphify update .` (about a second, no model calls) before asking it again. Without the tools or the graph, carry on with grep.
+Before you grep for what calls, imports or depends on a symbol, ask the `graphify` MCP server: `get_neighbors` for its direct callers and callees, `affected` for everything a change to it reaches, `query_graph` for how two pieces connect. Its tools are deferred; load them in one call: `ToolSearch` with `select:mcp__graphify__get_neighbors,mcp__graphify__affected,mcp__graphify__query_graph`. Each answer gives `path:line`, so open only the files it names. Grep stays the tool for literal strings and config.
+
+The graph is this worktree at its last build (`graphify-out/`, rebuilt by `.vite-hooks/graphify-refresh`): after you change code, run `graphify update .` (about a second) before asking again. No tools or no `graphify-out/`: grep.
 
 ## Documentation
 
