@@ -16,7 +16,9 @@ export const Email = Schema.String.pipe(
       SchemaTransformation.toLowerCase()
     )
   )
-).check(Schema.isPattern(EMAIL_PATTERN, { message: "Enter an email address." }));
+).check(
+  Schema.isPattern(EMAIL_PATTERN, { message: "Enter an email address." })
+);
 
 /** Trimmed; need not be unique. */
 export const DisplayName = Schema.String.pipe(
@@ -50,13 +52,3 @@ export class SignedUpUser extends Schema.Class<
   email: Schema.String,
   id: Schema.String,
 }) {}
-
-// oxlint-disable-next-line unicorn/throw-new-error -- a class factory, not a throw
-export class EmailAlreadyUsed extends Schema.TaggedError<
-  EmailAlreadyUsed,
-  { readonly brand: unique symbol }
->()("EmailAlreadyUsed", {}) {
-  override get message(): string {
-    return "This email is already used.";
-  }
-}

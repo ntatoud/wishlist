@@ -1,13 +1,13 @@
 import { Api } from "@wishlist/contracts/api";
 import { Effect, Layer } from "effect";
 
-import { AccountHandlers } from "#/modules/auth/lib/handlers.ts";
+import { UsersHandlers } from "#/modules/auth/lib/handlers.ts";
 import { AuthHttp, AuthLive, CryptoLive } from "#/modules/auth/lib/live.ts";
-import { Accounts } from "#/modules/auth/lib/service.ts";
+import { Users } from "#/modules/auth/lib/service.ts";
 
 /**
  * The auth endpoints of the `Api`: yielded's `auth` group (Session reads,
- * Sign-out) and our `account` group (Sign-up). Requires the database and
+ * Sign-out) and our `users` group (Sign-up). Requires the database and
  * `withAuth` around the Api routes. Nothing outside this module imports its
  * `lib/`.
  */
@@ -16,8 +16,8 @@ export const AuthModule = Layer.unwrap(
     Effect.map((http) =>
       Layer.mergeAll(
         http.handlers(Api),
-        AccountHandlers.pipe(
-          Layer.provide(Accounts.layer),
+        UsersHandlers.pipe(
+          Layer.provide(Users.layer),
           Layer.provide(CryptoLive)
         )
       )

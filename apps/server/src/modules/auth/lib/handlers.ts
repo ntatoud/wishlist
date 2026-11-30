@@ -2,16 +2,16 @@ import { Api } from "@wishlist/contracts/api";
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 
-import { Accounts } from "#/modules/auth/lib/service.ts";
+import { Users } from "#/modules/auth/lib/service.ts";
 
-export const AccountHandlers = HttpApiBuilder.group(
+export const UsersHandlers = HttpApiBuilder.group(
   Api,
-  "account",
-  Effect.fn(function* AccountHandlers(handlers) {
-    const accounts = yield* Accounts;
+  "users",
+  Effect.fn(function* UsersHandlers(handlers) {
+    const users = yield* Users;
 
     return handlers.handleAll({
-      signUp: ({ payload }) => accounts.signUp(payload),
+      signUp: ({ payload }) => users.signUp(payload),
     });
   })
 );

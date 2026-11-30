@@ -1,7 +1,7 @@
 import { AuthContract } from "@yielded/auth";
 import { HttpApi, OpenApi } from "effect/http-api";
 
-import { AccountApi } from "#/auth/api.ts";
+import { UsersApi } from "#/auth/api.ts";
 import { AuthApi } from "#/auth/auth.ts";
 import { PlaceholdersApi } from "#/placeholders/api.ts";
 import { SystemApi } from "#/system/api.ts";
@@ -12,7 +12,7 @@ import { SystemApi } from "#/system/api.ts";
 export class Api extends HttpApi.make("wishlist")
   .add(SystemApi)
   .add(PlaceholdersApi)
-  .add(AccountApi)
+  .add(UsersApi)
   .prefix("/api")
   // After the prefix: yielded checks its routes against the contract, whose
   // basePath already holds `/api`.

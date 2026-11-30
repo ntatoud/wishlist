@@ -1,10 +1,8 @@
-import {
-  EmailAlreadyUsed,
-  SignedUpUser,
-} from "@wishlist/contracts/auth/sign-up";
+import { EmailAlreadyUsed } from "@wishlist/contracts/auth/email-already-used";
+import { SignedUpUser } from "@wishlist/contracts/auth/sign-up";
 import type { SignUpInput } from "@wishlist/contracts/auth/sign-up";
 import { executor } from "@wishlist/effect-kysely/kysely";
-import { Auth } from "@yielded/auth";
+import type { Auth } from "@yielded/auth";
 import { Context, Effect, Layer, Schema } from "effect";
 import { SecureRandom } from "effect/crypto";
 
@@ -22,16 +20,16 @@ const UserRow = Schema.Struct({
  * free, so the email is checked first and once more when a step fails, which
  * covers two Sign-ups racing for one email.
  */
-export class Accounts extends Context.Service<
-  Accounts,
+export class Users extends Context.Service<
+  Users,
   {
     readonly signUp: (
       input: typeof SignUpInput.Type
     ) => Effect.Effect<SignedUpUser, EmailAlreadyUsed, Auth.AuthRequest>;
   }
->()("@wishlist/server/auth/Accounts") {
+>()("@wishlist/server/auth/Users") {
   static readonly layer = Layer.effect(
-    Accounts,
+    Users,
     Effect.gen(function* layer() {
       const execute = yield* executor;
       const random = yield* SecureRandom.SecureRandom;
@@ -58,14 +56,16 @@ export class Accounts extends Context.Service<
           )
         );
 
-      const signUp = Effect.fn("Accounts.signUp")(function* signUp(
+      const signUp = Effect.fn("Users.signUp")(function* signUp(
         input: typeof SignUpInput.Type
       ) {
         yield* refuseUsedEmail(input.email);
 
         // A failed step after the check: the email was taken in between, or
         // it is a defect.
-        const orUsedEmail = <A, E>(effect: Effect.Effect<A, E, Auth.AuthRequest>) =>
+        const orUsedEmail = <A, E>(
+          effect: Effect.Effect<A, E, Auth.AuthRequest>
+        ) =>
           effect.pipe(
             Effect.catchCause((cause) =>
               refuseUsedEmail(input.email).pipe(
@@ -83,7 +83,9 @@ export class Accounts extends Context.Service<
             requestId: yield* random.uuidV4(),
           })
         );
-        yield* orUsedEmail(auth.signIn({ email: input.email, password: input.password }));
+        yield* orUsedEmail(
+          auth.signIn({ email: input.email, password: input.password })
+        );
 
         const user = yield* findByEmail(input.email);
 
@@ -92,7 +94,7 @@ export class Accounts extends Context.Service<
         );
       });
 
-      return Accounts.of({ signUp });
+      return Users.of({ signUp });
     })
   );
 }

@@ -78,7 +78,11 @@ describe("/api/sign-up", () => {
 
   it("sets a Session cookie without Secure on loopback HTTP", async () => {
     const response = await handler(
-      signUp({ displayName: "Lin", email: "lin@example.com", password: PASSWORD })
+      signUp({
+        displayName: "Lin",
+        email: "lin@example.com",
+        password: PASSWORD,
+      })
     );
 
     const [cookie] = response.headers.getSetCookie();
@@ -103,11 +107,19 @@ describe("/api/sign-up", () => {
 
   it("refuses an email already used, whatever its letter case", async () => {
     await handler(
-      signUp({ displayName: "Alan", email: "alan@example.com", password: PASSWORD })
+      signUp({
+        displayName: "Alan",
+        email: "alan@example.com",
+        password: PASSWORD,
+      })
     );
 
     const response = await handler(
-      signUp({ displayName: "Not Alan", email: "ALAN@example.com", password: PASSWORD })
+      signUp({
+        displayName: "Not Alan",
+        email: "ALAN@example.com",
+        password: PASSWORD,
+      })
     );
 
     expect(response.status).toBe(409);
@@ -119,7 +131,11 @@ describe("/api/sign-up", () => {
 
   it("refuses a password under 12 characters", async () => {
     const response = await handler(
-      signUp({ displayName: "Short", email: "short@example.com", password: "elevenchars" })
+      signUp({
+        displayName: "Short",
+        email: "short@example.com",
+        password: "elevenchars",
+      })
     );
 
     expect(response.status).toBe(400);

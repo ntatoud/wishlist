@@ -185,6 +185,9 @@ export const createUsersAndAuth = Effect.gen(function* createUsersAndAuth() {
         "purpose",
         "series_key",
       ])
-      .addUniqueConstraint("auth_proofs_proof_id_key", ["module_id", "proof_id"])
+      .addUniqueConstraint("auth_proofs_proof_id_key", [
+        "module_id",
+        "proof_id",
+      ])
   );
 });

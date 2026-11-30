@@ -1,6 +1,6 @@
-import { NodeCrypto } from "@effect/platform-node";
-import { executor } from "@wishlist/effect-kysely/kysely";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { PASSWORD_MIN_LENGTH } from "@wishlist/contracts/auth/sign-up";
+import { executor } from "@wishlist/effect-kysely/kysely";
 import {
   EmailDelivery,
   Http,
@@ -29,8 +29,8 @@ const ProvisioningLive = Layer.effect(
     const random = yield* SecureRandom.SecureRandom;
 
     return {
-      password: ({ identifier, registration }) =>
-        Effect.gen(function* provision() {
+      password: Effect.fn("Users.provision")(
+        function* provision({ identifier, registration }) {
           const authRevision = yield* random.uuidV4();
 
           const [row] = yield* execute(
@@ -47,10 +47,9 @@ const ProvisioningLive = Layer.effect(
           return yield* Schema.decodeUnknownEffect(AuthSchema.SubjectId)(
             row?.id
           );
-        }).pipe(
-          Effect.mapError(() => Password.PasswordUnavailable.make({})),
-          Effect.withSpan("Users.provision")
-        ),
+        },
+        Effect.mapError(() => Password.PasswordUnavailable.make({}))
+      ),
     };
   })
 );
@@ -119,7 +118,9 @@ const NotOfferedLive = Layer.mergeAll(
       Effect.map((bytes) =>
         Proofs.ProofKeys.layer({
           activeKeyId: "unused",
-          keys: [{ id: "unused", material: Redacted.make(Base64Url.encode(bytes)) }],
+          keys: [
+            { id: "unused", material: Redacted.make(Base64Url.encode(bytes)) },
+          ],
         })
       )
     )
