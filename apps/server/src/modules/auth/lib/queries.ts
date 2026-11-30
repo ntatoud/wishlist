@@ -28,6 +28,13 @@ const NewUser = Schema.Struct({
 });
 
 /**
+ * The User with `id`, if enabled: only an enabled User may hold a Session. The
+ * one rule both Session lookups share.
+ */
+const enabledWithId = (id: string) =>
+  db.selectFrom("users").where("id", "=", id).where("enabled", "=", true);
+
+/**
  * The queries of the `users` table. A SqlError, or a row that does not decode,
  * is a defect.
  */
@@ -60,12 +67,11 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
       execute(db.insertInto("users").values(user).returning("id")),
   });
 
-  // Only an enabled User may hold a Session.
   const enabledUser = SqlSchema.findOne({
     Request: Schema.String,
     Result: UserRow,
     execute: (id) =>
-      execute(users.where("id", "=", id).where("enabled", "=", true)),
+      execute(enabledWithId(id).select(["id", "email", "displayName"])),
   });
 
   // Read on every request behind `Authenticated`, so a change of Role takes
@@ -74,13 +80,7 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
     Request: Schema.String,
     Result: SignedInUserRow,
     execute: (id) =>
-      execute(
-        db
-          .selectFrom("users")
-          .select(["id", "displayName", "role"])
-          .where("id", "=", id)
-          .where("enabled", "=", true)
-      ),
+      execute(enabledWithId(id).select(["id", "displayName", "role"])),
   });
 
   const setRole = SqlSchema.void({
