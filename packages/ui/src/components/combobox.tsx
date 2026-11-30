@@ -53,7 +53,7 @@ function ComboboxContent({
   return (
     <ComboboxContentPrimitive
       className={cn(
-        "bg-popover text-popover-foreground ring-foreground/10 z-50 flex max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) flex-col overflow-hidden rounded-lg shadow-md ring-1 transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+        "bg-popover text-popover-foreground ring-foreground/5 dark:ring-foreground/10 z-50 flex max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) flex-col overflow-hidden rounded-3xl shadow-lg ring-1 transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
         className
       )}
       {...props}
@@ -68,7 +68,7 @@ function ComboboxList({
   return (
     <ComboboxListPrimitive
       className={cn(
-        "no-scrollbar max-h-72 min-h-0 scroll-py-1 overflow-y-auto overscroll-contain p-1",
+        "no-scrollbar max-h-72 min-h-0 scroll-py-1.5 overflow-y-auto overscroll-contain p-1.5",
         className
       )}
       {...props}
@@ -86,7 +86,7 @@ function ComboboxItem<Value = string>({
   return (
     <ComboboxItemPrimitive
       className={cn(
-        "data-highlighted:bg-accent data-highlighted:text-accent-foreground data-highlighted:**:text-accent-foreground relative flex w-full cursor-default items-center gap-2 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "data-highlighted:bg-accent data-highlighted:text-accent-foreground data-highlighted:**:text-accent-foreground relative flex w-full cursor-default items-center gap-2.5 rounded-2xl py-2 pr-8 pl-3 text-sm font-medium outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

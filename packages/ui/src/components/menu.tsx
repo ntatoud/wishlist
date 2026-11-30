@@ -20,10 +20,10 @@ import { MenuCheckboxIndicator } from "#/lib/menu-checkbox-indicator.tsx";
 import { MenuEndIndicator } from "#/lib/menu-end-indicator.tsx";
 
 const popupClassName =
-  "z-50 max-h-(--available-height) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0";
+  "z-50 max-h-(--available-height) min-w-48 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-3xl bg-popover p-1.5 text-popover-foreground shadow-lg ring-1 ring-foreground/5 dark:ring-foreground/10 outline-none transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0";
 
 const itemClassName =
-  "relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "relative flex cursor-default items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 
 function MenuContextTrigger({
   className,
@@ -59,10 +59,7 @@ function MenuGroupLabel({
 >): ReactElement {
   return (
     <MenuGroupLabelPrimitive
-      className={cn(
-        "text-muted-foreground px-1.5 py-1 text-xs font-medium",
-        className
-      )}
+      className={cn("text-muted-foreground px-3 py-2.5 text-xs", className)}
       {...props}
     />
   );
@@ -114,7 +111,7 @@ function MenuSubContent({
 >): ReactElement {
   return (
     <MenuSubContentPrimitive
-      className={cn(popupClassName, "shadow-lg", className)}
+      className={cn(popupClassName, "w-auto min-w-36", className)}
       {...props}
     />
   );
@@ -137,8 +134,8 @@ function MenuCheckboxItem({
       className={cn(
         itemClassName,
         "group/checkbox-item data-highlighted:**:text-accent-foreground pr-8",
-        indicator === "checkbox" && "pr-1.5 pl-7",
-        indicator === "none" && "pr-1.5",
+        indicator === "checkbox" && "pr-3 pl-9.5",
+        indicator === "none" && "pr-3",
         className
       )}
       {...props}
@@ -176,7 +173,7 @@ function MenuSeparator({
 }: WithClassName<ComponentProps<typeof MenuSeparatorPrimitive>>): ReactElement {
   return (
     <MenuSeparatorPrimitive
-      className={cn("bg-border -mx-1 my-1 h-px", className)}
+      className={cn("bg-border/50 -mx-1.5 my-1.5 h-px", className)}
       {...props}
     />
   );

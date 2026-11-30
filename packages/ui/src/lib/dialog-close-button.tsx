@@ -11,7 +11,7 @@ export function DialogCloseButton(): ReactElement {
       render={
         <Button
           variant="ghost"
-          className="absolute top-2 right-2"
+          className="bg-secondary absolute top-4 right-4"
           size="icon-sm"
         />
       }

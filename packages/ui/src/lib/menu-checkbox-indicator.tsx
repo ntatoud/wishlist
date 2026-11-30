@@ -7,7 +7,7 @@ export function MenuCheckboxIndicator(): ReactElement {
   return (
     <span
       aria-hidden="true"
-      className="border-input group-data-checked/checkbox-item:border-primary group-data-checked/checkbox-item:bg-primary group-data-checked/checkbox-item:text-primary-foreground pointer-events-none absolute left-1.5 flex size-4 items-center justify-center rounded-[4px] border"
+      className="border-input group-data-checked/checkbox-item:border-primary group-data-checked/checkbox-item:bg-primary group-data-checked/checkbox-item:text-primary-foreground pointer-events-none absolute left-3 flex size-4 items-center justify-center rounded-[5px] border"
     >
       <MenuItemIndicator className="flex">
         <CheckIcon aria-hidden="true" className="size-3" />

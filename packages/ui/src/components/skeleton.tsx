@@ -17,7 +17,7 @@ function Skeleton({
     <div
       data-slot="skeleton"
       className={cn(
-        "bg-muted animate-pulse rounded-md motion-reduce:animate-none",
+        "bg-muted animate-pulse rounded-2xl motion-reduce:animate-none",
         className
       )}
       {...props}

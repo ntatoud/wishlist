@@ -17,7 +17,7 @@ function PopoverContent({
   return (
     <PopoverContentPrimitive
       className={cn(
-        "bg-popover text-popover-foreground ring-foreground/10 z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-lg p-2.5 text-sm shadow-md ring-1 outline-hidden transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+        "bg-popover text-popover-foreground ring-foreground/5 dark:ring-foreground/10 z-50 flex w-72 origin-(--transform-origin) flex-col gap-4 rounded-3xl p-4 text-sm shadow-lg ring-1 outline-hidden transition-[opacity,scale] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
         className
       )}
       {...props}
@@ -32,7 +32,7 @@ function PopoverHeader({
   return (
     <div
       data-slot="popover-header"
-      className={cn("flex flex-col gap-0.5 text-sm", className)}
+      className={cn("flex flex-col gap-1 text-sm", className)}
       {...props}
     />
   );
@@ -46,7 +46,7 @@ function PopoverTitle({
 }): ReactElement {
   return (
     <PopoverTitlePrimitive
-      className={cn("font-medium", className)}
+      className={cn("text-base font-medium", className)}
       {...props}
     />
   );

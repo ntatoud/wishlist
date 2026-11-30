@@ -11,7 +11,7 @@ export function SheetCloseButton(): ReactElement {
       render={
         <Button
           variant="ghost"
-          className="absolute top-3 right-3"
+          className="bg-secondary absolute top-4 right-4"
           size="icon-sm"
         />
       }

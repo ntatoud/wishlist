@@ -138,7 +138,7 @@ const pinEdgeShadow =
   "ltr:group-[[data-overflow-x]:not([data-at-x-start])]/scroll:shadow-edge-r rtl:group-[[data-overflow-x]:not([data-at-x-start])]/scroll:shadow-edge-l";
 
 const tableHeadVariants = cva(
-  "text-foreground h-10 px-3 text-start align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pe-0",
+  "text-foreground h-12 px-3 text-start align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pe-0",
   {
     defaultVariants: {
       align: "start",
@@ -195,7 +195,7 @@ function TableHead({
 }
 
 const tableCellVariants = cva(
-  "px-3 py-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0",
+  "p-3 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0",
   {
     defaultVariants: {
       align: "start",

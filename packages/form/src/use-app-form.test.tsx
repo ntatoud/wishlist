@@ -115,9 +115,9 @@ const nameInput = page.getByRole("textbox", { name: "Name" });
 
 describe("field.Root", () => {
   it.for([
-    { pixels: 28, size: "sm" },
-    { pixels: 32, size: "md" },
-    { pixels: 36, size: "lg" },
+    { pixels: 32, size: "sm" },
+    { pixels: 36, size: "md" },
+    { pixels: 40, size: "lg" },
   ] as const)(
     "gives the control the height of a $size button",
     async ({ size, pixels }) => {
