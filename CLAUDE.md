@@ -78,6 +78,6 @@ These commands map to their corresponding tools. For example, `vp dev --port 300
 
 ## Deep modules
 
-Code under `apps/web/src/packages/` and `apps/server/src/packages/` is organised as deep modules: read [apps/web/src/packages/README.md](./apps/web/src/packages/README.md) (same rules for server) before adding or importing one.
+Code under `apps/web/src/modules/` and `apps/server/src/modules/` is organised as deep modules: read [apps/server/src/modules/README.md](./apps/server/src/modules/README.md) (same rules for web) before adding or importing one.
 
 @AGENTS.md
