@@ -5,7 +5,8 @@ import {
   OpenApi,
 } from "effect/http-api";
 
-import { Authenticated, User } from "#/auth/authenticated.ts";
+import { Authenticated } from "#/auth/authenticated.ts";
+import { User } from "#/auth/current-user.ts";
 import { EmailAlreadyUsed } from "#/auth/email-already-used.ts";
 import { SignedUpUser, SignUpInput } from "#/auth/sign-up.ts";
 

@@ -18,22 +18,27 @@ const decodePlaceholders = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.Array(Placeholder))
 );
 
-const post = (
-  body: { readonly label: string },
-  cookie?: string
-): Request =>
+/** The headers of a request, with the Session cookie when there is one. */
+const headersWith = (cookie: string | undefined): Headers => {
+  const headers = new Headers({ "content-type": "application/json" });
+
+  if (cookie !== undefined) {
+    headers.set("cookie", cookie);
+  }
+
+  return headers;
+};
+
+const post = (body: { readonly label: string }, cookie?: string): Request =>
   new Request(`${TEST_APP_URL}/api/placeholders`, {
     body: JSON.stringify(body),
-    headers: {
-      "content-type": "application/json",
-      ...(cookie === undefined ? {} : { cookie }),
-    },
+    headers: headersWith(cookie),
     method: "POST",
   });
 
 const list = (cookie?: string): Request =>
   new Request(`${TEST_APP_URL}/api/placeholders`, {
-    headers: cookie === undefined ? {} : { cookie },
+    headers: headersWith(cookie),
   });
 
 /** The `name=value` pairs of the response's cookies, as a browser sends them back. */

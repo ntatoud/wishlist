@@ -49,6 +49,11 @@ const signIn = (body: {
     method: "POST",
   });
 
+const me = (cookie?: string): Request =>
+  new Request(`${TEST_APP_URL}/api/auth/me`, {
+    headers: cookie === undefined ? {} : { cookie },
+  });
+
 /** The `name=value` pairs of the response's cookies, as a browser sends them back. */
 const cookiesOf = (response: Response): string =>
   response.headers
@@ -360,11 +365,6 @@ describe("/api/auth/me", () => {
 
   afterAll(dispose);
 
-  const me = (cookie?: string): Request =>
-    new Request(`${TEST_APP_URL}/api/auth/me`, {
-      headers: cookie === undefined ? {} : { cookie },
-    });
-
   it("answers the User of the Session", async () => {
     const signedUp = await handler(
       signUp({
@@ -373,6 +373,7 @@ describe("/api/auth/me", () => {
         password: PASSWORD,
       })
     );
+
     const user = decodeUser(await signedUp.json());
 
     const response = await handler(me(cookiesOf(signedUp)));

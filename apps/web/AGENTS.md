@@ -15,8 +15,9 @@ TanStack Start (React 19, Tailwind v4) app, dev server on `:3000`. It also hosts
 Routes stay thin: a route file holds the route options and renders a component from a module. Components live in `src/modules/<feature>/`, one per file, imported directly (`#/modules/placeholders/create-form.tsx`). Unlike `apps/server`, there is no `index.ts` interface or hidden `lib/`: `wishlist/module-boundaries` only applies to the server.
 
 - `src/modules/root`: `RootDocument`, the HTML shell of `__root.tsx`.
-- `src/modules/placeholders`: `PlaceholdersPage`, rendered by `/`, with its form and list.
+- `src/modules/placeholders`: `PlaceholdersPage`, rendered by `/` (`routes/_authenticated/index.tsx`), with its form and list.
 - `src/modules/auth`: `PublicLayout`, the `_public` layout route (`routes/_public/route.tsx`), `SignUpPage`, rendered by `/sign-up`, and `SignInPage`, rendered by `/sign-in`, each with its form. The `/sign-in` route validates its search params with `SignInSearch` (`redirect.ts`), an Effect schema given as a Standard Schema: `redirect` decodes to a path of the app, or `/`, so the page gets a safe path. `PublicPageHeader` titles each page, and `SwitchPageLink` is the line under each form that leads to the other.
+- `src/modules/auth` also guards the app. `getCurrentUser` (`current-user.ts`) is a server function: it hands the request's cookies to `GET /api/auth/me` in process and answers the User or `null`, on server rendering as on a client navigation. The `_authenticated` layout route (`routes/_authenticated/route.tsx`) calls it in `beforeLoad` and applies `requireSignedIn` (`guard.ts`): a visitor goes to `/sign-in?redirect=<path>`, a User goes on with `user` in the router context, shown in the header of `AuthenticatedLayout`. `_public` applies `refuseSignedIn`, which sends a User to `/`. A page only a signed-in User reaches goes under `routes/_authenticated/`.
 
 ## Conventions
 

@@ -3,7 +3,11 @@ import { Layer } from "effect";
 import { HttpServer } from "effect/http";
 import { HttpApiBuilder, HttpApiScalar } from "effect/http-api";
 
-import { AuthenticatedLive, AuthModule, withAuth } from "#/modules/auth/index.ts";
+import {
+  AuthenticatedLive,
+  AuthModule,
+  withAuth,
+} from "#/modules/auth/index.ts";
 import { PlaceholdersModule } from "#/modules/placeholders/index.ts";
 import { SystemModule } from "#/modules/system/index.ts";
 

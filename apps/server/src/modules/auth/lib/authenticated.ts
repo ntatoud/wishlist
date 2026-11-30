@@ -1,11 +1,10 @@
 import {
   Authenticated,
-  CurrentUser,
   SignedOut,
 } from "@wishlist/contracts/auth/authenticated";
-import type { Auth } from "@yielded/auth";
-import { Effect, Layer } from "effect";
-import type { HttpRouter } from "effect/http";
+import { CurrentUser } from "@wishlist/contracts/auth/current-user";
+import { Auth } from "@yielded/auth";
+import { Effect, Layer, Option } from "effect";
 
 import { AppAuth } from "#/modules/auth/lib/auth.ts";
 
@@ -19,17 +18,25 @@ export const AuthenticatedLive = Layer.effect(
   Effect.gen(function* AuthenticatedLive() {
     const auth = yield* AppAuth;
 
-    // `withAuth` provides yielded's AuthRequest to every request; the
-    // middleware's type only knows it as a requirement of the router, so the
-    // read is retyped as yielded does for its own RequireSession.
-    const currentSession = auth.getSession() as unknown as Effect.Effect<
-      Effect.Success<ReturnType<typeof auth.getSession>>,
-      Effect.Error<ReturnType<typeof auth.getSession>>,
-      HttpRouter.Request.From<"Requires", Auth.AuthRequest>
-    >;
-
     return Effect.fn("Authenticated")(function* authenticated(httpEffect) {
-      const session = yield* Effect.orDie(currentSession);
+      // yielded's request boundary (`withAuth`) puts the AuthRequest in every
+      // request; without it, the routes were mounted without `withAuth`.
+      const request = yield* Effect.serviceOption(Auth.AuthRequest);
+
+      if (Option.isNone(request)) {
+        return yield* Effect.die(
+          new Error(
+            "Authenticated runs inside withAuth, which reads the Session."
+          )
+        );
+      }
+
+      const session = yield* auth
+        .getSession()
+        .pipe(
+          Effect.provideService(Auth.AuthRequest, request.value),
+          Effect.orDie
+        );
 
       if (session === null) {
         return yield* Effect.fail(SignedOut.make({}));
