@@ -2,7 +2,7 @@ import { Api } from "@wishlist/contracts/api";
 import { SESSION_GROUP } from "@wishlist/contracts/auth/auth";
 import { Effect, Layer } from "effect";
 
-import { SignUpHandlers } from "#/modules/auth/lib/handlers.ts";
+import { AppAuthHandlers } from "#/modules/auth/lib/handlers.ts";
 import { AuthHttp } from "#/modules/auth/lib/http.ts";
 import { AuthLive } from "#/modules/auth/lib/live.ts";
 import { Users } from "#/modules/auth/lib/service.ts";
@@ -19,7 +19,7 @@ export const AuthModule = Layer.unwrap(
     Effect.map((http) =>
       Layer.mergeAll(
         http.handlers(Api, { name: SESSION_GROUP }),
-        SignUpHandlers.pipe(Layer.provide(Users.layer))
+        AppAuthHandlers.pipe(Layer.provide(Users.layer))
       )
     )
   )

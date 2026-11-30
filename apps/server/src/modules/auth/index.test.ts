@@ -351,3 +351,45 @@ describe("/api/auth/signIn", () => {
     }
   );
 });
+
+describe("/api/auth/me", () => {
+  const { handler, dispose } = HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    { disableLogger: true }
+  );
+
+  afterAll(dispose);
+
+  const me = (cookie?: string): Request =>
+    new Request(`${TEST_APP_URL}/api/auth/me`, {
+      headers: cookie === undefined ? {} : { cookie },
+    });
+
+  it("answers the User of the Session", async () => {
+    const signedUp = await handler(
+      signUp({
+        displayName: "Ada Lovelace",
+        email: "ada@example.com",
+        password: PASSWORD,
+      })
+    );
+    const user = decodeUser(await signedUp.json());
+
+    const response = await handler(me(cookiesOf(signedUp)));
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toStrictEqual({
+      displayName: "Ada Lovelace",
+      id: user.id,
+    });
+  });
+
+  it("answers 401 SignedOut without a Session", async () => {
+    const response = await handler(me());
+
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toStrictEqual({
+      _tag: "SignedOut",
+    });
+  });
+});
