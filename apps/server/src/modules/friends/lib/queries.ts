@@ -2,17 +2,12 @@ import { Effect, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
 
-import { Friend } from "@wishlist/contracts/friends/friend";
+import { Friend, Inviter } from "@wishlist/contracts/friends/friend";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
 
 const Token = Schema.Struct({ inviteToken: Schema.String });
-
-const Inviter = Schema.Struct({
-  displayName: Schema.String,
-  id: Schema.String,
-});
 
 const Pair = Schema.Struct({
   firstUserId: Schema.String,

@@ -4,6 +4,7 @@ import { Base64Url } from "effect/encoding";
 import type { Friend } from "@wishlist/contracts/friends/friend";
 import {
   AcceptedInvite,
+  INVITE_TOKEN_PATTERN,
   Invite,
   InviteLink,
   InviteNotFound,
@@ -49,8 +50,13 @@ export class Friends extends Context.Service<
     Effect.gen(function* layer() {
       const queries = yield* makeFriendsQueries;
 
+      // A token of another shape is answered before the query: Postgres
+      // refuses some bytes (NUL) outright, which would be a 500.
       const inviterWithToken = (token: string) =>
-        queries.inviterWithToken(token).pipe(
+        (INVITE_TOKEN_PATTERN.test(token)
+          ? queries.inviterWithToken(token)
+          : Effect.succeedNone
+        ).pipe(
           Effect.flatMap(
             Option.match({
               onNone: () => Effect.fail(InviteNotFound.make({})),

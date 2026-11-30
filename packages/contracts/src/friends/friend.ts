@@ -16,10 +16,17 @@ export class Friend extends Schema.Class<
  */
 export const InviteLink = Schema.Struct({ token: Schema.String });
 
-/** Whose Invite link a token is, as anyone holding it may read. */
-export const Invite = Schema.Struct({
-  inviter: Schema.Struct({ displayName: Schema.String, id: Schema.String }),
+/** The shape of every Invite link token; anything else is no invite. */
+export const INVITE_TOKEN_PATTERN = /^[\w-]{22}$/u;
+
+/** The User an Invite link belongs to. */
+export const Inviter = Schema.Struct({
+  displayName: Schema.String,
+  id: Schema.String,
 });
+
+/** Whose Invite link a token is, as anyone holding it may read. */
+export const Invite = Schema.Struct({ inviter: Inviter });
 
 /**
  * An accepted Invite link: the inviter, now a Friend, unless the link was the

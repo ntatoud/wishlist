@@ -122,6 +122,18 @@ describe("/api/friends and /api/invites", () => {
     });
   });
 
+  it.each([
+    ["a NUL byte", "%00"],
+    ["a token too short", "abc"],
+    ["a token with a character off base64url", "AAAAAAAAAAAAAAAAAAAAA."],
+  ])("answers 404, not 500, for %s", async (_case, token) => {
+    const read = await handler(get(`/invites/${token}`));
+    const accepted = await accept(token, alice.cookie);
+
+    expect(read.status).toBe(404);
+    expect(accepted.status).toBe(404);
+  });
+
   it("makes both Users Friends when one accepts the other's link", async () => {
     const token = await inviteTokenOf(alice.cookie);
 

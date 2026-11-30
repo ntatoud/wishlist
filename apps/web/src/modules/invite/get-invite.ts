@@ -1,10 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { Effect, Option } from "effect";
 
+import type { Inviter } from "@wishlist/contracts/friends/friend";
+
 import { callApiInProcess } from "#/lib/in-process-api.ts";
 
 export interface InviteView {
-  readonly inviter: { readonly displayName: string; readonly id: string };
+  readonly inviter: typeof Inviter.Type;
   /** Whether the signed-in User is already the inviter's Friend; `false` signed out. */
   readonly alreadyFriends: boolean;
 }
