@@ -2,13 +2,13 @@ import { Layer } from "effect";
 import { HttpServer } from "effect/http";
 import { HttpApiBuilder, HttpApiScalar } from "effect/http-api";
 
-import { Api } from "./api/api.ts";
-import { SystemHandlers } from "./handlers/system.ts";
+import { Api } from "./api.ts";
 import { PlaceholdersModule } from "./modules/placeholders/index.ts";
+import { SystemModule } from "./modules/system/index.ts";
 
 const ApiRoutes = HttpApiBuilder.layer(Api, {
   openapiPath: "/api/openapi.json",
-}).pipe(Layer.provide([SystemHandlers, PlaceholdersModule]));
+}).pipe(Layer.provide([SystemModule, PlaceholdersModule]));
 
 const DocsRoute = HttpApiScalar.layerCdn(Api, { path: "/api/docs" });
 

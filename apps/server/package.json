@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./api": "./src/api/api.ts",
+    "./api": "./src/api.ts",
     "./handler": "./src/handler.ts"
   },
   "scripts": {

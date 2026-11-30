@@ -3,8 +3,8 @@ import { HttpRouter } from "effect/http";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { AppLayer } from "../../app.ts";
-import { Placeholder } from "../../domain/placeholder.ts";
 import { TestDatabase } from "../testing/test-database.ts";
+import { Placeholder } from "./placeholder.ts";
 
 const decodePlaceholder = Schema.decodeUnknownSync(
   Schema.toCodecJson(Placeholder)

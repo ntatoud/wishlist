@@ -4,18 +4,25 @@ Effect 4 `HttpApi` app. It has no listener of its own: `apps/web` mounts `handle
 
 ## Layout
 
-One module per feature in `src/modules/<name>/`: its `index.ts` is its interface, its `lib/` is hidden from every other module, and its test sits beside `index.ts`. The contract stays outside the modules, since the web app imports it.
+Every feature is a module in `src/modules/<name>/`, contract included: no `domain`, `api` or `handlers` layer across features.
 
-- `src/domain/`: `Schema` classes of the contract.
-- `src/api/`: the contract, one `HttpApiGroup` per file, merged in `api.ts`. Exported as `@wishlist/server/api` so clients derive a typed `HttpApiClient` from it, so it imports only `domain` and `effect`, never a module.
-- `src/modules/<name>/index.ts`: exports the module's Layer (`PlaceholdersModule`: its endpoints, built on its service) and whatever other modules may call. Nothing imports `src/modules/<name>/lib/` but the module's own files.
-- `src/modules/<name>/lib/<name>.ts`: the module's service, a `Context.Service` whose Layer reads `executor` once and holds the module's queries. No repository in between: the queries are the module's own.
-- `src/modules/<name>/lib/<name>-handlers.ts`: its `HttpApiBuilder.group`, thin: it calls the service.
-- `src/modules/testing/`: `TestDatabase`, a fresh PGlite with every migration applied, for tests.
-- `src/handlers/system.ts`: `/health`, which touches no database.
-- `src/app.ts`: wires the module layers, OpenAPI (`/api/openapi.json`) and Scalar docs (`/api/docs`) into `AppLayer`.
+```
+src/modules/<name>/
+  <name>-api.ts      contract: its HttpApiGroup
+  <entity>.ts        contract: the Schema classes of its payloads and responses
+  index.ts           <Name>Module, the Layer of its endpoints: the module's interface to the server
+  lib/               hidden: nothing outside the module imports it
+    <name>.ts          the service, a Context.Service holding the module's queries (no repository)
+    <name>-handlers.ts thin handlers that call the service
+  <name>.test.ts     tests through the endpoints
+```
+
+- The contract files (`<name>-api.ts`, `<entity>.ts`) import only `effect`: the web app imports them through `src/api.ts`, so they must not pull in server code.
+- `src/api.ts`: the `Api`, every module's group merged. Exported as `@wishlist/server/api` so clients derive a typed `HttpApiClient` from it.
+- `src/app.ts`: wires every `<Name>Module`, OpenAPI (`/api/openapi.json`) and Scalar docs (`/api/docs`) into `AppLayer`.
 - `src/handler.ts`: turns `AppLayer` into the web handler, exported as `@wishlist/server/handler`, and provides it the `Database` layer.
 - `src/database/`: Postgres client (`database.ts`), migrations, and the Kysely `db` typed by the generated `db.gen.ts`. Config comes from `src/config.ts` (`DATABASE_URL`).
+- `src/modules/system`: `/health`, which touches no database. `src/modules/testing`: `TestDatabase`, a fresh PGlite with every migration applied.
 
 ## Database
 
@@ -28,11 +35,11 @@ One module per feature in `src/modules/<name>/`: its `index.ts` is its interface
 
 Copy `src/modules/placeholders`:
 
-1. Schemas in `src/domain/`, endpoints on a group in `src/api/` (`.add` it in `api.ts`). Paths are relative; `/api` is the `Api` prefix.
+1. `<entity>.ts` and `<name>-api.ts`: schemas and the `HttpApiGroup`. `.add` the group in `src/api.ts`. Paths are relative; `/api` is the `Api` prefix.
 2. `lib/<name>.ts`: the service and its queries. A `SqlError` is a defect (`Effect.orDie`) unless the contract declares an error for it; decode rows with `SqlSchema`.
 3. `lib/<name>-handlers.ts`: one handler per endpoint, calling the service.
 4. `index.ts`: export `<Name>Module`, the handlers with the service's Layer provided. Add it to `ApiRoutes` in `app.ts`.
-5. `<name>.test.ts` beside `index.ts`: through `HttpRouter.toWebHandler(AppLayer.pipe(Layer.provide(TestDatabase)), { disableLogger: true })` with plain `Request`s. Test the module at its interface, the endpoints, never its `lib/`.
+5. `<name>.test.ts`: through `HttpRouter.toWebHandler(AppLayer.pipe(Layer.provide(TestDatabase)), { disableLogger: true })` with plain `Request`s. Test the module at its interface, the endpoints, never its `lib/`.
 
 ## Conventions
 

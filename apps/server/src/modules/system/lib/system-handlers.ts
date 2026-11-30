@@ -1,8 +1,8 @@
 import { Clock, Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 
-import { Api } from "../api/api.ts";
-import { HealthStatus } from "../domain/health.ts";
+import { Api } from "../../../api.ts";
+import { HealthStatus } from "../health-status.ts";
 
 export const SystemHandlers = HttpApiBuilder.group(
   Api,

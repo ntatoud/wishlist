@@ -2,8 +2,8 @@ import { Layer } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
-import { AppLayer } from "../src/app.ts";
-import { TestDatabase } from "../src/modules/testing/test-database.ts";
+import { AppLayer } from "../../app.ts";
+import { TestDatabase } from "../testing/test-database.ts";
 
 describe("/api", () => {
   const { handler, dispose } = HttpRouter.toWebHandler(

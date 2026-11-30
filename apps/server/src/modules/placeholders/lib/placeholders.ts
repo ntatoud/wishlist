@@ -3,7 +3,7 @@ import { Context, Effect, Layer, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 
 import { db } from "../../../database/db.ts";
-import { Placeholder } from "../../../domain/placeholder.ts";
+import { Placeholder } from "../placeholder.ts";
 
 const LIST_LIMIT = 50;
 

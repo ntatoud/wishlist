@@ -1,7 +1,7 @@
 import { HttpApi, OpenApi } from "effect/http-api";
 
-import { PlaceholdersApi } from "./placeholders.ts";
-import { SystemApi } from "./system.ts";
+import { PlaceholdersApi } from "./modules/placeholders/placeholders-api.ts";
+import { SystemApi } from "./modules/system/system-api.ts";
 
 // Shared contract: import it from clients to derive a typed HttpApiClient
 // without pulling in server code.

@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 
-import { Api } from "../../../api/api.ts";
+import { Api } from "../../../api.ts";
 import { Placeholders } from "./placeholders.ts";
 
 export const PlaceholdersHandlers = HttpApiBuilder.group(
