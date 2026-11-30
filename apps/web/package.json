@@ -31,7 +31,6 @@
   "devDependencies": {
     "@effect/tsgo": "catalog:",
     "@tanstack/devtools-vite": "0.8.7",
-    "@tanstack/react-query-devtools": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

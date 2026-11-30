@@ -1,5 +1,4 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
-import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
 import {
   HeadContent,
   Scripts,
@@ -25,10 +24,6 @@ const RootDocument = ({ children }: { children: ReactNode }) => (
           {
             name: "TanStack Router",
             render: <TanStackRouterDevtoolsPanel />,
-          },
-          {
-            name: "TanStack Query",
-            render: <ReactQueryDevtoolsPanel />,
           },
         ]}
       />
