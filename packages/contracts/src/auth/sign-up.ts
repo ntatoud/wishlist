@@ -1,12 +1,18 @@
+import { Schema as AuthSchema } from "@yielded/auth";
 import { Schema, SchemaTransformation } from "effect";
 
 export const DISPLAY_NAME_MAX_LENGTH = 50;
 
 export const PASSWORD_MIN_LENGTH = 12;
 
-// Any text around an @. yielded refuses what is not an email, and a refusal
-// that late answers 500, so the contract refuses it first, with a 400.
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/u;
+// yielded's Email takes 320, but its password screening refuses an account
+// name over 256 characters: the email is that account name.
+const EMAIL_MAX_LENGTH = 256;
+
+// yielded's own rule: ASCII addresses with a dotted domain. It refuses
+// anything else after our check, which answers 500, so the contract refuses it
+// first, with a 400.
+const isYieldedEmail = Schema.is(AuthSchema.Email);
 
 /** Trimmed and lowercased: one User per email, whatever its letter case. */
 export const Email = Schema.String.pipe(
@@ -17,7 +23,11 @@ export const Email = Schema.String.pipe(
     )
   )
 ).check(
-  Schema.isPattern(EMAIL_PATTERN, { message: "Enter an email address." })
+  Schema.makeFilter(
+    (value: string) =>
+      value.length <= EMAIL_MAX_LENGTH && isYieldedEmail(value),
+    { message: "Enter an email address." }
+  )
 );
 
 /** Counted in characters (code points), as yielded counts: "😀" is one. */

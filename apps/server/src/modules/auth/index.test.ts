@@ -217,6 +217,21 @@ describe("/api/sign-up", () => {
     expect(response.status).toBe(201);
   });
 
+  it.each([
+    ["without a dot in its domain", "a@b"],
+    ["outside ASCII", "é@x.com"],
+    [
+      "over 256 characters",
+      `${"a".repeat(64)}@${"b".repeat(60)}.${"c".repeat(60)}.${"d".repeat(60)}.${"e".repeat(60)}.com`,
+    ],
+  ])("refuses an email %s", async (_case, email) => {
+    const response = await handler(
+      signUp({ displayName: "Odd", email, password: PASSWORD })
+    );
+
+    expect(response.status).toBe(400);
+  });
+
   it("refuses an email without an @", async () => {
     const response = await handler(
       signUp({ displayName: "Nope", email: "nope", password: PASSWORD })
