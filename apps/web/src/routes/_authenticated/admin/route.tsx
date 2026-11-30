@@ -4,6 +4,12 @@ import { mayOpenAdminPage } from "#/modules/admin/admin-pages.ts";
 import { answerForbidden } from "#/modules/admin/answer-forbidden.ts";
 import { ForbiddenPage } from "#/modules/admin/forbidden-page.tsx";
 
+/** What the Admin area's layout gives its pages, and renders by. */
+interface AdminAreaContext {
+  /** The User lacks the Permission of the page: it renders as Forbidden. */
+  readonly forbidden: boolean;
+}
+
 const Layout = () => {
   const { forbidden } = Route.useRouteContext();
 
@@ -17,7 +23,7 @@ const Layout = () => {
  */
 export const Route = createFileRoute("/_authenticated/admin")({
   // Typed: `matches` holds this route, whose context it returns.
-  beforeLoad: ({ context, matches }): { readonly forbidden: boolean } => {
+  beforeLoad: ({ context, matches }): AdminAreaContext => {
     const forbidden = !mayOpenAdminPage(context.currentUser, matches);
 
     if (forbidden) {

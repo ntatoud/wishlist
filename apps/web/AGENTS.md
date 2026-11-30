@@ -10,6 +10,7 @@ TanStack Start (React 19, Tailwind v4). It also serves `apps/server`: every `/ap
 - Call the API through TanStack Query with the procedures of `src/lib/api.ts`, derived from `@wishlist/contracts` so server code stays out of the client bundle.
 - Render a query through `matchQuery` (`@wishlist/ui-state`); anything else that loads answers a `UiState`.
 - A page only a signed-in User reaches goes under `routes/_authenticated/`, which gives it `currentUser` from the router context. That User is read once, on the server: whatever changes the User calls `useForgetCurrentUser` before it navigates.
+- A page of the Admin area goes under `routes/_authenticated/admin/` and declares its Permission with `staticData: { requiredPermission }` (ADR 0003; a test fails without). Guard it through Permissions from `permissionsOf`, never the Role.
 - Validate a route's search params with an Effect schema: `validateSearch: Schema.toStandardSchemaV1(schema)`.
 
 ## Conventions

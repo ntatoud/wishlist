@@ -1,4 +1,7 @@
-import type { StaticDataRouteOption } from "@tanstack/react-router";
+import type {
+  RegisteredRouter,
+  StaticDataRouteOption,
+} from "@tanstack/react-router";
 
 import type { User } from "@wishlist/contracts/auth/current-user";
 import { permissionsOf } from "@wishlist/contracts/auth/permissions";
@@ -59,3 +62,18 @@ export const adminPageFor = <
     ({ id, options }) =>
       isAdminPage(id) && holds(user, options.staticData?.requiredPermission)
   )?.fullPath;
+
+type RoutesById = RegisteredRouter["routesById"];
+
+/**
+ * Every route of the app, each with its own type. `Object.values` would type
+ * them `any`: `routesById` is an interface, which has no index signature.
+ */
+export const routesOf = (routesById: RoutesById) => {
+  const isRouteId = (id: string): id is keyof RoutesById =>
+    Object.hasOwn(routesById, id);
+
+  return Object.keys(routesById).flatMap((id) =>
+    isRouteId(id) ? [routesById[id]] : []
+  );
+};

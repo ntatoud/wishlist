@@ -4,6 +4,7 @@ import {
   ADMIN_AREA,
   adminPageFor,
   mayOpenAdminPage,
+  routesOf,
 } from "#/modules/admin/admin-pages.ts";
 import { getRouter } from "#/router.tsx";
 
@@ -20,7 +21,7 @@ const user = {
 };
 
 const router = getRouter();
-const routes = Object.values(router.routesById);
+const routes = routesOf(router.routesById);
 
 describe("the pages of the Admin area", () => {
   it("each declare the Permission they require", () => {
@@ -37,15 +38,15 @@ describe("the pages of the Admin area", () => {
 
 describe("opening a page of the Admin area", () => {
   it("lets an Admin open Users", () => {
-    expect(mayOpenAdminPage(admin, router.matchRoutes("/admin/users"))).toBe(
-      true
-    );
+    expect(
+      mayOpenAdminPage(admin, router.matchRoutes("/admin/users"))
+    ).toBeTruthy();
   });
 
   it("refuses Users to a User without a Role", () => {
-    expect(mayOpenAdminPage(user, router.matchRoutes("/admin/users"))).toBe(
-      false
-    );
+    expect(
+      mayOpenAdminPage(user, router.matchRoutes("/admin/users"))
+    ).toBeFalsy();
   });
 
   it("refuses a page that declares no Permission, even to an Admin", () => {
@@ -54,7 +55,7 @@ describe("opening a page of the Admin area", () => {
       { routeId: `${ADMIN_AREA}/undeclared`, staticData: {} },
     ];
 
-    expect(mayOpenAdminPage(admin, matches)).toBe(false);
+    expect(mayOpenAdminPage(admin, matches)).toBeFalsy();
   });
 });
 
