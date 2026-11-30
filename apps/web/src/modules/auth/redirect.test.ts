@@ -1,7 +1,13 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+} from "@tanstack/react-router";
 import { Schema } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { SignInSearch } from "#/modules/auth/redirect.ts";
+import { SignInSearch, stripRedirectHome } from "#/modules/auth/redirect.ts";
 
 const decode = Schema.decodeUnknownSync(SignInSearch);
 
@@ -28,5 +34,34 @@ describe("the search params of /sign-in", () => {
     ["a number", 42],
   ])("redirect to / instead of %s", (_case, redirect) => {
     expect(decode({ redirect })).toStrictEqual({ redirect: "/" });
+  });
+});
+
+/** The URL a link to `/sign-in` with this `redirect` points to. */
+const signInHref = (redirect: string): string => {
+  const rootRoute = createRootRoute();
+
+  const signIn = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/sign-in",
+    search: { middlewares: [stripRedirectHome] },
+    validateSearch: Schema.toStandardSchemaV1(SignInSearch),
+  });
+
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routeTree: rootRoute.addChildren([signIn]),
+  });
+
+  return router.buildLocation({ search: { redirect }, to: "/sign-in" }).href;
+};
+
+describe("a link to /sign-in", () => {
+  it("leaves out a redirect to /", () => {
+    expect(signInHref("/")).toBe("/sign-in");
+  });
+
+  it("keeps a redirect to another path", () => {
+    expect(signInHref("/lists/42")).toBe("/sign-in?redirect=%2Flists%2F42");
   });
 });
