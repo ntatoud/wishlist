@@ -1,5 +1,6 @@
 import { getRouteApi } from "@tanstack/react-router";
 
+import { PublicPageHeader } from "#/modules/auth/public-page-header.tsx";
 import { SignInForm } from "#/modules/auth/sign-in-form.tsx";
 import { SwitchPageLink } from "#/modules/auth/switch-page-link.tsx";
 
@@ -14,12 +15,10 @@ export const SignInPage = () => {
 
   return (
     <>
-      <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-3xl font-semibold tracking-tight">
-          Sign in
-        </h1>
-        <p className="text-muted-foreground">Sign in to your wishlists.</p>
-      </header>
+      <PublicPageHeader
+        title="Sign in"
+        description="Sign in to your wishlists."
+      />
       <SignInForm redirect={redirect} />
       <SwitchPageLink prompt="No account yet?" to="/sign-up">
         Sign up
