@@ -4,7 +4,7 @@ import { HttpRouter } from "effect/http";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { AppLayer } from "#/app.ts";
-import { DEV_USER_PASSWORD } from "#/modules/auth/index.ts";
+import { DEV_USER_PASSWORD, seedDevUsers } from "#/modules/auth/index.ts";
 import {
   browserHeaders,
   cookiesOf,
@@ -458,18 +458,37 @@ const devSignIn = (email: string): Request =>
     method: "POST",
   });
 
-/** The Users of `pnpm db:seed`: signed up with the dev password. */
-const seededUser = {
-  displayName: "User",
-  email: "user@wishlist.dev",
-  password: DEV_USER_PASSWORD,
-};
+/** A fresh database holding the dev Users, as after `pnpm db:seed`. */
+const SeededDatabase = Layer.effectDiscard(seedDevUsers).pipe(
+  Layer.provideMerge(TestDatabase)
+);
+
+describe("pnpm db:seed", () => {
+  const { handler, dispose } = HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([SeededDatabase, TestEnv])),
+    { disableLogger: true }
+  );
+
+  afterAll(dispose);
+
+  it.each(["user@wishlist.dev", "friend@wishlist.dev"])(
+    "creates %s, who signs in with the dev password",
+    async (email) => {
+      const response = await handler(
+        signIn({ email, password: DEV_USER_PASSWORD })
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.headers.getSetCookie()).not.toStrictEqual([]);
+    }
+  );
+});
 
 describe("/api/auth/dev-sign-in in development", () => {
   const { handler, dispose } = HttpRouter.toWebHandler(
     AppLayer.pipe(
       Layer.provide([
-        TestDatabase,
+        SeededDatabase,
         ConfigProvider.layer(
           ConfigProvider.fromEnvRecord({
             APP_URL: TEST_APP_URL,
@@ -484,17 +503,13 @@ describe("/api/auth/dev-sign-in in development", () => {
   afterAll(dispose);
 
   it("signs in as a seeded User by email", async () => {
-    const seeded = await handler(signUp(seededUser));
-    expect(seeded.status).toBe(201);
-    const user = decodeUser(await seeded.json());
-
     const response = await handler(devSignIn("USER@wishlist.dev"));
 
     expect(response.status).toBe(204);
     const session = await handler(getSession(cookiesOf(response)));
     await expect(session.json()).resolves.toMatchObject({
       _tag: "Success",
-      value: { claims: { displayName: "User" }, subjectId: user.id },
+      value: { claims: { displayName: "User" } },
     });
   });
 
@@ -525,16 +540,14 @@ describe("/api/auth/dev-sign-in in development", () => {
 
 describe("/api/auth/dev-sign-in outside development", () => {
   const { handler, dispose } = HttpRouter.toWebHandler(
-    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    AppLayer.pipe(Layer.provide([SeededDatabase, TestEnv])),
     { disableLogger: true }
   );
 
   afterAll(dispose);
 
   it("refuses even a seeded User", async () => {
-    await handler(signUp(seededUser));
-
-    const response = await handler(devSignIn(seededUser.email));
+    const response = await handler(devSignIn("user@wishlist.dev"));
 
     expect(response.status).toBe(404);
     expect(response.headers.getSetCookie()).toStrictEqual([]);

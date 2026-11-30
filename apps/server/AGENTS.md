@@ -29,7 +29,7 @@ src/modules/<name>/
 - Columns are snake_case in SQL and camelCase in TypeScript; the client and Kysely's `CamelCasePlugin` translate both ways.
 - New table: add `src/modules/database/lib/migrations/<NNNN>-<name>.ts` exporting an Effect, register it in `src/modules/database/lib/migrations.ts` under `<NNNN>_<name>` (listed by hand: the server is bundled into the web app, so the files are not read at runtime), then `vpr db:gen` and commit `db.gen.ts`.
 - Migrations run when `Database` is built, so on the server's first request. `vpr db:migrate` runs them by hand.
-- `pnpm db:seed` (`src/seed-main.ts`) creates the dev Users (`DEV_USERS` in `packages/contracts/src/auth/dev-sign-in.ts`, password `DEV_USER_PASSWORD` of the auth module) through the Sign-up endpoint, and keeps those already there. In development (`NODE_ENV=development`, set by `vp dev`), `POST /api/auth/dev-sign-in` signs in as one of them by email; elsewhere it answers 404. The sign-in and sign-up pages show a button per dev User when `import.meta.env.DEV`.
+- `pnpm db:seed` (`src/seed-main.ts`) creates the dev Users (`DEV_USERS` in `packages/contracts/src/auth/dev-sign-in.ts`, password `DEV_USER_PASSWORD` of the auth module) with `seedDevUsers` of the auth module, straight on the database: it runs yielded's registration as a trusted local caller, without a request, and keeps the Users already there. In development (`NODE_ENV=development`, set by `vp dev`), `POST /api/auth/dev-sign-in` signs in as one of them by email; elsewhere it answers 404. The sign-in and sign-up pages show a button per dev User when `import.meta.env.DEV`.
 
 ## Adding a module
 
