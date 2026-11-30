@@ -1,5 +1,5 @@
 import { Api } from "@wishlist/contracts/api";
-import { makeHttpApiProcedures } from "@wishlist/effect-query/http-api-procedures";
+import { makeHttpApiProcedures } from "@wishlist/effect-query";
 import { Context, Effect, Layer, ManagedRuntime } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { HttpApiClient } from "effect/http-api";

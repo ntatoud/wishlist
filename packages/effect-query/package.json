@@ -7,7 +7,7 @@
     "#/*": "./src/*"
   },
   "exports": {
-    "./*": "./src/*.ts"
+    ".": "./src/http-api-procedures.ts"
   },
   "scripts": {
     "test": "vp test run",

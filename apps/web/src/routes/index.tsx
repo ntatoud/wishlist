@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import type { Placeholder } from "@wishlist/contracts/placeholders/placeholder";
-import { matchQuery } from "@wishlist/ui-state/ui-state";
+import { matchQuery } from "@wishlist/ui-state";
 import { DateTime, Option } from "effect";
 import { useState } from "react";
 import type { SubmitEvent } from "react";

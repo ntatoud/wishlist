@@ -7,7 +7,7 @@
     "#/*": "./src/*"
   },
   "exports": {
-    "./*": "./src/*.ts"
+    ".": "./src/ui-state.ts"
   },
   "scripts": {
     "test": "vp test run",
