@@ -67,3 +67,28 @@ export const signInRequest = (body: {
     headers: browserHeaders,
     method: "POST",
   });
+
+interface WebHandler {
+  readonly handler: (request: Request) => Promise<Response>;
+  readonly dispose: () => Promise<void>;
+}
+
+/**
+ * The Web handler that `make` builds, built on its first request: `lazyWebHandler(() => HttpRouter.toWebHandler(...))`.
+ * `toWebHandler` builds its layer at once, so a test file of several describe blocks would boot all their PGlite
+ * databases together, and its first test would wait for every one of them.
+ */
+export const lazyWebHandler = (make: () => WebHandler): WebHandler => {
+  let built: WebHandler | undefined;
+
+  return {
+    dispose: async () => {
+      await built?.dispose();
+    },
+    handler: async (request) => {
+      built ??= make();
+
+      return await built.handler(request);
+    },
+  };
+};

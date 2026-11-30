@@ -7,6 +7,7 @@ import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { AppLayer } from "#/app.ts";
 import {
   cookiesOf,
+  lazyWebHandler,
   signUpRequest,
   TEST_APP_URL,
   TestDatabase,
@@ -66,9 +67,11 @@ const remove = (cookie: string | undefined, id: string) =>
   request("DELETE", `/wishlists/${id}`, cookie);
 
 describe("/api/wishlists", () => {
-  const { handler, dispose } = HttpRouter.toWebHandler(
-    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
-    { disableLogger: true }
+  const { handler, dispose } = lazyWebHandler(() =>
+    HttpRouter.toWebHandler(
+      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+      { disableLogger: true }
+    )
   );
 
   // Each test signs up a User of its own: a Wishlist is one per User.

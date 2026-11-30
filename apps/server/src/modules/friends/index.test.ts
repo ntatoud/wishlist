@@ -13,6 +13,7 @@ import { AppLayer } from "#/app.ts";
 import {
   browserHeaders,
   cookiesOf,
+  lazyWebHandler,
   signUpRequest,
   TEST_APP_URL,
   TestDatabase,
@@ -40,9 +41,11 @@ const post = (path: string, cookie?: string): Request =>
   });
 
 describe("/api/friends and /api/invites", () => {
-  const { handler, dispose } = HttpRouter.toWebHandler(
-    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
-    { disableLogger: true }
+  const { handler, dispose } = lazyWebHandler(() =>
+    HttpRouter.toWebHandler(
+      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+      { disableLogger: true }
+    )
   );
 
   /** Signs a new User up; their Session cookie and id. */

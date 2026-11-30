@@ -7,6 +7,7 @@ import { UserListItem } from "@wishlist/contracts/users/user-list-item";
 import { AppLayer } from "#/app.ts";
 import {
   cookiesOf,
+  lazyWebHandler,
   SeededDatabase,
   signInRequest,
   TEST_APP_URL,
@@ -23,9 +24,11 @@ const listUsers = (cookie?: string): Request =>
   });
 
 describe("/api/users", () => {
-  const { handler, dispose } = HttpRouter.toWebHandler(
-    AppLayer.pipe(Layer.provide([SeededDatabase, TestEnv])),
-    { disableLogger: true }
+  const { handler, dispose } = lazyWebHandler(() =>
+    HttpRouter.toWebHandler(
+      AppLayer.pipe(Layer.provide([SeededDatabase, TestEnv])),
+      { disableLogger: true }
+    )
   );
 
   afterAll(dispose);
