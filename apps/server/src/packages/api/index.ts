@@ -1,6 +1,6 @@
 import { HttpApi, OpenApi } from "effect/http-api";
 
-import { SystemApi } from "./system.ts";
+import { SystemApi } from "../system/api.ts";
 
 // Shared contract: import it from clients to derive a typed HttpApiClient
 // without pulling in server code.

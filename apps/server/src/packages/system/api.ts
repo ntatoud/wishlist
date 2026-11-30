@@ -1,6 +1,6 @@
 import { HttpApiEndpoint, HttpApiGroup } from "effect/http-api";
 
-import { HealthStatus } from "../domain/health.ts";
+import { HealthStatus } from "./lib/health-status.ts";
 
 export class SystemApi extends HttpApiGroup.make("system", {
   topLevel: true,

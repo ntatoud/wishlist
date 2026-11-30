@@ -10,7 +10,8 @@
     "build": "vp build",
     "preview": "vp preview",
     "test": "vp test --passWithNoTests",
-    "typecheck": "effect-tsgo tsrs --noEmit"
+    "typecheck": "effect-tsgo tsrs --noEmit",
+    "lint:boundaries": "depcruise src"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",

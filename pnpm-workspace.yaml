@@ -18,6 +18,8 @@ catalog:
   oxc-transform-react: ~0.156.0
   effect: 4.1.7
   "@effect/tsgo": 0.74.1
+  dependency-cruiser: 18.9.0
+  "@swc/core": 1.16.22
 
 overrides:
   vite@*: "catalog:"
@@ -25,6 +27,7 @@ overrides:
 allowBuilds:
   esbuild: true
   lightningcss: true
+  "@swc/core": false
 
 permissions:
   "@tanstack/devtools-vite":
