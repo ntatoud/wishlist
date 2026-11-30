@@ -25,17 +25,13 @@ const NewUser = Schema.Struct({
 export const makeUserQueries = Effect.gen(function* makeUserQueries() {
   const execute = yield* executor;
 
+  const users = db.selectFrom("users").select(["id", "email", "displayName"]);
+
   const userWith = (column: "email" | "id") =>
     SqlSchema.findOneOption({
       Request: Schema.String,
       Result: UserRow,
-      execute: (value) =>
-        execute(
-          db
-            .selectFrom("users")
-            .select(["id", "email", "displayName"])
-            .where(column, "=", value)
-        ),
+      execute: (value) => execute(users.where(column, "=", value)),
     });
 
   const userWithEmail = userWith("email");
@@ -60,13 +56,7 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
     Request: Schema.String,
     Result: UserRow,
     execute: (id) =>
-      execute(
-        db
-          .selectFrom("users")
-          .select(["id", "email", "displayName"])
-          .where("id", "=", id)
-          .where("enabled", "=", true)
-      ),
+      execute(users.where("id", "=", id).where("enabled", "=", true)),
   });
 
   return {

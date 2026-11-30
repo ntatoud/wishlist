@@ -16,6 +16,7 @@ Routes stay thin: a route file holds the route options and renders a component f
 
 - `src/modules/root`: `RootDocument`, the HTML shell of `__root.tsx`.
 - `src/modules/placeholders`: `PlaceholdersPage`, rendered by `/`, with its form and list.
+- `src/modules/auth`: `PublicLayout`, the `_public` layout route (`routes/_public/route.tsx`), and `SignUpPage`, rendered by `/sign-up`, with its form.
 
 ## Conventions
 
