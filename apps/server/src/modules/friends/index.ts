@@ -8,3 +8,6 @@ import { Friends } from "#/modules/friends/lib/service.ts";
  * and `AuthenticatedLive`. Nothing outside this module imports its `lib/`.
  */
 export const FriendsModule = FriendsHandlers.pipe(Layer.provide(Friends.layer));
+
+/** Who is whose Friend, for a module that shows a Friend's things. */
+export { Friends } from "#/modules/friends/lib/service.ts";
