@@ -21,6 +21,10 @@ export const WishlistsHandlers = HttpApiBuilder.group(
         CurrentUser.use(({ id: ownerId }) =>
           wishes.add(ownerId, params.id, payload)
         ),
+      archiveWish: ({ params, payload }) =>
+        CurrentUser.use(({ id: ownerId }) =>
+          wishes.archive(ownerId, params.id, payload.reason)
+        ),
       changeCurrency: ({ params, payload }) =>
         CurrentUser.use(({ id: ownerId }) =>
           wishlists.changeCurrency(ownerId, params.id, payload.currency)
@@ -39,10 +43,18 @@ export const WishlistsHandlers = HttpApiBuilder.group(
         CurrentUser.use(({ id: ownerId }) =>
           wishes.edit(ownerId, params.id, payload)
         ),
+      history: ({ params }) =>
+        CurrentUser.use(({ id: ownerId }) =>
+          wishes.archived(ownerId, params.id)
+        ),
       mine: () => CurrentUser.use(({ id }) => wishlists.mine(id)),
       rename: ({ params, payload }) =>
         CurrentUser.use(({ id: ownerId }) =>
           wishlists.rename(ownerId, params.id, payload.name)
+        ),
+      restoreWish: ({ params }) =>
+        CurrentUser.use(({ id: ownerId }) =>
+          wishes.restore(ownerId, params.id)
         ),
       wishes: ({ params }) =>
         CurrentUser.use(({ id: ownerId }) => wishes.live(ownerId, params.id)),

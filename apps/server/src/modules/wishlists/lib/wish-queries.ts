@@ -2,6 +2,8 @@ import { Effect, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
 
+import { ArchivedWish } from "@wishlist/contracts/wishlists/archived-wish";
+import type { ArchiveReason } from "@wishlist/contracts/wishlists/archived-wish";
 import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import type { WishInput } from "@wishlist/contracts/wishlists/wish";
 import { executor } from "@wishlist/effect-kysely/kysely";
@@ -18,6 +20,8 @@ const columns = [
   "createdAt",
   "contentUpdatedAt",
 ] as const;
+
+const archivedColumns = [...columns, "archivedAt", "archiveReason"] as const;
 
 const Content = Schema.Struct({
   imageUrl: Schema.NullOr(Schema.String),
@@ -47,7 +51,8 @@ const liveOwned = ({ id, ownerId }: typeof OwnedBy.Type) =>
 
 /**
  * The queries of the Wishes of an Owner. Each one sees only live Wishes (not
- * deleted) on live Wishlists of the given Owner. A SqlError, or a row that
+ * deleted) on live Wishlists of the given Owner; `liveOf` only those not
+ * archived, `archivedOf` only the archived ones. A SqlError, or a row that
  * does not decode, is a defect.
  */
 export const makeWishQueries = Effect.gen(function* makeWishQueries() {
@@ -73,6 +78,22 @@ export const makeWishQueries = Effect.gen(function* makeWishQueries() {
           .where("archivedAt", "is", null)
           // uuidv7 ids grow with time: they break a tie of `created_at`.
           .orderBy("createdAt", "desc")
+          .orderBy("id", "desc")
+      ),
+  });
+
+  const archivedOf = SqlSchema.findAll({
+    Request: Schema.String,
+    Result: ArchivedWish,
+    execute: (wishlistId) =>
+      execute(
+        db
+          .selectFrom("wishes")
+          .select(archivedColumns)
+          .where("wishlistId", "=", wishlistId)
+          .where("deletedAt", "is", null)
+          .where("archivedAt", "is not", null)
+          .orderBy("archivedAt", "desc")
           .orderBy("id", "desc")
       ),
   });
@@ -112,12 +133,45 @@ export const makeWishQueries = Effect.gen(function* makeWishQueries() {
       ),
   });
 
+  const archive = SqlSchema.findOneOption({
+    Request: Schema.Struct({ ...OwnedBy.fields, reason: Schema.String }),
+    Result: ArchivedWish,
+    execute: ({ id, ownerId, reason }) =>
+      execute(
+        liveOwned({ id, ownerId })
+          .where("archivedAt", "is", null)
+          .set({
+            archiveReason: reason,
+            archivedAt: new Date(),
+            updatedAt: new Date(),
+          })
+          .returning(archivedColumns)
+      ),
+  });
+
+  const restore = SqlSchema.findOneOption({
+    Request: OwnedBy,
+    Result: OwnedWish,
+    execute: ({ id, ownerId }) =>
+      execute(
+        liveOwned({ id, ownerId })
+          .where("archivedAt", "is not", null)
+          .set({ archiveReason: null, archivedAt: null, updatedAt: new Date() })
+          .returning(columns)
+      ),
+  });
+
   return {
+    archive: (owned: typeof OwnedBy.Type, reason: typeof ArchiveReason.Type) =>
+      archive({ ...owned, reason }).pipe(Effect.orDie),
+    archivedOf: (wishlistId: string) =>
+      archivedOf(wishlistId).pipe(Effect.orDie),
     insert: (wishlistId: string, content: typeof WishInput.Type) =>
       insert({ ...content, wishlistId }).pipe(Effect.orDie),
     liveOf: (wishlistId: string) => liveOf(wishlistId).pipe(Effect.orDie),
     ownedWishlist: (owned: typeof OwnedBy.Type) =>
       ownedWishlist(owned).pipe(Effect.orDie),
+    restore: (owned: typeof OwnedBy.Type) => restore(owned).pipe(Effect.orDie),
     softDelete: (owned: typeof OwnedBy.Type) =>
       softDelete(owned).pipe(Effect.orDie),
     update: (owned: typeof OwnedBy.Type, content: typeof WishInput.Type) =>
