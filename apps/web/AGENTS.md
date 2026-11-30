@@ -10,9 +10,16 @@ TanStack Start (React 19, Tailwind v4) app, dev server on `:3000`. It also hosts
 - Call the API through TanStack Query with the procedures of `src/lib/api.ts` (`@wishlist/effect-query`, derived from `@wishlist/contracts/api`, so server code stays out of the client bundle): `useQuery(api.placeholders.list.queryOptions())`, `useMutation(api.placeholders.create.mutationOptions())`, and `api.placeholders.list.key()` (or `api.placeholders.key()` for the whole group) to invalidate.
 - Render a query through `matchQuery(query, { Pending, Error, Success })` (`@wishlist/ui-state`). Anything else that loads answers a `UiState`, matched with `UiState.match`.
 
+## Modules
+
+Routes stay thin: a route file holds the route options and renders a component from a module. Components live in `src/modules/<feature>/`, one per file, imported directly (`#/modules/placeholders/create-form.tsx`). Unlike `apps/server`, there is no `index.ts` interface or hidden `lib/`: `wishlist/module-boundaries` only applies to the server.
+
+- `src/modules/root`: `RootDocument`, the HTML shell of `__root.tsx`.
+- `src/modules/placeholders`: `PlaceholdersPage`, rendered by `/`, with its form and list.
+
 ## Conventions
 
-- Import app code through the `#/*` alias (`package.json` `imports`), e.g. `#/components/button.tsx`; lint refuses relative imports in `src/`.
+- Import app code through the `#/*` subpath import (`package.json` `imports`; not a tsconfig `paths` alias, which would also apply to the `apps/server` sources the web app type-checks), e.g. `#/lib/api.ts`; lint refuses relative imports in `src/`.
 - React Compiler is on (`viteReact({ compiler: true })`): it memoizes, so write plain components without `useMemo`, `useCallback` or `memo`.
 - Style with Tailwind classes; `src/styles.css` is the single stylesheet, loaded in `__root.tsx`.
 - Lint adds Ultracite's React and TanStack presets (`oxlint.config.ts`).
