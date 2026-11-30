@@ -1,0 +1,40 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalogMode: prefer
+
+catalog:
+  "@shadcn/lint": ^0.2.5
+  oxfmt: 0.79.0
+  oxlint: 1.94.0
+  oxlint-plugin-react-doctor: ^0.9.23
+  oxlint-tsgolint: ^7.0.2009
+  ultracite: 8.3.1
+  "@types/node": ^26.6.5
+  typescript: ^7.0.2
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite-plus: 1.8.0
+  oxc-transform-react: ~0.156.0
+
+overrides:
+  vite@*: "catalog:"
+
+allowBuilds:
+  esbuild: true
+  lightningcss: true
+
+permissions:
+  "@tanstack/devtools-vite":
+    skills: true
+  "@tanstack/react-router":
+    skills: [react-router, router-query]
+  "@tanstack/react-start":
+    skills: false
+  ultracite:
+    skills: true
+
+skills:
+  dirs:
+    - .agents/skills
+    - .claude/skills
