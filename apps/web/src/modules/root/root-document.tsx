@@ -15,8 +15,10 @@ export const RootDocument = ({ children }: { children: ReactNode }) => (
       <HeadContent />
     </head>
     <body>
-      <PreferencesProvider>{children}</PreferencesProvider>
-      <Toaster />
+      <PreferencesProvider>
+        {children}
+        <Toaster />
+      </PreferencesProvider>
       <TanStackDevtools
         config={{ position: "bottom-right" }}
         plugins={[
