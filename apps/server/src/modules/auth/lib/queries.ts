@@ -16,6 +16,7 @@ const UserRow = Schema.Struct({
 /** The User of a Session, with their Role, as `Authenticated` reads them. */
 const SignedInUserRow = Schema.Struct({
   displayName: Schema.String,
+  email: Schema.String,
   id: Schema.String,
   role: Schema.NullOr(Role),
 });
@@ -80,7 +81,7 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
     Request: Schema.String,
     Result: SignedInUserRow,
     execute: (id) =>
-      execute(enabledWithId(id).select(["id", "displayName", "role"])),
+      execute(enabledWithId(id).select(["id", "displayName", "email", "role"])),
   });
 
   const setRole = SqlSchema.void({
