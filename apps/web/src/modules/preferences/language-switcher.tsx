@@ -1,6 +1,9 @@
+import { useRouter } from "@tanstack/react-router";
+
 import { m } from "@wishlist/i18n/messages";
-import { getLocale, isLocale, locales } from "@wishlist/i18n/runtime";
+import { isLocale, locales } from "@wishlist/i18n/runtime";
 import type { Locale } from "@wishlist/i18n/runtime";
+import { usePreference } from "@wishlist/ui/preferences";
 import {
   SegmentedControl,
   SegmentedControlItem,
@@ -14,19 +17,25 @@ const NAMES = { en: "English", fr: "Français" } as const satisfies Record<
   string
 >;
 
-/** Saves the Language chosen, then loads the page again, which renders in it from the server on. */
+/**
+ * Saves the Language chosen, without loading the page again: `PreferencesProvider` renders the app in it, and the
+ * router runs `head` again for the title.
+ */
 export const LanguageSwitcher = () => {
   const { language } = usePreferences();
+  const { value } = usePreference(language);
+  const router = useRouter();
 
   return (
     <SegmentedControl
       aria-label={m.language_label()}
       onValueChange={(next) => {
-        if (isLocale(next) && next !== getLocale() && language.set(next)) {
-          window.location.reload();
+        if (isLocale(next) && next !== value && language.set(next)) {
+          document.documentElement.lang = next;
+          void router.invalidate();
         }
       }}
-      value={getLocale()}
+      value={value}
     >
       {locales.map((locale) => (
         <SegmentedControlItem key={locale} lang={locale} value={locale}>

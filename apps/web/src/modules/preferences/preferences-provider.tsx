@@ -1,8 +1,8 @@
-import { createContext, use, useState } from "react";
+import { Fragment, createContext, use, useState } from "react";
 import type { ReactNode } from "react";
 
 import { getLocale } from "@wishlist/i18n/runtime";
-import { Preferences } from "@wishlist/ui/preferences";
+import { Preferences, usePreference } from "@wishlist/ui/preferences";
 
 import { createLanguagePreference } from "#/modules/preferences/language-preference.ts";
 
@@ -26,11 +26,14 @@ export const PreferencesProvider = ({
   // Never set again, so no setter: ui-sdk's way to keep a request's Preferences its own.
   // oxlint-disable-next-line react/hook-use-state -- see above
   const [preferences] = useState(createAppPreferences);
+  const { value: language } = usePreference(preferences.language);
 
   return (
     <PreferencesContext value={preferences}>
       <Preferences preferences={Object.values(preferences)}>
-        {children}
+        {/* Messages are read at render time, and React Compiler memoizes what renders them: a new Language
+            mounts the app again, so every message reads it, without loading the page. */}
+        <Fragment key={language}>{children}</Fragment>
       </Preferences>
     </PreferencesContext>
   );
