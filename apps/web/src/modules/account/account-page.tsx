@@ -1,32 +1,43 @@
 import { Link } from "@tanstack/react-router";
 
 import type { User } from "@wishlist/contracts/auth/current-user";
+import { m } from "@wishlist/i18n/messages";
 
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { SignOutButton } from "#/modules/auth/sign-out-button.tsx";
 import { WithPermission } from "#/modules/auth/with-permission.tsx";
+import { LanguageSwitcher } from "#/modules/preferences/language-switcher.tsx";
 
 /**
- * Who is signed in, Admin for a User who may list Users (a phone has no
- * avatar menu),
- * and Sign out. Account settings come later.
+ * Who is signed in, the Language, Admin for a User who may list Users (a phone
+ * has no avatar menu), and Sign out.
  */
 export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
   <div className="flex flex-col gap-6">
-    <PageHeader title="Account" />
+    <PageHeader title={m.account_title()} />
     <dl className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <dt className="text-muted-foreground text-sm">Display name</dt>
+        <dt className="text-muted-foreground text-sm">
+          {m.auth_display_name_label()}
+        </dt>
         <dd>{user.displayName}</dd>
       </div>
       <div className="flex flex-col gap-1">
-        <dt className="text-muted-foreground text-sm">Email</dt>
+        <dt className="text-muted-foreground text-sm">
+          {m.auth_email_label()}
+        </dt>
         <dd>{user.email}</dd>
+      </div>
+      <div className="flex flex-col items-start gap-2">
+        <dt className="text-muted-foreground text-sm">{m.language_label()}</dt>
+        <dd>
+          <LanguageSwitcher />
+        </dd>
       </div>
     </dl>
     <WithPermission permission="users:list" user={user}>
       <Link className="text-sm underline underline-offset-4" to="/admin/users">
-        Admin
+        {m.app_admin()}
       </Link>
     </WithPermission>
     <div>

@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { LogOutIcon, ShieldIcon, UserIcon } from "lucide-react";
 
 import type { User } from "@wishlist/contracts/auth/current-user";
+import { m } from "@wishlist/i18n/messages";
 import { Avatar, AvatarFallback } from "@wishlist/ui/avatar";
 import {
   Menu,
@@ -26,7 +27,7 @@ export const AccountMenu = ({ user }: { readonly user: typeof User.Type }) => {
       <MenuTrigger
         render={
           <button
-            aria-label="Account menu"
+            aria-label={m.app_account_menu()}
             className="rounded-full"
             type="button"
           />
@@ -39,12 +40,12 @@ export const AccountMenu = ({ user }: { readonly user: typeof User.Type }) => {
       <MenuContent>
         <MenuItem render={<Link to="/account" />}>
           <UserIcon aria-hidden />
-          Account
+          {m.app_tab_account()}
         </MenuItem>
         <WithPermission permission="users:list" user={user}>
           <MenuItem render={<Link to="/admin/users" />}>
             <ShieldIcon aria-hidden />
-            Admin
+            {m.app_admin()}
           </MenuItem>
         </WithPermission>
         <MenuSeparator />
@@ -55,7 +56,7 @@ export const AccountMenu = ({ user }: { readonly user: typeof User.Type }) => {
           }}
         >
           <LogOutIcon aria-hidden />
-          Sign out
+          {m.auth_sign_out()}
         </MenuItem>
       </MenuContent>
     </Menu>

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Option } from "effect";
 
 import type { UserListItem } from "@wishlist/contracts/users/user-list-item";
+import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
 import { Button } from "@wishlist/ui/button";
 import { Skeleton } from "@wishlist/ui/skeleton";
@@ -28,8 +29,8 @@ const Rows = ({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Name</TableHead>
-          <TableHead>Email</TableHead>
+          <TableHead>{m.admin_users_name()}</TableHead>
+          <TableHead>{m.auth_email_label()}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -59,21 +60,21 @@ export const UsersTable = () => {
         className="text-destructive flex items-center gap-2 text-sm"
         role="alert"
       >
-        <span>Could not load the Users.</span>
+        <span>{m.admin_users_load_failed()}</span>
         <Button
           disabled={users.isFetching}
           onClick={retry}
           size="sm"
           variant="link"
         >
-          Try again
+          {m.common_try_again()}
         </Button>
       </p>
     ),
     // The skeletons are hidden from a screen reader, which hears the status instead.
     Pending: () => (
       <>
-        <output className="sr-only">Loading Users…</output>
+        <output className="sr-only">{m.admin_users_loading()}</output>
         <ul aria-hidden="true" className="divide-y rounded-xl border">
           {SKELETON_ROWS.map((row) => (
             <li className="flex h-12 items-center px-4" key={row}>
@@ -87,7 +88,7 @@ export const UsersTable = () => {
       <div className="flex flex-col gap-4">
         {Option.isSome(refreshError) && (
           <p className="text-destructive text-sm" role="alert">
-            Could not refresh the Users.
+            {m.admin_users_refresh_failed()}
           </p>
         )}
         <Rows users={data} />
