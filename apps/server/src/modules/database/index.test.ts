@@ -43,8 +43,31 @@ describe("database", () => {
         );
         assert.deepStrictEqual(
           applied.map(({ migrationId }) => migrationId),
-          [1, 2]
+          [1, 2, 3]
         );
+      }).pipe(Effect.provide(Pglite)),
+    Duration.toMillis(Duration.seconds(30))
+  );
+
+  it.effect(
+    "a User's role is null or admin, nothing else",
+    () =>
+      Effect.gen(function* checksRole() {
+        const sql = yield* SqlClient.SqlClient;
+
+        yield* migrate;
+
+        const insert = (email: string, role: string | null) => sql`
+          INSERT INTO users (email, display_name, auth_revision, role)
+          VALUES (${email}, 'Someone', 'r1', ${role})`;
+
+        yield* insert("none@example.com", null);
+        yield* insert("admin@example.com", "admin");
+        const refused = yield* insert("super@example.com", "superuser").pipe(
+          Effect.flip
+        );
+
+        assert.strictEqual(refused._tag, "SqlError");
       }).pipe(Effect.provide(Pglite)),
     Duration.toMillis(Duration.seconds(30))
   );
