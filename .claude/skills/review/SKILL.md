@@ -24,6 +24,8 @@ Done when SHA resolves and the diff is non-empty; stop with the reason otherwise
 - **Lost cases**: every test case the diff deletes, from the lines it removes: `git diff origin/<base>...SHA | grep -A1 -E '^-\s*(it|it\.effect|it\.each|test)\('` (`-A1` for a name on the next line), with each case's file. A case moved, not deleted, appears again among the added lines; keep it on the list all the same, for the Correctness axis to match. No case deleted: the list is empty.
 - **Standards**, at SHA: `AGENTS.md`, `CLAUDE.md`, and the `AGENTS.md` of each app or package the diff touches. Then [smells.md](smells.md), the baseline that applies when the repo is silent.
 
+- **Captures**: when the diff changes a file under `apps/web/src` or `packages/ui/src` that is not a test, the PR's Evidence must hold at least one image or video uploaded to GitHub (a `github.com/user-attachments` link), or say which preview tool failed and why. Neither: one finding, kind `missing`, title `UI change without a capture`, fix `Capture the UI as factory/tasks/implement.md says and attach it`. You check this yourself; no subagent.
+
 ## 3. Run the three axes
 
 Start three subagents together, each with a fresh context. Give each the PR number, SHA, the diff command, the rule to read files only at SHA, and the finding shape below. Each returns findings in that shape and nothing else.
