@@ -1,12 +1,17 @@
+import { Layer } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { AppLayer } from "../src/app.ts";
+import { TestDatabase } from "./test-database.ts";
 
 describe("/api", () => {
-  const { handler, dispose } = HttpRouter.toWebHandler(AppLayer, {
-    disableLogger: true,
-  });
+  const { handler, dispose } = HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide(TestDatabase)),
+    {
+      disableLogger: true,
+    }
+  );
 
   afterAll(dispose);
 

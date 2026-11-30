@@ -339,6 +339,9 @@ importers:
       '@wishlist/server':
         specifier: workspace:*
         version: link:../server
+      effect:
+        specifier: 'catalog:'
+        version: 4.1.7
       react:
         specifier: ^19.2.0
         version: 19.3.1

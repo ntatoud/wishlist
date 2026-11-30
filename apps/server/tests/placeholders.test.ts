@@ -1,40 +1,53 @@
-import { PgliteClient } from "@effect/sql-pglite";
-import { assert, it } from "@effect/vitest";
-import { executor } from "@wishlist/effect-kysely/kysely";
-import { Duration, Effect, Layer, String } from "effect";
+import { Layer, Schema } from "effect";
+import { HttpRouter } from "effect/http";
+import { afterAll, describe, expect, it } from "vite-plus/test";
 
-import { db } from "../src/database/db.ts";
-import { createPlaceholders } from "../src/database/migrations/0001-create-placeholders.ts";
+import { AppLayer } from "../src/app.ts";
+import { Placeholder } from "../src/domain/placeholder.ts";
+import { TestDatabase } from "./test-database.ts";
 
-// The migration, on Postgres compiled to WebAssembly: no server needed.
-const Migrated = Layer.effectDiscard(createPlaceholders).pipe(
-  Layer.provideMerge(
-    PgliteClient.layer({
-      transformQueryNames: String.camelToSnake,
-      transformResultNames: String.snakeToCamel,
-    })
-  ),
-  Layer.orDie
+const decodePlaceholder = Schema.decodeUnknownSync(
+  Schema.toCodecJson(Placeholder)
 );
 
-it.layer(Migrated, { timeout: Duration.seconds(30) })(
-  "placeholders",
-  (database) => {
-    database.effect("fills in the id and createdAt of a new row", () =>
-      Effect.gen(function* insertsPlaceholder() {
-        const execute = yield* executor;
+const decodePlaceholders = Schema.decodeUnknownSync(
+  Schema.toCodecJson(Schema.Array(Placeholder))
+);
 
-        const [row] = yield* execute(
-          db
-            .insertInto("placeholders")
-            .values({ label: "first" })
-            .returningAll()
-        );
+const post = (body: { readonly label: string }): Request =>
+  new Request("http://localhost/api/placeholders", {
+    body: JSON.stringify(body),
+    headers: { "content-type": "application/json" },
+    method: "POST",
+  });
 
-        assert.strictEqual(row?.label, "first");
-        assert.match(row?.id ?? "", /^[0-9a-f-]{36}$/u);
-        assert.instanceOf(row?.createdAt, Date);
-      })
+describe("/api/placeholders", () => {
+  const { handler, dispose } = HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide(TestDatabase)),
+    { disableLogger: true }
+  );
+
+  afterAll(dispose);
+
+  it("creates a placeholder, then lists it", async () => {
+    const created = await handler(post({ label: "first" }));
+
+    expect(created.status).toBe(201);
+    const placeholder = decodePlaceholder(await created.json());
+    expect(placeholder.label).toBe("first");
+
+    const listed = await handler(
+      new Request("http://localhost/api/placeholders")
     );
-  }
-);
+
+    expect(listed.status).toBe(200);
+    const ids = decodePlaceholders(await listed.json()).map(({ id }) => id);
+    expect(ids).toContain(placeholder.id);
+  });
+
+  it("refuses an empty label", async () => {
+    const response = await handler(post({ label: "" }));
+
+    expect(response.status).toBe(400);
+  });
+});
