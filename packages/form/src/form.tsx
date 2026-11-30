@@ -32,7 +32,6 @@ export function Form({
   const form = useFormContext();
   const ref = useRef<HTMLFormElement>(null);
 
-  // Command+Enter or Control+Enter, on any platform, submits from any control of the form, as Enter does from a text field.
   function requestSubmit(): void {
     ref.current?.requestSubmit();
   }
