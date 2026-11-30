@@ -23,7 +23,6 @@ const UiState = {
   error: <Failure, Loaded = never>(
     error: Failure
   ): Data.TaggedEnum.Value<UiState<Loaded, Failure>, "Error"> =>
-    // oxlint-disable-next-line unicorn/throw-new-error -- a tagged enum constructor, not a throw
     tagged.Error({ error }),
   idle: <Loaded = never, Failure = never>(): Data.TaggedEnum.Value<
     UiState<Loaded, Failure>,

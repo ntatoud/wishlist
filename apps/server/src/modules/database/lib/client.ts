@@ -33,7 +33,6 @@ const withoutPassword = (url: string): string => {
   return parsed.href;
 };
 
-// oxlint-disable-next-line unicorn/throw-new-error -- a class factory, not a throw
 export class DatabaseUnreachable extends Schema.TaggedError<
   DatabaseUnreachable,
   { readonly brand: unique symbol }

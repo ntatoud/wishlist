@@ -17,6 +17,12 @@ export default defineConfig({
     "@wishlist/oxlint-plugin",
   ],
   options: { typeAware: true, typeCheck: true },
+  rules: {
+    // A false positive on Effect's documented API: it fires on the class
+    // factories `Schema.TaggedError<Self>()(...)` and `Data.taggedEnum`'s
+    // constructors, which are calls, not throws (as mattpocock/cookout does).
+    "unicorn/throw-new-error": "off",
+  },
   overrides: [
     {
       // Workspace code imports through its `#/` subpath import (package.json
