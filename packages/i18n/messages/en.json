@@ -151,6 +151,8 @@
   "wishes_title_placeholder": "A blue bike",
   "wishes_url_label": "Link (optional)",
   "wishes_url_placeholder": "https://",
+  "wishes_image_label": "Image link (optional)",
+  "wishes_image_description": "Copy the address of an image from the shop's page.",
   "wishes_price_label": "Price in {currency} (optional)",
   "wishes_note_label": "Note (optional)",
   "wishes_note_placeholder": "A size, a color, anything that helps",

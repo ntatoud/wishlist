@@ -9,6 +9,7 @@ import {
 } from "#/modules/wishlists/wish-form.ts";
 
 const filled = {
+  imageUrl: "",
   note: "",
   price: "",
   title: "A bike",
@@ -34,6 +35,7 @@ const wish = (price: number | null) =>
     contentUpdatedAt: new Date(),
     createdAt: new Date(),
     id: "0196f0c4-0000-7000-8000-000000000001",
+    imageUrl: "https://example.com/bike.jpg",
     note: "The blue one",
     price,
     title: "A bike",
@@ -43,6 +45,7 @@ const wish = (price: number | null) =>
 describe("the Wish form", () => {
   it("sends a Wish with only a title, its empty fields as null", () => {
     expect(decodeIn("EUR", filled)).toStrictEqual({
+      imageUrl: null,
       note: null,
       price: null,
       title: "A bike",
@@ -50,8 +53,11 @@ describe("the Wish form", () => {
     });
   });
 
-  it("sends a blank link and note as null", () => {
-    expect(decodeIn("EUR", { ...filled, note: "  ", url: " " })).toMatchObject({
+  it("sends a blank link, image link and note as null", () => {
+    expect(
+      decodeIn("EUR", { ...filled, imageUrl: " ", note: "  ", url: " " })
+    ).toMatchObject({
+      imageUrl: null,
       note: null,
       url: null,
     });
@@ -100,6 +106,11 @@ describe("the Wish form", () => {
       "validation_wish_url_invalid",
     ],
     [
+      "an image link that is not a web link",
+      { ...filled, imageUrl: "bike.jpg" },
+      "validation_wish_url_invalid",
+    ],
+    [
       "a note over 1000 characters",
       { ...filled, note: "a".repeat(1001) },
       "validation_wish_note_too_long",
@@ -110,6 +121,7 @@ describe("the Wish form", () => {
 
   it("starts empty to add a Wish", () => {
     expect(wishFormValues(null, "EUR")).toStrictEqual({
+      imageUrl: "",
       note: "",
       price: "",
       title: "",
@@ -126,6 +138,7 @@ describe("the Wish form", () => {
     "starts from the Wish to edit it, its price in %s %j written %j",
     (currency, price, text) => {
       expect(wishFormValues(wish(price), currency)).toStrictEqual({
+        imageUrl: "https://example.com/bike.jpg",
         note: "The blue one",
         price: text,
         title: "A bike",

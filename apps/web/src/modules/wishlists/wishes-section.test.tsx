@@ -21,6 +21,7 @@ const bike = {
   contentUpdatedAt: "2026-11-30T10:00:00.000Z",
   createdAt: "2026-11-30T10:00:00.000Z",
   id: "0196f0c4-0000-7000-8000-000000000b01",
+  imageUrl: "https://www.example.com/bike.jpg",
   note: "The blue one",
   price: 24_999,
   title: "A bike",
@@ -30,6 +31,7 @@ const bike = {
 const book = {
   ...bike,
   id: "0196f0c4-0000-7000-8000-000000000b02",
+  imageUrl: null,
   note: null,
   price: null,
   title: "A book",
@@ -97,7 +99,7 @@ describe("the Wishes of My Wishlist", () => {
       .toBeVisible();
   });
 
-  it("shows each Wish as a card: title, price, link domain and note", async () => {
+  it("shows each Wish as a card: image, title, price, link domain and note", async () => {
     serve([bike, book]);
 
     await renderSection();
@@ -106,6 +108,16 @@ describe("the Wishes of My Wishlist", () => {
     await expect
       .element(card)
       .toHaveTextContent("A bikeThe blue one€249.99example.com");
+    // The image is decorative: the card's title names the Wish.
+    expect(card.element().querySelector("img")?.getAttribute("src")).toBe(
+      bike.imageUrl
+    );
+    expect(
+      page
+        .getByRole("button", { name: "A book" })
+        .element()
+        .querySelector("img")
+    ).toBeNull();
     // Newest first, as the API lists them.
     expect(
       page
@@ -148,6 +160,7 @@ describe("the Wishes of My Wishlist", () => {
       .poll(() => sent.find(({ method }) => method === "PUT"))
       .toStrictEqual({
         body: {
+          imageUrl: "https://www.example.com/bike.jpg",
           note: "The blue one",
           price: 19_950,
           title: "A bike",
@@ -186,12 +199,21 @@ describe("the Wishes of My Wishlist", () => {
     await page
       .getByRole("textbox", { name: "Price in EUR (optional)" })
       .fill("12.5");
+    await page
+      .getByRole("textbox", { name: "Image link (optional)" })
+      .fill("https://example.com/kite.png");
     await page.getByRole("button", { name: "Add", exact: true }).click();
 
     await expect
       .poll(() => sent.find(({ method }) => method === "POST"))
       .toStrictEqual({
-        body: { note: null, price: 1250, title: "A kite", url: null },
+        body: {
+          imageUrl: "https://example.com/kite.png",
+          note: null,
+          price: 1250,
+          title: "A kite",
+          url: null,
+        },
         method: "POST",
         path: `/api/wishlists/${wishlist.id}/wishes`,
       });

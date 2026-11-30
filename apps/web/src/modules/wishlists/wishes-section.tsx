@@ -3,7 +3,7 @@ import { PlusIcon } from "lucide-react";
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { Button } from "@wishlist/ui/button";
-import { useDialogController } from "@wishlist/ui/dialog";
+import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
 import { WishDialog } from "#/modules/wishlists/wish-dialog.tsx";
 import { WishesList } from "#/modules/wishlists/wishes-list.tsx";
@@ -14,7 +14,7 @@ export const WishesSection = ({
 }: {
   readonly wishlist: Wishlist;
 }) => {
-  const add = useDialogController();
+  const add = useResponsiveDialogController();
 
   const openAdd = async () => {
     await add.open();

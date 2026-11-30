@@ -105,6 +105,7 @@ export interface Wishes {
   createdAt: Generated<Timestamp>;
   deletedAt: Timestamp | null;
   id: Generated<string>;
+  imageUrl: string | null;
   note: string | null;
   price: number | null;
   title: string;

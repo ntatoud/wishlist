@@ -6,13 +6,13 @@ import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { orSubmitFailed, schemaFormOptions, useAppForm } from "@wishlist/form";
 import { m } from "@wishlist/i18n/messages";
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@wishlist/ui/dialog";
-import type { DialogController } from "@wishlist/ui/dialog";
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogFooter,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+} from "@wishlist/ui/responsive-dialog";
+import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
 import {
@@ -22,7 +22,7 @@ import {
 import { refetchWishes } from "#/modules/wishlists/wishlist-mutations.ts";
 
 /**
- * The form of a Wish, in a dialog: it adds a Wish to `wishlist` when `wish`
+ * The form of a Wish, in a dialog, or a sheet on a phone: it adds a Wish to `wishlist` when `wish`
  * is `null`, and edits `wish` otherwise.
  */
 export const WishDialog = ({
@@ -32,7 +32,7 @@ export const WishDialog = ({
 }: {
   readonly wishlist: Wishlist;
   readonly wish: OwnedWish | null;
-  readonly controller: DialogController;
+  readonly controller: ResponsiveDialogController;
 }) => {
   const schema = wishFormSchema(wishlist.currency);
   const decode = Schema.decodeSync(schema);
@@ -77,7 +77,7 @@ export const WishDialog = ({
       : { submit: m.wishes_edit_submit(), title: m.wishes_edit_title() };
 
   return (
-    <Dialog
+    <ResponsiveDialog
       controller={controller}
       // Mounted while closed: each open starts from the Wish as it is now.
       onOpenChange={(open) => {
@@ -86,10 +86,10 @@ export const WishDialog = ({
         }
       }}
     >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{words.title}</DialogTitle>
-        </DialogHeader>
+      <ResponsiveDialogContent>
+        <ResponsiveDialogHeader>
+          <ResponsiveDialogTitle>{words.title}</ResponsiveDialogTitle>
+        </ResponsiveDialogHeader>
         <form.AppForm>
           <form.Root className="flex flex-col gap-6">
             <form.AppField name="title">
@@ -111,6 +111,20 @@ export const WishDialog = ({
                 </field.Root>
               )}
             </form.AppField>
+            <form.AppField name="imageUrl">
+              {(field) => (
+                <field.Root>
+                  <field.Label>{m.wishes_image_label()}</field.Label>
+                  <field.Text
+                    placeholder={m.wishes_url_placeholder()}
+                    type="url"
+                  />
+                  <field.Description>
+                    {m.wishes_image_description()}
+                  </field.Description>
+                </field.Root>
+              )}
+            </form.AppField>
             <form.AppField name="price">
               {(field) => (
                 <field.Root>
@@ -129,12 +143,12 @@ export const WishDialog = ({
                 </field.Root>
               )}
             </form.AppField>
-            <DialogFooter>
+            <ResponsiveDialogFooter>
               <form.SubmitButton>{words.submit}</form.SubmitButton>
-            </DialogFooter>
+            </ResponsiveDialogFooter>
           </form.Root>
         </form.AppForm>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   );
 };

@@ -12,6 +12,7 @@ const columns = [
   "id",
   "title",
   "url",
+  "imageUrl",
   "price",
   "note",
   "createdAt",
@@ -19,6 +20,7 @@ const columns = [
 ] as const;
 
 const Content = Schema.Struct({
+  imageUrl: Schema.NullOr(Schema.String),
   note: Schema.NullOr(Schema.String),
   price: Schema.NullOr(Schema.Finite),
   title: Schema.String,
@@ -92,7 +94,7 @@ export const makeWishQueries = Effect.gen(function* makeWishQueries() {
             ...content,
             // Compared with the row before this update: a write of the same
             // content leaves the time a reserver was last told about alone.
-            contentUpdatedAt: sql<Date>`case when (title, url, price, note) is distinct from (${content.title}::text, ${content.url}::text, ${content.price}::integer, ${content.note}::text) then now() else content_updated_at end`,
+            contentUpdatedAt: sql<Date>`case when (title, url, image_url, price, note) is distinct from (${content.title}::text, ${content.url}::text, ${content.imageUrl}::text, ${content.price}::integer, ${content.note}::text) then now() else content_updated_at end`,
             updatedAt: new Date(),
           })
           .returning(columns)

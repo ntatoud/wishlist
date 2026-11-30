@@ -151,6 +151,8 @@
   "wishes_title_placeholder": "Un vélo bleu",
   "wishes_url_label": "Lien (facultatif)",
   "wishes_url_placeholder": "https://",
+  "wishes_image_label": "Lien d'une image (facultatif)",
+  "wishes_image_description": "Copiez l'adresse d'une image depuis la page du site.",
   "wishes_price_label": "Prix en {currency} (facultatif)",
   "wishes_note_label": "Note (facultative)",
   "wishes_note_placeholder": "Une taille, une couleur, tout ce qui aide",

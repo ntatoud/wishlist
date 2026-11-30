@@ -71,6 +71,7 @@ const remove = (cookie: string | undefined, wishId: string) =>
   request("DELETE", `/wishes/${wishId}`, cookie);
 
 const bike = {
+  imageUrl: "https://example.com/bike.jpg",
   note: "The blue one",
   price: 24_999,
   title: "A bike",
@@ -78,6 +79,7 @@ const bike = {
 } satisfies WishBody;
 
 const book = {
+  imageUrl: null,
   note: null,
   price: null,
   title: "A book",
@@ -146,10 +148,11 @@ describe("/api/wishlists/:id/wishes and /api/wishes/:id", () => {
     await expect(wishesOf(session, wishlistId)).resolves.toStrictEqual([]);
   });
 
-  it("adds a Wish with its title, link and note trimmed", async () => {
+  it("adds a Wish with its title, links and note trimmed", async () => {
     const { session, wishlistId } = await owner();
 
     const added = await addOne(session, wishlistId, {
+      imageUrl: " https://example.com/bike.jpg ",
       note: "  The blue one ",
       price: 24_999,
       title: "  A bike  ",
@@ -157,6 +160,7 @@ describe("/api/wishlists/:id/wishes and /api/wishes/:id", () => {
     });
 
     expect(added).toMatchObject({
+      imageUrl: "https://example.com/bike.jpg",
       note: "The blue one",
       price: 24_999,
       title: "A bike",
@@ -172,6 +176,7 @@ describe("/api/wishlists/:id/wishes and /api/wishes/:id", () => {
     const added = await addOne(session, wishlistId, book);
 
     expect(added).toMatchObject({
+      imageUrl: null,
       note: null,
       price: null,
       title: "A book",
@@ -190,6 +195,7 @@ describe("/api/wishlists/:id/wishes and /api/wishes/:id", () => {
       "contentUpdatedAt",
       "createdAt",
       "id",
+      "imageUrl",
       "note",
       "price",
       "title",
@@ -232,7 +238,25 @@ describe("/api/wishlists/:id/wishes and /api/wishes/:id", () => {
     expect(listed?.title).toBe("A red bike");
   });
 
-  it("edits a Wish to clear its link, price and note", async () => {
+  it("moves contentUpdatedAt when only the image changes", async () => {
+    const { session, wishlistId } = await owner();
+    const added = await addOne(session, wishlistId, bike);
+    await sleep(5);
+
+    const response = await handler(
+      edit(session, added.id, {
+        ...bike,
+        imageUrl: "https://example.com/red-bike.jpg",
+      })
+    );
+
+    const edited = decodeWish(await response.json());
+    expect(edited.contentUpdatedAt.epochMilliseconds).toBeGreaterThan(
+      added.contentUpdatedAt.epochMilliseconds
+    );
+  });
+
+  it("edits a Wish to clear its links, price and note", async () => {
     const { session, wishlistId } = await owner();
     const added = await addOne(session, wishlistId, bike);
 
@@ -241,7 +265,12 @@ describe("/api/wishlists/:id/wishes and /api/wishes/:id", () => {
     );
 
     const edited = decodeWish(await response.json());
-    expect(edited).toMatchObject({ note: null, price: null, url: null });
+    expect(edited).toMatchObject({
+      imageUrl: null,
+      note: null,
+      price: null,
+      url: null,
+    });
   });
 
   it("leaves contentUpdatedAt untouched by an edit that changes no content", async () => {
@@ -304,7 +333,15 @@ describe("/api/wishlists/:id/wishes and /api/wishes/:id", () => {
     ["a negative price", { ...book, price: -1 }],
     ["a price over 99,999,999", { ...book, price: 100_000_000 }],
     ["a price that is not whole minor units", { ...book, price: 12.5 }],
-    ["a missing title", { note: null, price: null, url: null }],
+    [
+      "an image link that is not http or https",
+      { ...book, imageUrl: "data:image/png;base64,AA" },
+    ],
+    [
+      "an image link over 2048 characters",
+      { ...book, imageUrl: `https://example.com/${"a".repeat(2029)}` },
+    ],
+    ["a missing title", { imageUrl: null, note: null, price: null, url: null }],
   ])("refuses %s", async (_case, body) => {
     const { session, wishlistId } = await owner();
     const wish = await addOne(session, wishlistId, book);

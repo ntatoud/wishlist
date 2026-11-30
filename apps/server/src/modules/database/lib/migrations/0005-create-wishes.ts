@@ -7,9 +7,10 @@ const { schema } = postgres();
 
 /**
  * `wishes`, the Wishes of a Wishlist. `price` is in minor units of the
- * Wishlist's currency. `content_updated_at` moves only when the title, link,
- * price or note changes, unlike `updated_at`: it tells a reserver the Wish
- * changed since they reserved it. Deleting is soft (`deleted_at`).
+ * Wishlist's currency. `image_url` links to an image on another site, until
+ * images are uploaded. `content_updated_at` moves only when the title, link,
+ * image, price or note changes, unlike `updated_at`: it tells a reserver the
+ * Wish changed since they reserved it. Deleting is soft (`deleted_at`).
  */
 export const createWishes = Effect.gen(function* createWishes() {
   const execute = yield* executor;
@@ -25,6 +26,7 @@ export const createWishes = Effect.gen(function* createWishes() {
       )
       .addColumn("title", "text", (column) => column.notNull())
       .addColumn("url", "text")
+      .addColumn("image_url", "text")
       .addColumn("price", "integer")
       .addColumn("note", "text")
       .addColumn("archived_at", "timestamptz")
