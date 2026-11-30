@@ -1,0 +1,87 @@
+import { LinkIcon } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { formatPrice } from "@wishlist/i18n/format";
+
+import { linkDomain } from "#/modules/wishlists/wish-display.ts";
+import { WishImage } from "#/modules/wishlists/wish-image.tsx";
+
+/** What every Wish card shows of a Wish, whoever reads it. */
+interface WishContent {
+  readonly imageUrl: string | null;
+  readonly note: string | null;
+  readonly price: number | null;
+  readonly title: string;
+  readonly url: string | null;
+}
+
+/**
+ * The inside of a Wish card: its image, title, note, price and link domain,
+ * then `children`. Spans only, so it fits inside the button of a card that
+ * opens a menu. With `linkable`, the link domain is a link of its own, for a
+ * card that is no button.
+ */
+export const WishCardBody = ({
+  children,
+  currency,
+  linkable,
+  titleId,
+  wish,
+}: {
+  readonly children?: ReactNode;
+  readonly currency: string;
+  readonly linkable: boolean;
+  readonly titleId: string;
+  readonly wish: WishContent;
+}) => {
+  const domain =
+    wish.url === null ? null : (
+      <>
+        <LinkIcon aria-hidden className="size-3 shrink-0" />
+        <span className="truncate">{linkDomain(wish.url)}</span>
+      </>
+    );
+
+  const linkClassName =
+    "text-muted-foreground flex min-w-0 items-center gap-1 text-xs";
+
+  return (
+    <>
+      <WishImage url={wish.imageUrl} />
+      <span className="flex flex-1 flex-col gap-1 p-3">
+        <span
+          className="line-clamp-2 text-sm leading-snug font-medium break-words"
+          id={titleId}
+        >
+          {wish.title}
+        </span>
+        {wish.note !== null && (
+          <span className="text-muted-foreground line-clamp-1 text-xs break-words">
+            {wish.note}
+          </span>
+        )}
+        <span className="mt-auto flex min-w-0 flex-col gap-0.5 pt-2">
+          {wish.price !== null && (
+            <span className="font-heading font-semibold tabular-nums">
+              {formatPrice(wish.price, currency)}
+            </span>
+          )}
+          {wish.url !== null &&
+            (linkable ? (
+              <a
+                className={`${linkClassName} hover:text-foreground underline-offset-4 hover:underline`}
+                href={wish.url}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                {domain}
+              </a>
+            ) : (
+              <span className={linkClassName}>{domain}</span>
+            ))}
+        </span>
+        {children}
+      </span>
+    </>
+  );
+};

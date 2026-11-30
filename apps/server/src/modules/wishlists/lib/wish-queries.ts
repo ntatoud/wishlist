@@ -12,7 +12,8 @@ import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
 
-const columns = [
+/** The columns of an `OwnedWish`. */
+export const wishColumns = [
   "id",
   "title",
   "url",
@@ -74,7 +75,7 @@ export const makeWishQueries = Effect.gen(function* makeWishQueries() {
       execute(
         db
           .selectFrom("wishes")
-          .select(columns)
+          .select(wishColumns)
           .where("wishlistId", "=", wishlistId)
           .where("deletedAt", "is", null)
           .where("archivedAt", "is", null)
@@ -104,7 +105,7 @@ export const makeWishQueries = Effect.gen(function* makeWishQueries() {
     Request: Schema.Struct({ ...Content.fields, wishlistId: Schema.String }),
     Result: OwnedWish,
     execute: (values) =>
-      execute(db.insertInto("wishes").values(values).returning(columns)),
+      execute(db.insertInto("wishes").values(values).returning(wishColumns)),
   });
 
   const update = SqlSchema.findOneOption({
@@ -120,7 +121,7 @@ export const makeWishQueries = Effect.gen(function* makeWishQueries() {
             contentUpdatedAt: sql<Date>`case when (title, url, image_url, price, note) is distinct from (${content.title}::text, ${content.url}::text, ${content.imageUrl}::text, ${content.price}::integer, ${content.note}::text) then now() else content_updated_at end`,
             updatedAt: new Date(),
           })
-          .returning(columns)
+          .returning(wishColumns)
       ),
   });
 

@@ -1,21 +1,11 @@
 import { Effect, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 
+import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
-
-/** A Wish as a Friend reads it, before its Reservation is joined. */
-const VisibleWish = Schema.Struct({
-  contentUpdatedAt: Schema.DateTimeUtcFromDate,
-  createdAt: Schema.DateTimeUtcFromDate,
-  id: Schema.String,
-  imageUrl: Schema.NullOr(Schema.String),
-  note: Schema.NullOr(Schema.String),
-  price: Schema.NullOr(Schema.Finite),
-  title: Schema.String,
-  url: Schema.NullOr(Schema.String),
-});
+import { wishColumns } from "#/modules/wishlists/lib/wish-queries.ts";
 
 /**
  * The queries of a Friend's Wishlist: what any Friend of its Owner may read.
@@ -48,21 +38,14 @@ export const makeFriendWishlistQueries = Effect.gen(
     // Neither deleted nor archived: an archived Wish has left the Wishlist.
     const visibleWishesOf = SqlSchema.findAll({
       Request: Schema.String,
-      Result: VisibleWish,
+      // A Friend's Wish before its Reservation is joined: a plain struct, to
+      // spread into a `FriendWish`.
+      Result: Schema.Struct(OwnedWish.fields),
       execute: (wishlistId) =>
         execute(
           db
             .selectFrom("wishes")
-            .select([
-              "id",
-              "title",
-              "url",
-              "imageUrl",
-              "price",
-              "note",
-              "createdAt",
-              "contentUpdatedAt",
-            ])
+            .select(wishColumns)
             .where("wishlistId", "=", wishlistId)
             .where("deletedAt", "is", null)
             .where("archivedAt", "is", null)

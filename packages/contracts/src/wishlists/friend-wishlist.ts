@@ -1,5 +1,7 @@
 import { Schema } from "effect";
 
+import { OwnedWish } from "#/wishlists/wish.ts";
+
 /**
  * Who reserved a Wish, their comment, and whether the caller made it. Only a
  * Friend of the Owner ever receives one, never the Owner.
@@ -11,22 +13,15 @@ export const FriendReservation = Schema.Struct({
 });
 
 /**
- * A Wish as a Friend of its Owner sees it: the Owner's content, and its
+ * A Wish as a Friend of its Owner sees it: what its Owner sees, and its
  * Reservation, `null` while nobody has reserved it.
  */
 export class FriendWish extends Schema.Class<
   FriendWish,
   { readonly brand: unique symbol }
 >("FriendWish")({
-  contentUpdatedAt: Schema.DateTimeUtcFromDate,
-  createdAt: Schema.DateTimeUtcFromDate,
-  id: Schema.String,
-  imageUrl: Schema.NullOr(Schema.String),
-  note: Schema.NullOr(Schema.String),
-  price: Schema.NullOr(Schema.Finite),
+  ...OwnedWish.fields,
   reservation: Schema.NullOr(FriendReservation),
-  title: Schema.String,
-  url: Schema.NullOr(Schema.String),
 }) {}
 
 /**

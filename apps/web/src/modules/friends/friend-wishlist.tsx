@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { Option } from "effect";
+import { Option, Schema } from "effect";
 import { GiftIcon, LockIcon } from "lucide-react";
 import { useId } from "react";
 import type { ReactNode } from "react";
 
+import { FriendNotFound } from "@wishlist/contracts/friends/friend";
 import type { FriendWish } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
@@ -21,6 +22,8 @@ import { PageHeader } from "#/modules/app/page-header.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { FriendWishCard } from "#/modules/friends/friend-wish-card.tsx";
 import { splitByReservation } from "#/modules/friends/friend-wishes.ts";
+
+const isFriendNotFound = Schema.is(FriendNotFound);
 
 const Notice = ({
   description,
@@ -129,7 +132,7 @@ export const FriendWishlist = ({ friendId }: { readonly friendId: string }) => {
   return matchQuery(friendWishlist, {
     Error: ({ error }) =>
       // The same answer for a stranger, the Owner and an unknown id.
-      "_tag" in error && error._tag === "FriendNotFound" ? (
+      isFriendNotFound(error) ? (
         <Notice
           description={m.friends_wishlist_not_found_description()}
           icon={<LockIcon aria-hidden />}
