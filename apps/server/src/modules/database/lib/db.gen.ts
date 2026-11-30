@@ -9,7 +9,76 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>;
 
+export type Int8 = ColumnType<string, bigint | number | string, bigint | number | string>;
+
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
+
+export interface AuthCredentials {
+  active: boolean;
+  credentialId: string;
+  revision: string;
+  subjectId: string;
+}
+
+export interface AuthIdentifiers {
+  active: boolean;
+  credentialId: string | null;
+  moduleId: string | null;
+  namespace: string;
+  revision: string;
+  subjectId: string;
+  value: string;
+  verifiedAt: Int8 | null;
+}
+
+export interface AuthPasswords {
+  credentialId: string;
+  credentialRevision: string;
+  moduleId: string;
+  normalization: string;
+  subjectId: string;
+  verifier: string;
+  verifierVersion: string;
+}
+
+export interface AuthPending {
+  attemptLimit: Int8;
+  bindingDigest: string;
+  consumed: boolean;
+  digest: string;
+  expiresAt: Int8;
+  failedAttempts: Int8;
+  flowId: string;
+  kind: string;
+  moduleId: string;
+  snapshot: string;
+  subjectId: string;
+  version: string;
+}
+
+export interface AuthProofs {
+  binding: string;
+  expiresAt: Int8;
+  failedAttempts: Int8;
+  issuedAt: Int8;
+  moduleId: string;
+  proofId: string;
+  purpose: string;
+  seriesKey: string;
+  verifierDigest: string;
+  verifierKeyId: string;
+}
+
+export interface AuthSessions {
+  absoluteExpiresAt: Int8;
+  digest: string;
+  expiresAt: Int8;
+  issuedAt: Int8;
+  record: string;
+  securityRevision: string;
+  sessionId: string;
+  subjectId: string;
+}
 
 export interface Placeholders {
   createdAt: Generated<Timestamp>;
@@ -17,6 +86,23 @@ export interface Placeholders {
   label: string;
 }
 
+export interface Users {
+  authRevision: string;
+  createdAt: Generated<Timestamp>;
+  displayName: string;
+  email: string;
+  enabled: Generated<boolean>;
+  id: Generated<string>;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface DB {
+  authCredentials: AuthCredentials;
+  authIdentifiers: AuthIdentifiers;
+  authPasswords: AuthPasswords;
+  authPending: AuthPending;
+  authProofs: AuthProofs;
+  authSessions: AuthSessions;
   placeholders: Placeholders;
+  users: Users;
 }

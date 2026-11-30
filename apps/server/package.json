@@ -18,6 +18,8 @@
     "@effect/sql-pg": "catalog:",
     "@wishlist/contracts": "workspace:*",
     "@wishlist/effect-kysely": "workspace:*",
+    "@yielded/auth": "catalog:",
+    "@yielded/auth-persistence": "catalog:",
     "effect": "catalog:",
     "kysely": "catalog:"
   },

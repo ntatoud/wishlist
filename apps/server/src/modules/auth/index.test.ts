@@ -1,0 +1,162 @@
+import { SignedUpUser } from "@wishlist/contracts/auth/sign-up";
+import { ConfigProvider, Layer, Schema } from "effect";
+import { HttpRouter } from "effect/http";
+import { afterAll, describe, expect, it } from "vite-plus/test";
+
+import { AppLayer } from "#/app.ts";
+import {
+  TEST_APP_URL,
+  TestDatabase,
+  TestEnv,
+} from "#/modules/testing/index.ts";
+
+const decodeUser = Schema.decodeUnknownSync(Schema.toCodecJson(SignedUpUser));
+
+// What the web app sends: its own origin, and the CSRF header of its client.
+const browserHeaders = {
+  "content-type": "application/json",
+  origin: TEST_APP_URL,
+  "x-effect-auth-csrf": "1",
+};
+
+const PASSWORD = "correct horse battery";
+
+const signUp = (body: {
+  readonly email: string;
+  readonly displayName: string;
+  readonly password: string;
+}): Request =>
+  new Request(`${TEST_APP_URL}/api/sign-up`, {
+    body: JSON.stringify(body),
+    headers: browserHeaders,
+    method: "POST",
+  });
+
+const getSession = (cookie: string): Request =>
+  new Request(`${TEST_APP_URL}/api/auth/getSession`, {
+    body: JSON.stringify({}),
+    headers: { ...browserHeaders, cookie },
+    method: "POST",
+  });
+
+/** The `name=value` pairs of the response's cookies, as a browser sends them back. */
+const cookiesOf = (response: Response): string =>
+  response.headers
+    .getSetCookie()
+    .map((cookie) => cookie.split(";")[0])
+    .join("; ");
+
+describe("/api/sign-up", () => {
+  const { handler, dispose } = HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    { disableLogger: true }
+  );
+
+  afterAll(dispose);
+
+  it("creates the User and signs them in", async () => {
+    const response = await handler(
+      signUp({
+        displayName: "  Ada Lovelace ",
+        email: "ada@example.com",
+        password: PASSWORD,
+      })
+    );
+
+    expect(response.status).toBe(201);
+    const user = decodeUser(await response.json());
+    expect(user.displayName).toBe("Ada Lovelace");
+
+    const session = await handler(getSession(cookiesOf(response)));
+
+    expect(session.status).toBe(200);
+    await expect(session.json()).resolves.toMatchObject({
+      _tag: "Success",
+      value: { claims: { displayName: "Ada Lovelace" }, subjectId: user.id },
+    });
+  });
+
+  it("sets a Session cookie without Secure on loopback HTTP", async () => {
+    const response = await handler(
+      signUp({ displayName: "Lin", email: "lin@example.com", password: PASSWORD })
+    );
+
+    const [cookie] = response.headers.getSetCookie();
+    expect(cookie).toContain("HttpOnly");
+    expect(cookie).not.toContain("Secure");
+  });
+
+  it("stores the email trimmed and lowercased", async () => {
+    const response = await handler(
+      signUp({
+        displayName: "Grace",
+        email: "  Grace.Hopper@Example.COM ",
+        password: PASSWORD,
+      })
+    );
+
+    expect(response.status).toBe(201);
+    expect(decodeUser(await response.json()).email).toBe(
+      "grace.hopper@example.com"
+    );
+  });
+
+  it("refuses an email already used, whatever its letter case", async () => {
+    await handler(
+      signUp({ displayName: "Alan", email: "alan@example.com", password: PASSWORD })
+    );
+
+    const response = await handler(
+      signUp({ displayName: "Not Alan", email: "ALAN@example.com", password: PASSWORD })
+    );
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toMatchObject({
+      _tag: "EmailAlreadyUsed",
+    });
+    expect(response.headers.getSetCookie()).toStrictEqual([]);
+  });
+
+  it("refuses a password under 12 characters", async () => {
+    const response = await handler(
+      signUp({ displayName: "Short", email: "short@example.com", password: "elevenchars" })
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.headers.getSetCookie()).toStrictEqual([]);
+  });
+});
+
+describe("/api/sign-up on HTTPS", () => {
+  const origin = "https://wishlist.example";
+
+  const { handler, dispose } = HttpRouter.toWebHandler(
+    AppLayer.pipe(
+      Layer.provide([
+        TestDatabase,
+        ConfigProvider.layer(ConfigProvider.fromEnvRecord({ APP_URL: origin })),
+      ])
+    ),
+    { disableLogger: true }
+  );
+
+  afterAll(dispose);
+
+  it("sets a Secure Session cookie", async () => {
+    const response = await handler(
+      new Request(`${origin}/api/sign-up`, {
+        body: JSON.stringify({
+          displayName: "Kay",
+          email: "kay@example.com",
+          password: PASSWORD,
+        }),
+        headers: { ...browserHeaders, origin },
+        method: "POST",
+      })
+    );
+
+    expect(response.status).toBe(201);
+    const [cookie] = response.headers.getSetCookie();
+    expect(cookie).toContain("Secure");
+  });
+});

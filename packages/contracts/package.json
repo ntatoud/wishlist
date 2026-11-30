@@ -13,6 +13,7 @@
     "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
+    "@yielded/auth": "catalog:",
     "effect": "catalog:"
   },
   "devDependencies": {

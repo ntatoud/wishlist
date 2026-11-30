@@ -5,7 +5,7 @@ import type { SqlClient } from "effect/sql";
 import type { MigrationError } from "effect/sql/Migrator";
 import type { SqlError } from "effect/sql/SqlError";
 
-import { Env } from "#/env.ts";
+import { DatabaseEnv } from "#/env.ts";
 import type { EnvValues } from "#/env.ts";
 import { migrations } from "#/modules/database/lib/migrations.ts";
 import { nameTransforms } from "#/modules/database/lib/names.ts";
@@ -86,6 +86,4 @@ const databaseAt = (
   );
 
 /** The database of DATABASE_URL, migrated. */
-export const Database = Layer.unwrap(
-  Env.pipe(Effect.map(({ database }) => databaseAt(database)))
-);
+export const Database = Layer.unwrap(DatabaseEnv.pipe(Effect.map(databaseAt)));
