@@ -10,6 +10,7 @@ import { matchQuery } from "@wishlist/ui-state";
 import { Avatar, AvatarFallback } from "@wishlist/ui/avatar";
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -19,6 +20,7 @@ import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { InviteShare } from "#/modules/friends/invite-share.tsx";
 
 const SKELETON_ROWS = [0, 1, 2] as const;
 
@@ -33,6 +35,9 @@ const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => {
           <EmptyTitle>{m.friends_empty_title()}</EmptyTitle>
           <EmptyDescription>{m.friends_empty_description()}</EmptyDescription>
         </EmptyHeader>
+        <EmptyContent>
+          <InviteShare variant="default" />
+        </EmptyContent>
       </Empty>
     );
   }
