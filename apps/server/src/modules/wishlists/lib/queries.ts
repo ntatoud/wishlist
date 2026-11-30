@@ -29,6 +29,14 @@ export const WishlistChanges = Schema.Struct({
 
 const OwnedBy = Schema.Struct({ id: Schema.String, ownerId: Schema.String });
 
+/** An update of the caller's live Wishlist `id`, or of no row. */
+const liveOwned = ({ id, ownerId }: typeof OwnedBy.Type) =>
+  db
+    .updateTable("wishlists")
+    .where("id", "=", id)
+    .where("ownerId", "=", ownerId)
+    .where("deletedAt", "is", null);
+
 /**
  * The queries of `wishlists`. Each one sees only live Wishlists (not deleted)
  * of the given Owner. A SqlError, or a row that does not decode, is a defect.
@@ -73,12 +81,8 @@ export const makeWishlistQueries = Effect.gen(function* makeWishlistQueries() {
     Result: Wishlist,
     execute: ({ id, ownerId, changes }) =>
       execute(
-        db
-          .updateTable("wishlists")
+        liveOwned({ id, ownerId })
           .set({ ...changes, updatedAt: new Date() })
-          .where("id", "=", id)
-          .where("ownerId", "=", ownerId)
-          .where("deletedAt", "is", null)
           .returning(columns)
       ),
   });
@@ -88,12 +92,8 @@ export const makeWishlistQueries = Effect.gen(function* makeWishlistQueries() {
     Result: Schema.Struct({ id: Schema.String }),
     execute: ({ id, ownerId }) =>
       execute(
-        db
-          .updateTable("wishlists")
+        liveOwned({ id, ownerId })
           .set({ deletedAt: new Date(), updatedAt: new Date() })
-          .where("id", "=", id)
-          .where("ownerId", "=", ownerId)
-          .where("deletedAt", "is", null)
           .returning("id")
       ),
   });
