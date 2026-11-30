@@ -5,9 +5,9 @@ import type { SqlClient } from "effect/sql";
 import type { MigrationError } from "effect/sql/Migrator";
 import type { SqlError } from "effect/sql/SqlError";
 
-import { DatabaseConfig } from "../config.ts";
-import type { DatabaseSettings } from "../config.ts";
-import { migrations } from "./migrations.ts";
+import { DatabaseConfig } from "#/config.ts";
+import type { DatabaseSettings } from "#/config.ts";
+import { migrations } from "#/database/migrations.ts";
 
 const POSTGRES_PROTOCOLS = new Set(["postgres:", "postgresql:"]);
 

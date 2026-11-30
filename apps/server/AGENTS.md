@@ -4,21 +4,18 @@ Effect 4 `HttpApi` app. It has no listener of its own: `apps/web` mounts `handle
 
 ## Layout
 
-Every feature is a module in `src/modules/<name>/`, contract included: no `domain`, `api` or `handlers` layer across features.
+Every feature is a module in `src/modules/<name>/`, and its `index.ts` is its only interface: code outside the module imports `#/modules/<name>/index.ts`, never a file inside it. The contract lives apart, in `packages/contracts`, since the web app imports it too.
 
 ```
 src/modules/<name>/
-  <name>-api.ts      contract: its HttpApiGroup
-  <entity>.ts        contract: the Schema classes of its payloads and responses
-  index.ts           <Name>Module, the Layer of its endpoints: the module's interface to the server
-  lib/               hidden: nothing outside the module imports it
+  index.ts           <Name>Module, the Layer of its endpoints
+  lib/               hidden: only the module's own files import it
     <name>.ts          the service, a Context.Service holding the module's queries (no repository)
     <name>-handlers.ts thin handlers that call the service
   <name>.test.ts     tests through the endpoints
 ```
 
-- The contract files (`<name>-api.ts`, `<entity>.ts`) import only `effect`: the web app imports them through `src/api.ts`, so they must not pull in server code.
-- `src/api.ts`: the `Api`, every module's group merged. Exported as `@wishlist/server/api` so clients derive a typed `HttpApiClient` from it.
+- `packages/contracts` (`@wishlist/contracts`): one folder per feature (`placeholders/placeholder.ts` for schemas, `placeholders/placeholders-api.ts` for the `HttpApiGroup`), merged into the `Api` in `src/api.ts`. It imports only `effect`. The handlers implement it; the web app derives its `HttpApiClient` from it.
 - `src/app.ts`: wires every `<Name>Module`, OpenAPI (`/api/openapi.json`) and Scalar docs (`/api/docs`) into `AppLayer`.
 - `src/handler.ts`: turns `AppLayer` into the web handler, exported as `@wishlist/server/handler`, and provides it the `Database` layer.
 - `src/database/`: Postgres client (`database.ts`), migrations, and the Kysely `db` typed by the generated `db.gen.ts`. Config comes from `src/config.ts` (`DATABASE_URL`).
@@ -35,7 +32,7 @@ src/modules/<name>/
 
 Copy `src/modules/placeholders`:
 
-1. `<entity>.ts` and `<name>-api.ts`: schemas and the `HttpApiGroup`. `.add` the group in `src/api.ts`. Paths are relative; `/api` is the `Api` prefix.
+1. In `packages/contracts/src/<name>/`: the schemas and the `HttpApiGroup`. `.add` the group in `packages/contracts/src/api.ts`. Paths are relative; `/api` is the `Api` prefix.
 2. `lib/<name>.ts`: the service and its queries. A `SqlError` is a defect (`Effect.orDie`) unless the contract declares an error for it; decode rows with `SqlSchema`.
 3. `lib/<name>-handlers.ts`: one handler per endpoint, calling the service.
 4. `index.ts`: export `<Name>Module`, the handlers with the service's Layer provided. Add it to `ApiRoutes` in `app.ts`.
@@ -43,6 +40,6 @@ Copy `src/modules/placeholders`:
 
 ## Conventions
 
-- Relative imports carry the `.ts` extension.
+- Import through the `#/` subpath import (`package.json` `imports`, e.g. `#/database/db.ts`) or another package's exports, never a relative path: lint refuses `./` and `../` in `src/`. `#/` imports carry the `.ts` extension.
 - `effect/http` and `effect/http-api` are unstable in Effect 4; `tsconfig.json` allows them. Import from those subpaths, not `@effect/platform`.
 - Lint adds the `@effect/tsgo` strict preset (`oxlint.config.ts`); its rules only run through the patched toolchain the root `prepare` script installs, or `effect-tsgo vp check`.

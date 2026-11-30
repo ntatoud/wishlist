@@ -1,9 +1,9 @@
+import { Placeholder } from "@wishlist/contracts/placeholders/placeholder";
 import { executor } from "@wishlist/effect-kysely/kysely";
 import { Context, Effect, Layer, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 
-import { db } from "../../../database/db.ts";
-import { Placeholder } from "../placeholder.ts";
+import { db } from "#/database/db.ts";
 
 const LIST_LIMIT = 50;
 

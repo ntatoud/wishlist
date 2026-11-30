@@ -1,8 +1,7 @@
+import { Api } from "@wishlist/contracts/api";
+import { HealthStatus } from "@wishlist/contracts/system/health-status";
 import { Clock, Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
-
-import { Api } from "../../../api.ts";
-import { HealthStatus } from "../health-status.ts";
 
 export const SystemHandlers = HttpApiBuilder.group(
   Api,

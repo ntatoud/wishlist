@@ -1,7 +1,7 @@
 import { postgres } from "@wishlist/effect-kysely/kysely";
 import { CamelCasePlugin } from "kysely";
 
-import type { DB } from "./db.gen.ts";
+import type { DB } from "#/database/db.gen.ts";
 
 // Columns are snake_case in SQL, as the SqlClient writes them; rows come back
 // camelCase. Run a query with `executor` from @wishlist/effect-kysely/kysely.

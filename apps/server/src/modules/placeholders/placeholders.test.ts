@@ -1,10 +1,10 @@
+import { Placeholder } from "@wishlist/contracts/placeholders/placeholder";
 import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
-import { AppLayer } from "../../app.ts";
-import { TestDatabase } from "../testing/test-database.ts";
-import { Placeholder } from "./placeholder.ts";
+import { AppLayer } from "#/app.ts";
+import { TestDatabase } from "#/modules/testing/index.ts";
 
 const decodePlaceholder = Schema.decodeUnknownSync(
   Schema.toCodecJson(Placeholder)

@@ -1,8 +1,8 @@
+import { Api } from "@wishlist/contracts/api";
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 
-import { Api } from "../../../api.ts";
-import { Placeholders } from "./placeholders.ts";
+import { Placeholders } from "#/modules/placeholders/lib/placeholders.ts";
 
 export const PlaceholdersHandlers = HttpApiBuilder.group(
   Api,

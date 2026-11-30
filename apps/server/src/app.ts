@@ -1,10 +1,10 @@
+import { Api } from "@wishlist/contracts/api";
 import { Layer } from "effect";
 import { HttpServer } from "effect/http";
 import { HttpApiBuilder, HttpApiScalar } from "effect/http-api";
 
-import { Api } from "./api.ts";
-import { PlaceholdersModule } from "./modules/placeholders/index.ts";
-import { SystemModule } from "./modules/system/index.ts";
+import { PlaceholdersModule } from "#/modules/placeholders/index.ts";
+import { SystemModule } from "#/modules/system/index.ts";
 
 const ApiRoutes = HttpApiBuilder.layer(Api, {
   openapiPath: "/api/openapi.json",

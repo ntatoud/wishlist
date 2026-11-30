@@ -3,8 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
   "exports": {
-    "./api": "./src/api.ts",
     "./handler": "./src/handler.ts"
   },
   "scripts": {
@@ -14,6 +16,7 @@
   "dependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/sql-pg": "catalog:",
+    "@wishlist/contracts": "workspace:*",
     "@wishlist/effect-kysely": "workspace:*",
     "effect": "catalog:",
     "kysely": "catalog:"

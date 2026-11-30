@@ -1,4 +1,4 @@
-import { Api } from "@wishlist/server/api";
+import { Api } from "@wishlist/contracts/api";
 import { Effect } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { HttpApiClient } from "effect/http-api";

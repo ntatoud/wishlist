@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
 
-import { NewPlaceholder, Placeholder } from "./placeholder.ts";
+import { NewPlaceholder, Placeholder } from "#/placeholders/placeholder.ts";
 
 export class PlaceholdersApi extends HttpApiGroup.make("placeholders")
   .add(

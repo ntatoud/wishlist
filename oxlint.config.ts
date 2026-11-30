@@ -13,5 +13,26 @@ export default defineConfig({
   ignorePatterns: core.ignorePatterns,
   jsPlugins: [...jsPlugins.jsPlugins, ...shadcn.jsPlugins],
   options: { typeAware: true, typeCheck: true },
+  overrides: [
+    {
+      // Workspace code imports through its `#/` subpath import (package.json
+      // `imports`) or another package's exports, never a relative path.
+      files: ["apps/*/src/**", "packages/*/src/**"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            patterns: [
+              {
+                group: ["./*", "../*"],
+                message:
+                  "Use the #/ subpath import (package.json `imports`), not a relative path.",
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
   settings: jsPluginSettings,
 });

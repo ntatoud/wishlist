@@ -23,9 +23,11 @@ export default defineConfig({
   lint: {
     ...lint,
     overrides: [
+      ...(lint.overrides ?? []),
       ...scopeTo("apps/web", webPresets),
       ...scopeTo("apps/server", serverPresets),
       ...scopeTo("packages/effect-kysely", serverPresets),
+      ...scopeTo("packages/contracts", serverPresets),
     ],
   },
   run: {
