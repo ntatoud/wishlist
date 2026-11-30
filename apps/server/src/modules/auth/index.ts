@@ -2,7 +2,8 @@ import { Api } from "@wishlist/contracts/api";
 import { Effect, Layer } from "effect";
 
 import { UsersHandlers } from "#/modules/auth/lib/handlers.ts";
-import { AuthHttp, AuthLive, CryptoLive } from "#/modules/auth/lib/live.ts";
+import { AuthHttp } from "#/modules/auth/lib/http.ts";
+import { AuthLive } from "#/modules/auth/lib/live.ts";
 import { Users } from "#/modules/auth/lib/service.ts";
 
 /**
@@ -16,10 +17,7 @@ export const AuthModule = Layer.unwrap(
     Effect.map((http) =>
       Layer.mergeAll(
         http.handlers(Api),
-        UsersHandlers.pipe(
-          Layer.provide(Users.layer),
-          Layer.provide(CryptoLive)
-        )
+        UsersHandlers.pipe(Layer.provide(Users.layer))
       )
     )
   )

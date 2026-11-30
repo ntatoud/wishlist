@@ -2,8 +2,14 @@ import { AuthApi } from "@wishlist/contracts/auth/auth";
 import { Auth, Password, Sessions } from "@yielded/auth";
 import { Schema } from "effect";
 
-/** What Sign-up hands to the User row, beside the email. */
-export const Registration = Schema.Struct({ displayName: Schema.String });
+/**
+ * What Sign-up hands to the User row, beside the email: its display name, and
+ * the id Sign-up picked for it, to find it once registered.
+ */
+export const Registration = Schema.Struct({
+  displayName: Schema.String,
+  id: Schema.String,
+});
 
 /**
  * yielded bound to our contract: email and password, Sessions stored in

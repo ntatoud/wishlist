@@ -1,24 +1,18 @@
 import { EmailAlreadyUsed } from "@wishlist/contracts/auth/email-already-used";
 import { SignedUpUser } from "@wishlist/contracts/auth/sign-up";
 import type { SignUpInput } from "@wishlist/contracts/auth/sign-up";
-import { executor } from "@wishlist/effect-kysely/kysely";
 import type { Auth } from "@yielded/auth";
-import { Context, Effect, Layer, Schema } from "effect";
-import { SecureRandom } from "effect/crypto";
+import { Context, Effect, Layer, Option } from "effect";
 
 import { AppAuth } from "#/modules/auth/lib/auth.ts";
-import { db } from "#/modules/database/index.ts";
-
-const UserRow = Schema.Struct({
-  displayName: Schema.String,
-  email: Schema.String,
-  id: Schema.String,
-});
+import { makeUserQueries } from "#/modules/auth/lib/queries.ts";
 
 /**
- * Sign-up: yielded registers the User without saying whether the email was
- * free, so the email is checked first and once more when a step fails, which
- * covers two Sign-ups racing for one email.
+ * Sign-up. yielded registers without saying whether the email was free: when
+ * another User holds it, it accepts and creates nothing. So Sign-up checks the
+ * email first, and after registering looks for the User it asked for, by the
+ * id it handed to the registration; the unique email is the backstop of a
+ * race.
  */
 export class Users extends Context.Service<
   Users,
@@ -31,28 +25,16 @@ export class Users extends Context.Service<
   static readonly layer = Layer.effect(
     Users,
     Effect.gen(function* layer() {
-      const execute = yield* executor;
-      const random = yield* SecureRandom.SecureRandom;
+      const queries = yield* makeUserQueries;
       const auth = yield* AppAuth;
 
-      const findByEmail = (email: string) =>
-        execute(
-          db
-            .selectFrom("users")
-            .select(["id", "email", "displayName"])
-            .where("email", "=", email)
-        ).pipe(
-          Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(UserRow))),
-          Effect.map((rows) => rows[0]),
-          Effect.orDie
-        );
-
       const refuseUsedEmail = (email: string) =>
-        findByEmail(email).pipe(
-          Effect.flatMap((user) =>
-            user === undefined
-              ? Effect.void
-              : Effect.fail(EmailAlreadyUsed.make({}))
+        queries.userWithEmail(email).pipe(
+          Effect.flatMap(
+            Option.match({
+              onNone: () => Effect.void,
+              onSome: () => Effect.fail(EmailAlreadyUsed.make({})),
+            })
           )
         );
 
@@ -61,37 +43,41 @@ export class Users extends Context.Service<
       ) {
         yield* refuseUsedEmail(input.email);
 
-        // A failed step after the check: the email was taken in between, or
-        // it is a defect.
-        const orUsedEmail = <A, E>(
-          effect: Effect.Effect<A, E, Auth.AuthRequest>
-        ) =>
-          effect.pipe(
+        const id = yield* queries.newUserId;
+
+        // A failed registration: the email was taken in between (the unique
+        // email refused the User), or it is a defect.
+        yield* auth
+          .register({
+            email: input.email,
+            newPassword: input.password,
+            registration: { displayName: input.displayName, id },
+            requestId: id,
+          })
+          .pipe(
             Effect.catchCause((cause) =>
               refuseUsedEmail(input.email).pipe(
-                Effect.andThen(Effect.failCause(cause)),
-                Effect.orDie
+                Effect.andThen(Effect.die(cause))
               )
             )
           );
 
-        yield* orUsedEmail(
-          auth.register({
-            email: input.email,
-            newPassword: input.password,
-            registration: { displayName: input.displayName },
-            requestId: yield* random.uuidV4(),
-          })
-        );
-        yield* orUsedEmail(
-          auth.signIn({ email: input.email, password: input.password })
+        // yielded accepted without creating the User: another one holds the
+        // email.
+        const user = yield* queries.userWithId(id).pipe(
+          Effect.flatMap(
+            Option.match({
+              onNone: () => Effect.fail(EmailAlreadyUsed.make({})),
+              onSome: Effect.succeed,
+            })
+          )
         );
 
-        const user = yield* findByEmail(input.email);
+        yield* auth
+          .signIn({ email: input.email, password: input.password })
+          .pipe(Effect.orDie);
 
-        return yield* Schema.decodeUnknownEffect(SignedUpUser)(user).pipe(
-          Effect.orDie
-        );
+        return SignedUpUser.make(user);
       });
 
       return Users.of({ signUp });

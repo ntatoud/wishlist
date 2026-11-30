@@ -29,8 +29,6 @@
           "@effect/sql-pglite",
           "@effect/platform-node",
           "@effect/platform-node-shared",
-          "effect/crypto",
-          "effect/encoding",
           "@effect/vitest"
         ],
         "diagnosticSeverity": {}

@@ -129,6 +129,31 @@ describe("/api/sign-up", () => {
     expect(response.headers.getSetCookie()).toStrictEqual([]);
   });
 
+  it("refuses the second of two Sign-ups racing for one email", async () => {
+    const responses = await Promise.all([
+      handler(
+        signUp({
+          displayName: "Mae",
+          email: "mae@example.com",
+          password: PASSWORD,
+        })
+      ),
+      handler(
+        signUp({
+          displayName: "Not Mae",
+          email: "MAE@example.com",
+          password: PASSWORD,
+        })
+      ),
+    ]);
+
+    expect(
+      responses
+        .map(({ status }) => status)
+        .toSorted((left, right) => left - right)
+    ).toStrictEqual([201, 409]);
+  });
+
   it("refuses a password under 12 characters", async () => {
     const response = await handler(
       signUp({
@@ -140,6 +165,27 @@ describe("/api/sign-up", () => {
 
     expect(response.status).toBe(400);
     expect(response.headers.getSetCookie()).toStrictEqual([]);
+  });
+
+  it("counts the password in characters, not UTF-16 units", async () => {
+    // 6 characters, 12 UTF-16 units.
+    const response = await handler(
+      signUp({
+        displayName: "Emoji",
+        email: "emoji@example.com",
+        password: "😀".repeat(6),
+      })
+    );
+
+    expect(response.status).toBe(400);
+  });
+
+  it("refuses an email without an @", async () => {
+    const response = await handler(
+      signUp({ displayName: "Nope", email: "nope", password: PASSWORD })
+    );
+
+    expect(response.status).toBe(400);
   });
 });
 

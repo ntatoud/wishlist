@@ -15,7 +15,7 @@ src/modules/<name>/
   index.test.ts      tests through the endpoints
 ```
 
-- `packages/contracts` (`@wishlist/contracts`): one folder per feature (`placeholders/placeholder.ts` for schemas, `placeholders/api.ts` for the `HttpApiGroup`), merged into the `Api` in `src/api.ts`. It imports only `effect`. The handlers implement it; the web app derives its `HttpApiClient` from it.
+- `packages/contracts` (`@wishlist/contracts`): one folder per feature (`placeholders/placeholder.ts` for schemas, `placeholders/api.ts` for the `HttpApiGroup`), merged into the `Api` in `src/api.ts`. It imports only `effect` and `@yielded/auth`, whose contracts are browser-safe: `auth/auth.ts` holds yielded's `AuthApi`, added to the `Api` after its `/api` prefix since its `basePath` already holds it. The handlers implement it; the web app derives its `HttpApiClient` from it.
 - `src/env.ts`: `Env`, every environment variable the server reads, and the only place that reads one. A new variable goes there; code takes it from `Env`, never `process.env` or its own `Config`. It stays inside the server: `handler.ts` calls `assertEnv` when it loads, and `apps/web` loads the handler as its dev server starts, so a missing or invalid variable stops the server. The web app declares its own env if it needs one.
 - `src/app.ts`: wires every `<Name>Module`, OpenAPI (`/api/openapi.json`) and Scalar docs (`/api/docs`) into `AppLayer`.
 - `src/handler.ts`: turns `AppLayer` into the web handler, exported as `@wishlist/server/handler`, and provides it the `Database` layer.
