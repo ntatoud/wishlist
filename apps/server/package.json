@@ -12,11 +12,19 @@
     "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
-    "effect": "catalog:"
+    "@effect/platform-node": "catalog:",
+    "@effect/sql-pg": "catalog:",
+    "@wishlist/effect-kysely": "workspace:*",
+    "effect": "catalog:",
+    "kysely": "catalog:"
   },
   "devDependencies": {
+    "@effect/sql-pglite": "catalog:",
     "@effect/tsgo": "catalog:",
+    "@effect/vitest": "catalog:",
     "@types/node": "catalog:",
+    "kysely-codegen": "catalog:",
+    "pg": "catalog:",
     "vite-plus": "catalog:"
   }
 }

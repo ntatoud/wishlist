@@ -1,0 +1,22 @@
+# Dev only: the credentials are written here on purpose.
+name: wishlist
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: wishlist
+      POSTGRES_PASSWORD: wishlist
+      POSTGRES_DB: wishlist
+    ports:
+      - "127.0.0.1:54321:5432"
+    volumes:
+      - wishlist-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U wishlist -d wishlist"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  wishlist-postgres:
