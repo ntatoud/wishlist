@@ -16,13 +16,19 @@ Vite+ monorepo (pnpm workspaces).
 
 ```sh
 vp install        # install dependencies
-vp dev apps/web   # or `vpr dev`: start the web app on :3000
+vpr dev           # start the web app through portless (see below)
 vp check          # format check, lint (with Effect rules), type-aware lint
 vpr typecheck     # tsrs type check in every workspace
 vp run -r test    # tests in every workspace
 vp run -r build   # build every workspace
 vpr fix           # ultracite fix: format and autofix lint issues
 ```
+
+## Local URL
+
+`vpr dev` runs the web app through [portless](https://portless.sh), on `https://wishlist.localhost` (`https://<branch>.wishlist.localhost` in a git worktree, so worktrees run side by side). The app sets `APP_URL` to that URL, which auth checks the Origin of its requests against, so sign-in works whatever port the app gets. The first run starts the proxy and trusts its local certificate authority, which may ask for `sudo`.
+
+`vp dev apps/web` skips portless and serves `http://localhost:3000`, the `APP_URL` of `.env.example`.
 
 ## Database
 

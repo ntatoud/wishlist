@@ -9,6 +9,13 @@ import type { Plugin } from "vite-plus";
 
 import lint from "./oxlint.config.ts";
 
+// Under portless (`vpr dev`), the browser reaches the app on PORTLESS_URL, not
+// on localhost:3000. Auth checks the Origin of its requests against APP_URL, so
+// it takes that URL, before .env could set another.
+if (process.env.PORTLESS_URL !== undefined) {
+  process.env.APP_URL = process.env.PORTLESS_URL;
+}
+
 // The server reads its config (DATABASE_URL, ...) from process.env, which Vite
 // does not fill from .env files. Variables already set win.
 const rootEnv = new URL("../../.env", import.meta.url);
@@ -44,4 +51,7 @@ export default defineConfig({
     viteReact({ compiler: true }),
   ],
   resolve: { tsconfigPaths: true },
+  // Without portless (`vp dev apps/web`), the port APP_URL of .env.example
+  // expects. portless passes its own with --port, which wins.
+  server: { port: 3000, strictPort: true },
 });

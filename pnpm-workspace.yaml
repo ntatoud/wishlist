@@ -41,6 +41,7 @@ catalog:
   tailwindcss: 4.3.5
   vitest-browser-react: 2.3.0
   "@tanstack/react-hotkeys": 0.26.0
+  portless: 0.18.1
 
 overrides:
   vite@*: "catalog:"

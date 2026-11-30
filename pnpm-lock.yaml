@@ -264,6 +264,9 @@ catalogs:
     playwright:
       specifier: 1.65.1
       version: 1.65.1
+    portless:
+      specifier: 0.18.1
+      version: 0.18.1
     react:
       specifier: 19.3.1
       version: 19.3.1
@@ -451,6 +454,9 @@ importers:
       oxc-transform-react:
         specifier: 'catalog:'
         version: 0.156.0
+      portless:
+        specifier: 'catalog:'
+        version: 0.18.1
       vite:
         specifier: 'catalog:'
         version: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)'
@@ -3583,6 +3589,12 @@ packages:
     resolution: {integrity: sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow==}
     engines: {node: '>=14.19.0'}
 
+  portless@0.18.1:
+    resolution: {integrity: sha512-3gfeicAvS5kwFUbZrsZpt1oU1MUBvfiy2S0MT/n8mwWEp/ZjQsWI0mC353GEi/q8JUVgdx7lBGDzCcMI9O1MXg==}
+    engines: {node: '>=24'}
+    os: [darwin, linux, win32]
+    hasBin: true
+
   postcss-selector-parser@7.2.1:
     resolution: {integrity: sha512-GwxlMgTTXwIom+ebC7an3k6RaJDwklRQQnfiXsLPGicu8FYV/k/+1/9YY2OU2+r938H2t4X0TDxoif+HP2rjzQ==}
     engines: {node: '>=4'}
@@ -6612,6 +6624,8 @@ snapshots:
   pluralize@8.0.0: {}
 
   pngjs@7.0.0: {}
+
+  portless@0.18.1: {}
 
   postcss-selector-parser@7.2.1:
     dependencies:
