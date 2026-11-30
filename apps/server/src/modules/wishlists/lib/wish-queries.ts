@@ -2,8 +2,10 @@ import { Effect, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
 
-import { ArchivedWish } from "@wishlist/contracts/wishlists/archived-wish";
-import type { ArchiveReason } from "@wishlist/contracts/wishlists/archived-wish";
+import {
+  ArchivedWish,
+  ArchiveReason,
+} from "@wishlist/contracts/wishlists/archived-wish";
 import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import type { WishInput } from "@wishlist/contracts/wishlists/wish";
 import { executor } from "@wishlist/effect-kysely/kysely";
@@ -134,7 +136,7 @@ export const makeWishQueries = Effect.gen(function* makeWishQueries() {
   });
 
   const archive = SqlSchema.findOneOption({
-    Request: Schema.Struct({ ...OwnedBy.fields, reason: Schema.String }),
+    Request: Schema.Struct({ ...OwnedBy.fields, reason: ArchiveReason }),
     Result: ArchivedWish,
     execute: ({ id, ownerId, reason }) =>
       execute(
