@@ -21,6 +21,7 @@ import {
 
 import { api } from "#/lib/api.ts";
 import { currencyOptions } from "#/modules/wishlists/currency-options.ts";
+import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
 
 const decodeNewWishlist = Schema.decodeSync(NewWishlist);
 
@@ -35,8 +36,8 @@ const isLimitReached = Schema.is(WishlistLimitReached);
 export const CreateWishlistCard = () => {
   const create = useMutation(
     api.wishlists.create.mutationOptions({
-      onSuccess: async (_data, _variables, _onMutateResult, { client }) => {
-        await client.invalidateQueries({ queryKey: api.wishlists.mine.key() });
+      onSuccess: async (_data, _variables, _onMutateResult, context) => {
+        await refetchMine(context);
       },
     })
   );

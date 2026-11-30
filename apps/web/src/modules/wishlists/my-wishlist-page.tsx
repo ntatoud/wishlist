@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Option } from "effect";
 
-import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { matchQuery } from "@wishlist/ui-state";
 import { Button } from "@wishlist/ui/button";
 import { Skeleton } from "@wishlist/ui/skeleton";
@@ -9,19 +8,7 @@ import { Skeleton } from "@wishlist/ui/skeleton";
 import { api } from "#/lib/api.ts";
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { CreateWishlistCard } from "#/modules/wishlists/create-wishlist-card.tsx";
-import { WishlistMenu } from "#/modules/wishlists/wishlist-menu.tsx";
-
-const Owned = ({ wishlist }: { readonly wishlist: Wishlist }) => (
-  <header className="flex items-start justify-between gap-4">
-    <div className="flex min-w-0 flex-col gap-1">
-      <PageHeader title={wishlist.name} />
-      <p className="text-muted-foreground text-sm">
-        Prices in {wishlist.currency}
-      </p>
-    </div>
-    <WishlistMenu wishlist={wishlist} />
-  </header>
-);
+import { OwnedWishlistHeader } from "#/modules/wishlists/owned-wishlist-header.tsx";
 
 /** My Wishlist: the User's Wishlist, or the card to create it. */
 export const MyWishlistPage = () => {
@@ -68,7 +55,7 @@ export const MyWishlistPage = () => {
             <CreateWishlistCard />
           </>
         ) : (
-          <Owned wishlist={data} />
+          <OwnedWishlistHeader wishlist={data} />
         )}
       </div>
     ),

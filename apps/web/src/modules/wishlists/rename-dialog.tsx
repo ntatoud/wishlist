@@ -2,7 +2,6 @@ import { useMutation } from "@tanstack/react-query";
 import { Schema } from "effect";
 
 import { Rename } from "@wishlist/contracts/wishlists/wishlist";
-import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { orSubmitFailed, schemaFormOptions, useAppForm } from "@wishlist/form";
 import {
   Dialog,
@@ -13,6 +12,8 @@ import {
 } from "@wishlist/ui/dialog";
 
 import { api } from "#/lib/api.ts";
+import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
+import type { WishlistDialogProps } from "#/modules/wishlists/wishlist-mutations.ts";
 
 const decodeRename = Schema.decodeSync(Rename);
 
@@ -21,15 +22,11 @@ export const RenameDialog = ({
   wishlist,
   open,
   onOpenChange,
-}: {
-  readonly wishlist: Wishlist;
-  readonly open: boolean;
-  readonly onOpenChange: (open: boolean) => void;
-}) => {
+}: WishlistDialogProps) => {
   const rename = useMutation(
     api.wishlists.rename.mutationOptions({
-      onSuccess: async (_data, _variables, _onMutateResult, { client }) => {
-        await client.invalidateQueries({ queryKey: api.wishlists.mine.key() });
+      onSuccess: async (_data, _variables, _onMutateResult, context) => {
+        await refetchMine(context);
       },
     })
   );
