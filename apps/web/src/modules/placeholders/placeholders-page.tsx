@@ -6,7 +6,7 @@ import { List } from "#/modules/placeholders/list.tsx";
  * `/api/placeholders`.
  */
 export const PlaceholdersPage = () => (
-  <main className="mx-auto flex max-w-xl flex-col gap-6 p-8">
+  <div className="flex flex-col gap-6">
     <header className="flex flex-col gap-2">
       <h1 className="font-heading text-3xl font-semibold tracking-tight">
         Wishlist
@@ -18,5 +18,5 @@ export const PlaceholdersPage = () => (
     </header>
     <CreateForm />
     <List />
-  </main>
+  </div>
 );

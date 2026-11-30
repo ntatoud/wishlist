@@ -16,6 +16,9 @@ TanStack Start (React 19, Tailwind v4). It also serves `apps/server`: every `/ap
 
 - Import app code through the `#/*` subpath import (`package.json` `imports`), not a tsconfig `paths` alias, which would also apply to the `apps/server` sources the web app type-checks.
 - React Compiler is on: write plain components without `useMemo`, `useCallback` or `memo`.
+- A `*.test.tsx` runs in Chromium without TanStack Start, so it mounts its own router with a memory history (`src/modules/app/app-layout.test.tsx`); a `*.test.ts` runs in Node.
+- Tailwind arbitrary values are refused by `@shadcn/lint`: a value off the theme's scale is an `@utility` or a `@theme` token in `src/styles.css`.
+- The page runs under a phone's notch and home indicator (`viewport-fit=cover`): an edge of the screen pads with the `*-safe` utilities (`pb-safe`, `px-safe-4`), not a plain `p-*`.
 - Style with the theme's tokens from `@wishlist/ui/globals.css` (`bg-background`, `text-muted-foreground`), not the raw palette. `src/styles.css` is the single stylesheet.
 - Build screens from `@wishlist/ui/*` before writing markup of your own. Show a toast with `toast` from `@wishlist/ui/toast`.
 - `README.md` here is the TanStack template's; the repo root README and `vp` commands are the source of truth.

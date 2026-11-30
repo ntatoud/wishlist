@@ -1,0 +1,177 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  RouterProvider,
+} from "@tanstack/react-router";
+import { describe, expect, it } from "vite-plus/test";
+import { page } from "vite-plus/test/browser";
+import { render } from "vitest-browser-react";
+
+import { AppLayout } from "#/modules/app/app-layout.tsx";
+
+const ada = {
+  displayName: "Ada Lovelace",
+  email: "ada@example.com",
+  id: "0196f0c4-0000-7000-8000-000000000001",
+  role: null,
+};
+
+const PAGES = [
+  { heading: "My Wishlist page", path: "/" },
+  { heading: "Friends page", path: "/friends" },
+  { heading: "Reserved page", path: "/reserved" },
+  { heading: "Account page", path: "/account" },
+] as const;
+
+/** The layout around a page per tab, opened on `path`. */
+const renderAt = async (path: string) => {
+  const rootRoute = createRootRoute({
+    component: () => (
+      <AppLayout user={ada}>
+        <Outlet />
+      </AppLayout>
+    ),
+  });
+
+  const router = createRouter({
+    history: createMemoryHistory({ initialEntries: [path] }),
+    routeTree: rootRoute.addChildren(
+      PAGES.map(({ heading, path: pagePath }) =>
+        createRoute({
+          component: () => <h1>{heading}</h1>,
+          getParentRoute: () => rootRoute,
+          path: pagePath,
+        })
+      )
+    ),
+  });
+
+  await render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  );
+
+  return router;
+};
+
+const PHONE = { height: 800, width: 390 };
+const DESKTOP = { height: 800, width: 1280 };
+
+describe("on a phone", () => {
+  it("shows a bottom tab per page, and no top bar", async () => {
+    await page.viewport(PHONE.width, PHONE.height);
+    await renderAt("/");
+
+    const tabs = page.getByRole("navigation", { name: "Tabs" });
+
+    await expect.element(tabs).toBeVisible();
+    await expect
+      .element(
+        page.getByRole("navigation", { includeHidden: true, name: "Main" })
+      )
+      .not.toBeVisible();
+
+    const hrefs = tabs
+      .getByRole("link")
+      .elements()
+      .map((link) => [link.textContent, link.getAttribute("href")]);
+
+    expect(hrefs).toStrictEqual([
+      ["My Wishlist", "/"],
+      ["Friends", "/friends"],
+      ["Reserved", "/reserved"],
+      ["Account", "/account"],
+    ]);
+  });
+
+  it.each(PAGES)("marks the tab of $path as current", async ({ path }) => {
+    await page.viewport(PHONE.width, PHONE.height);
+    await renderAt(path);
+
+    const current = page
+      .getByRole("navigation", { name: "Tabs" })
+      .getByRole("link")
+      .elements()
+      .filter((link) => link.getAttribute("aria-current") === "page")
+      .map((link) => link.getAttribute("href"));
+
+    expect(current).toStrictEqual([path]);
+  });
+
+  it("opens the page of a tab", async () => {
+    await page.viewport(PHONE.width, PHONE.height);
+    await renderAt("/");
+
+    const tabs = page.getByRole("navigation", { name: "Tabs" });
+    await tabs.getByRole("link", { name: "Reserved" }).click();
+
+    await expect
+      .element(page.getByRole("heading", { name: "Reserved page" }))
+      .toBeVisible();
+    await expect
+      .element(tabs.getByRole("link", { name: "Reserved" }))
+      .toHaveAttribute("aria-current", "page");
+  });
+});
+
+describe("from a desktop width", () => {
+  it("shows a top bar with the app name and the pages, and no bottom tabs", async () => {
+    await page.viewport(DESKTOP.width, DESKTOP.height);
+    await renderAt("/friends");
+
+    const main = page.getByRole("navigation", { name: "Main" });
+
+    await expect.element(main).toBeVisible();
+    await expect
+      .element(page.getByText("Wishlist", { exact: true }))
+      .toBeVisible();
+    await expect
+      .element(
+        page.getByRole("navigation", { includeHidden: true, name: "Tabs" })
+      )
+      .not.toBeVisible();
+
+    const links = main
+      .getByRole("link")
+      .elements()
+      .map((link) => [
+        link.textContent,
+        link.getAttribute("href"),
+        link.getAttribute("aria-current"),
+      ]);
+
+    expect(links).toStrictEqual([
+      ["My Wishlist", "/", null],
+      ["Friends", "/friends", "page"],
+      ["Reserved", "/reserved", null],
+    ]);
+  });
+
+  it("opens Account from the avatar menu", async () => {
+    await page.viewport(DESKTOP.width, DESKTOP.height);
+    await renderAt("/");
+
+    await page.getByRole("button", { name: "Account menu" }).click();
+    await page.getByRole("menuitem", { name: "Account" }).click();
+
+    await expect
+      .element(page.getByRole("heading", { name: "Account page" }))
+      .toBeVisible();
+  });
+
+  it("offers Sign out in the avatar menu", async () => {
+    await page.viewport(DESKTOP.width, DESKTOP.height);
+    await renderAt("/");
+
+    await page.getByRole("button", { name: "Account menu" }).click();
+
+    await expect
+      .element(page.getByRole("menuitem", { name: "Sign out" }))
+      .toBeVisible();
+  });
+});

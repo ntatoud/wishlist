@@ -394,6 +394,7 @@ describe("/api/auth/me", () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toStrictEqual({
       displayName: "Ada Lovelace",
+      email: "ada@example.com",
       id: user.id,
       role: null,
     });
