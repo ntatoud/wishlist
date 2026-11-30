@@ -1,9 +1,15 @@
 import { Context, Schema } from "effect";
 
-/** The signed-in User, as the app shows them. */
+import { Role } from "#/auth/permissions.ts";
+
+/**
+ * The signed-in User, as the app shows them, with their Role (`null` for none)
+ * to derive their Permissions with `permissionsOf`.
+ */
 export const User = Schema.Struct({
   displayName: Schema.String,
   id: Schema.String,
+  role: Schema.NullOr(Role),
 });
 
 /** The User of the request's Session, given to every handler behind `Authenticated`. */

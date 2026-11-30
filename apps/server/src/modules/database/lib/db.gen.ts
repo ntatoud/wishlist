@@ -93,6 +93,7 @@ export interface Users {
   email: string;
   enabled: Generated<boolean>;
   id: Generated<string>;
+  role: string | null;
   updatedAt: Generated<Timestamp>;
 }
 

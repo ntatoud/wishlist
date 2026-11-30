@@ -4,7 +4,11 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { assertSignedIn, refuseSignedIn } from "#/modules/auth/guard.ts";
 
-const ada = { displayName: "Ada", id: "0196f0c4-0000-7000-8000-000000000001" };
+const ada = {
+  displayName: "Ada",
+  id: "0196f0c4-0000-7000-8000-000000000001",
+  role: null,
+};
 
 /** The redirect the guard threw, or `undefined` when it let the request through. */
 const redirectOf = (
