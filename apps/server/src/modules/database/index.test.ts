@@ -37,8 +37,8 @@ describe("database", () => {
             "auth_proofs",
             "auth_sessions",
             "effect_sql_migrations",
-            "placeholders",
             "users",
+            "wishlists",
           ]
         );
         assert.deepStrictEqual(

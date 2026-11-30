@@ -1,0 +1,111 @@
+import { Context, Effect, Layer, Option } from "effect";
+import { SqlClient } from "effect/sql";
+
+import {
+  WishlistLimitReached,
+  WishlistNotFound,
+} from "@wishlist/contracts/wishlists/wishlist";
+import type {
+  NewWishlist,
+  Wishlist,
+} from "@wishlist/contracts/wishlists/wishlist";
+
+import { makeWishlistQueries } from "#/modules/wishlists/lib/queries.ts";
+import type { WishlistChanges } from "#/modules/wishlists/lib/queries.ts";
+
+type NotFound = typeof WishlistNotFound.Type;
+
+const found = <A>(option: Option.Option<A>) =>
+  Effect.fromOption(option).pipe(
+    Effect.mapError(() => WishlistNotFound.make({}))
+  );
+
+/**
+ * The Wishlists of their Owner. Every action takes the Owner's id and touches
+ * only their live Wishlists: another User's, or a deleted one, is not found.
+ */
+export class Wishlists extends Context.Service<
+  Wishlists,
+  {
+    readonly mine: (ownerId: string) => Effect.Effect<Wishlist | null>;
+    readonly create: (
+      ownerId: string,
+      input: typeof NewWishlist.Type
+    ) => Effect.Effect<Wishlist, typeof WishlistLimitReached.Type>;
+    readonly rename: (
+      ownerId: string,
+      id: string,
+      name: string
+    ) => Effect.Effect<Wishlist, NotFound>;
+    readonly changeCurrency: (
+      ownerId: string,
+      id: string,
+      currency: string
+    ) => Effect.Effect<Wishlist, NotFound>;
+    readonly delete: (
+      ownerId: string,
+      id: string
+    ) => Effect.Effect<void, NotFound>;
+  }
+>()("@wishlist/server/wishlists/Wishlists") {
+  static readonly layer = Layer.effect(
+    Wishlists,
+    Effect.gen(function* layer() {
+      const queries = yield* makeWishlistQueries;
+      const sql = yield* SqlClient.SqlClient;
+
+      const mine = (ownerId: string) =>
+        queries
+          .liveOf(ownerId)
+          .pipe(
+            Effect.map(Option.getOrNull),
+            Effect.withSpan("Wishlists.mine")
+          );
+
+      // One live Wishlist per User in V0: the check, not a unique key, holds
+      // it, so V1 lifts it here. A deleted Wishlist does not count.
+      const create = Effect.fn("Wishlists.create")(
+        function* create(ownerId: string, input: typeof NewWishlist.Type) {
+          yield* queries.lockOwner(ownerId);
+
+          if (Option.isSome(yield* queries.liveOf(ownerId))) {
+            return yield* Effect.fail(WishlistLimitReached.make({}));
+          }
+
+          return yield* queries.insert({ ...input, ownerId });
+        },
+        (effect) =>
+          sql
+            .withTransaction(effect)
+            .pipe(Effect.catchTag("SqlError", Effect.die))
+      );
+
+      const update = (
+        ownerId: string,
+        id: string,
+        changes: typeof WishlistChanges.Type
+      ) => queries.update({ id, ownerId }, changes).pipe(Effect.flatMap(found));
+
+      return Wishlists.of({
+        changeCurrency: (ownerId, id, currency) =>
+          update(ownerId, id, { currency }).pipe(
+            Effect.withSpan("Wishlists.changeCurrency")
+          ),
+        create,
+        delete: (ownerId, id) =>
+          queries
+            .softDelete({ id, ownerId })
+            .pipe(
+              Effect.flatMap(found),
+              Effect.asVoid,
+              Effect.withSpan("Wishlists.delete")
+            ),
+        mine,
+        rename: (ownerId, id, name) =>
+          update(ownerId, id, { name }).pipe(
+            Effect.withSpan("Wishlists.rename")
+          ),
+      });
+    })
+  );
+}

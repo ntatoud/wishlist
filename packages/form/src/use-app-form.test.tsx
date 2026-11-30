@@ -242,7 +242,7 @@ const ShortName = Schema.Struct({
   name: Schema.String.check(
     Schema.isMaxLength(
       3,
-      validationMessage("validation_label_too_long", { max: 3 })
+      validationMessage("validation_display_name_too_long", { max: 3 })
     )
   ),
 });
@@ -278,7 +278,9 @@ describe("the message of a contract check", () => {
 
     await expect
       .element(nameInput)
-      .toHaveAccessibleDescription("Keep it under 3 characters.");
+      .toHaveAccessibleDescription(
+        "Display name must be 3 characters or fewer."
+      );
   });
 });
 

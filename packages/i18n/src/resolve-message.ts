@@ -15,19 +15,22 @@ type ValidationWording = {
 
 // A key a contract names and the catalog lacks fails the type check here.
 const validationWording: ValidationWording = {
+  validation_currency_invalid: m.validation_currency_invalid,
   validation_current_password_required: m.validation_current_password_required,
   validation_display_name_required: m.validation_display_name_required,
   validation_display_name_too_long: m.validation_display_name_too_long,
   validation_email_invalid: m.validation_email_invalid,
   validation_email_required: m.validation_email_required,
   validation_email_too_long: m.validation_email_too_long,
-  validation_label_required: m.validation_label_required,
-  validation_label_too_long: m.validation_label_too_long,
   validation_password_forbidden_character:
     m.validation_password_forbidden_character,
   validation_password_required: m.validation_password_required,
   validation_password_too_long: m.validation_password_too_long,
   validation_password_too_short: m.validation_password_too_short,
+  validation_wishlist_name_forbidden_character:
+    m.validation_wishlist_name_forbidden_character,
+  validation_wishlist_name_required: m.validation_wishlist_name_required,
+  validation_wishlist_name_too_long: m.validation_wishlist_name_too_long,
 };
 
 const isValidationKey = (message: string): message is ValidationKey =>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { formatDateTime, formatPrice } from "#/format.ts";
+import { currencyName, formatDateTime, formatPrice } from "#/format.ts";
 import { paraglideMiddleware } from "#/paraglide/server.js";
 
 /** What `format` gives during a request whose `language` cookie names `locale`. */
@@ -35,6 +35,15 @@ describe("the formats of the current Language", () => {
     await expect(
       formattedIn("fr", () => formatPrice(1234.5, "EUR"))
     ).resolves.toBe("1 234,50 €");
+  });
+
+  it("name a currency in each Language's words", async () => {
+    await expect(formattedIn("en", () => currencyName("USD"))).resolves.toBe(
+      "US Dollar"
+    );
+    await expect(formattedIn("fr", () => currencyName("USD"))).resolves.toBe(
+      "dollar des États-Unis"
+    );
   });
 
   it("write a date in each Language's words", async () => {

@@ -80,12 +80,6 @@ export interface AuthSessions {
   subjectId: string;
 }
 
-export interface Placeholders {
-  createdAt: Generated<Timestamp>;
-  id: Generated<string>;
-  label: string;
-}
-
 export interface Users {
   authRevision: string;
   createdAt: Generated<Timestamp>;
@@ -97,6 +91,16 @@ export interface Users {
   updatedAt: Generated<Timestamp>;
 }
 
+export interface Wishlists {
+  createdAt: Generated<Timestamp>;
+  currency: Generated<string>;
+  deletedAt: Timestamp | null;
+  id: Generated<string>;
+  name: string;
+  ownerId: string;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface DB {
   authCredentials: AuthCredentials;
   authIdentifiers: AuthIdentifiers;
@@ -104,6 +108,6 @@ export interface DB {
   authPending: AuthPending;
   authProofs: AuthProofs;
   authSessions: AuthSessions;
-  placeholders: Placeholders;
   users: Users;
+  wishlists: Wishlists;
 }

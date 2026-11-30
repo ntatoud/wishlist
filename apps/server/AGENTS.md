@@ -15,7 +15,7 @@ src/modules/<name>/
   index.test.ts      tests through the endpoints
 ```
 
-To add one, copy `src/modules/placeholders`:
+To add one, copy `src/modules/wishlists`:
 
 1. In `packages/contracts/src/<name>/`: the schemas and the `HttpApiGroup`, `.add`ed in `packages/contracts/src/api.ts`. An error an endpoint declares is a `Schema.TaggedStruct` with its status set on the endpoint (ADR 0002). Paths are relative; `/api` is the `Api` prefix. An endpoint only a signed-in User reaches adds `.middleware(Authenticated)` and declares exactly one Permission with `.annotate(RequiredPermission, "<resource>:<action>")` (ADR 0003; a test fails without it); its handler then gets `CurrentUser`. A new Permission goes in `packages/contracts/src/auth/permissions.ts`.
 2. `lib/service.ts`: the service and its queries. A `SqlError` is a defect (`Effect.orDie`) unless the contract declares an error for it; decode rows with `SqlSchema`. Keep the queries in the service while it only runs them. Once it holds logic of its own (a transaction, a rule checked before a write, a call to another module), move the queries to `lib/queries.ts`.

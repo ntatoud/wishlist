@@ -31,7 +31,7 @@ An `AGENTS.md` holds what an agent would get wrong from reading the code alone: 
 
 - Keep out anything that drifts with each feature: lists of modules, components, routes, endpoints, exports or fields, step-by-step accounts of how a feature works, and PR summaries. The code records them.
 - A feature PR changes an `AGENTS.md` only when it adds or changes a convention. Rewrite the rule in place, and delete what it replaces; never append an account of the new feature.
-- Point to an example in the code (`src/modules/placeholders`) instead of describing it.
+- Point to an example in the code (`src/modules/wishlists`) instead of describing it.
 - A reason that spans files goes in an ADR (`docs/adr/`); a local one in a short comment next to the code.
 
 ## Taste
