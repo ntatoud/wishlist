@@ -16,6 +16,7 @@ import { Skeleton } from "@wishlist/ui/skeleton";
 import { api } from "#/lib/api.ts";
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { usePageTitle } from "#/modules/app/use-page-title.ts";
 
 const route = getRouteApi("/_authenticated/friends/$friendId");
 
@@ -23,6 +24,13 @@ const route = getRouteApi("/_authenticated/friends/$friendId");
 const FriendWishlistHeader = ({ friendId }: { readonly friendId: string }) => {
   const friend = useQuery(
     api.friends.friend.queryOptions({ input: { params: { friendId } } })
+  );
+
+  usePageTitle(
+    friend.data === undefined
+      ? undefined
+      : m.friends_wishlist_title({ name: friend.data.displayName }),
+    m.friends_title()
   );
 
   const retry = async () => {

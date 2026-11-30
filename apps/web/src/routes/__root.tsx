@@ -2,6 +2,8 @@ import { createRootRouteWithContext } from "@tanstack/react-router";
 
 import { m } from "@wishlist/i18n/messages";
 
+import { rendersNotFoundPage } from "#/modules/app/not-found.ts";
+import { pageTitle } from "#/modules/app/page-title.ts";
 import { currentUserQueryOptions } from "#/modules/auth/current-user.ts";
 import { RootDocument } from "#/modules/root/root-document.tsx";
 import type { RouterContext } from "#/router.tsx";
@@ -17,7 +19,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       staleTime: "static",
     }),
   }),
-  head: () => ({
+  head: ({ matches }) => ({
     links: [{ href: appCss, rel: "stylesheet" }],
     meta: [
       { charSet: "utf-8" },
@@ -25,7 +27,11 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
         name: "viewport",
       },
-      { title: m.common_app_name() },
+      {
+        title: rendersNotFoundPage(matches)
+          ? pageTitle(m.app_not_found_title())
+          : pageTitle(),
+      },
     ],
   }),
   shellComponent: RootDocument,
