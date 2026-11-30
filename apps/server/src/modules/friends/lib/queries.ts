@@ -15,6 +15,30 @@ const Pair = Schema.Struct({
   secondUserId: Schema.String,
 });
 
+/** The Friends of `userId`, each with the date they became Friends. */
+const friendsQuery = (userId: string) =>
+  db
+    .selectFrom("friendships")
+    .innerJoin("users", (join) =>
+      join.on((eb) =>
+        eb.or([
+          eb.and([
+            eb("friendships.firstUserId", "=", userId),
+            eb("users.id", "=", eb.ref("friendships.secondUserId")),
+          ]),
+          eb.and([
+            eb("friendships.secondUserId", "=", userId),
+            eb("users.id", "=", eb.ref("friendships.firstUserId")),
+          ]),
+        ])
+      )
+    )
+    .select([
+      "users.id",
+      "users.displayName",
+      "friendships.createdAt as friendsSince",
+    ]);
+
 /**
  * The queries of Friends and Invite links. A SqlError, or a row that does not
  * decode, is a defect.
@@ -54,7 +78,6 @@ export const makeFriendsQueries = Effect.gen(function* makeFriendsQueries() {
           .selectFrom("users")
           .select(["id", "displayName"])
           .where("inviteToken", "=", token)
-          .where("enabled", "=", true)
       ),
   });
 
@@ -76,33 +99,20 @@ export const makeFriendsQueries = Effect.gen(function* makeFriendsQueries() {
     Result: Friend,
     execute: (userId) =>
       execute(
-        db
-          .selectFrom("friendships")
-          .innerJoin("users", (join) =>
-            join.on((eb) =>
-              eb.or([
-                eb.and([
-                  eb("friendships.firstUserId", "=", userId),
-                  eb("users.id", "=", eb.ref("friendships.secondUserId")),
-                ]),
-                eb.and([
-                  eb("friendships.secondUserId", "=", userId),
-                  eb("users.id", "=", eb.ref("friendships.firstUserId")),
-                ]),
-              ])
-            )
-          )
-          .select([
-            "users.id",
-            "users.displayName",
-            "friendships.createdAt as friendsSince",
-          ])
-          .orderBy("users.displayName")
-          .orderBy("users.id")
+        friendsQuery(userId).orderBy("users.displayName").orderBy("users.id")
       ),
   });
 
+  const friendOf = SqlSchema.findOneOption({
+    Request: Schema.Struct({ friendId: Schema.String, userId: Schema.String }),
+    Result: Friend,
+    execute: ({ friendId, userId }) =>
+      execute(friendsQuery(userId).where("users.id", "=", friendId)),
+  });
+
   return {
+    friendOf: (userId: string, friendId: string) =>
+      friendOf({ friendId, userId }).pipe(Effect.orDie),
     friendsOf: (userId: string) => friendsOf(userId).pipe(Effect.orDie),
     insertFriendship: (pair: typeof Pair.Type) =>
       insertFriendship(pair).pipe(Effect.orDie),

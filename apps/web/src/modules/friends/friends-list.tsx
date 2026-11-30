@@ -6,7 +6,6 @@ import { ChevronRightIcon, UsersIcon } from "lucide-react";
 import type { Friend } from "@wishlist/contracts/friends/friend";
 import { matchQuery } from "@wishlist/ui-state";
 import { Avatar, AvatarFallback } from "@wishlist/ui/avatar";
-import { Button } from "@wishlist/ui/button";
 import {
   Empty,
   EmptyDescription,
@@ -17,6 +16,7 @@ import {
 import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
+import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 
 const SKELETON_ROWS = [0, 1, 2] as const;
 
@@ -79,20 +79,11 @@ export const FriendsList = () => {
 
   return matchQuery(friends, {
     Error: () => (
-      <p
-        className="text-destructive flex items-center gap-2 text-sm"
-        role="alert"
-      >
-        <span>Could not load your Friends.</span>
-        <Button
-          disabled={friends.isFetching}
-          onClick={retry}
-          size="sm"
-          variant="link"
-        >
-          Try again
-        </Button>
-      </p>
+      <RetryAlert
+        isRetrying={friends.isFetching}
+        message="Could not load your Friends."
+        onRetry={retry}
+      />
     ),
     // The skeletons are hidden from a screen reader, which hears the status instead.
     Pending: () => (

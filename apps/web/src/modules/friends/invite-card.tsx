@@ -18,6 +18,7 @@ import { Skeleton } from "@wishlist/ui/skeleton";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
+import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 
 /** The full URL of an Invite link, on this app's origin. */
 const inviteUrl = (token: string): string =>
@@ -109,20 +110,11 @@ const InviteLinkState = () => {
 
   return matchQuery(link, {
     Error: () => (
-      <p
-        className="text-destructive flex items-center gap-2 text-sm"
-        role="alert"
-      >
-        <span>Could not load your link.</span>
-        <Button
-          disabled={link.isFetching}
-          onClick={retry}
-          size="sm"
-          variant="link"
-        >
-          Try again
-        </Button>
-      </p>
+      <RetryAlert
+        isRetrying={link.isFetching}
+        message="Could not load your link."
+        onRetry={retry}
+      />
     ),
     Pending: () => (
       <>

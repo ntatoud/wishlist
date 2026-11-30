@@ -34,18 +34,19 @@ export const getInvite = createServerFn({ method: "GET" })
 
           const { inviter } = invite.value;
 
-          const friends = yield* api.friends
-            .list()
+          // Signed out, or not allowed to read Friends: not Friends as far
+          // as this page goes.
+          const alreadyFriends = yield* api.friends
+            .friend({ params: { friendId: inviter.id } })
             .pipe(
-              Effect.catchTag(["SignedOut", "Forbidden"], () =>
-                Effect.succeed([])
+              Effect.as(true),
+              Effect.catchTag(
+                ["FriendNotFound", "SignedOut", "Forbidden"],
+                () => Effect.succeed(false)
               )
             );
 
-          return {
-            alreadyFriends: friends.some(({ id }) => id === inviter.id),
-            inviter,
-          };
+          return { alreadyFriends, inviter };
         })
       )
   );

@@ -34,6 +34,9 @@ export const Invite = Schema.Struct({ inviter: Inviter });
  */
 export const AcceptedInvite = Schema.Struct({ inviterId: Schema.String });
 
+/** The User is not the caller's Friend, or no User has that id. A plain tagged struct on the wire. */
+export const FriendNotFound = Schema.TaggedStruct("FriendNotFound", {});
+
 /**
  * No Invite link has this token: it never existed, or its User regenerated it
  * away. The same answer for both. A plain tagged struct on the wire.

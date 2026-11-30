@@ -11,6 +11,7 @@ export const DEFAULT_PERMISSIONS = [
   "wishlists:update",
   "wishlists:delete",
   "friends:list",
+  "friends:read",
   "friends:add",
   "invite-link:read",
   "invite-link:regenerate",

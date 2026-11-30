@@ -153,6 +153,18 @@ describe("/api/friends and /api/invites", () => {
     });
   });
 
+  it("answers one Friend by id, and 404 for anyone else", async () => {
+    const friend = await handler(get(`/friends/${bob.id}`, alice.cookie));
+    const stranger = await handler(get(`/friends/${bob.id}`, carol.cookie));
+    const self = await handler(get(`/friends/${alice.id}`, alice.cookie));
+    const notAnId = await handler(get("/friends/%00", alice.cookie));
+
+    expect(friend.status).toBe(200);
+    expect([stranger, self, notAnId].map(({ status }) => status)).toStrictEqual(
+      [404, 404, 404]
+    );
+  });
+
   it("accepts again without an error when already Friends", async () => {
     const token = await inviteTokenOf(carol.cookie);
     await accept(token, alice.cookie);
@@ -226,6 +238,7 @@ describe("/api/friends and /api/invites", () => {
 
   it.each([
     ["list Friends", get("/friends")],
+    ["read a Friend", get("/friends/00000000-0000-7000-8000-000000000000")],
     ["read the Invite link", get("/friends/invite-link")],
     ["regenerate the Invite link", post("/friends/invite-link")],
     ["accept an invite", post("/invites/AAAAAAAAAAAAAAAAAAAAAA/accept")],

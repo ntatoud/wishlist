@@ -4,6 +4,7 @@ import { Base64Url } from "effect/encoding";
 import type { Friend } from "@wishlist/contracts/friends/friend";
 import {
   AcceptedInvite,
+  FriendNotFound,
   INVITE_TOKEN_PATTERN,
   Invite,
   InviteLink,
@@ -13,6 +14,10 @@ import {
 import { makeFriendsQueries } from "#/modules/friends/lib/queries.ts";
 
 const TOKEN_BYTES = 16;
+
+/** A User id; anything else is no User, answered before Postgres refuses it. */
+const USER_ID_PATTERN =
+  /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu;
 
 /** 128 random bits, base64url: 22 characters. */
 const newToken = Effect.sync(() =>
@@ -30,6 +35,10 @@ export class Friends extends Context.Service<
   Friends,
   {
     readonly list: (userId: string) => Effect.Effect<readonly Friend[]>;
+    readonly friend: (
+      userId: string,
+      friendId: string
+    ) => Effect.Effect<Friend, typeof FriendNotFound.Type>;
     readonly inviteLink: (
       userId: string
     ) => Effect.Effect<typeof InviteLink.Type>;
@@ -110,8 +119,24 @@ export class Friends extends Context.Service<
         return AcceptedInvite.make({ inviterId: inviter.id });
       });
 
+      const friend = Effect.fn("Friends.friend")(function* friend(
+        userId: string,
+        friendId: string
+      ) {
+        const found = USER_ID_PATTERN.test(friendId)
+          ? yield* queries.friendOf(userId, friendId)
+          : Option.none();
+
+        if (Option.isNone(found)) {
+          return yield* Effect.fail(FriendNotFound.make({}));
+        }
+
+        return found.value;
+      });
+
       return Friends.of({
         accept,
+        friend,
         invite,
         inviteLink,
         list: (userId) =>
