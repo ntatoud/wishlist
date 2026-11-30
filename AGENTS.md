@@ -21,6 +21,10 @@ Read the matching file before changing code in that area; the factory's Review e
 
 `vp check` and `vp test`. `pnpm exec ultracite fix` fixes lint and format; the Write/Edit hook already runs it.
 
+## Code graph
+
+T3 Code gives agents in this project the `graphify` MCP server, which reads a local code graph of the worktree from `graphify-out/` (gitignored; `.vite-hooks/graphify-refresh` rebuilds it on `vp install`, and after a branch switch, a pull or a rebase). Ask it first about structure: where a symbol is defined, what depends on it, how two pieces connect. Grep stays the tool for literal strings and config. The graph only sees code as of its last build: after changing code, run `graphify update .` (about a second, no model calls) before asking it again. Without the tools or the graph, carry on with grep.
+
 ## Documentation
 
 An `AGENTS.md` holds what an agent would get wrong from reading the code alone: conventions, traps, and the reason behind a choice. Before adding a line, ask what an agent would break without it; if the code answers the question, leave the line out.
