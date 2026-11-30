@@ -1,7 +1,8 @@
 import { useSelector } from "@tanstack/react-form";
 import type { ValidationError } from "@tanstack/react-form";
+import { useHotkeys } from "@tanstack/react-hotkeys";
 import { Effect } from "effect";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ComponentProps, SubmitEvent, ReactElement } from "react";
 
 import { useFormContext } from "#/context.ts";
@@ -29,6 +30,19 @@ export function Form({
   "children" | "className" | "id"
 >): ReactElement {
   const form = useFormContext();
+  const ref = useRef<HTMLFormElement>(null);
+
+  function requestSubmit(): void {
+    ref.current?.requestSubmit();
+  }
+
+  useHotkeys(
+    [
+      { callback: requestSubmit, hotkey: "Meta+Enter" },
+      { callback: requestSubmit, hotkey: "Control+Enter" },
+    ],
+    { target: ref }
+  );
 
   const errors = useSelector(
     form.store,
@@ -132,7 +146,7 @@ export function Form({
 
   return (
     // The schema validates, with its own messages, so the browser's validation is off.
-    <form id={id} className={className} noValidate onSubmit={submit}>
+    <form ref={ref} id={id} className={className} noValidate onSubmit={submit}>
       {children}
       {errors.length > 0 && (
         <ErrorText>
