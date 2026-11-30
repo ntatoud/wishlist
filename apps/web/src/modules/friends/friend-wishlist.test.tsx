@@ -1,4 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
 import { Schema } from "effect";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
@@ -14,7 +20,9 @@ const FriendWishlistJson = Schema.toCodecJson(FriendWishlistSchema);
 
 const FRIEND_ID = "0196f0c4-0000-7000-8000-00000000a11c";
 
-const owner = { displayName: "Alice", id: FRIEND_ID };
+const HANDLE = "alice";
+
+const owner = { displayName: "Alice", handle: HANDLE, id: FRIEND_ID };
 
 const headphones = {
   contentUpdatedAt: "2026-11-30T10:00:00.000Z",
@@ -86,14 +94,22 @@ const withWishes = (
   },
 });
 
+// A router around it, for the link back to Friends. No delay before a retry.
 const renderWishlist = async () => {
+  const router = createRouter({
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+    routeTree: createRootRoute({
+      component: () => <FriendWishlist handle={HANDLE} />,
+    }),
+  });
+
   await render(
     <QueryClientProvider
       client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } })
       }
     >
-      <FriendWishlist friendId={FRIEND_ID} />
+      <RouterProvider router={router} />
     </QueryClientProvider>
   );
 };
@@ -174,12 +190,15 @@ describe("a Friend's Wishlist", () => {
 
     await renderWishlist();
 
-    await expect
-      .element(page.getByText("Wishlist not available"))
-      .toBeVisible();
+    await expect.element(page.getByText("No Friend here")).toBeVisible();
     await expect
       .element(page.getByRole("button", { name: "Try again" }))
       .not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("link", { name: "Back to Friends" }))
+      .toHaveAttribute("href", "/friends");
+    // A 404 is not tried again.
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
   it("offers to try again when the load fails", async () => {

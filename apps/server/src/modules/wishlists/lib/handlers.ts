@@ -46,7 +46,7 @@ export const WishlistsHandlers = HttpApiBuilder.group(
           wishes.edit(ownerId, params.id, payload)
         ),
       friendWishlist: ({ params }) =>
-        CurrentUser.use(({ id }) => friendWishlists.read(id, params.friendId)),
+        CurrentUser.use(({ id }) => friendWishlists.read(id, params.handle)),
       history: ({ params }) =>
         CurrentUser.use(({ id: ownerId }) =>
           wishes.archived(ownerId, params.id)

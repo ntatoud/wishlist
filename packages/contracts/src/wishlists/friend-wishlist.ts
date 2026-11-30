@@ -30,7 +30,11 @@ export class FriendWish extends Schema.Class<
  * no live Wishlist.
  */
 export const FriendWishlist = Schema.Struct({
-  owner: Schema.Struct({ displayName: Schema.String, id: Schema.String }),
+  owner: Schema.Struct({
+    displayName: Schema.String,
+    handle: Schema.String,
+    id: Schema.String,
+  }),
   wishlist: Schema.NullOr(
     Schema.Struct({
       currency: Schema.String,

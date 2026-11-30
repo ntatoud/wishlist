@@ -34,7 +34,7 @@ const decodeTagged = Schema.decodeUnknownSync(
 
 const decodeId = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }));
 
-const NO_ID = "0190a0a0-0000-7000-8000-000000000000";
+const NO_HANDLE = "nobody_here";
 
 type Body = Readonly<Record<string, string | number | null>>;
 
@@ -67,7 +67,7 @@ const wish = (title: string) => ({
   url: null,
 });
 
-describe("/api/friends/:friendId/wishlist", () => {
+describe("/api/friends/:handle/wishlist", () => {
   // The database's context, to archive a Wish: no endpoint does it yet.
   let database: Context.Context<SqlClient.SqlClient> | undefined;
 
@@ -100,17 +100,20 @@ describe("/api/friends/:friendId/wishlist", () => {
   };
 
   const signUp = async (displayName: string) => {
+    const handle = displayName.toLowerCase();
+
     const response = await handler(
       signUpRequest({
         displayName,
-        email: `${displayName.toLowerCase()}@example.com`,
+        email: `${handle}@example.com`,
+        handle,
         password: "correct horse battery",
       })
     );
 
     const { id } = decodeId(await response.json());
 
-    return { cookie: cookiesOf(response), id };
+    return { cookie: cookiesOf(response), handle, id };
   };
 
   const befriend = async (inviter: string, invitee: string) => {
@@ -148,11 +151,11 @@ describe("/api/friends/:friendId/wishlist", () => {
     return id;
   };
 
-  const read = async (cookie: string | undefined, friendId: string) =>
-    await handler(request("GET", `/friends/${friendId}/wishlist`, cookie));
+  const read = async (cookie: string | undefined, handle: string) =>
+    await handler(request("GET", `/friends/${handle}/wishlist`, cookie));
 
-  const readOk = async (cookie: string, friendId: string) => {
-    const response = await read(cookie, friendId);
+  const readOk = async (cookie: string, handle: string) => {
+    const response = await read(cookie, handle);
 
     expect(response.status).toBe(200);
 
@@ -160,8 +163,8 @@ describe("/api/friends/:friendId/wishlist", () => {
   };
 
   /** The status and error tag of a read. */
-  const answerTo = async (cookie: string, friendId: string) => {
-    const response = await read(cookie, friendId);
+  const answerTo = async (cookie: string, handle: string) => {
+    const response = await read(cookie, handle);
     const { _tag: tag } = decodeTagged(await response.json());
 
     return { status: response.status, tag };
@@ -173,9 +176,9 @@ describe("/api/friends/:friendId/wishlist", () => {
     return response.status;
   };
 
-  let alice = { cookie: "", id: "" };
-  let bob = { cookie: "", id: "" };
-  let carol = { cookie: "", id: "" };
+  let alice = { cookie: "", handle: "", id: "" };
+  let bob = { cookie: "", handle: "", id: "" };
+  let carol = { cookie: "", handle: "", id: "" };
   let aliceWishlistId = "";
 
   beforeAll(async () => {
@@ -199,9 +202,13 @@ describe("/api/friends/:friendId/wishlist", () => {
 
     const book = await addWish(alice.cookie, aliceWishlistId, wish("A book"));
 
-    const seen = await readOk(bob.cookie, alice.id);
+    const seen = await readOk(bob.cookie, alice.handle);
 
-    expect(seen.owner).toStrictEqual({ displayName: "Alice", id: alice.id });
+    expect(seen.owner).toStrictEqual({
+      displayName: "Alice",
+      handle: "alice",
+      id: alice.id,
+    });
     expect(seen.wishlist).toMatchObject({
       currency: "JPY",
       id: aliceWishlistId,
@@ -223,10 +230,10 @@ describe("/api/friends/:friendId/wishlist", () => {
   });
 
   it("works both ways: the invitee is the inviter's Friend too", async () => {
-    const seen = await readOk(alice.cookie, bob.id);
+    const seen = await readOk(alice.cookie, bob.handle);
 
     expect(seen).toStrictEqual({
-      owner: { displayName: "Bob", id: bob.id },
+      owner: { displayName: "Bob", handle: "bob", id: bob.id },
       wishlist: null,
     });
   });
@@ -240,7 +247,7 @@ describe("/api/friends/:friendId/wishlist", () => {
       statusOf("DELETE", `/wishes/${deleted}`, alice.cookie)
     ).resolves.toBe(204);
 
-    const { wishlist } = await readOk(bob.cookie, alice.id);
+    const { wishlist } = await readOk(bob.cookie, alice.handle);
     const ids = wishlist?.wishes.map(({ id }) => id);
 
     expect(ids).toHaveLength(2);
@@ -248,23 +255,31 @@ describe("/api/friends/:friendId/wishlist", () => {
     expect(ids).not.toContain(deleted);
   });
 
-  it("answers the same 404 to a stranger, to the Owner, and for an unknown or malformed id", async () => {
+  it("reads a Handle in any letter case", async () => {
+    const seen = await readOk(bob.cookie, "ALICE");
+
+    expect(seen.owner.id).toBe(alice.id);
+  });
+
+  it("answers the same 404 to a stranger, to the Owner, and for an unknown or malformed Handle", async () => {
     const notFound = { status: 404, tag: "FriendNotFound" };
 
-    await expect(answerTo(carol.cookie, alice.id)).resolves.toStrictEqual(
+    await expect(answerTo(carol.cookie, alice.handle)).resolves.toStrictEqual(
       notFound
     );
-    await expect(answerTo(alice.cookie, alice.id)).resolves.toStrictEqual(
+    await expect(answerTo(alice.cookie, alice.handle)).resolves.toStrictEqual(
       notFound
     );
-    await expect(answerTo(bob.cookie, NO_ID)).resolves.toStrictEqual(notFound);
-    await expect(answerTo(bob.cookie, "not-a-uuid")).resolves.toStrictEqual(
+    await expect(answerTo(bob.cookie, NO_HANDLE)).resolves.toStrictEqual(
+      notFound
+    );
+    await expect(answerTo(bob.cookie, "not a handle!")).resolves.toStrictEqual(
       notFound
     );
   });
 
   it("answers 401 without a Session", async () => {
-    const response = await read(undefined, alice.id);
+    const response = await read(undefined, alice.handle);
 
     expect(response.status).toBe(401);
   });
@@ -279,7 +294,7 @@ describe("/api/friends/:friendId/wishlist", () => {
       statusOf("DELETE", `/wishlists/${daveWishlistId}`, dave.cookie)
     ).resolves.toBe(204);
 
-    const { wishlist } = await readOk(bob.cookie, dave.id);
+    const { wishlist } = await readOk(bob.cookie, dave.handle);
 
     expect(wishlist).toBeNull();
   });

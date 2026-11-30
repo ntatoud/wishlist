@@ -201,16 +201,16 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       )
   )
   .add(
-    HttpApiEndpoint.get("friendWishlist", "/friends/:friendId/wishlist", {
+    HttpApiEndpoint.get("friendWishlist", "/friends/:handle/wishlist", {
       error: FriendNotFound.pipe(HttpApiSchema.status(404)),
-      params: { friendId: Schema.String },
+      params: { handle: Schema.String },
       success: FriendWishlist,
     })
       .annotate(RequiredPermission, "friend-wishlists:read")
       .annotateMerge(
         OpenApi.annotations({
           description:
-            "A Friend's Wishlist: its Owner, then its live Wishes not archived, newest first, each with its Reservation. `wishlist` is null while the Friend has none. 404 for a User who is not a Friend, the caller included.",
+            "A Friend's Wishlist, by their Handle in any letter case: its Owner, then its live Wishes not archived, newest first, each with its Reservation. `wishlist` is null while the Friend has none. 404 for a User who is not a Friend, the caller included.",
         })
       )
   )

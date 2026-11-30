@@ -3,22 +3,18 @@ import { getRouteApi } from "@tanstack/react-router";
 
 import { m } from "@wishlist/i18n/messages";
 
-import { api } from "#/lib/api.ts";
 import { usePageTitle } from "#/modules/app/use-page-title.ts";
+import { friendWishlistQuery } from "#/modules/friends/friend-wishes.ts";
 import { FriendWishlist } from "#/modules/friends/friend-wishlist.tsx";
 
-const route = getRouteApi("/_authenticated/friends/$friendId");
+const route = getRouteApi("/_authenticated/friends/$handle");
 
 /** A Friend's Wishlist, its tab titled "Alice's Wishlist" once it is read. */
 export const FriendWishlistPage = () => {
-  const { friendId } = route.useParams();
+  const { handle } = route.useParams();
 
   // The same query as the Wishlist's: read once.
-  const friendWishlist = useQuery(
-    api.wishlists.friendWishlist.queryOptions({
-      input: { params: { friendId } },
-    })
-  );
+  const friendWishlist = useQuery(friendWishlistQuery(handle));
 
   usePageTitle(
     friendWishlist.data === undefined
@@ -31,7 +27,7 @@ export const FriendWishlistPage = () => {
 
   return (
     <div className="flex flex-1 flex-col">
-      <FriendWishlist friendId={friendId} />
+      <FriendWishlist handle={handle} />
     </div>
   );
 };

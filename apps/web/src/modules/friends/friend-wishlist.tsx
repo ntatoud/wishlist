@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { Option, Schema } from "effect";
-import { GiftIcon, LockIcon } from "lucide-react";
+import { GiftIcon, UserXIcon } from "lucide-react";
 import { useId } from "react";
 import type { ReactNode } from "react";
 
@@ -8,8 +9,10 @@ import { FriendNotFound } from "@wishlist/contracts/friends/friend";
 import type { FriendWish } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
+import { buttonVariants } from "@wishlist/ui/button";
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -17,13 +20,35 @@ import {
 } from "@wishlist/ui/empty";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
-import { api } from "#/lib/api.ts";
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { FriendWishCard } from "#/modules/friends/friend-wish-card.tsx";
-import { splitByReservation } from "#/modules/friends/friend-wishes.ts";
+import {
+  friendWishlistQuery,
+  splitByReservation,
+} from "#/modules/friends/friend-wishes.ts";
 
 const isFriendNotFound = Schema.is(FriendNotFound);
+
+/** No User has this Handle, or they are not the User's Friend: the same page for both. */
+const NotAFriend = () => (
+  <Empty className="flex-1">
+    <EmptyHeader>
+      <EmptyMedia variant="icon">
+        <UserXIcon aria-hidden />
+      </EmptyMedia>
+      <EmptyTitle>{m.friends_wishlist_not_found_title()}</EmptyTitle>
+      <EmptyDescription>
+        {m.friends_wishlist_not_found_description()}
+      </EmptyDescription>
+    </EmptyHeader>
+    <EmptyContent>
+      <Link className={buttonVariants({ variant: "outline" })} to="/friends">
+        {m.friends_wishlist_not_found_back()}
+      </Link>
+    </EmptyContent>
+  </Empty>
+);
 
 const Notice = ({
   description,
@@ -118,12 +143,8 @@ const Wishes = ({
  * A Friend's Wishlist, read only: its Owner and name, then its Wishes, still
  * available and already reserved.
  */
-export const FriendWishlist = ({ friendId }: { readonly friendId: string }) => {
-  const friendWishlist = useQuery(
-    api.wishlists.friendWishlist.queryOptions({
-      input: { params: { friendId } },
-    })
-  );
+export const FriendWishlist = ({ handle }: { readonly handle: string }) => {
+  const friendWishlist = useQuery(friendWishlistQuery(handle));
 
   const retry = async () => {
     await friendWishlist.refetch();
@@ -133,11 +154,7 @@ export const FriendWishlist = ({ friendId }: { readonly friendId: string }) => {
     Error: ({ error }) =>
       // The same answer for a stranger, the Owner and an unknown id.
       isFriendNotFound(error) ? (
-        <Notice
-          description={m.friends_wishlist_not_found_description()}
-          icon={<LockIcon aria-hidden />}
-          title={m.friends_wishlist_not_found_title()}
-        />
+        <NotAFriend />
       ) : (
         <RetryAlert
           isRetrying={friendWishlist.isFetching}

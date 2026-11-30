@@ -16,7 +16,7 @@ export class FriendWishlists extends Context.Service<
   {
     readonly read: (
       userId: string,
-      friendId: string
+      handle: string
     ) => Effect.Effect<typeof FriendWishlist.Type, typeof FriendNotFound.Type>;
   }
 >()("@wishlist/server/wishlists/FriendWishlists") {
@@ -28,14 +28,15 @@ export class FriendWishlists extends Context.Service<
 
       const read = Effect.fn("FriendWishlists.read")(function* read(
         userId: string,
-        friendId: string
+        handle: string
       ) {
-        const { displayName, id: ownerId } = yield* friends.friend(
-          userId,
-          friendId
-        );
+        const {
+          displayName,
+          handle: ownerHandle,
+          id: ownerId,
+        } = yield* friends.friend(userId, handle);
 
-        const owner = { displayName, id: ownerId };
+        const owner = { displayName, handle: ownerHandle, id: ownerId };
         const wishlist = yield* queries.liveWishlistOf(ownerId);
 
         if (Option.isNone(wishlist)) {
