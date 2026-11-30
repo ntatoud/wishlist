@@ -3,7 +3,6 @@ import { CoinsIcon, EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { useAlertDialogController } from "@wishlist/ui/alert-dialog";
-import { useDialogController } from "@wishlist/ui/dialog";
 import {
   Menu,
   MenuContent,
@@ -11,6 +10,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@wishlist/ui/menu";
+import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
 import { CurrencyDialog } from "#/modules/wishlists/currency-dialog.tsx";
 import { DeleteDialog } from "#/modules/wishlists/delete-dialog.tsx";
@@ -20,8 +20,8 @@ import { RenameDialog } from "#/modules/wishlists/rename-dialog.tsx";
 export const WishlistMenu = ({ wishlist }: { readonly wishlist: Wishlist }) => {
   // Each item opens its dialog, rendered outside the menu, through the
   // dialog's controller (ui-sdk: "Opening from a Menu Item").
-  const rename = useDialogController();
-  const currency = useDialogController();
+  const rename = useResponsiveDialogController();
+  const currency = useResponsiveDialogController();
   const remove = useAlertDialogController();
 
   return (
