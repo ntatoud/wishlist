@@ -9,8 +9,9 @@ import { Users } from "#/modules/auth/lib/service.ts";
 
 /**
  * The auth endpoints of the `Api`: yielded's `session` group (Sign-in,
- * Session reads, Sign-out) and our `auth` group (Sign-up), all under `/api/auth`. Requires the database and
- * `withAuth` around the Api routes. Nothing outside this module imports its
+ * Session reads, Sign-out) and our `auth` group (Sign-up), all under
+ * `/api/auth`. Requires the database, `withAuth` around the Api routes, and
+ * `AuthenticatedLive`. Nothing outside this module imports its
  * `lib/`.
  */
 export const AuthModule = Layer.unwrap(
@@ -23,6 +24,8 @@ export const AuthModule = Layer.unwrap(
     )
   )
 );
+
+export { AuthenticatedLive } from "#/modules/auth/lib/authenticated.ts";
 
 /**
  * Puts yielded's request boundary around `routes`: it reads the Session
