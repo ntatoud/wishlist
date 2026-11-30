@@ -28,10 +28,10 @@ const PAGES = [
 ] as const;
 
 /** The layout around a page per tab, opened on `path`. */
-const renderAt = async (path: string) => {
+const renderAt = async (path: string, { mayOpenAdmin = false } = {}) => {
   const rootRoute = createRootRoute({
     component: () => (
-      <AppLayout user={ada}>
+      <AppLayout mayOpenAdmin={mayOpenAdmin} user={ada}>
         <Outlet />
       </AppLayout>
     ),
@@ -173,5 +173,30 @@ describe("from a desktop width", () => {
     await expect
       .element(page.getByRole("menuitem", { name: "Sign out" }))
       .toBeVisible();
+  });
+
+  it("offers Admin in the avatar menu to a User who may open it", async () => {
+    await page.viewport(DESKTOP.width, DESKTOP.height);
+    await renderAt("/", { mayOpenAdmin: true });
+
+    await page.getByRole("button", { name: "Account menu" }).click();
+
+    await expect
+      .element(page.getByRole("menuitem", { name: "Admin" }))
+      .toHaveAttribute("href", "/admin/users");
+  });
+
+  it("offers no Admin in the avatar menu to a User who may not", async () => {
+    await page.viewport(DESKTOP.width, DESKTOP.height);
+    await renderAt("/");
+
+    await page.getByRole("button", { name: "Account menu" }).click();
+
+    await expect
+      .element(page.getByRole("menuitem", { name: "Sign out" }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("menuitem", { name: "Admin" }))
+      .not.toBeInTheDocument();
   });
 });

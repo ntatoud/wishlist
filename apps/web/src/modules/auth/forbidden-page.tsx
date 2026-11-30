@@ -12,7 +12,7 @@ import {
 
 /** In place of a page the signed-in User lacks the Permission for. */
 export const ForbiddenPage = () => (
-  <main className="mx-auto flex w-full max-w-xl flex-col p-8">
+  <div className="flex flex-col">
     <Empty className="border">
       <EmptyHeader>
         <EmptyMedia variant="icon">
@@ -25,9 +25,9 @@ export const ForbiddenPage = () => (
       </EmptyHeader>
       <EmptyContent>
         <Link className="text-sm underline underline-offset-4" to="/">
-          Back to your wishlist
+          Back to your Wishlist
         </Link>
       </EmptyContent>
     </Empty>
-  </main>
+  </div>
 );
