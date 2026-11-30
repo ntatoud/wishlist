@@ -9,6 +9,7 @@ import {
   AuthModule,
   withAuth,
 } from "#/modules/auth/index.ts";
+import { FriendsModule } from "#/modules/friends/index.ts";
 import { SystemModule } from "#/modules/system/index.ts";
 import { UsersModule } from "#/modules/users/index.ts";
 import { WishlistsModule } from "#/modules/wishlists/index.ts";
@@ -16,7 +17,13 @@ import { WishlistsModule } from "#/modules/wishlists/index.ts";
 const ApiRoutes = HttpApiBuilder.layer(Api, {
   openapiPath: "/api/openapi.json",
 }).pipe(
-  Layer.provide([SystemModule, WishlistsModule, AuthModule, UsersModule]),
+  Layer.provide([
+    SystemModule,
+    WishlistsModule,
+    AuthModule,
+    UsersModule,
+    FriendsModule,
+  ]),
   // The middleware of every endpoint only a signed-in User reaches.
   Layer.provide(AuthenticatedLive),
   withAuth
