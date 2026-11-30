@@ -9,5 +9,3 @@ export const NewPlaceholder = Schema.Struct({
     Schema.isMaxLength(LABEL_MAX_LENGTH)
   ),
 });
-
-export type NewPlaceholderInput = typeof NewPlaceholder.Type;

@@ -2,7 +2,7 @@ import { PgliteClient } from "@effect/sql-pglite";
 import { Layer, String } from "effect";
 import { Migrator } from "effect/sql";
 
-import { migrations } from "../src/database/migrations.ts";
+import { migrations } from "../../database/migrations.ts";
 
 const runMigrations = Migrator.make({});
 
