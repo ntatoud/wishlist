@@ -2,6 +2,8 @@
 
 Each app has its own `AGENTS.md` with app-specific rules: `apps/web/AGENTS.md` (TanStack Start UI) and `apps/server/AGENTS.md` (Effect API). Read the one for the app you touch. `packages/ui/AGENTS.md` (components and Tailwind theme, on ui-sdk) and `packages/form/AGENTS.md` (TanStack Form controls) cover the shared UI packages; `packages/ui`, `packages/form` and `packages/brand` come from ntatoud/quack-starter and keep its style (see the override in `oxlint.config.ts`).
 
+The software factory (issues labelled `factory:ready` turned into reviewed PRs by T3 Code threads) is described in `factory/README.md`; its runs follow `factory/tasks/` and the skills in `.claude/skills/`.
+
 This project uses **Ultracite**, a zero-config preset that enforces strict code quality standards through automated formatting and linting.
 
 ## Quick Reference
