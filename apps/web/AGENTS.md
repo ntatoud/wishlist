@@ -22,12 +22,14 @@ TanStack Start (React 19, Tailwind v4). It also serves `apps/server`: every `/ap
 - The page runs under a phone's notch and home indicator (`viewport-fit=cover`): an edge of the screen pads with the `*-safe` utilities (`pb-safe`, `px-safe-4`), not a plain `p-*`.
 - Style with the theme's tokens from `@wishlist/ui/globals.css` (`bg-background`, `text-muted-foreground`), not the raw palette. `src/styles.css` is the single stylesheet.
 - Build screens from `@wishlist/ui/*` before writing markup of your own. Show a toast with `toast` from `@wishlist/ui/toast`.
+- Every word the User reads comes from `m` of `@wishlist/i18n/messages`, in English and French (`packages/i18n/messages/*.json`), named `<module>_<what>`; never a literal, `toLocaleString` or a hand-built date (ADR 0004). Call `m` at render time, not at module level: the Language is per request on the server.
 - `README.md` here is the TanStack template's; the repo root README and `vp` commands are the source of truth.
 
 ## Forms
 
 Build a form with `useAppForm` and `schemaFormOptions` from `@wishlist/form`; `packages/form/src/testing/*-form.tsx` are working examples, `src/modules/auth/sign-in-form.tsx` a real one.
 
+- A check names its message with `validationMessage` of `@wishlist/contracts/validation-message`, a catalog key, never a sentence; a new key goes in `ValidationMessages` and in `packages/i18n/src/resolve-message.ts`.
 - Validation does not transform the values: decode them in `onSubmit` with the schema given to `schemaFormOptions`.
 - When the request of `onSubmit` fails, reject with `SubmitFailedError`, or `FieldRefusedError` when the API refused one field's value. Any other rejection is reported as a bug. Run the request as an Effect (`Effect.tryPromise` whose `catch` builds that error), not in a try/catch.
 - A control without a `field.Label` takes an `aria-label`.

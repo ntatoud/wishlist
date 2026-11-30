@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Schema } from "effect";
 
+import { m } from "@wishlist/i18n/messages";
+
 import { SignInSearch, stripRedirectHome } from "#/modules/auth/redirect.ts";
 import { SignInPage } from "#/modules/auth/sign-in-page.tsx";
 
@@ -11,5 +13,5 @@ export const Route = createFileRoute("/_public/sign-in")({
   // Rendered in the browser only: a server-rendered form drops what is typed
   // before hydration.
   ssr: false,
-  head: () => ({ meta: [{ title: "Sign in · Wishlist" }] }),
+  head: () => ({ meta: [{ title: m.auth_sign_in_document_title() }] }),
 });

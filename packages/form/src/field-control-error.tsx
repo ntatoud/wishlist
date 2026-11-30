@@ -3,6 +3,7 @@ import type { ComponentProps, ReactElement, ReactNode } from "react";
 
 import { fieldErrorClassName } from "@wishlist/ui/field";
 
+import { textsOf } from "#/messages.ts";
 import type { Message } from "#/messages.ts";
 import { textSize } from "#/size.ts";
 import type { useFieldControl } from "#/use-field-control.ts";
@@ -12,13 +13,11 @@ export type Control = Pick<
   "errorId" | "invalid" | "size" | "errors"
 >;
 
-/** One message as text, several as a list; the same message twice is said once. */
+/** One message as text, several as a list, in the current Language; the same message twice is said once. */
 export function ErrorMessages({
   errors,
 }: Readonly<{ errors: readonly (Message | undefined)[] }>): ReactNode {
-  const messages = [
-    ...new Set(errors.flatMap((issue) => issue?.message ?? [])),
-  ];
+  const messages = textsOf(errors);
 
   if (messages.length === 1) {
     return messages[0];

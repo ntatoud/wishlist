@@ -2,9 +2,8 @@ import { DialogClose } from "@ui-sdk/react/dialog";
 import { XIcon } from "lucide-react";
 import type { ReactElement } from "react";
 
+import { m } from "@wishlist/i18n/messages";
 import { Button } from "@wishlist/ui/button";
-
-const closeLabel = "Close";
 
 export function DialogCloseButton(): ReactElement {
   return (
@@ -18,7 +17,7 @@ export function DialogCloseButton(): ReactElement {
       }
     >
       <XIcon />
-      <span className="sr-only">{closeLabel}</span>
+      <span className="sr-only">{m.ui_close()}</span>
     </DialogClose>
   );
 }

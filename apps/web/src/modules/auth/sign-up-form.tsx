@@ -13,6 +13,7 @@ import {
   SubmitFailedError,
   useAppForm,
 } from "@wishlist/form";
+import { m } from "@wishlist/i18n/messages";
 
 import { api } from "#/lib/api.ts";
 import { useForgetCurrentUser } from "#/modules/auth/current-user.ts";
@@ -39,12 +40,10 @@ export const SignUpForm = () => {
         Effect.tryPromise({
           catch: (error) =>
             isEmailAlreadyUsed(error)
-              ? new FieldRefusedError(
-                  "email",
-                  "This email is already used. Sign in instead.",
-                  { cause: error }
-                )
-              : new SubmitFailedError("Could not sign you up. Try again.", {
+              ? new FieldRefusedError("email", m.auth_email_already_used(), {
+                  cause: error,
+                })
+              : new SubmitFailedError(m.auth_sign_up_failed(), {
                   cause: error,
                 }),
           try: async () =>
@@ -67,7 +66,7 @@ export const SignUpForm = () => {
         <form.AppField name="displayName">
           {(field) => (
             <field.Root>
-              <field.Label>Display name</field.Label>
+              <field.Label>{m.auth_display_name_label()}</field.Label>
               <field.Text autoComplete="nickname" />
             </field.Root>
           )}
@@ -75,7 +74,7 @@ export const SignUpForm = () => {
         <form.AppField name="email">
           {(field) => (
             <field.Root>
-              <field.Label>Email</field.Label>
+              <field.Label>{m.auth_email_label()}</field.Label>
               <field.Text autoComplete="email" type="email" />
             </field.Root>
           )}
@@ -83,15 +82,15 @@ export const SignUpForm = () => {
         <form.AppField name="password">
           {(field) => (
             <field.Root>
-              <field.Label>Password</field.Label>
+              <field.Label>{m.auth_password_label()}</field.Label>
               <field.Password autoComplete="new-password" />
               <field.Description>
-                At least {PASSWORD_MIN_LENGTH} characters.
+                {m.auth_password_hint({ min: PASSWORD_MIN_LENGTH })}
               </field.Description>
             </field.Root>
           )}
         </form.AppField>
-        <form.SubmitButton>Sign up</form.SubmitButton>
+        <form.SubmitButton>{m.auth_sign_up_submit()}</form.SubmitButton>
       </form.Root>
     </form.AppForm>
   );

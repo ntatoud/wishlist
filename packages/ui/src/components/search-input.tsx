@@ -3,6 +3,7 @@ import { SearchIcon, XIcon } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactElement, Ref } from "react";
 
+import { m } from "@wishlist/i18n/messages";
 import {
   InputGroup,
   InputGroupAddon,
@@ -48,7 +49,7 @@ function SearchInput({
   delay = 300,
   size = "md",
   className,
-  clearLabel = "Clear search",
+  clearLabel = m.ui_clear_search(),
   onValueChange,
   onKeyDown,
   onBlur,

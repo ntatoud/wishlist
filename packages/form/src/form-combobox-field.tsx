@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { m } from "@wishlist/i18n/messages";
 import { Combobox, ComboboxInput } from "@wishlist/ui/combobox";
 
 import { FieldControlError } from "#/field-control-error.tsx";
@@ -19,7 +20,7 @@ function selectedOf(value: string): string | null {
 export function FormComboboxField({
   options,
   placeholder,
-  empty = "Nothing found.",
+  empty = m.form_nothing_found(),
   clearable = false,
 }: Readonly<{
   options: readonly FieldOption[];

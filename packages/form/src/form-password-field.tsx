@@ -1,6 +1,7 @@
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import type { ComponentProps, ReactElement } from "react";
 
+import { m } from "@wishlist/i18n/messages";
 import {
   PasswordInput,
   PasswordInputControl,
@@ -42,7 +43,7 @@ export function FormPasswordField({
           aria-invalid={invalid}
           aria-describedby={describedBy}
         />
-        <PasswordInputToggle aria-label="Show password">
+        <PasswordInputToggle aria-label={m.form_show_password()}>
           {visibilityIcon}
         </PasswordInputToggle>
       </PasswordInput>

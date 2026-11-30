@@ -4,13 +4,15 @@ import { cn } from "cn";
 import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
 import type { ComponentProps, ReactElement } from "react";
 
+import { m } from "@wishlist/i18n/messages";
+
 function Breadcrumb({
   className,
   ...props
 }: ComponentProps<"nav">): ReactElement {
   return (
     <nav
-      aria-label="breadcrumb"
+      aria-label={m.ui_breadcrumb()}
       data-slot="breadcrumb"
       className={cn(className)}
       {...props}
@@ -117,7 +119,7 @@ function BreadcrumbEllipsis({
       {...props}
     >
       <MoreHorizontalIcon />
-      <span className="sr-only">More</span>
+      <span className="sr-only">{m.ui_more()}</span>
     </span>
   );
 }

@@ -1,5 +1,8 @@
 import type { ValidationError } from "@tanstack/react-form";
 
+import { resolveMessage } from "@wishlist/i18n/resolve-message";
+import type { MessageParams } from "@wishlist/i18n/resolve-message";
+
 function isText(error: ValidationError): error is string {
   return typeof error === "string";
 }
@@ -14,6 +17,8 @@ function isMessage(error: ValidationError): error is Message {
 
 export interface Message {
   readonly message?: string;
+  /** The values a message named by a schema check shows (`schemaFormOptions`). */
+  readonly params?: MessageParams;
 }
 
 export type IssuesByPath = Readonly<Record<string, readonly Message[]>>;
@@ -34,4 +39,17 @@ export function toMessage(error: ValidationError): Message | undefined {
   }
 
   return undefined;
+}
+
+/** The text of each message, in the current Language; a message said twice is kept once. */
+export function textsOf(messages: readonly (Message | undefined)[]): string[] {
+  return [
+    ...new Set(
+      messages.flatMap((issue) =>
+        issue?.message === undefined
+          ? []
+          : [resolveMessage(issue.message, issue.params)]
+      )
+    ),
+  ];
 }

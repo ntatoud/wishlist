@@ -10,6 +10,7 @@ import {
 import { cn } from "cn";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 
+import { m } from "@wishlist/i18n/messages";
 import { Button } from "@wishlist/ui/button";
 
 import { DialogCloseButton } from "#/lib/dialog-close-button.tsx";
@@ -76,7 +77,9 @@ function DialogFooter({
     >
       {children}
       {showCloseButton && (
-        <DialogClose render={<Button variant="outline" />}>Close</DialogClose>
+        <DialogClose render={<Button variant="outline" />}>
+          {m.ui_close()}
+        </DialogClose>
       )}
     </div>
   );

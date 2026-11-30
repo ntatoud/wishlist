@@ -3,6 +3,7 @@ import { Equal, Schema } from "effect";
 
 import { NewPlaceholder } from "@wishlist/contracts/placeholders/placeholder";
 import { orSubmitFailed, schemaFormOptions, useAppForm } from "@wishlist/form";
+import { m } from "@wishlist/i18n/messages";
 
 import { api } from "#/lib/api.ts";
 
@@ -29,7 +30,7 @@ export const CreateForm = () => {
     onSubmit: async ({ value, formApi }) => {
       await orSubmitFailed(
         create.mutateAsync({ payload: decodePlaceholderDraft(value) }),
-        "Could not add the placeholder. Try again."
+        m.placeholders_add_failed()
       );
 
       // What was typed meanwhile becomes the value, not the new default.
@@ -48,16 +49,19 @@ export const CreateForm = () => {
           <form.AppField name="label">
             {(field) => (
               <field.Root className="flex-1">
-                <field.Label className="sr-only">Label</field.Label>
-                <field.Text placeholder="New placeholder" />
+                <field.Label className="sr-only">
+                  {m.placeholders_label()}
+                </field.Label>
+                <field.Text placeholder={m.placeholders_new()} />
               </field.Root>
             )}
           </form.AppField>
-          <form.SubmitButton>Add</form.SubmitButton>
+          <form.SubmitButton>{m.placeholders_add()}</form.SubmitButton>
         </div>
         {/* The list is not announced when it changes, so a screen reader hears the success here. */}
         <output className="sr-only">
-          {create.isSuccess && `Added ${create.data.label}`}
+          {create.isSuccess &&
+            m.placeholders_added({ label: create.data.label })}
         </output>
       </form.Root>
     </form.AppForm>

@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
 import { DEV_USERS } from "@wishlist/contracts/auth/dev-sign-in";
+import { m } from "@wishlist/i18n/messages";
 import { Button } from "@wishlist/ui/button";
 import { toast } from "@wishlist/ui/toast";
 
@@ -26,7 +27,7 @@ export const DevSignIn = ({
     try {
       await devSignIn.mutateAsync({ payload: { email } });
     } catch {
-      toast.error(`Could not sign in as ${email}. Run pnpm db:seed first.`);
+      toast.error(m.auth_dev_sign_in_failed({ email }));
 
       return;
     }
@@ -41,7 +42,7 @@ export const DevSignIn = ({
       className="flex flex-col gap-3 rounded-2xl border border-dashed p-4"
     >
       <h2 className="text-sm font-medium" id="dev-sign-in">
-        Dev sign-in
+        {m.auth_dev_sign_in_title()}
       </h2>
       <div className="flex flex-wrap gap-2">
         {DEV_USERS.map(({ displayName, email }) => (

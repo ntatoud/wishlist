@@ -3,6 +3,8 @@ import { Array as Arr, DateTime, Option } from "effect";
 import { ListIcon } from "lucide-react";
 
 import type { Placeholder } from "@wishlist/contracts/placeholders/placeholder";
+import { formatDateTime } from "@wishlist/i18n/format";
+import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
 import { Button } from "@wishlist/ui/button";
 import {
@@ -26,8 +28,10 @@ const Items = ({ placeholders }: { placeholders: readonly Placeholder[] }) => {
           <EmptyMedia variant="icon">
             <ListIcon />
           </EmptyMedia>
-          <EmptyTitle>No placeholder yet</EmptyTitle>
-          <EmptyDescription>Add your first one above.</EmptyDescription>
+          <EmptyTitle>{m.placeholders_empty_title()}</EmptyTitle>
+          <EmptyDescription>
+            {m.placeholders_empty_description()}
+          </EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -45,7 +49,7 @@ const Items = ({ placeholders }: { placeholders: readonly Placeholder[] }) => {
             className="text-muted-foreground shrink-0 text-sm"
             dateTime={DateTime.formatIso(placeholder.createdAt)}
           >
-            {DateTime.toDate(placeholder.createdAt).toLocaleString()}
+            {formatDateTime(DateTime.toDate(placeholder.createdAt))}
           </time>
         </li>
       ))}
@@ -66,21 +70,21 @@ export const List = () => {
         className="text-destructive flex items-center gap-2 text-sm"
         role="alert"
       >
-        <span>Could not load the placeholders.</span>
+        <span>{m.placeholders_load_failed()}</span>
         <Button
           disabled={placeholders.isFetching}
           onClick={retry}
           size="sm"
           variant="link"
         >
-          Try again
+          {m.common_try_again()}
         </Button>
       </p>
     ),
     // The skeletons are hidden from a screen reader, which hears the status instead.
     Pending: () => (
       <>
-        <output className="sr-only">Loading placeholders…</output>
+        <output className="sr-only">{m.placeholders_loading()}</output>
         <ul aria-hidden="true" className="divide-y rounded-xl border">
           {SKELETON_ROWS.map((row) => (
             <li className="flex h-12 items-center px-4" key={row}>
@@ -94,7 +98,7 @@ export const List = () => {
       <div className="flex flex-col gap-4">
         {Option.isSome(refreshError) && (
           <p className="text-destructive text-sm" role="alert">
-            Could not refresh the placeholders.
+            {m.placeholders_refresh_failed()}
           </p>
         )}
         <Items placeholders={data} />

@@ -23,6 +23,7 @@
     "@wishlist/contracts": "workspace:*",
     "@wishlist/effect-query": "workspace:*",
     "@wishlist/form": "workspace:*",
+    "@wishlist/i18n": "workspace:*",
     "@wishlist/server": "workspace:*",
     "@wishlist/ui": "workspace:*",
     "@wishlist/ui-state": "workspace:*",
@@ -34,6 +35,7 @@
   },
   "devDependencies": {
     "@effect/tsgo": "catalog:",
+    "@inlang/paraglide-js": "catalog:",
     "@tanstack/devtools-vite": "0.8.7",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

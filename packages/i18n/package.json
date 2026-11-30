@@ -1,0 +1,32 @@
+{
+  "name": "@wishlist/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "license": "FSL-1.1-MIT",
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./messages": "./src/paraglide/messages.js",
+    "./runtime": "./src/paraglide/runtime.js",
+    "./server": "./src/paraglide/server.js",
+    "./format": "./src/format.ts",
+    "./resolve-message": "./src/resolve-message.ts"
+  },
+  "scripts": {
+    "compile": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --silent",
+    "test": "vp test run",
+    "typecheck": "effect-tsgo tsrs --noEmit"
+  },
+  "dependencies": {
+    "@inlang/paraglide-js": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/tsgo": "catalog:",
+    "@inlang/plugin-message-format": "catalog:",
+    "@types/node": "catalog:",
+    "@wishlist/contracts": "workspace:*",
+    "vite-plus": "catalog:"
+  }
+}

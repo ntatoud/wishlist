@@ -8,7 +8,7 @@ import type { ComponentProps, SubmitEvent, ReactElement } from "react";
 import { useFormContext } from "#/context.ts";
 import { ErrorMessages, ErrorText } from "#/field-control-error.tsx";
 import { FieldRefusedError } from "#/field-refused.ts";
-import { isIssuesByPath, toMessage } from "#/messages.ts";
+import { isIssuesByPath, textsOf, toMessage } from "#/messages.ts";
 import type { Message } from "#/messages.ts";
 import { SubmitFailedError } from "#/submit-failed.ts";
 
@@ -59,7 +59,7 @@ export function Form({
 
   // Filled a frame after the submit emptied it, so a screen reader sees a change and says the same text again.
   function announce(messages: readonly (Message | undefined)[]): void {
-    const text = messages.flatMap((issue) => issue?.message ?? []).join(". ");
+    const text = textsOf(messages).join(". ");
     requestAnimationFrame(() => {
       setAnnouncement({ text, values: form.state.values });
     });

@@ -1,0 +1,57 @@
+import type {
+  ValidationKey,
+  ValidationMessages,
+} from "@wishlist/contracts/validation-message";
+
+import { m } from "#/paraglide/messages.js";
+
+/** The values a message shows, such as the maximum of a length, by the name its sentence gives them. */
+export type MessageParams = Readonly<Record<string, string | number>>;
+
+/** Words each message a contract check names, in the current Language. */
+type ValidationWording = {
+  readonly [Key in ValidationKey]: (params: ValidationMessages[Key]) => string;
+};
+
+// A key a contract names and the catalog lacks fails the type check here.
+const validationWording: ValidationWording = {
+  validation_current_password_required: m.validation_current_password_required,
+  validation_display_name_required: m.validation_display_name_required,
+  validation_display_name_too_long: m.validation_display_name_too_long,
+  validation_email_invalid: m.validation_email_invalid,
+  validation_email_required: m.validation_email_required,
+  validation_email_too_long: m.validation_email_too_long,
+  validation_label_required: m.validation_label_required,
+  validation_label_too_long: m.validation_label_too_long,
+  validation_password_forbidden_character:
+    m.validation_password_forbidden_character,
+  validation_password_required: m.validation_password_required,
+  validation_password_too_long: m.validation_password_too_long,
+  validation_password_too_short: m.validation_password_too_short,
+};
+
+const isValidationKey = (message: string): message is ValidationKey =>
+  Object.hasOwn(validationWording, message);
+
+const word = (
+  key: ValidationKey,
+  params: MessageParams | undefined
+): string => {
+  // SAFETY: `schemaFormOptions` passes the `messageParams` that `validationMessage` annotated with this key, which it
+  // types as the params of this key's message.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- see SAFETY
+  const wording = validationWording[key] as (
+    params: MessageParams | undefined
+  ) => string;
+
+  return wording(params);
+};
+
+/**
+ * Words the key a contract check names (`validationMessage`), with the values it shows, in the current Language;
+ * text already worded, such as a `SubmitFailedError`'s, stays as it is.
+ */
+export const resolveMessage = (
+  message: string,
+  params?: MessageParams
+): string => (isValidationKey(message) ? word(message, params) : message);

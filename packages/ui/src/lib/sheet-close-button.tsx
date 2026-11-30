@@ -2,9 +2,8 @@ import { DrawerClose } from "@ui-sdk/react/drawer";
 import { XIcon } from "lucide-react";
 import type { ReactElement } from "react";
 
+import { m } from "@wishlist/i18n/messages";
 import { Button } from "@wishlist/ui/button";
-
-const closeLabel = "Close";
 
 export function SheetCloseButton(): ReactElement {
   return (
@@ -18,7 +17,7 @@ export function SheetCloseButton(): ReactElement {
       }
     >
       <XIcon />
-      <span className="sr-only">{closeLabel}</span>
+      <span className="sr-only">{m.ui_close()}</span>
     </DrawerClose>
   );
 }

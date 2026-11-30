@@ -1,0 +1,47 @@
+import { createContext, use, useState } from "react";
+import type { ReactNode } from "react";
+
+import { getLocale } from "@wishlist/i18n/runtime";
+import { Preferences } from "@wishlist/ui/preferences";
+
+import { createLanguagePreference } from "#/modules/preferences/language-preference.ts";
+
+const createAppPreferences = () => ({
+  language: createLanguagePreference(getLocale()),
+});
+
+type AppPreferences = ReturnType<typeof createAppPreferences>;
+
+const PreferencesContext = createContext<AppPreferences | null>(null);
+
+/**
+ * The Preferences of the app, kept in cookies so the server renders them too, and put on their `data-*` attributes.
+ * Created once per render of the app: on the server, each request has its own.
+ */
+export const PreferencesProvider = ({
+  children,
+}: {
+  readonly children: ReactNode;
+}) => {
+  // Never set again, so no setter: ui-sdk's way to keep a request's Preferences its own.
+  // oxlint-disable-next-line react/hook-use-state -- see above
+  const [preferences] = useState(createAppPreferences);
+
+  return (
+    <PreferencesContext value={preferences}>
+      <Preferences preferences={Object.values(preferences)}>
+        {children}
+      </Preferences>
+    </PreferencesContext>
+  );
+};
+
+export const usePreferences = (): AppPreferences => {
+  const preferences = use(PreferencesContext);
+
+  if (preferences === null) {
+    throw new Error("usePreferences is used outside a PreferencesProvider.");
+  }
+
+  return preferences;
+};
