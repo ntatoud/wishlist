@@ -1,0 +1,108 @@
+import { Effect, Schema } from "effect";
+import { SqlSchema } from "effect/sql";
+
+import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
+import { executor } from "@wishlist/effect-kysely/kysely";
+
+import { db } from "#/modules/database/index.ts";
+
+const columns = ["id", "name", "currency", "createdAt"] as const;
+
+const OwnedBy = Schema.Struct({ id: Schema.String, ownerId: Schema.String });
+
+/**
+ * The queries of `wishlists`. Each one sees only live Wishlists (not deleted)
+ * of the given Owner. A SqlError, or a row that does not decode, is a defect.
+ */
+export const makeWishlistQueries = Effect.gen(function* makeWishlistQueries() {
+  const execute = yield* executor;
+
+  const live = (ownerId: string) =>
+    db
+      .selectFrom("wishlists")
+      .where("ownerId", "=", ownerId)
+      .where("deletedAt", "is", null);
+
+  // While one Wishlist per User holds, the oldest is the only one.
+  const liveOf = SqlSchema.findOneOption({
+    Request: Schema.String,
+    Result: Wishlist,
+    execute: (ownerId) =>
+      execute(live(ownerId).select(columns).orderBy("createdAt").limit(1)),
+  });
+
+  // Holds the Owner's row until the transaction ends, so two creates of one
+  // User run one after the other and the second sees the first's Wishlist.
+  const lockOwner = SqlSchema.void({
+    Request: Schema.String,
+    execute: (ownerId) =>
+      execute(
+        db
+          .selectFrom("users")
+          .select("id")
+          .where("id", "=", ownerId)
+          .forUpdate()
+      ),
+  });
+
+  const insert = SqlSchema.findOne({
+    Request: Schema.Struct({
+      currency: Schema.String,
+      name: Schema.String,
+      ownerId: Schema.String,
+    }),
+    Result: Wishlist,
+    execute: (values) =>
+      execute(db.insertInto("wishlists").values(values).returning(columns)),
+  });
+
+  const update = SqlSchema.findOneOption({
+    Request: Schema.Struct({
+      ...OwnedBy.fields,
+      changes: Schema.Struct({
+        currency: Schema.optionalKey(Schema.String),
+        name: Schema.optionalKey(Schema.String),
+      }),
+    }),
+    Result: Wishlist,
+    execute: ({ id, ownerId, changes }) =>
+      execute(
+        db
+          .updateTable("wishlists")
+          .set({ ...changes, updatedAt: new Date() })
+          .where("id", "=", id)
+          .where("ownerId", "=", ownerId)
+          .where("deletedAt", "is", null)
+          .returning(columns)
+      ),
+  });
+
+  const softDelete = SqlSchema.findOneOption({
+    Request: OwnedBy,
+    Result: Schema.Struct({ id: Schema.String }),
+    execute: ({ id, ownerId }) =>
+      execute(
+        db
+          .updateTable("wishlists")
+          .set({ deletedAt: new Date(), updatedAt: new Date() })
+          .where("id", "=", id)
+          .where("ownerId", "=", ownerId)
+          .where("deletedAt", "is", null)
+          .returning("id")
+      ),
+  });
+
+  return {
+    insert: (
+      values: typeof insert extends (r: infer R) => unknown ? R : never
+    ) => insert(values).pipe(Effect.orDie),
+    liveOf: (ownerId: string) => liveOf(ownerId).pipe(Effect.orDie),
+    lockOwner: (ownerId: string) => lockOwner(ownerId).pipe(Effect.orDie),
+    softDelete: (owned: typeof OwnedBy.Type) =>
+      softDelete(owned).pipe(Effect.orDie),
+    update: (
+      owned: typeof OwnedBy.Type,
+      changes: { readonly name?: string; readonly currency?: string }
+    ) => update({ ...owned, changes }).pipe(Effect.orDie),
+  };
+});

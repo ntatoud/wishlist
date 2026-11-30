@@ -97,6 +97,16 @@ export interface Users {
   updatedAt: Generated<Timestamp>;
 }
 
+export interface Wishlists {
+  createdAt: Generated<Timestamp>;
+  currency: Generated<string>;
+  deletedAt: Timestamp | null;
+  id: Generated<string>;
+  name: string;
+  ownerId: string;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface DB {
   authCredentials: AuthCredentials;
   authIdentifiers: AuthIdentifiers;
@@ -106,4 +116,5 @@ export interface DB {
   authSessions: AuthSessions;
   placeholders: Placeholders;
   users: Users;
+  wishlists: Wishlists;
 }

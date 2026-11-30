@@ -8,6 +8,10 @@ export const DEFAULT_PERMISSIONS = [
   "me:read",
   "placeholders:list",
   "placeholders:create",
+  "wishlists:read",
+  "wishlists:create",
+  "wishlists:update",
+  "wishlists:delete",
 ] as const;
 
 /** What each Role adds to the default Permissions. */
