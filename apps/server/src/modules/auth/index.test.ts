@@ -26,7 +26,7 @@ const signUp = (body: {
   readonly displayName: string;
   readonly password: string;
 }): Request =>
-  new Request(`${TEST_APP_URL}/api/sign-up`, {
+  new Request(`${TEST_APP_URL}/api/auth/sign-up`, {
     body: JSON.stringify(body),
     headers: browserHeaders,
     method: "POST",
@@ -46,7 +46,7 @@ const cookiesOf = (response: Response): string =>
     .map((cookie) => cookie.split(";")[0])
     .join("; ");
 
-describe("/api/sign-up", () => {
+describe("/api/auth/sign-up", () => {
   const { handler, dispose } = HttpRouter.toWebHandler(
     AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
     { disableLogger: true }
@@ -241,7 +241,7 @@ describe("/api/sign-up", () => {
   });
 });
 
-describe("/api/sign-up on HTTPS", () => {
+describe("/api/auth/sign-up on HTTPS", () => {
   const origin = "https://wishlist.example";
 
   const { handler, dispose } = HttpRouter.toWebHandler(
@@ -258,7 +258,7 @@ describe("/api/sign-up on HTTPS", () => {
 
   it("sets a Secure Session cookie", async () => {
     const response = await handler(
-      new Request(`${origin}/api/sign-up`, {
+      new Request(`${origin}/api/auth/sign-up`, {
         body: JSON.stringify({
           displayName: "Kay",
           email: "kay@example.com",

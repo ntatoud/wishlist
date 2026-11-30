@@ -27,7 +27,7 @@ const isEmailAlreadyUsed = Schema.is(EmailAlreadyUsed);
 
 export const SignUpForm = () => {
   const navigate = useNavigate();
-  const signUp = useMutation(api.users.signUp.mutationOptions());
+  const signUp = useMutation(api.auth.signUp.mutationOptions());
 
   const form = useAppForm({
     ...schemaFormOptions(SignUpInput, emptySignUp),

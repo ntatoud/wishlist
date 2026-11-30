@@ -4,10 +4,10 @@ import { HttpApiBuilder } from "effect/http-api";
 
 import { Users } from "#/modules/auth/lib/service.ts";
 
-export const UsersHandlers = HttpApiBuilder.group(
+export const SignUpHandlers = HttpApiBuilder.group(
   Api,
-  "users",
-  Effect.fn(function* UsersHandlers(handlers) {
+  "auth",
+  Effect.fn(function* SignUpHandlers(handlers) {
     const users = yield* Users;
 
     return handlers.handleAll({

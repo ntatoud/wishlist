@@ -20,7 +20,7 @@ src/modules/<name>/
 - `src/app.ts`: wires every `<Name>Module`, OpenAPI (`/api/openapi.json`) and Scalar docs (`/api/docs`) into `AppLayer`.
 - `src/handler.ts`: turns `AppLayer` into the web handler, exported as `@wishlist/server/handler`, and provides it the `Database` layer.
 - `src/modules/database`: the database, a module like the others. Its `index.ts` gives `Database` (Postgres at `DATABASE_URL`, migrated), `db` (the Kysely query builder), `migrate` and `nameTransforms`; its client, migration list and generated `db.gen.ts` stay in its `lib/`.
-- `src/modules/auth`: Users and their Sessions, through yielded (ADR 0001). Its `index.ts` gives `AuthModule` (yielded's `auth` group and our `users` group, Sign-up) and `withAuth`, which `app.ts` puts around the Api routes so every handler gets the Session cookie and the Auth service. It owns `users` and yielded's `auth_` tables.
+- `src/modules/auth`: Users and their Sessions, through yielded (ADR 0001). Its `index.ts` gives `AuthModule` (yielded's `session` group and our `auth` group, Sign-up, all under `/api/auth`) and `withAuth`, which `app.ts` puts around the Api routes so every handler gets the Session cookie and the Auth service. It owns `users` and yielded's `auth_` tables.
 - `src/modules/system`: `/health`, which touches no database. `src/modules/testing`: `TestDatabase`, a fresh PGlite migrated through `migrate`, and `TestEnv`, the `Env` of the tests (`APP_URL` on loopback HTTP); provide both to `AppLayer`.
 
 ## Database
