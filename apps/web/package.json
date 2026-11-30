@@ -14,6 +14,7 @@
     "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
+    "@netlify/database": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/react-devtools": "0.10.15",
     "@tanstack/react-query": "catalog:",
@@ -36,6 +37,7 @@
   "devDependencies": {
     "@effect/tsgo": "catalog:",
     "@inlang/paraglide-js": "catalog:",
+    "@netlify/vite-plugin-tanstack-start": "catalog:",
     "@tanstack/devtools-vite": "0.8.7",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
