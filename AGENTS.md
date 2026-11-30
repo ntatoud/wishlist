@@ -21,6 +21,10 @@ Read the matching file before changing code in that area; the factory's Review e
 
 `vp check` and `vp test`. `pnpm exec ultracite fix` fixes lint and format; the Write/Edit hook already runs it.
 
+## Code graph
+
+T3 Code gives agents in this project the `graphify` MCP server, a code graph of `main`. Ask it first about structure: where a symbol is defined, its callers, the impact of a change, the tests linked to it; a Review sizes a diff's blast radius with `graphify_impact` (`include_risk=true`). Grep stays the tool for literal strings and config. The graph lags a branch, so read the file itself for anything the branch changed. Without the tools, carry on with grep.
+
 ## Documentation
 
 An `AGENTS.md` holds what an agent would get wrong from reading the code alone: conventions, traps, and the reason behind a choice. Before adding a line, ask what an agent would break without it; if the code answers the question, leave the line out.
