@@ -20,17 +20,7 @@ export const Email = Schema.String.pipe(
   Schema.isPattern(EMAIL_PATTERN, { message: "Enter an email address." })
 );
 
-/** Trimmed; need not be unique. */
-export const DisplayName = Schema.String.pipe(
-  Schema.decode(SchemaTransformation.trim())
-).check(
-  Schema.isNonEmpty({ message: "Enter a display name." }),
-  Schema.isMaxLength(DISPLAY_NAME_MAX_LENGTH, {
-    message: `Use at most ${DISPLAY_NAME_MAX_LENGTH} characters.`,
-  })
-);
-
-/** Counted in characters (code points), as yielded counts it: "😀" is one. */
+/** Counted in characters (code points), as yielded counts: "😀" is one. */
 const characterCount = (value: string): number => {
   let count = 0;
 
@@ -41,10 +31,47 @@ const characterCount = (value: string): number => {
   return count;
 };
 
-export const Password = Schema.String.check(
+/** Trimmed, 1 to 50 characters; need not be unique. */
+export const DisplayName = Schema.String.pipe(
+  Schema.decode(SchemaTransformation.trim())
+).check(
+  Schema.isNonEmpty({ message: "Enter a display name." }),
   Schema.makeFilter(
-    (value: string) => characterCount(value) >= PASSWORD_MIN_LENGTH,
+    (value: string) => characterCount(value) <= DISPLAY_NAME_MAX_LENGTH,
+    { message: `Use at most ${DISPLAY_NAME_MAX_LENGTH} characters.` }
+  )
+);
+
+export const PASSWORD_MAX_LENGTH = 1024;
+
+const PASSWORD_MAX_BYTES = 4096;
+
+// yielded's own test: with the `u` flag, a surrogate pair is one character
+// and only a lone surrogate matches the class.
+const NO_LONE_SURROGATE = /^[^\uD800-\uDFFF]*$/u;
+
+const byteCount = (value: string): number =>
+  new TextEncoder().encode(value).byteLength;
+
+/**
+ * yielded's new-password rules (`Password.defaultPasswordPolicy`), checked
+ * here so a refusal is a 400 on the field: no lone surrogate, then counted
+ * after NFC normalization.
+ */
+export const Password = Schema.String.check(
+  Schema.isPattern(NO_LONE_SURROGATE, {
+    message: "Remove the characters that cannot be typed.",
+  }),
+  Schema.makeFilter(
+    (value: string) =>
+      characterCount(value.normalize("NFC")) >= PASSWORD_MIN_LENGTH,
     { message: `Use at least ${PASSWORD_MIN_LENGTH} characters.` }
+  ),
+  Schema.makeFilter(
+    (value: string) =>
+      characterCount(value.normalize("NFC")) <= PASSWORD_MAX_LENGTH &&
+      byteCount(value.normalize("NFC")) <= PASSWORD_MAX_BYTES,
+    { message: `Use at most ${PASSWORD_MAX_LENGTH} characters.` }
   )
 );
 

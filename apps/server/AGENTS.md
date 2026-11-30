@@ -20,7 +20,8 @@ src/modules/<name>/
 - `src/app.ts`: wires every `<Name>Module`, OpenAPI (`/api/openapi.json`) and Scalar docs (`/api/docs`) into `AppLayer`.
 - `src/handler.ts`: turns `AppLayer` into the web handler, exported as `@wishlist/server/handler`, and provides it the `Database` layer.
 - `src/modules/database`: the database, a module like the others. Its `index.ts` gives `Database` (Postgres at `DATABASE_URL`, migrated), `db` (the Kysely query builder), `migrate` and `nameTransforms`; its client, migration list and generated `db.gen.ts` stay in its `lib/`.
-- `src/modules/system`: `/health`, which touches no database. `src/modules/testing`: `TestDatabase`, a fresh PGlite migrated through `migrate`.
+- `src/modules/auth`: Users and their Sessions, through yielded (ADR 0001). Its `index.ts` gives `AuthModule` (yielded's `auth` group and our `users` group, Sign-up) and `withAuth`, which `app.ts` puts around the Api routes so every handler gets the Session cookie and the Auth service. It owns `users` and yielded's `auth_` tables.
+- `src/modules/system`: `/health`, which touches no database. `src/modules/testing`: `TestDatabase`, a fresh PGlite migrated through `migrate`, and `TestEnv`, the `Env` of the tests (`APP_URL` on loopback HTTP); provide both to `AppLayer`.
 
 ## Database
 
@@ -37,7 +38,7 @@ Copy `src/modules/placeholders`:
 2. `lib/service.ts`: the service and its queries. A `SqlError` is a defect (`Effect.orDie`) unless the contract declares an error for it; decode rows with `SqlSchema`. Keep the queries in `service.ts` while the service only runs them: a separate `queries.ts` would leave `service.ts` passing calls through, a repository by another name. Split them once the service holds logic of its own (several queries in one transaction, a rule checked before a write, a call to another module): `lib/queries.ts` then holds the queries, each decoded with `SqlSchema`, and `lib/service.ts` the rules that call them. Both stay in `lib/`, so the module's interface does not change.
 3. `lib/handlers.ts`: one handler per endpoint, calling the service.
 4. `index.ts`: export `<Name>Module`, the handlers with the service's Layer provided. Add it to `ApiRoutes` in `app.ts`.
-5. `index.test.ts`: through `HttpRouter.toWebHandler(AppLayer.pipe(Layer.provide(TestDatabase)), { disableLogger: true })` with plain `Request`s. Test the module at its interface, the endpoints, never its `lib/`.
+5. `index.test.ts`: through `HttpRouter.toWebHandler(AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])), { disableLogger: true })` with plain `Request`s. Test the module at its interface, the endpoints, never its `lib/`.
 
 ## Conventions
 

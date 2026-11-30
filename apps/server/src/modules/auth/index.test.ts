@@ -180,6 +180,43 @@ describe("/api/sign-up", () => {
     expect(response.status).toBe(400);
   });
 
+  it("refuses a password over 1024 characters", async () => {
+    const response = await handler(
+      signUp({
+        displayName: "Long",
+        email: "long@example.com",
+        password: "a".repeat(1025),
+      })
+    );
+
+    expect(response.status).toBe(400);
+  });
+
+  it("refuses a password with a lone surrogate", async () => {
+    const response = await handler(
+      signUp({
+        displayName: "Lone",
+        email: "lone@example.com",
+        password: `\uD800${PASSWORD}`,
+      })
+    );
+
+    expect(response.status).toBe(400);
+  });
+
+  it("counts the display name in characters", async () => {
+    // 26 characters, 52 UTF-16 units.
+    const response = await handler(
+      signUp({
+        displayName: "😀".repeat(26),
+        email: "smiles@example.com",
+        password: PASSWORD,
+      })
+    );
+
+    expect(response.status).toBe(201);
+  });
+
   it("refuses an email without an @", async () => {
     const response = await handler(
       signUp({ displayName: "Nope", email: "nope", password: PASSWORD })

@@ -1,14 +1,11 @@
 import { randomUUID } from "node:crypto";
 
-import { executor } from "@wishlist/effect-kysely/kysely";
 import { Password, Schema as AuthSchema } from "@yielded/auth";
 import { Effect, Layer, Schema } from "effect";
 
 import { AppAuth } from "#/modules/auth/lib/auth.ts";
+import { makeUserQueries } from "#/modules/auth/lib/queries.ts";
 import { Persistence } from "#/modules/auth/lib/storage.ts";
-import { db } from "#/modules/database/index.ts";
-
-const DisplayNameRow = Schema.Struct({ displayName: Schema.String });
 
 /**
  * Sign-up's User row, written in yielded's registration transaction, with the
@@ -17,26 +14,19 @@ const DisplayNameRow = Schema.Struct({ displayName: Schema.String });
 export const ProvisioningLive = Layer.effect(
   Persistence.Provisioning,
   Effect.gen(function* ProvisioningLive() {
-    const execute = yield* executor;
+    const queries = yield* makeUserQueries;
 
     return {
       password: Effect.fn("Users.provision")(
         function* provision({ identifier, registration }) {
-          const [row] = yield* execute(
-            db
-              .insertInto("users")
-              .values({
-                authRevision: randomUUID(),
-                displayName: registration.displayName,
-                email: identifier.value,
-                id: registration.id,
-              })
-              .returning("id")
-          );
+          const { id } = yield* queries.insertUser({
+            authRevision: randomUUID(),
+            displayName: registration.displayName,
+            email: identifier.value,
+            id: registration.id,
+          });
 
-          return yield* Schema.decodeUnknownEffect(AuthSchema.SubjectId)(
-            row?.id
-          );
+          return yield* Schema.decodeEffect(AuthSchema.SubjectId)(id);
         },
         Effect.mapError(() => Password.PasswordUnavailable.make({}))
       ),
@@ -48,23 +38,17 @@ export const ProvisioningLive = Layer.effect(
 export const SessionClaimsLive = Layer.effect(
   AppAuth.strategies.password.SessionClaims,
   Effect.gen(function* SessionClaimsLive() {
-    const execute = yield* executor;
+    const queries = yield* makeUserQueries;
 
     return {
-      resolve: ({ subjectId }) =>
-        execute(
-          db
-            .selectFrom("users")
-            .select("displayName")
-            .where("id", "=", subjectId)
-            .where("enabled", "=", true)
-        ).pipe(
-          Effect.flatMap(([row]) =>
-            Schema.decodeUnknownEffect(DisplayNameRow)(row)
-          ),
-          Effect.mapError(() => Password.PasswordUnavailable.make({})),
-          Effect.withSpan("Users.sessionClaims")
-        ),
+      resolve: Effect.fn("Users.sessionClaims")(
+        function* resolve({ subjectId }) {
+          const { displayName } = yield* queries.enabledUser(subjectId);
+
+          return { displayName };
+        },
+        Effect.mapError(() => Password.PasswordUnavailable.make({}))
+      ),
     };
   })
 );

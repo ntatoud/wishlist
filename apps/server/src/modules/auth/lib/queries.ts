@@ -11,33 +11,35 @@ const UserRow = Schema.Struct({
   id: Schema.String,
 });
 
-/** The queries of Sign-up. A SqlError, or a row that does not decode, is a defect. */
+const NewUser = Schema.Struct({
+  authRevision: Schema.String,
+  displayName: Schema.String,
+  email: Schema.String,
+  id: Schema.String,
+});
+
+/**
+ * The queries of the `users` table. A SqlError, or a row that does not decode,
+ * is a defect.
+ */
 export const makeUserQueries = Effect.gen(function* makeUserQueries() {
   const execute = yield* executor;
 
-  const userWithEmail = SqlSchema.findOneOption({
-    Request: Schema.String,
-    Result: UserRow,
-    execute: (email) =>
-      execute(
-        db
-          .selectFrom("users")
-          .select(["id", "email", "displayName"])
-          .where("email", "=", email)
-      ),
-  });
+  const userWith = (column: "email" | "id") =>
+    SqlSchema.findOneOption({
+      Request: Schema.String,
+      Result: UserRow,
+      execute: (value) =>
+        execute(
+          db
+            .selectFrom("users")
+            .select(["id", "email", "displayName"])
+            .where(column, "=", value)
+        ),
+    });
 
-  const userWithId = SqlSchema.findOneOption({
-    Request: Schema.String,
-    Result: UserRow,
-    execute: (id) =>
-      execute(
-        db
-          .selectFrom("users")
-          .select(["id", "email", "displayName"])
-          .where("id", "=", id)
-      ),
-  });
+  const userWithEmail = userWith("email");
+  const userWithId = userWith("id");
 
   // Postgres makes User ids; Sign-up asks for one before it registers.
   const newId = SqlSchema.findOne({
@@ -46,7 +48,30 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
     execute: () => execute(db.selectNoFrom(sql<string>`uuidv7()`.as("id"))),
   });
 
+  const insert = SqlSchema.findOne({
+    Request: NewUser,
+    Result: Schema.Struct({ id: Schema.String }),
+    execute: (user) =>
+      execute(db.insertInto("users").values(user).returning("id")),
+  });
+
+  // Only an enabled User may hold a Session.
+  const enabledUser = SqlSchema.findOne({
+    Request: Schema.String,
+    Result: UserRow,
+    execute: (id) =>
+      execute(
+        db
+          .selectFrom("users")
+          .select(["id", "email", "displayName"])
+          .where("id", "=", id)
+          .where("enabled", "=", true)
+      ),
+  });
+
   return {
+    enabledUser,
+    insertUser: insert,
     newUserId: newId(undefined).pipe(
       Effect.map(({ id }) => id),
       Effect.orDie
