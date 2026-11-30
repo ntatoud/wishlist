@@ -3,14 +3,16 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import {
   ADMIN_AREA,
   adminPageFor,
-  mayOpenAdminPage,
+  adminAccess,
   routesOf,
 } from "#/modules/admin/admin-pages.ts";
 import { getRouter } from "#/router.tsx";
 
 // The route tree imports the API's handler, which reads the server's env as it
 // loads. These tests only read the routes, and never call the API.
-vi.mock(import("@wishlist/server/handler"), () => ({ handler: vi.fn() }));
+vi.mock(import("@wishlist/server/handler"), () => ({
+  handler: vi.fn<() => never>(),
+}));
 
 const admin = {
   displayName: "Admin",
@@ -42,15 +44,13 @@ describe("the pages of the Admin area", () => {
 
 describe("opening a page of the Admin area", () => {
   it("lets an Admin open Users", () => {
-    expect(
-      mayOpenAdminPage(admin, router.matchRoutes("/admin/users"))
-    ).toBeTruthy();
+    expect(adminAccess(admin, router.matchRoutes("/admin/users"))).toBe("open");
   });
 
   it("refuses Users to a User without a Role", () => {
-    expect(
-      mayOpenAdminPage(user, router.matchRoutes("/admin/users"))
-    ).toBeFalsy();
+    expect(adminAccess(user, router.matchRoutes("/admin/users"))).toBe(
+      "forbidden"
+    );
   });
 
   it("refuses a page that declares no Permission, even to an Admin", () => {
@@ -59,7 +59,12 @@ describe("opening a page of the Admin area", () => {
       { routeId: `${ADMIN_AREA}/undeclared`, staticData: {} },
     ];
 
-    expect(mayOpenAdminPage(admin, matches)).toBeFalsy();
+    expect(adminAccess(admin, matches)).toBe("forbidden");
+  });
+
+  it("finds no page at /admin itself, for an Admin or not", () => {
+    expect(adminAccess(admin, router.matchRoutes("/admin"))).toBe("notFound");
+    expect(adminAccess(user, router.matchRoutes("/admin"))).toBe("notFound");
   });
 });
 

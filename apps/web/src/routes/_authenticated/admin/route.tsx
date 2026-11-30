@@ -1,6 +1,6 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 
-import { mayOpenAdminPage } from "#/modules/admin/admin-pages.ts";
+import { adminAccess } from "#/modules/admin/admin-pages.ts";
 import { answerForbidden } from "#/modules/admin/answer-forbidden.ts";
 import { ForbiddenPage } from "#/modules/admin/forbidden-page.tsx";
 
@@ -24,7 +24,14 @@ const Layout = () => {
 export const Route = createFileRoute("/_authenticated/admin")({
   // Typed: `matches` holds this route, whose context it returns.
   beforeLoad: ({ context, matches }): AdminAreaContext => {
-    const forbidden = !mayOpenAdminPage(context.currentUser, matches);
+    const access = adminAccess(context.currentUser, matches);
+
+    // `/admin` itself is no page: nothing to guard, nothing to show.
+    if (access === "notFound") {
+      notFound({ throw: true });
+    }
+
+    const forbidden = access === "forbidden";
 
     if (forbidden) {
       answerForbidden();

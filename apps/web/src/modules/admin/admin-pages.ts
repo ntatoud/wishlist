@@ -17,8 +17,10 @@ declare module "@tanstack/react-router" {
   }
 }
 
-/** The id of the Admin area's layout route. */
-export const ADMIN_AREA = "/_authenticated/admin";
+type RoutesById = RegisteredRouter["routesById"];
+
+/** The id of the Admin area's layout route: renaming the route breaks the build. */
+export const ADMIN_AREA = "/_authenticated/admin" satisfies keyof RoutesById;
 
 const isAdminPage = (routeId: string): boolean =>
   routeId.startsWith(`${ADMIN_AREA}/`);
@@ -30,19 +32,30 @@ const holds = (
   permission !== undefined && permissionsOf(user.role).has(permission);
 
 /**
- * Whether `user` may open the page of `matches`: they hold the Permission of
- * every Admin page among them. A page that declares none is refused.
+ * What the Admin area renders for `user` at `matches`: the page when they hold
+ * the Permission of every Admin page among them, `forbidden` when they lack
+ * one (a page that declares none is refused), `notFound` when no Admin page
+ * matched, as at `/admin` itself.
  */
-export const mayOpenAdminPage = (
+export const adminAccess = (
   user: typeof User.Type,
   matches: readonly {
     readonly routeId: string;
     readonly staticData: StaticDataRouteOption;
   }[]
-): boolean =>
-  matches
-    .filter(({ routeId }) => isAdminPage(routeId))
-    .every(({ staticData }) => holds(user, staticData.requiredPermission));
+): "open" | "forbidden" | "notFound" => {
+  const pages = matches.filter(({ routeId }) => isAdminPage(routeId));
+
+  if (pages.length === 0) {
+    return "notFound";
+  }
+
+  return pages.every(({ staticData }) =>
+    holds(user, staticData.requiredPermission)
+  )
+    ? "open"
+    : "forbidden";
+};
 
 /**
  * The path of the first Admin page `user` may open, where the Admin link
@@ -62,8 +75,6 @@ export const adminPageFor = <
     ({ id, options }) =>
       isAdminPage(id) && holds(user, options.staticData?.requiredPermission)
   )?.fullPath;
-
-type RoutesById = RegisteredRouter["routesById"];
 
 /**
  * Every route of the app, each with its own type. `Object.values` would type
