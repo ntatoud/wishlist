@@ -1,3 +1,5 @@
+import { setTimeout as sleep } from "node:timers/promises";
+
 import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, describe, expect, it } from "vite-plus/test";
@@ -22,12 +24,16 @@ const decodeWishes = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.Array(OwnedWish))
 );
 
-interface WishBody {
-  readonly title: unknown;
-  readonly url: unknown;
-  readonly price: unknown;
-  readonly note: unknown;
-}
+// What a client may send, valid or not.
+type WishBody = Readonly<Record<string, string | number | null>>;
+
+const decodeFields = Schema.decodeUnknownSync(
+  Schema.Array(Schema.Record(Schema.String, Schema.Unknown))
+);
+
+const decodeTagged = Schema.decodeUnknownSync(
+  Schema.Struct({ _tag: Schema.String })
+);
 
 const NO_ID = "0190a0a0-0000-7000-8000-000000000000";
 
@@ -35,7 +41,7 @@ const request = (
   method: string,
   path: string,
   cookie: string | undefined,
-  body?: WishBody | Readonly<Record<string, string>>
+  body?: WishBody
 ): Request => {
   const headers = new Headers({ "content-type": "application/json" });
 
@@ -64,14 +70,19 @@ const edit = (cookie: string | undefined, wishId: string, body: WishBody) =>
 const remove = (cookie: string | undefined, wishId: string) =>
   request("DELETE", `/wishes/${wishId}`, cookie);
 
-const bike: WishBody = {
+const bike = {
   note: "The blue one",
   price: 24_999,
   title: "A bike",
   url: "https://example.com/bike",
-};
+} satisfies WishBody;
 
-const book: WishBody = { note: null, price: null, title: "A book", url: null };
+const book = {
+  note: null,
+  price: null,
+  title: "A book",
+  url: null,
+} satisfies WishBody;
 
 describe("/api/wishlists/:id/wishes and /api/wishes/:id", () => {
   const { handler, dispose } = HttpRouter.toWebHandler(
@@ -173,7 +184,7 @@ describe("/api/wishlists/:id/wishes and /api/wishes/:id", () => {
     await addOne(session, wishlistId, bike);
 
     const response = await handler(list(session, wishlistId));
-    const [wish] = (await response.json()) as readonly object[];
+    const [wish] = decodeFields(await response.json());
 
     expect(Object.keys(wish ?? {}).toSorted()).toStrictEqual([
       "contentUpdatedAt",
@@ -205,9 +216,7 @@ describe("/api/wishlists/:id/wishes and /api/wishes/:id", () => {
     const { session, wishlistId } = await owner();
     const added = await addOne(session, wishlistId, bike);
     // The timestamps keep milliseconds: the edit comes at least one later.
-    await new Promise((resolve) => {
-      setTimeout(resolve, 5);
-    });
+    await sleep(5);
 
     const response = await handler(
       edit(session, added.id, { ...bike, price: 19_999, title: "A red bike" })
@@ -243,8 +252,8 @@ describe("/api/wishlists/:id/wishes and /api/wishes/:id", () => {
     const response = await handler(
       edit(session, added.id, {
         ...bike,
-        title: ` ${String(bike.title)} `,
-        url: ` ${String(bike.url)}`,
+        title: ` ${bike.title} `,
+        url: ` ${bike.url}`,
       })
     );
 
@@ -300,8 +309,8 @@ describe("/api/wishlists/:id/wishes and /api/wishes/:id", () => {
     const { session, wishlistId } = await owner();
     const wish = await addOne(session, wishlistId, book);
 
-    const added = await handler(add(session, wishlistId, body as WishBody));
-    const edited = await handler(edit(session, wish.id, body as WishBody));
+    const added = await handler(add(session, wishlistId, body));
+    const edited = await handler(edit(session, wish.id, body));
 
     expect([added.status, edited.status]).toStrictEqual([400, 400]);
     const wishes = await wishesOf(session, wishlistId);
@@ -352,7 +361,7 @@ describe("/api/wishlists/:id/wishes and /api/wishes/:id", () => {
     ]);
 
     const bodies = await Promise.all(
-      responses.map(async (response) => await response.json())
+      responses.map(async (response) => decodeTagged(await response.json()))
     );
 
     expect(responses.map(({ status }) => status)).toStrictEqual([
