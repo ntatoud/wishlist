@@ -22,3 +22,16 @@ export const formatPrice = (amount: number, currency: string): string =>
   new Intl.NumberFormat(getLocale(), { currency, style: "currency" }).format(
     amount
   );
+
+const currencyNamesOf = (locale: Locale): Intl.DisplayNames =>
+  new Intl.DisplayNames(locale, { type: "currency" });
+
+// Built once per Language, as the date formats.
+const currencyNames: Readonly<Record<Locale, Intl.DisplayNames>> = {
+  en: currencyNamesOf("en"),
+  fr: currencyNamesOf("fr"),
+};
+
+/** The name of a currency (ISO 4217, "USD") in the current Language: "US Dollar", "dollar des États-Unis". */
+export const currencyName = (currency: string): string =>
+  currencyNames[getLocale()].of(currency) ?? currency;
