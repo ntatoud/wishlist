@@ -27,3 +27,21 @@ _Avoid_: login, log in
 Ending the Session on the current device only. Sessions on the User's other devices stay active.
 
 _Avoid_: logout, log out
+
+## Admin
+
+The Role of a User who may manage other Users, for instance by listing them. An Admin can do everything any other User can. Being an Admin grants nothing on another User's wishlists: who may see or change a wishlist depends on its owner and who it is shared with. Sign-up never makes an Admin.
+
+_Avoid_: administrator, superuser
+
+## Permission
+
+The right to perform one kind of action on one kind of thing, such as listing Users. Every User holds the default Permissions; a Role adds more. A Permission is about a kind of action, never one particular thing: holding the Permission to change wishlists still lets a User change only the wishlists they own or that are shared with them.
+
+_Avoid_: right, privilege, scope, grant
+
+## Role
+
+A named set of Permissions a User holds on top of the default ones. A User has at most one Role; a User without one holds only the default Permissions. Admin is the only Role.
+
+_Avoid_: group, profile, "user" as a Role
