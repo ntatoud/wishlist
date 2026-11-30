@@ -34,6 +34,16 @@ const signIn = (body: {
     method: "POST",
   });
 
+const signOut = (cookie: string): Request =>
+  new Request(`${TEST_APP_URL}/api/auth/signOut`, {
+    body: JSON.stringify({}),
+    headers: { ...browserHeaders, cookie },
+    method: "POST",
+  });
+
+const placeholders = (cookie: string): Request =>
+  new Request(`${TEST_APP_URL}/api/placeholders`, { headers: { cookie } });
+
 const me = (cookie?: string): Request =>
   new Request(`${TEST_APP_URL}/api/auth/me`, {
     headers: cookie === undefined ? {} : { cookie },
@@ -369,6 +379,73 @@ describe("/api/auth/me", () => {
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toStrictEqual({
       _tag: "SignedOut",
+    });
+  });
+});
+
+describe("/api/auth/signOut", () => {
+  const { handler, dispose } = HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    { disableLogger: true }
+  );
+
+  afterAll(dispose);
+
+  const signedIn = async (email: string): Promise<string> => {
+    const response = await handler(signIn({ email, password: PASSWORD }));
+
+    return cookiesOf(response);
+  };
+
+  it("ends the Session, so its cookie is anonymous afterwards", async () => {
+    const signedUp = await handler(
+      signUp({
+        displayName: "Ada",
+        email: "ada@example.com",
+        password: PASSWORD,
+      })
+    );
+
+    const session = cookiesOf(signedUp);
+
+    const response = await handler(signOut(session));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.getSetCookie().join("; ")).toContain("Max-Age=0");
+
+    const listed = await handler(placeholders(session));
+
+    expect(listed.status).toBe(401);
+    await expect(listed.json()).resolves.toStrictEqual({ _tag: "SignedOut" });
+
+    const user = await handler(me(session));
+
+    expect(user.status).toBe(401);
+  });
+
+  it("leaves the User's Session on another device active", async () => {
+    await handler(
+      signUp({
+        displayName: "Grace",
+        email: "grace@example.com",
+        password: PASSWORD,
+      })
+    );
+
+    const laptop = await signedIn("grace@example.com");
+    const phone = await signedIn("grace@example.com");
+
+    await handler(signOut(laptop));
+
+    const onLaptop = await handler(me(laptop));
+    const listedOnPhone = await handler(placeholders(phone));
+    const onPhone = await handler(me(phone));
+
+    expect(onLaptop.status).toBe(401);
+    expect(listedOnPhone.status).toBe(200);
+    expect(onPhone.status).toBe(200);
+    await expect(onPhone.json()).resolves.toMatchObject({
+      displayName: "Grace",
     });
   });
 });
