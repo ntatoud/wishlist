@@ -1,6 +1,7 @@
 import { Effect, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
+import type { RawBuilder } from "kysely";
 
 import { Friend, Inviter } from "@wishlist/contracts/friends/friend";
 import { executor } from "@wishlist/effect-kysely/kysely";
@@ -21,33 +22,28 @@ const Pair = Schema.Struct({
 export const makeFriendsQueries = Effect.gen(function* makeFriendsQueries() {
   const execute = yield* executor;
 
+  /** Sets the User's token to what `value` makes of `token`; answers the token kept. */
+  const setToken = (value: (token: string) => string | RawBuilder<string>) =>
+    SqlSchema.findOne({
+      Request: Schema.Struct({ token: Schema.String, userId: Schema.String }),
+      Result: Token,
+      execute: ({ token, userId }) =>
+        execute(
+          db
+            .updateTable("users")
+            .set({ inviteToken: value(token) })
+            .where("id", "=", userId)
+            .returning("inviteToken")
+        ),
+    });
+
   // `token` is kept only while the User has none: a race of two first reads
   // ends on one token.
-  const keepOrSetToken = SqlSchema.findOne({
-    Request: Schema.Struct({ token: Schema.String, userId: Schema.String }),
-    Result: Token,
-    execute: ({ token, userId }) =>
-      execute(
-        db
-          .updateTable("users")
-          .set({ inviteToken: sql<string>`coalesce(invite_token, ${token})` })
-          .where("id", "=", userId)
-          .returning("inviteToken")
-      ),
-  });
+  const keepOrSetToken = setToken(
+    (token) => sql<string>`coalesce(invite_token, ${token})`
+  );
 
-  const replaceToken = SqlSchema.findOne({
-    Request: Schema.Struct({ token: Schema.String, userId: Schema.String }),
-    Result: Token,
-    execute: ({ token, userId }) =>
-      execute(
-        db
-          .updateTable("users")
-          .set({ inviteToken: token })
-          .where("id", "=", userId)
-          .returning("inviteToken")
-      ),
-  });
+  const replaceToken = setToken((token) => token);
 
   const inviterWithToken = SqlSchema.findOneOption({
     Request: Schema.String,

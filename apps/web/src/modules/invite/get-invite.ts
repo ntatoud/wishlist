@@ -36,7 +36,11 @@ export const getInvite = createServerFn({ method: "GET" })
 
           const friends = yield* api.friends
             .list()
-            .pipe(Effect.catchTag("SignedOut", () => Effect.succeed([])));
+            .pipe(
+              Effect.catchTag(["SignedOut", "Forbidden"], () =>
+                Effect.succeed([])
+              )
+            );
 
           return {
             alreadyFriends: friends.some(({ id }) => id === inviter.id),
