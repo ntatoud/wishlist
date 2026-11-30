@@ -14,6 +14,11 @@ import { makeWishlistQueries } from "#/modules/wishlists/lib/queries.ts";
 
 type NotFound = typeof WishlistNotFound.Type;
 
+const found = <A>(option: Option.Option<A>) =>
+  Effect.fromOption(option).pipe(
+    Effect.mapError(() => WishlistNotFound.make({}))
+  );
+
 /**
  * The Wishlists of their Owner. Every action takes the Owner's id and touches
  * only their live Wishlists: another User's, or a deleted one, is not found.
@@ -48,11 +53,6 @@ export class Wishlists extends Context.Service<
       const queries = yield* makeWishlistQueries;
       const sql = yield* SqlClient.SqlClient;
 
-      const found = <A>(option: Option.Option<A>) =>
-        Effect.fromOption(option).pipe(
-          Effect.mapError(() => WishlistNotFound.make({}))
-        );
-
       const mine = (ownerId: string) =>
         queries
           .liveOf(ownerId)
@@ -76,7 +76,7 @@ export class Wishlists extends Context.Service<
         (effect) =>
           sql
             .withTransaction(effect)
-            .pipe(Effect.catchTag("SqlError", (error) => Effect.die(error)))
+            .pipe(Effect.catchTag("SqlError", Effect.die))
       );
 
       const update = (

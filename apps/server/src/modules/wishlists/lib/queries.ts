@@ -8,6 +8,19 @@ import { db } from "#/modules/database/index.ts";
 
 const columns = ["id", "name", "currency", "createdAt"] as const;
 
+/** The live (not deleted) Wishlists of `ownerId`. */
+const live = (ownerId: string) =>
+  db
+    .selectFrom("wishlists")
+    .where("ownerId", "=", ownerId)
+    .where("deletedAt", "is", null);
+
+const NewRow = Schema.Struct({
+  currency: Schema.String,
+  name: Schema.String,
+  ownerId: Schema.String,
+});
+
 const OwnedBy = Schema.Struct({ id: Schema.String, ownerId: Schema.String });
 
 /**
@@ -16,12 +29,6 @@ const OwnedBy = Schema.Struct({ id: Schema.String, ownerId: Schema.String });
  */
 export const makeWishlistQueries = Effect.gen(function* makeWishlistQueries() {
   const execute = yield* executor;
-
-  const live = (ownerId: string) =>
-    db
-      .selectFrom("wishlists")
-      .where("ownerId", "=", ownerId)
-      .where("deletedAt", "is", null);
 
   // While one Wishlist per User holds, the oldest is the only one.
   const liveOf = SqlSchema.findOneOption({
@@ -46,11 +53,7 @@ export const makeWishlistQueries = Effect.gen(function* makeWishlistQueries() {
   });
 
   const insert = SqlSchema.findOne({
-    Request: Schema.Struct({
-      currency: Schema.String,
-      name: Schema.String,
-      ownerId: Schema.String,
-    }),
+    Request: NewRow,
     Result: Wishlist,
     execute: (values) =>
       execute(db.insertInto("wishlists").values(values).returning(columns)),
@@ -93,9 +96,7 @@ export const makeWishlistQueries = Effect.gen(function* makeWishlistQueries() {
   });
 
   return {
-    insert: (
-      values: typeof insert extends (r: infer R) => unknown ? R : never
-    ) => insert(values).pipe(Effect.orDie),
+    insert: (values: typeof NewRow.Type) => insert(values).pipe(Effect.orDie),
     liveOf: (ownerId: string) => liveOf(ownerId).pipe(Effect.orDie),
     lockOwner: (ownerId: string) => lockOwner(ownerId).pipe(Effect.orDie),
     softDelete: (owned: typeof OwnedBy.Type) =>

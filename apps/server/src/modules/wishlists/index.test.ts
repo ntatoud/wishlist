@@ -15,6 +15,10 @@ import {
 
 const decodeWishlist = Schema.decodeUnknownSync(Schema.toCodecJson(Wishlist));
 
+const decodeTagged = Schema.decodeUnknownSync(
+  Schema.Struct({ _tag: Schema.String })
+);
+
 const decodeMine = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.NullOr(Wishlist))
 );
@@ -33,11 +37,13 @@ const request = (
     headers.set("cookie", cookie);
   }
 
-  return new Request(`${TEST_APP_URL}/api${path}`, {
-    headers,
-    method,
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
+  const init: RequestInit = { headers, method };
+
+  if (body !== undefined) {
+    init.body = JSON.stringify(body);
+  }
+
+  return new Request(`${TEST_APP_URL}/api${path}`, init);
 };
 
 const mine = (cookie?: string) => request("GET", "/wishlists/mine", cookie);
@@ -250,7 +256,7 @@ describe("/api/wishlists", () => {
       ]);
 
       const bodies = await Promise.all(
-        responses.map(async (response) => await response.json())
+        responses.map(async (response) => decodeTagged(await response.json()))
       );
 
       expect(responses.map(({ status }) => status)).toStrictEqual([
