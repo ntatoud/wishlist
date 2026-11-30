@@ -3,7 +3,11 @@ import { Layer } from "effect";
 import { HttpServer } from "effect/http";
 import { HttpApiBuilder, HttpApiScalar } from "effect/http-api";
 
-import { AuthModule, withAuth } from "#/modules/auth/index.ts";
+import {
+  AuthenticatedLive,
+  AuthModule,
+  withAuth,
+} from "#/modules/auth/index.ts";
 import { PlaceholdersModule } from "#/modules/placeholders/index.ts";
 import { SystemModule } from "#/modules/system/index.ts";
 
@@ -11,6 +15,8 @@ const ApiRoutes = HttpApiBuilder.layer(Api, {
   openapiPath: "/api/openapi.json",
 }).pipe(
   Layer.provide([SystemModule, PlaceholdersModule, AuthModule]),
+  // The middleware of every endpoint only a signed-in User reaches.
+  Layer.provide(AuthenticatedLive),
   withAuth
 );
 

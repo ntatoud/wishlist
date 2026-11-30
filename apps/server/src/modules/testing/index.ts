@@ -19,3 +19,29 @@ export const TEST_APP_URL = "http://localhost:3000";
 export const TestEnv = ConfigProvider.layer(
   ConfigProvider.fromEnvRecord({ APP_URL: TEST_APP_URL })
 );
+
+/** What the web app sends: its own origin, and the CSRF header of its client. */
+export const browserHeaders = {
+  "content-type": "application/json",
+  origin: TEST_APP_URL,
+  "x-effect-auth-csrf": "1",
+};
+
+/** A Sign-up request, as the web app sends it. */
+export const signUpRequest = (body: {
+  readonly email: string;
+  readonly displayName: string;
+  readonly password: string;
+}): Request =>
+  new Request(`${TEST_APP_URL}/api/auth/sign-up`, {
+    body: JSON.stringify(body),
+    headers: browserHeaders,
+    method: "POST",
+  });
+
+/** The `name=value` pairs of the response's cookies, as a browser sends them back. */
+export const cookiesOf = (response: Response): string =>
+  response.headers
+    .getSetCookie()
+    .map((cookie) => cookie.split(";")[0])
+    .join("; ");

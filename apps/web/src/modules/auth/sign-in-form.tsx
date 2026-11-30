@@ -9,6 +9,7 @@ import {
 import { Effect, Schema } from "effect";
 
 import { api } from "#/lib/api.ts";
+import { useForgetCurrentUser } from "#/modules/auth/current-user.ts";
 
 // No length rule: it would hint at the password policy before the API says the password is wrong.
 const SignInInput = Schema.Struct({
@@ -27,6 +28,7 @@ const isSignInRefused = Schema.is(Schema.TaggedStruct("Failure", {}));
 
 export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
   const navigate = useNavigate();
+  const forgetCurrentUser = useForgetCurrentUser();
   const signIn = useMutation(api.session.signIn.mutationOptions());
 
   const form = useAppForm({
@@ -48,6 +50,7 @@ export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
         }).pipe(
           Effect.flatMap(() =>
             Effect.promise(async () => {
+              forgetCurrentUser();
               await navigate({ href: redirect });
             })
           )
