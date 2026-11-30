@@ -28,6 +28,7 @@ export default defineConfig({
       ...scopeTo("apps/server", serverPresets),
       ...scopeTo("packages/effect-kysely", serverPresets),
       ...scopeTo("packages/contracts", serverPresets),
+      ...scopeTo("packages/oxlint-plugin", serverPresets),
     ],
   },
   run: {

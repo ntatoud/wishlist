@@ -9,6 +9,7 @@ Vite+ monorepo (pnpm workspaces).
 | `apps/web` | TanStack Start + React 19 + Tailwind v4 app |
 | `apps/server` | Effect `HttpApi` server, served by `apps/web` under `/api/*` |
 | `packages/contracts` | The API contract (`HttpApi`), shared by server and web |
+| `packages/oxlint-plugin` | Repo lint rules (`wishlist/module-boundaries`) |
 | `packages/effect-kysely` | Kysely query builder run on Effect's `SqlClient` |
 
 ## Commands

@@ -257,6 +257,9 @@ importers:
       '@shadcn/lint':
         specifier: 'catalog:'
         version: 0.2.5
+      '@wishlist/oxlint-plugin':
+        specifier: workspace:*
+        version: link:packages/oxlint-plugin
       oxfmt:
         specifier: 'catalog:'
         version: 0.79.0(vite-plus@1.8.0(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(typescript@7.0.2)(yaml@2.9.1))
@@ -420,6 +423,18 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.1.7(effect@4.1.7)(vitest@5.1.1)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.8.0(@types/node@26.6.11)(@vitest/ui@5.1.1)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(typescript@7.0.2)(yaml@2.9.1)
+
+  packages/oxlint-plugin:
+    devDependencies:
+      '@effect/tsgo':
+        specifier: 'catalog:'
+        version: 0.74.1
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11

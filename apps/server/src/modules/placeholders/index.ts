@@ -1,7 +1,7 @@
 import { Layer } from "effect";
 
-import { PlaceholdersHandlers } from "#/modules/placeholders/lib/placeholders-handlers.ts";
-import { Placeholders } from "#/modules/placeholders/lib/placeholders.ts";
+import { PlaceholdersHandlers } from "#/modules/placeholders/lib/handlers.ts";
+import { Placeholders } from "#/modules/placeholders/lib/service.ts";
 
 /**
  * The placeholders endpoints of the `Api`. Requires the database. Nothing

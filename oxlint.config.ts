@@ -11,7 +11,11 @@ export default defineConfig({
   env: core.env,
   extends: [core, vitest, jsPlugins, shadcn, antiSlop],
   ignorePatterns: core.ignorePatterns,
-  jsPlugins: [...jsPlugins.jsPlugins, ...shadcn.jsPlugins],
+  jsPlugins: [
+    ...jsPlugins.jsPlugins,
+    ...shadcn.jsPlugins,
+    "@wishlist/oxlint-plugin",
+  ],
   options: { typeAware: true, typeCheck: true },
   overrides: [
     {
@@ -32,6 +36,11 @@ export default defineConfig({
           },
         ],
       },
+    },
+    {
+      // A module of src/modules is used through its index.ts only.
+      files: ["apps/*/src/**"],
+      rules: { "wishlist/module-boundaries": "error" },
     },
   ],
   settings: jsPluginSettings,
