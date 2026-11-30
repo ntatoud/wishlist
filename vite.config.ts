@@ -28,6 +28,8 @@ export default defineConfig({
       ...scopeTo("apps/server", serverPresets),
       ...scopeTo("packages/effect-kysely", serverPresets),
       ...scopeTo("packages/contracts", serverPresets),
+      ...scopeTo("packages/effect-query", serverPresets),
+      ...scopeTo("packages/ui-state", serverPresets),
       ...scopeTo("packages/oxlint-plugin", serverPresets),
     ],
   },

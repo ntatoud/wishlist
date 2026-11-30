@@ -19,7 +19,9 @@ if (existsSync(rootEnv)) {
 export default defineConfig({
   lint,
   plugins: [
-    devtools(),
+    // Console piping echoes a server error to the browser and back without
+    // end, e.g. the "aborted" a cancelled /api request logs.
+    devtools({ consolePiping: { enabled: false } }),
     tailwindcss(),
     tanstackStart(),
     viteReact({ compiler: true }),
