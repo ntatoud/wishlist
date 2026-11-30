@@ -10,6 +10,7 @@
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:migrate": "vp run @wishlist/server#db:migrate",
+    "db:seed": "vp run @wishlist/server#db:seed",
     "db:gen": "vp run @wishlist/server#db:gen",
     "build": "vp run -r build",
     "test": "vp run -r test",

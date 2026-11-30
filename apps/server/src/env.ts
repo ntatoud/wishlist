@@ -17,11 +17,24 @@ export const DatabaseEnv = Config.all({
 });
 
 /**
+ * Whether the dev tools (Dev sign-in as a seeded User) answer: only when
+ * NODE_ENV is `development`, which `vp dev` sets. Off when it is unset.
+ */
+export const DevTools = Config.String("NODE_ENV").pipe(
+  Config.map((nodeEnv) => nodeEnv === "development"),
+  Config.withDefault(false)
+);
+
+/**
  * Every environment variable the server reads. Nothing else in the server
  * reads the environment: code that needs a value takes it from `Env`, or from
  * the part of it above that it needs.
  */
-export const Env = Config.all({ appUrl: AppUrl, database: DatabaseEnv });
+export const Env = Config.all({
+  appUrl: AppUrl,
+  database: DatabaseEnv,
+  devTools: DevTools,
+});
 
 export type EnvValues = Config.Success<typeof Env>;
 
