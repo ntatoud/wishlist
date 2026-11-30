@@ -12,8 +12,8 @@ The app speaks English (the base locale) and French. Every user-facing string li
 ## Consequences
 
 - The Language is a ui-sdk Preference kept in the `language` cookie, and only the Preference writes it: Paraglide's cookie strategy is pointed at that cookie and never set (`setLocale` is not called), then falls back to `Accept-Language`, then English. `paraglideMiddleware` (`apps/web/src/server.ts`) runs each request in its Language, so the server render, `<html lang>` and hydration agree. A switch sets the Preference and reloads the page.
-- A test of `packages/i18n` fails when a message exists in English but not in French, or fills other placeholders; the runtime fallback to English is only a safety net.
+- `vp check` fails when a message exists in one catalog and not the other (`packages/i18n/src/catalog-complete.ts`, a type), and a test when the two fill other placeholders; the runtime fallback to English is only a safety net.
 - `schemaFormOptions` keeps a check's key as the issue's message and its `messageParams` as `params`: a standard schema issue has no room for them, and `resolveMessage` words both at render time. `packages/i18n` imports the keys' types from `packages/contracts`, never the reverse.
 - The catalog compiles on `vp install` (root `prepare`) and, in development, through the Vite plugin of `apps/web`, both configured by `project.inlang/paraglide.config.js`; the output is generated, not committed.
 - Tests run in English, the base locale, which Paraglide falls back to without a `language` cookie, and keep querying by English accessible names.
-- Dates go through the `Intl` helpers of `packages/i18n` (`formatDateTime`) in the active locale, never through hand-built strings; prices will too, once a Wish has one.
+- Dates and prices go through the `Intl` helpers of `packages/i18n` (`formatDateTime`, `formatPrice`) in the active locale, never through hand-built strings.
