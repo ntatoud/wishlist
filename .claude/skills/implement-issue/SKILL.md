@@ -10,5 +10,6 @@ Build the issue that [`factory/tasks/implement.md`](../../../factory/tasks/imple
 2. **Choose the seams.** The public interfaces your tests go through, each with a one-line note on what it catches and what it misses. Done when the list is written down: the PR's Summary will carry it.
 3. **Build.** Follow [test-first](../test-first/SKILL.md): one red test at a seam, the least code that turns it green, then the next slice. After each slice, run the typecheck and that slice's test file (`vp test run <file>` from its package), and commit it with a conventional message ending in `(#<n>)`.
 4. **Refactor** once every slice is green, the tests still green after it.
+5. **Docs.** Change an `AGENTS.md` only if the issue added or changed a convention, as the Documentation section of the root `AGENTS.md` says; a new feature alone is no reason. Done when every line you add there states a rule, a trap, or a reason, not what the feature does.
 
 Done when every behaviour listed in step 1 has a green test, or, where no test fits, a line for the PR's Evidence that says how you checked it.
