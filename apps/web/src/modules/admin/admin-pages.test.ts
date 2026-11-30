@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
   ADMIN_AREA,
@@ -7,6 +7,10 @@ import {
   routesOf,
 } from "#/modules/admin/admin-pages.ts";
 import { getRouter } from "#/router.tsx";
+
+// The route tree imports the API's handler, which reads the server's env as it
+// loads. These tests only read the routes, and never call the API.
+vi.mock(import("@wishlist/server/handler"), () => ({ handler: vi.fn() }));
 
 const admin = {
   displayName: "Admin",
