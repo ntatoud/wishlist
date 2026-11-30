@@ -1,4 +1,12 @@
 import { checkPattern } from "@ui-sdk/core/testing";
+import type { ReactElement } from "react";
+import { useState } from "react";
+import { describe, expect, it, vi } from "vite-plus/test";
+import type { Mock } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
+import type { Locator } from "vite-plus/test/browser";
+import { render } from "vitest-browser-react";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,13 +19,6 @@ import {
   AlertDialogTrigger,
 } from "@wishlist/ui/alert-dialog";
 import { Button } from "@wishlist/ui/button";
-import type { ReactElement } from "react";
-import { useState } from "react";
-import { describe, expect, it, vi } from "vite-plus/test";
-import type { Mock } from "vite-plus/test";
-import { page, userEvent } from "vite-plus/test/browser";
-import type { Locator } from "vite-plus/test/browser";
-import { render } from "vitest-browser-react";
 
 vi.setConfig({ testTimeout: 15_000 });
 

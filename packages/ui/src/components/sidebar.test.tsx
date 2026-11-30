@@ -1,15 +1,16 @@
 import { setPlatform } from "@ui-sdk/core/testing";
+import type { ReactElement } from "react";
+import { describe, expect, it, vi } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
+import { render } from "vitest-browser-react";
+import type { RenderResult } from "vitest-browser-react";
+
 import {
   Sidebar,
   SidebarContent,
   SidebarProvider,
   SidebarTrigger,
 } from "@wishlist/ui/sidebar";
-import type { ReactElement } from "react";
-import { describe, expect, it, vi } from "vite-plus/test";
-import { page, userEvent } from "vite-plus/test/browser";
-import { render } from "vitest-browser-react";
-import type { RenderResult } from "vitest-browser-react";
 
 vi.setConfig({ testTimeout: 15_000 });
 

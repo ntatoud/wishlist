@@ -1,7 +1,8 @@
 import { DrawerClose } from "@ui-sdk/react/drawer";
-import { Button } from "@wishlist/ui/button";
 import { XIcon } from "lucide-react";
 import type { ReactElement } from "react";
+
+import { Button } from "@wishlist/ui/button";
 
 const closeLabel = "Close";
 

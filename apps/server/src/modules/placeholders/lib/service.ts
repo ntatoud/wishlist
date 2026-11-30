@@ -1,7 +1,8 @@
-import { Placeholder } from "@wishlist/contracts/placeholders/placeholder";
-import { executor } from "@wishlist/effect-kysely/kysely";
 import { Context, Effect, Layer, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
+
+import { Placeholder } from "@wishlist/contracts/placeholders/placeholder";
+import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
 

@@ -1,7 +1,8 @@
 import { DialogClose } from "@ui-sdk/react/dialog";
-import { Button } from "@wishlist/ui/button";
 import { XIcon } from "lucide-react";
 import type { ReactElement } from "react";
+
+import { Button } from "@wishlist/ui/button";
 
 const closeLabel = "Close";
 

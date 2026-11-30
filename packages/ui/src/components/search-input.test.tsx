@@ -1,12 +1,13 @@
 import { createAgent } from "@ui-sdk/react/agent";
-import { SearchInput } from "@wishlist/ui/search-input";
-import { slot } from "@wishlist/ui/testing/dom";
 import { describe, expect, it, vi } from "vite-plus/test";
 import type { Mock } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import type { Locator } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 import type { RenderResult } from "vitest-browser-react";
+
+import { SearchInput } from "@wishlist/ui/search-input";
+import { slot } from "@wishlist/ui/testing/dom";
 
 vi.setConfig({ testTimeout: 15_000 });
 

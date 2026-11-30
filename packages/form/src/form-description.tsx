@@ -1,6 +1,7 @@
-import { FieldDescription } from "@wishlist/ui/field";
 import { useLayoutEffect } from "react";
 import type { ComponentProps, ReactNode } from "react";
+
+import { FieldDescription } from "@wishlist/ui/field";
 
 import { useRequiredFieldLayout } from "#/form-field.tsx";
 

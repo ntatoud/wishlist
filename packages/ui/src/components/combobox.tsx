@@ -8,10 +8,11 @@ import {
   ComboboxItemIndicator,
   ComboboxList as ComboboxListPrimitive,
 } from "@ui-sdk/react/combobox";
-import { InputGroup, inputGroupInputClassName } from "@wishlist/ui/input-group";
 import { cn } from "cn";
 import { CheckIcon } from "lucide-react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
+
+import { InputGroup, inputGroupInputClassName } from "@wishlist/ui/input-group";
 
 import { ComboboxInputButtons } from "#/lib/combobox-input-buttons.tsx";
 

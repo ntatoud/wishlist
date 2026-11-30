@@ -1,5 +1,6 @@
-import { Input } from "@wishlist/ui/input";
 import type { ComponentProps, ReactElement } from "react";
+
+import { Input } from "@wishlist/ui/input";
 
 import { FieldControlError } from "#/field-control-error.tsx";
 import { useFieldControl } from "#/use-field-control.ts";

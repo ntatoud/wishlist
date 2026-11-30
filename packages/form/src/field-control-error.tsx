@@ -1,6 +1,7 @@
-import { fieldErrorClassName } from "@wishlist/ui/field";
 import { cn } from "cn";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
+
+import { fieldErrorClassName } from "@wishlist/ui/field";
 
 import type { Message } from "#/messages.ts";
 import { textSize } from "#/size.ts";

@@ -1,7 +1,8 @@
-import { SignedUpUser } from "@wishlist/contracts/auth/sign-up";
 import { ConfigProvider, Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, describe, expect, it } from "vite-plus/test";
+
+import { SignedUpUser } from "@wishlist/contracts/auth/sign-up";
 
 import { AppLayer } from "#/app.ts";
 import { DEV_USER_PASSWORD, seedDevUsers } from "#/modules/auth/index.ts";

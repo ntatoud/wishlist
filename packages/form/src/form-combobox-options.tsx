@@ -1,10 +1,11 @@
+import type { ReactElement } from "react";
+
 import {
   ComboboxContent,
   ComboboxEmpty,
   ComboboxItem,
   ComboboxList,
 } from "@wishlist/ui/combobox";
-import type { ReactElement } from "react";
 
 import type { FieldOption } from "#/field-option.ts";
 

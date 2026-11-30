@@ -3,13 +3,14 @@ import {
   PasswordInputControl as PasswordInputControlPrimitive,
   PasswordInputToggle as PasswordInputTogglePrimitive,
 } from "@ui-sdk/react/password-input";
+import { cn } from "cn";
+import type { ComponentProps, ReactElement } from "react";
+
 import {
   InputGroup,
   InputGroupButton,
   inputGroupInputClassName,
 } from "@wishlist/ui/input-group";
-import { cn } from "cn";
-import type { ComponentProps, ReactElement } from "react";
 
 function PasswordInput({
   size = "md",

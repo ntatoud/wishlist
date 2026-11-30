@@ -1,7 +1,8 @@
-import { Toaster, toast } from "@wishlist/ui/toast";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
+
+import { Toaster, toast } from "@wishlist/ui/toast";
 
 vi.setConfig({ testTimeout: 15_000 });
 

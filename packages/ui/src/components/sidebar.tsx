@@ -4,17 +4,18 @@ import { createCookieStorage } from "@ui-sdk/core";
 import { mergeProps, renderElement } from "@ui-sdk/react/primitive";
 import type { PartProps } from "@ui-sdk/react/primitive";
 import { useShortcut, useShortcutHint } from "@ui-sdk/react/shortcuts";
-import { Button } from "@wishlist/ui/button";
-import { Input } from "@wishlist/ui/input";
-import { Separator } from "@wishlist/ui/separator";
-import { Sheet, SheetContent } from "@wishlist/ui/sheet";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@wishlist/ui/tooltip";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { PanelLeftIcon } from "lucide-react";
 import { createContext, useContext, useState } from "react";
 import type { ComponentProps, ReactElement } from "react";
+
+import { Button } from "@wishlist/ui/button";
+import { Input } from "@wishlist/ui/input";
+import { Separator } from "@wishlist/ui/separator";
+import { Sheet, SheetContent } from "@wishlist/ui/sheet";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@wishlist/ui/tooltip";
 
 import { useIsMobile } from "#/hooks/use-mobile.ts";
 import { isFunction, isText } from "#/lib/guards.ts";

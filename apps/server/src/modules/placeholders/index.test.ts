@@ -1,7 +1,8 @@
-import { Placeholder } from "@wishlist/contracts/placeholders/placeholder";
 import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+
+import { Placeholder } from "@wishlist/contracts/placeholders/placeholder";
 
 import { AppLayer } from "#/app.ts";
 import {

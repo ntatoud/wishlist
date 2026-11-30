@@ -1,12 +1,13 @@
 import { queryOptions, useQueryClient } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { Api } from "@wishlist/contracts/api";
-import type { User } from "@wishlist/contracts/auth/current-user";
-import { handler } from "@wishlist/server/handler";
 import { Effect } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
+
+import { Api } from "@wishlist/contracts/api";
+import type { User } from "@wishlist/contracts/auth/current-user";
+import { handler } from "@wishlist/server/handler";
 
 /** Every request of the client goes to the API's handler, in process. */
 const inProcessFetch: typeof globalThis.fetch = async (input, init) =>

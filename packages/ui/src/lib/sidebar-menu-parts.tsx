@@ -1,9 +1,10 @@
 import { mergeProps, renderElement } from "@ui-sdk/react/primitive";
 import type { PartProps } from "@ui-sdk/react/primitive";
-import { Skeleton } from "@wishlist/ui/skeleton";
 import { cn } from "cn";
 import { useId } from "react";
 import type { ComponentProps, ReactElement } from "react";
+
+import { Skeleton } from "@wishlist/ui/skeleton";
 
 function SidebarMenuBadge({
   className,

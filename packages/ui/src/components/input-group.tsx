@@ -1,11 +1,12 @@
 import { InputGroup as InputGroupPrimitive } from "@ui-sdk/react/input";
-import { Button } from "@wishlist/ui/button";
-import { Input, inputVariants } from "@wishlist/ui/input";
-import { Textarea } from "@wishlist/ui/textarea";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import type { ComponentProps, ReactElement } from "react";
+
+import { Button } from "@wishlist/ui/button";
+import { Input, inputVariants } from "@wishlist/ui/input";
+import { Textarea } from "@wishlist/ui/textarea";
 
 // The heights of the Input and Button sizes, so a group lines up with them.
 // The group sets `data-size`: its input, addons, texts, and buttons size themselves from it.

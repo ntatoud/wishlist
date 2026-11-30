@@ -1,7 +1,8 @@
 import { useSelector } from "@tanstack/react-form";
-import { Button } from "@wishlist/ui/button";
 import { cn } from "cn";
 import type { ComponentProps, ReactElement } from "react";
+
+import { Button } from "@wishlist/ui/button";
 
 import { useFormContext } from "#/context.ts";
 import type { Size } from "#/size.ts";

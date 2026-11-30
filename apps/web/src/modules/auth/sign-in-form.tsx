@@ -1,12 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { Effect, Schema } from "effect";
+
 import { Email } from "@wishlist/contracts/auth/sign-up";
 import {
   schemaFormOptions,
   SubmitFailedError,
   useAppForm,
 } from "@wishlist/form";
-import { Effect, Schema } from "effect";
 
 import { api } from "#/lib/api.ts";
 import { useForgetCurrentUser } from "#/modules/auth/current-user.ts";

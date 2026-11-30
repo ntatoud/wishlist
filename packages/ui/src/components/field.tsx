@@ -7,12 +7,13 @@ import {
   FieldLegend as FieldLegendPrimitive,
   FieldSet as FieldSetPrimitive,
 } from "@ui-sdk/react/field";
-import { labelClassName } from "@wishlist/ui/label";
-import { Separator } from "@wishlist/ui/separator";
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
+
+import { labelClassName } from "@wishlist/ui/label";
+import { Separator } from "@wishlist/ui/separator";
 
 function FieldSet({
   className,
