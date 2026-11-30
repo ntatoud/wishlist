@@ -2,9 +2,10 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
   ADMIN_AREA,
-  adminPageFor,
-  adminAccess,
-  routesOf,
+  holds,
+  isAdminPage,
+  mayOpenAdminPage,
+  USERS_PAGE,
 } from "#/modules/admin/admin-pages.ts";
 import { getRouter } from "#/router.tsx";
 
@@ -27,16 +28,21 @@ const user = {
 };
 
 const router = getRouter();
-const routes = routesOf(router.routesById);
 
 describe("the pages of the Admin area", () => {
   it("each declare the Permission they require", () => {
-    const undeclared = routes
-      .filter(({ id }) => id.startsWith(`${ADMIN_AREA}/`))
+    const { routesById } = router;
+
+    const isRouteId = (id: string): id is keyof typeof routesById =>
+      Object.hasOwn(routesById, id);
+
+    const undeclared = Object.keys(routesById)
+      .filter(isRouteId)
       .filter(
-        ({ options }) => options.staticData?.requiredPermission === undefined
-      )
-      .map(({ id }) => id);
+        (id) =>
+          isAdminPage(id) &&
+          routesById[id].options.staticData?.requiredPermission === undefined
+      );
 
     expect(undeclared).toStrictEqual([]);
   });
@@ -44,13 +50,15 @@ describe("the pages of the Admin area", () => {
 
 describe("opening a page of the Admin area", () => {
   it("lets an Admin open Users", () => {
-    expect(adminAccess(admin, router.matchRoutes("/admin/users"))).toBe("open");
+    expect(
+      mayOpenAdminPage(admin, router.matchRoutes("/admin/users"))
+    ).toBeTruthy();
   });
 
   it("refuses Users to a User without a Role", () => {
-    expect(adminAccess(user, router.matchRoutes("/admin/users"))).toBe(
-      "forbidden"
-    );
+    expect(
+      mayOpenAdminPage(user, router.matchRoutes("/admin/users"))
+    ).toBeFalsy();
   });
 
   it("refuses a page that declares no Permission, even to an Admin", () => {
@@ -59,21 +67,23 @@ describe("opening a page of the Admin area", () => {
       { routeId: `${ADMIN_AREA}/undeclared`, staticData: {} },
     ];
 
-    expect(adminAccess(admin, matches)).toBe("forbidden");
-  });
-
-  it("finds no page at /admin itself, for an Admin or not", () => {
-    expect(adminAccess(admin, router.matchRoutes("/admin"))).toBe("notFound");
-    expect(adminAccess(user, router.matchRoutes("/admin"))).toBe("notFound");
+    expect(mayOpenAdminPage(admin, matches)).toBeFalsy();
   });
 });
 
 describe("the Admin link", () => {
-  it("leads an Admin to Users", () => {
-    expect(adminPageFor(admin, routes)).toBe("/admin/users");
+  const usersPermission =
+    router.routesById[USERS_PAGE].options.staticData?.requiredPermission;
+
+  it("shows for an Admin, who holds the Permission of Users", () => {
+    expect(holds(admin, usersPermission)).toBeTruthy();
   });
 
   it("is not there for a User without a Role", () => {
-    expect(adminPageFor(user, routes)).toBeUndefined();
+    expect(holds(user, usersPermission)).toBeFalsy();
+  });
+
+  it("is not there, even for an Admin, without a declared Permission", () => {
+    expect(holds(admin, undefined)).toBeFalsy();
   });
 });
