@@ -45,7 +45,7 @@ describe("database", () => {
         );
         assert.deepStrictEqual(
           applied.map(({ migrationId }) => migrationId),
-          [1, 2, 3, 4]
+          [1, 2, 3, 4, 5]
         );
       }).pipe(Effect.provide(Pglite)),
     Duration.toMillis(Duration.seconds(30))
