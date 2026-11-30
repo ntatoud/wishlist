@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ReservedStub } from "#/modules/prototype-layout/stub-pages.tsx";
+import { ReservedPage } from "#/modules/prototype-pages/other-pages.tsx";
 
 // PROTOTYPE
-export const Route = createFileRoute("/_authenticated/reserved")({
-  component: ReservedStub,
-});
+export const Route = createFileRoute("/_authenticated/reserved")({ component: ReservedPage, ssr: false });
