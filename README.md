@@ -8,6 +8,8 @@ Vite+ monorepo (pnpm workspaces).
 | --- | --- |
 | `apps/web` | TanStack Start + React 19 + Tailwind v4 app |
 | `apps/server` | Effect `HttpApi` server, served by `apps/web` under `/api/*` |
+| `packages/contracts` | The API contract (`HttpApi`), shared by server and web |
+| `packages/oxlint-plugin` | Repo lint rules (`wishlist/module-boundaries`) |
 | `packages/effect-kysely` | Kysely query builder run on Effect's `SqlClient` |
 
 ## Commands
@@ -30,14 +32,14 @@ Postgres 18 in Docker (`compose.yaml`, on `127.0.0.1:54321`), reached through Ef
 cp .env.example .env              # DATABASE_URL for the compose Postgres
 vpr db:up                         # start Postgres (waits until it is healthy)
 vpr db:migrate                    # run pending migrations
-vpr db:gen                        # migrate, then regenerate src/database/db.gen.ts
+vpr db:gen                        # migrate, then regenerate the schema types (db.gen.ts)
 vpr db:down                       # stop Postgres (the data volume is kept)
 ```
 
 The server runs pending migrations when it handles its first request. To add a table:
 
-1. Add `apps/server/src/database/migrations/<NNNN>-<name>.ts`, exporting an Effect that builds the schema with `postgres().schema` and `executor`.
-2. Register it in `apps/server/src/database/migrations.ts` under `<NNNN>_<name>` (listed by hand: the server is bundled into the web app, so the files are not read at runtime).
+1. Add `apps/server/src/modules/database/lib/migrations/<NNNN>-<name>.ts`, exporting an Effect that builds the schema with `postgres().schema` and `executor`.
+2. Register it in `apps/server/src/modules/database/lib/migrations.ts` under `<NNNN>_<name>` (listed by hand: the server is bundled into the web app, so the files are not read at runtime).
 3. Run `vpr db:gen` and commit `db.gen.ts`.
 
 `placeholders` is a placeholder table: replace it with the first real one. Tests run on PGlite (Postgres in WebAssembly), so they need no server.

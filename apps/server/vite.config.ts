@@ -14,7 +14,8 @@ export default defineConfig({
       },
       "db:migrate": {
         cache: false,
-        command: "node --env-file-if-exists=../../.env src/database/migrate.ts",
+        command:
+          "node --env-file-if-exists=../../.env src/modules/database/lib/migrate-main.ts",
       },
     },
   },

@@ -4,32 +4,42 @@ Effect 4 `HttpApi` app. It has no listener of its own: `apps/web` mounts `handle
 
 ## Layout
 
-The folders are layers of one dependency direction: `domain` ← `api` ← `handlers` ← `app.ts` ← `handler.ts`.
+Every feature is a module in `src/modules/<name>/`, and its `index.ts` is its only interface: code outside the module imports `#/modules/<name>/index.ts`, never a file inside it; the `wishlist/module-boundaries` lint rule (`packages/oxlint-plugin`) enforces it, `modules/testing` aside, which may reach a `lib/`. Files inside a module are not prefixed with its name: the folder already says it. The contract lives apart, in `packages/contracts`, since the web app imports it too.
 
-- `src/domain/`: `Schema` classes shared by contract and handlers.
-- `src/api/`: the contract, one `HttpApiGroup` per file, merged in `api.ts`. Exported as `@wishlist/server/api` so clients derive a typed `HttpApiClient` from it, so it imports only `domain` and `effect`, never handlers or services.
-- `src/handlers/`: one `HttpApiBuilder.group` per group, returned as a `Layer`.
-- `src/app.ts`: wires handler layers, OpenAPI (`/api/openapi.json`) and Scalar docs (`/api/docs`) into `AppLayer`.
+```
+src/modules/<name>/
+  index.ts           <Name>Module, the Layer of its endpoints
+  lib/               hidden: only the module's own files import it
+    service.ts         the service, a Context.Service holding the module's queries (no repository)
+    handlers.ts        thin handlers that call the service
+  index.test.ts      tests through the endpoints
+```
+
+- `packages/contracts` (`@wishlist/contracts`): one folder per feature (`placeholders/placeholder.ts` for schemas, `placeholders/api.ts` for the `HttpApiGroup`), merged into the `Api` in `src/api.ts`. It imports only `effect`. The handlers implement it; the web app derives its `HttpApiClient` from it.
+- `src/app.ts`: wires every `<Name>Module`, OpenAPI (`/api/openapi.json`) and Scalar docs (`/api/docs`) into `AppLayer`.
 - `src/handler.ts`: turns `AppLayer` into the web handler, exported as `@wishlist/server/handler`, and provides it the `Database` layer.
-- `src/database/`: Postgres client (`database.ts`), migrations, and the Kysely `db` typed by the generated `db.gen.ts`. Config comes from `src/config.ts` (`DATABASE_URL`).
+- `src/modules/database`: the database, a module like the others. Its `index.ts` gives `Database` (Postgres at `DATABASE_URL`, migrated), `db` (the Kysely query builder), `migrate` and `nameTransforms`; its config, client, migration list and generated `db.gen.ts` stay in its `lib/`.
+- `src/modules/system`: `/health`, which touches no database. `src/modules/testing`: `TestDatabase`, a fresh PGlite migrated through `migrate`.
 
 ## Database
 
-- Build queries with `db` (`src/database/db.ts`) and run them with `executor` from `@wishlist/effect-kysely/kysely`, never Kysely's own `.execute()`: the executor runs them on the `SqlClient`, so they join the fiber's transaction and fail with a `SqlError`.
+- Build queries with `db` (from `#/modules/database/index.ts`) and run them with `executor` from `@wishlist/effect-kysely/kysely`, never Kysely's own `.execute()`: the executor runs them on the `SqlClient`, so they join the fiber's transaction and fail with a `SqlError`.
 - Columns are snake_case in SQL and camelCase in TypeScript; the client and Kysely's `CamelCasePlugin` translate both ways.
-- New table: add `src/database/migrations/<NNNN>-<name>.ts` exporting an Effect, register it in `src/database/migrations.ts` under `<NNNN>_<name>` (listed by hand: the server is bundled into the web app, so the files are not read at runtime), then `vpr db:gen` and commit `db.gen.ts`.
+- New table: add `src/modules/database/lib/migrations/<NNNN>-<name>.ts` exporting an Effect, register it in `src/modules/database/lib/migrations.ts` under `<NNNN>_<name>` (listed by hand: the server is bundled into the web app, so the files are not read at runtime), then `vpr db:gen` and commit `db.gen.ts`.
 - Migrations run when `Database` is built, so on the server's first request. `vpr db:migrate` runs them by hand.
 
-## Adding an endpoint
+## Adding a module
 
-1. Schemas in `src/domain/`.
-2. Endpoint on a group in `src/api/` (new group: `.add` it in `api.ts`). Paths are relative; `/api` is the `Api` prefix.
-3. Implementation in the matching `src/handlers/` group, with `Effect.fn("Group.endpoint")` so it gets a span.
-4. New handler layer: `Layer.provide` it to `ApiRoutes` in `app.ts`.
-5. Test in `tests/` through `HttpRouter.toWebHandler(AppLayer, { disableLogger: true })` with plain `Request`s, as `tests/health.test.ts` does.
+Copy `src/modules/placeholders`:
+
+1. In `packages/contracts/src/<name>/`: the schemas and the `HttpApiGroup`. `.add` the group in `packages/contracts/src/api.ts`. Paths are relative; `/api` is the `Api` prefix.
+2. `lib/service.ts`: the service and its queries. A `SqlError` is a defect (`Effect.orDie`) unless the contract declares an error for it; decode rows with `SqlSchema`. Keep the queries in `service.ts` while the service only runs them: a separate `queries.ts` would leave `service.ts` passing calls through, a repository by another name. Split them once the service holds logic of its own (several queries in one transaction, a rule checked before a write, a call to another module): `lib/queries.ts` then holds the queries, each decoded with `SqlSchema`, and `lib/service.ts` the rules that call them. Both stay in `lib/`, so the module's interface does not change.
+3. `lib/handlers.ts`: one handler per endpoint, calling the service.
+4. `index.ts`: export `<Name>Module`, the handlers with the service's Layer provided. Add it to `ApiRoutes` in `app.ts`.
+5. `index.test.ts`: through `HttpRouter.toWebHandler(AppLayer.pipe(Layer.provide(TestDatabase)), { disableLogger: true })` with plain `Request`s. Test the module at its interface, the endpoints, never its `lib/`.
 
 ## Conventions
 
-- Relative imports carry the `.ts` extension.
+- Import through the `#/` subpath import (`package.json` `imports`, e.g. `#/modules/database/index.ts`) or another package's exports, never a relative path: lint refuses `./` and `../` in `src/`. `#/` imports carry the `.ts` extension.
 - `effect/http` and `effect/http-api` are unstable in Effect 4; `tsconfig.json` allows them. Import from those subpaths, not `@effect/platform`.
 - Lint adds the `@effect/tsgo` strict preset (`oxlint.config.ts`); its rules only run through the patched toolchain the root `prepare` script installs, or `effect-tsgo vp check`.

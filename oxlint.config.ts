@@ -11,7 +11,37 @@ export default defineConfig({
   env: core.env,
   extends: [core, vitest, jsPlugins, shadcn, antiSlop],
   ignorePatterns: core.ignorePatterns,
-  jsPlugins: [...jsPlugins.jsPlugins, ...shadcn.jsPlugins],
+  jsPlugins: [
+    ...jsPlugins.jsPlugins,
+    ...shadcn.jsPlugins,
+    "@wishlist/oxlint-plugin",
+  ],
   options: { typeAware: true, typeCheck: true },
+  overrides: [
+    {
+      // Workspace code imports through its `#/` subpath import (package.json
+      // `imports`) or another package's exports, never a relative path.
+      files: ["apps/*/src/**", "packages/*/src/**"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            patterns: [
+              {
+                group: ["./*", "../*"],
+                message:
+                  "Use the #/ subpath import (package.json `imports`), not a relative path.",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      // A module of src/modules is used through its index.ts only.
+      files: ["apps/*/src/**"],
+      rules: { "wishlist/module-boundaries": "error" },
+    },
+  ],
   settings: jsPluginSettings,
 });

@@ -1,18 +1,19 @@
 import { NodeServices } from "@effect/platform-node";
 import { PgClient, PgMigrator } from "@effect/sql-pg";
-import { Effect, Layer, Redacted, Schema, String } from "effect";
+import { Effect, Layer, Redacted, Schema } from "effect";
 import type { SqlClient } from "effect/sql";
 import type { MigrationError } from "effect/sql/Migrator";
 import type { SqlError } from "effect/sql/SqlError";
 
-import { DatabaseConfig } from "../config.ts";
-import type { DatabaseSettings } from "../config.ts";
-import { migrations } from "./migrations.ts";
+import { DatabaseConfig } from "#/modules/database/lib/config.ts";
+import type { DatabaseSettings } from "#/modules/database/lib/config.ts";
+import { migrations } from "#/modules/database/lib/migrations.ts";
+import { nameTransforms } from "#/modules/database/lib/names.ts";
 
 const POSTGRES_PROTOCOLS = new Set(["postgres:", "postgresql:"]);
 
 /** The URL with its password masked, safe to log. */
-export const withoutPassword = (url: string): string => {
+const withoutPassword = (url: string): string => {
   const parsed = URL.parse(url);
 
   if (parsed === null || !POSTGRES_PROTOCOLS.has(parsed.protocol)) {
@@ -50,18 +51,12 @@ const postgresAt = ({
 }: DatabaseSettings): Layer.Layer<
   PgClient.PgClient | SqlClient.SqlClient,
   SqlError
-> =>
-  PgClient.layer({
-    maxConnections,
-    transformQueryNames: String.camelToSnake,
-    transformResultNames: String.snakeToCamel,
-    url,
-  });
+> => PgClient.layer({ ...nameTransforms, maxConnections, url });
 
 const Migrations = PgMigrator.layer({ loader: migrations });
 
 /** A Postgres client on `config`, built once the pending migrations ran. */
-export const databaseAt = (
+const databaseAt = (
   config: DatabaseSettings
 ): Layer.Layer<
   PgClient.PgClient | SqlClient.SqlClient,

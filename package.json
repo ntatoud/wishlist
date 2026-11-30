@@ -19,6 +19,7 @@
   "devDependencies": {
     "@effect/tsgo": "catalog:",
     "@shadcn/lint": "catalog:",
+    "@wishlist/oxlint-plugin": "workspace:*",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-plugin-react-doctor": "catalog:",

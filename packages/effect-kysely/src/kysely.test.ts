@@ -5,7 +5,7 @@ import { SqlClient } from "effect/sql";
 import { CamelCasePlugin } from "kysely";
 import { describe, expect, expectTypeOf } from "vite-plus/test";
 
-import { executor, postgres } from "./kysely.ts";
+import { executor, postgres } from "#/kysely.ts";
 
 interface Database {
   readonly notes: { readonly id: string; readonly bodyText: string };
