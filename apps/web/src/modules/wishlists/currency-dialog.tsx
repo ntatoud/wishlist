@@ -3,6 +3,7 @@ import { Schema } from "effect";
 
 import { ChangeCurrency } from "@wishlist/contracts/wishlists/wishlist";
 import { orSubmitFailed, schemaFormOptions, useAppForm } from "@wishlist/form";
+import { m } from "@wishlist/i18n/messages";
 import {
   Dialog,
   DialogContent,
@@ -41,7 +42,7 @@ export const CurrencyDialog = ({
           params: { id: wishlist.id },
           payload: decodeChangeCurrency(value),
         }),
-        "Could not change the currency. Try again."
+        m.wishlists_currency_failed()
       );
       onOpenChange(false);
     },
@@ -51,9 +52,9 @@ export const CurrencyDialog = ({
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Change the currency</DialogTitle>
+          <DialogTitle>{m.wishlists_currency_title()}</DialogTitle>
           <DialogDescription>
-            Prices keep their amounts: 20 EUR becomes 20 USD, not converted.
+            {m.wishlists_currency_description()}
           </DialogDescription>
         </DialogHeader>
         <form.AppForm>
@@ -61,16 +62,18 @@ export const CurrencyDialog = ({
             <form.AppField name="currency">
               {(field) => (
                 <field.Root>
-                  <field.Label>Currency</field.Label>
+                  <field.Label>{m.wishlists_currency_label()}</field.Label>
                   <field.Combobox
-                    options={currencyOptions}
-                    placeholder="Search a currency"
+                    options={currencyOptions()}
+                    placeholder={m.wishlists_currency_search()}
                   />
                 </field.Root>
               )}
             </form.AppField>
             <DialogFooter>
-              <form.SubmitButton>Change</form.SubmitButton>
+              <form.SubmitButton>
+                {m.wishlists_currency_submit()}
+              </form.SubmitButton>
             </DialogFooter>
           </form.Root>
         </form.AppForm>

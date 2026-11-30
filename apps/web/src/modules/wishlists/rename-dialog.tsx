@@ -3,6 +3,7 @@ import { Schema } from "effect";
 
 import { Rename } from "@wishlist/contracts/wishlists/wishlist";
 import { orSubmitFailed, schemaFormOptions, useAppForm } from "@wishlist/form";
+import { m } from "@wishlist/i18n/messages";
 import {
   Dialog,
   DialogContent,
@@ -39,7 +40,7 @@ export const RenameDialog = ({
           params: { id: wishlist.id },
           payload: decodeRename(value),
         }),
-        "Could not rename your Wishlist. Try again."
+        m.wishlists_rename_failed()
       );
       onOpenChange(false);
     },
@@ -49,20 +50,20 @@ export const RenameDialog = ({
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Rename your Wishlist</DialogTitle>
+          <DialogTitle>{m.wishlists_rename_title()}</DialogTitle>
         </DialogHeader>
         <form.AppForm>
           <form.Root className="flex flex-col gap-6">
             <form.AppField name="name">
               {(field) => (
                 <field.Root>
-                  <field.Label>Name</field.Label>
+                  <field.Label>{m.wishlists_name_label()}</field.Label>
                   <field.Text />
                 </field.Root>
               )}
             </form.AppField>
             <DialogFooter>
-              <form.SubmitButton>Rename</form.SubmitButton>
+              <form.SubmitButton>{m.wishlists_rename()}</form.SubmitButton>
             </DialogFooter>
           </form.Root>
         </form.AppForm>

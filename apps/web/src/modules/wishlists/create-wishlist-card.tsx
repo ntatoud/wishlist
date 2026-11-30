@@ -11,6 +11,7 @@ import {
   SubmitFailedError,
   useAppForm,
 } from "@wishlist/form";
+import { m } from "@wishlist/i18n/messages";
 import {
   Card,
   CardContent,
@@ -50,8 +51,8 @@ export const CreateWishlistCard = () => {
           catch: (error) =>
             new SubmitFailedError(
               isLimitReached(error)
-                ? "You already have a Wishlist. Reload the page to see it."
-                : "Could not create your Wishlist. Try again.",
+                ? m.wishlists_limit_reached()
+                : m.wishlists_create_failed(),
               { cause: error }
             ),
           try: async () =>
@@ -64,10 +65,8 @@ export const CreateWishlistCard = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Create your Wishlist</CardTitle>
-        <CardDescription>
-          Name it, and pick the currency of its prices.
-        </CardDescription>
+        <CardTitle>{m.wishlists_create_title()}</CardTitle>
+        <CardDescription>{m.wishlists_create_description()}</CardDescription>
       </CardHeader>
       <CardContent>
         <form.AppForm>
@@ -75,23 +74,23 @@ export const CreateWishlistCard = () => {
             <form.AppField name="name">
               {(field) => (
                 <field.Root>
-                  <field.Label>Name</field.Label>
-                  <field.Text placeholder="My birthday" />
+                  <field.Label>{m.wishlists_name_label()}</field.Label>
+                  <field.Text placeholder={m.wishlists_name_placeholder()} />
                 </field.Root>
               )}
             </form.AppField>
             <form.AppField name="currency">
               {(field) => (
                 <field.Root>
-                  <field.Label>Currency</field.Label>
+                  <field.Label>{m.wishlists_currency_label()}</field.Label>
                   <field.Combobox
-                    options={currencyOptions}
-                    placeholder="Search a currency"
+                    options={currencyOptions()}
+                    placeholder={m.wishlists_currency_search()}
                   />
                 </field.Root>
               )}
             </form.AppField>
-            <form.SubmitButton>Create</form.SubmitButton>
+            <form.SubmitButton>{m.wishlists_create_submit()}</form.SubmitButton>
           </form.Root>
         </form.AppForm>
       </CardContent>

@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 
+import { m } from "@wishlist/i18n/messages";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,7 +26,7 @@ export const DeleteDialog = ({
   const remove = useMutation(
     api.wishlists.delete.mutationOptions({
       onError: () => {
-        toast.error("Could not delete your Wishlist. Try again.");
+        toast.error(m.wishlists_delete_failed());
       },
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
         onOpenChange(false);
@@ -38,13 +39,15 @@ export const DeleteDialog = ({
     <AlertDialog onOpenChange={onOpenChange} open={open}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete {wishlist.name}?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {m.wishlists_delete_title({ name: wishlist.name })}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            You will not see it again, and cannot undo this.
+            {m.wishlists_delete_description()}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{m.wishlists_delete_cancel()}</AlertDialogCancel>
           <AlertDialogAction
             disabled={remove.isPending}
             onClick={() => {
@@ -52,7 +55,7 @@ export const DeleteDialog = ({
             }}
             variant="destructive"
           >
-            Delete
+            {m.wishlists_delete()}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

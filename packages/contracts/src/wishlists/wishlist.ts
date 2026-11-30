@@ -1,5 +1,7 @@
 import { Schema, SchemaTransformation } from "effect";
 
+import { validationMessage } from "#/validation-message.ts";
+
 export const NAME_MAX_LENGTH = 100;
 
 export const DEFAULT_CURRENCY = "EUR";
@@ -16,14 +18,18 @@ const knownCurrencies = new Set(CURRENCIES);
 export const WishlistName = Schema.String.pipe(
   Schema.decode(SchemaTransformation.trim())
 ).check(
-  Schema.isNonEmpty({ message: "Enter a name." }),
-  Schema.isMaxLength(NAME_MAX_LENGTH, {
-    message: `Keep it to ${NAME_MAX_LENGTH} characters.`,
-  }),
+  Schema.isNonEmpty(validationMessage("validation_wishlist_name_required")),
+  Schema.isMaxLength(
+    NAME_MAX_LENGTH,
+    validationMessage("validation_wishlist_name_too_long", {
+      max: NAME_MAX_LENGTH,
+    })
+  ),
   // Postgres refuses a NUL in `text`: refused here, it answers 400, not 500.
-  Schema.makeFilter((value: string) => !value.includes("\u0000"), {
-    message: "Remove the invisible character.",
-  })
+  Schema.makeFilter(
+    (value: string) => !value.includes("\u0000"),
+    validationMessage("validation_wishlist_name_forbidden_character")
+  )
 );
 
 /**
@@ -31,9 +37,10 @@ export const WishlistName = Schema.String.pipe(
  * the prices, never converts them.
  */
 export const Currency = Schema.String.check(
-  Schema.makeFilter((value: string) => knownCurrencies.has(value), {
-    message: "Choose a currency.",
-  })
+  Schema.makeFilter(
+    (value: string) => knownCurrencies.has(value),
+    validationMessage("validation_currency_invalid")
+  )
 );
 
 export class Wishlist extends Schema.Class<

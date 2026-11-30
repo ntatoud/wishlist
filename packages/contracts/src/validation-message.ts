@@ -6,6 +6,7 @@ import type { Schema } from "effect";
  * and the web app words it in the current Language (ADR 0004).
  */
 export interface ValidationMessages {
+  readonly validation_currency_invalid: undefined;
   readonly validation_current_password_required: undefined;
   readonly validation_display_name_required: undefined;
   readonly validation_display_name_too_long: { readonly max: number };
@@ -18,6 +19,9 @@ export interface ValidationMessages {
   readonly validation_password_required: undefined;
   readonly validation_password_too_long: { readonly max: number };
   readonly validation_password_too_short: { readonly min: number };
+  readonly validation_wishlist_name_forbidden_character: undefined;
+  readonly validation_wishlist_name_required: undefined;
+  readonly validation_wishlist_name_too_long: { readonly max: number };
 }
 
 export type ValidationKey = keyof ValidationMessages;

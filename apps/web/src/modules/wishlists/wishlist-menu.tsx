@@ -2,6 +2,7 @@ import { CoinsIcon, EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
+import { m } from "@wishlist/i18n/messages";
 import {
   Menu,
   MenuContent,
@@ -30,7 +31,7 @@ export const WishlistMenu = ({ wishlist }: { readonly wishlist: Wishlist }) => {
         <MenuTrigger
           render={
             <button
-              aria-label="Wishlist menu"
+              aria-label={m.wishlists_menu()}
               className="hover:bg-muted rounded-full p-2"
               type="button"
             />
@@ -45,7 +46,7 @@ export const WishlistMenu = ({ wishlist }: { readonly wishlist: Wishlist }) => {
             }}
           >
             <PencilIcon aria-hidden />
-            Rename
+            {m.wishlists_rename()}
           </MenuItem>
           <MenuItem
             onSelect={() => {
@@ -53,7 +54,7 @@ export const WishlistMenu = ({ wishlist }: { readonly wishlist: Wishlist }) => {
             }}
           >
             <CoinsIcon aria-hidden />
-            Change currency
+            {m.wishlists_change_currency()}
           </MenuItem>
           <MenuSeparator />
           <MenuItem
@@ -63,7 +64,7 @@ export const WishlistMenu = ({ wishlist }: { readonly wishlist: Wishlist }) => {
             }}
           >
             <Trash2Icon aria-hidden />
-            Delete
+            {m.wishlists_delete()}
           </MenuItem>
         </MenuContent>
       </Menu>
