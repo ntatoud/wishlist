@@ -10,6 +10,7 @@ import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { AppLayer } from "#/app.ts";
 import {
   cookiesOf,
+  lazyWebHandler,
   signUpRequest,
   TEST_APP_URL,
   TestDatabase,
@@ -87,9 +88,11 @@ const book = {
 } satisfies WishBody;
 
 describe("/api/wishlists/:id/wishes and /api/wishes/:id", () => {
-  const { handler, dispose } = HttpRouter.toWebHandler(
-    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
-    { disableLogger: true }
+  const { handler, dispose } = lazyWebHandler(() =>
+    HttpRouter.toWebHandler(
+      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+      { disableLogger: true }
+    )
   );
 
   let users = 0;
