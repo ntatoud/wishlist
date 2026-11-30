@@ -23,11 +23,13 @@ export const Email = Schema.String.pipe(
     )
   )
 ).check(
-  Schema.makeFilter(
-    (value: string) =>
-      value.length <= EMAIL_MAX_LENGTH && isYieldedEmail(value),
-    { message: "Enter an email address." }
-  )
+  Schema.isNonEmpty({ message: "Enter your email address." }),
+  Schema.makeFilter((value: string) => value === "" || isYieldedEmail(value), {
+    message: "Invalid email address. Expected format: name@example.com",
+  }),
+  Schema.makeFilter((value: string) => value.length <= EMAIL_MAX_LENGTH, {
+    message: `Email address must be ${EMAIL_MAX_LENGTH} characters or fewer.`,
+  })
 );
 
 /** Counted in characters (code points), as yielded counts: "😀" is one. */
@@ -45,10 +47,12 @@ const characterCount = (value: string): number => {
 export const DisplayName = Schema.String.pipe(
   Schema.decode(SchemaTransformation.trim())
 ).check(
-  Schema.isNonEmpty({ message: "Enter a display name." }),
+  Schema.isNonEmpty({ message: "Enter the name others will see." }),
   Schema.makeFilter(
     (value: string) => characterCount(value) <= DISPLAY_NAME_MAX_LENGTH,
-    { message: `Use at most ${DISPLAY_NAME_MAX_LENGTH} characters.` }
+    {
+      message: `Display name must be ${DISPLAY_NAME_MAX_LENGTH} characters or fewer.`,
+    }
   )
 );
 
@@ -69,19 +73,25 @@ const byteCount = (value: string): number =>
  * after NFC normalization.
  */
 export const Password = Schema.String.check(
+  Schema.isNonEmpty({ message: "Enter a password." }),
   Schema.isPattern(NO_LONE_SURROGATE, {
-    message: "Remove the characters that cannot be typed.",
+    message: "Password contains a character that can't be used.",
   }),
   Schema.makeFilter(
     (value: string) =>
+      value === "" ||
       characterCount(value.normalize("NFC")) >= PASSWORD_MIN_LENGTH,
-    { message: `Use at least ${PASSWORD_MIN_LENGTH} characters.` }
+    {
+      message: `Password must be at least ${PASSWORD_MIN_LENGTH} characters.`,
+    }
   ),
   Schema.makeFilter(
     (value: string) =>
       characterCount(value.normalize("NFC")) <= PASSWORD_MAX_LENGTH &&
       byteCount(value.normalize("NFC")) <= PASSWORD_MAX_BYTES,
-    { message: `Use at most ${PASSWORD_MAX_LENGTH} characters.` }
+    {
+      message: `Password must be ${PASSWORD_MAX_LENGTH} characters or fewer.`,
+    }
   )
 );
 

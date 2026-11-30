@@ -32,7 +32,7 @@ export interface FieldControl<Value> {
 /**
  * What a field component wires to its control: the field of its `form.AppField`, the id and size of its `field.Root`
  * (its own id and `md` on its own), and its errors, shown once the field is touched; a submit touches every field.
- * `describedBy` names its `field.Description`, then its errors while they show.
+ * `describedBy` names its `field.Description`, or its errors while they show, which take the description's place.
  */
 export function useFieldControl<Value = string>(): FieldControl<Value> {
   const field = useFieldContext<Value>();
@@ -56,7 +56,7 @@ export function useFieldControl<Value = string>(): FieldControl<Value> {
   return {
     change,
     describedBy: describedByOf([
-      layout?.hasDescription === true && layout.descriptionId,
+      layout?.hasDescription === true && !invalid && layout.descriptionId,
       invalid && errorId,
     ]),
     errorId,
