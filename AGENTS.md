@@ -1,5 +1,7 @@
 # Ultracite Code Standards
 
+Each app has its own `AGENTS.md` with app-specific rules: `apps/web/AGENTS.md` (TanStack Start UI) and `apps/server/AGENTS.md` (Effect API). Read the one for the app you touch.
+
 This project uses **Ultracite**, a zero-config preset that enforces strict code quality standards through automated formatting and linting.
 
 ## Quick Reference
