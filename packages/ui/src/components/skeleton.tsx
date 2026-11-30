@@ -1,14 +1,6 @@
 import { cn } from "cn";
 import type { ReactElement } from "react";
 
-declare module "react" {
-  // A style prop carries the custom properties a class reads, as `--sidebar-width`: the components of the package
-  // set them through it.
-  interface CSSProperties {
-    [variable: `--${string}`]: string | number | undefined;
-  }
-}
-
 function Skeleton({
   className,
   ...props
