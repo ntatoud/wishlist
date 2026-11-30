@@ -1,0 +1,191 @@
+import { useQuery } from "@tanstack/react-query";
+import { Option } from "effect";
+import { GiftIcon, LockIcon } from "lucide-react";
+import { useId } from "react";
+import type { ReactNode } from "react";
+
+import type { FriendWish } from "@wishlist/contracts/wishlists/friend-wishlist";
+import { m } from "@wishlist/i18n/messages";
+import { matchQuery } from "@wishlist/ui-state";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@wishlist/ui/empty";
+import { Skeleton } from "@wishlist/ui/skeleton";
+
+import { api } from "#/lib/api.ts";
+import { PageHeader } from "#/modules/app/page-header.tsx";
+import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { FriendWishCard } from "#/modules/friends/friend-wish-card.tsx";
+import { splitByReservation } from "#/modules/friends/friend-wishes.ts";
+
+const Notice = ({
+  description,
+  icon,
+  title,
+}: {
+  readonly description: string;
+  readonly icon: ReactNode;
+  readonly title: string;
+}) => (
+  <Empty className="border">
+    <EmptyHeader>
+      <EmptyMedia variant="icon">{icon}</EmptyMedia>
+      <EmptyTitle>{title}</EmptyTitle>
+      <EmptyDescription>{description}</EmptyDescription>
+    </EmptyHeader>
+  </Empty>
+);
+
+/** A titled section of Wishes; with none, `empty` in their place. */
+const WishesSection = ({
+  currency,
+  empty,
+  title,
+  wishes,
+}: {
+  readonly currency: string;
+  readonly empty: string;
+  readonly title: string;
+  readonly wishes: readonly FriendWish[];
+}) => {
+  const headingId = useId();
+
+  return (
+    <section aria-labelledby={headingId} className="flex flex-col gap-3">
+      <h2 className="font-heading text-lg font-semibold" id={headingId}>
+        {title}
+      </h2>
+      {wishes.length === 0 ? (
+        <p className="text-muted-foreground text-sm">{empty}</p>
+      ) : (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {wishes.map((wish) => (
+            <FriendWishCard currency={currency} key={wish.id} wish={wish} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+};
+
+const Wishes = ({
+  currency,
+  name,
+  wishes,
+}: {
+  readonly currency: string;
+  readonly name: string;
+  readonly wishes: readonly FriendWish[];
+}) => {
+  if (wishes.length === 0) {
+    return (
+      <Notice
+        description={m.friends_wishlist_no_wishes_description({ name })}
+        icon={<GiftIcon aria-hidden />}
+        title={m.friends_wishlist_no_wishes_title()}
+      />
+    );
+  }
+
+  const { available, reserved } = splitByReservation(wishes);
+
+  return (
+    <>
+      <WishesSection
+        currency={currency}
+        empty={m.friends_wishlist_available_none()}
+        title={m.friends_wishlist_available()}
+        wishes={available}
+      />
+      <WishesSection
+        currency={currency}
+        empty={m.friends_wishlist_reserved_none()}
+        title={m.friends_wishlist_reserved()}
+        wishes={reserved}
+      />
+    </>
+  );
+};
+
+/**
+ * A Friend's Wishlist, read only: its Owner and name, then its Wishes, still
+ * available and already reserved.
+ */
+export const FriendWishlist = ({ friendId }: { readonly friendId: string }) => {
+  const friendWishlist = useQuery(
+    api.wishlists.friendWishlist.queryOptions({
+      input: { params: { friendId } },
+    })
+  );
+
+  const retry = async () => {
+    await friendWishlist.refetch();
+  };
+
+  return matchQuery(friendWishlist, {
+    Error: ({ error }) =>
+      // The same answer for a stranger, the Owner and an unknown id.
+      "_tag" in error && error._tag === "FriendNotFound" ? (
+        <Notice
+          description={m.friends_wishlist_not_found_description()}
+          icon={<LockIcon aria-hidden />}
+          title={m.friends_wishlist_not_found_title()}
+        />
+      ) : (
+        <RetryAlert
+          isRetrying={friendWishlist.isFetching}
+          message={m.friends_wishlist_load_failed()}
+          onRetry={retry}
+        />
+      ),
+    // The skeletons are hidden from a screen reader, which hears the status instead.
+    Pending: () => (
+      <>
+        <output className="sr-only">{m.friends_wishlist_loading()}</output>
+        <div aria-hidden="true" className="flex flex-col gap-6">
+          <Skeleton className="h-9 w-56" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <Skeleton className="h-32 rounded-3xl" />
+            <Skeleton className="h-32 rounded-3xl" />
+          </div>
+        </div>
+      </>
+    ),
+    Success: ({ data: { owner, wishlist }, refreshError }) => {
+      const name = owner.displayName;
+
+      return (
+        <div className="flex flex-col gap-6">
+          {Option.isSome(refreshError) && (
+            <p className="text-destructive text-sm" role="alert">
+              {m.friends_wishlist_refresh_failed()}
+            </p>
+          )}
+          <div className="flex flex-col gap-1">
+            <PageHeader title={m.friends_wishlist_title({ name })} />
+            {wishlist !== null && (
+              <p className="text-muted-foreground">{wishlist.name}</p>
+            )}
+          </div>
+          {wishlist === null ? (
+            <Notice
+              description={m.friends_wishlist_none_description({ name })}
+              icon={<GiftIcon aria-hidden />}
+              title={m.friends_wishlist_none_title()}
+            />
+          ) : (
+            <Wishes
+              currency={wishlist.currency}
+              name={name}
+              wishes={wishlist.wishes}
+            />
+          )}
+        </div>
+      );
+    },
+  });
+};

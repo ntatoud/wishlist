@@ -1,0 +1,197 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Schema } from "effect";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { page } from "vite-plus/test/browser";
+import { render } from "vitest-browser-react";
+
+import { FriendWishlist as FriendWishlistSchema } from "@wishlist/contracts/wishlists/friend-wishlist";
+
+import { FriendWishlist } from "#/modules/friends/friend-wishlist.tsx";
+
+vi.setConfig({ testTimeout: 15_000 });
+
+const FriendWishlistJson = Schema.toCodecJson(FriendWishlistSchema);
+
+const FRIEND_ID = "0196f0c4-0000-7000-8000-00000000a11c";
+
+const owner = { displayName: "Alice", id: FRIEND_ID };
+
+const headphones = {
+  contentUpdatedAt: "2026-11-30T10:00:00.000Z",
+  createdAt: "2026-11-30T10:00:00.000Z",
+  id: "0196f0c4-0000-7000-8000-000000000b01",
+  imageUrl: null,
+  note: "Black, over-ear",
+  price: 24_999,
+  reservation: null,
+  title: "Headphones",
+  url: "https://www.example.com/headphones",
+};
+
+const teapot = {
+  ...headphones,
+  id: "0196f0c4-0000-7000-8000-000000000b02",
+  note: null,
+  price: null,
+  reservation: {
+    comment: "Split with Carol",
+    isMine: false,
+    reserver: {
+      displayName: "Bob",
+      id: "0196f0c4-0000-7000-8000-0000000000b0",
+    },
+  },
+  title: "Teapot",
+  url: null,
+};
+
+const novel = {
+  ...teapot,
+  id: "0196f0c4-0000-7000-8000-000000000b03",
+  reservation: {
+    comment: null,
+    isMine: true,
+    reserver: { displayName: "Me", id: "0196f0c4-0000-7000-8000-0000000000e0" },
+  },
+  title: "A novel",
+};
+
+/** Answers every request with `body` and `status`. */
+/** What the API answers: a Friend's Wishlist as JSON, or an error. */
+type Answer =
+  | typeof FriendWishlistJson.Encoded
+  | { readonly _tag: string }
+  | { readonly message: string };
+
+const serve = (body: Answer, status = 200) => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async () => {
+      await Promise.resolve();
+
+      return Response.json(body, { status });
+    })
+  );
+};
+
+const withWishes = (
+  wishes: readonly (typeof headphones | typeof teapot | typeof novel)[]
+) => ({
+  owner,
+  wishlist: {
+    currency: "EUR",
+    id: "0196f0c4-0000-7000-8000-00000000000a",
+    name: "Birthday",
+    wishes,
+  },
+});
+
+const renderWishlist = async () => {
+  await render(
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <FriendWishlist friendId={FRIEND_ID} />
+    </QueryClientProvider>
+  );
+};
+
+describe("a Friend's Wishlist", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("names the Owner and the Wishlist", async () => {
+    serve(withWishes([headphones]));
+
+    await renderWishlist();
+
+    await expect
+      .element(page.getByRole("heading", { level: 1 }))
+      .toHaveTextContent("Alice's Wishlist");
+    await expect.element(page.getByText("Birthday")).toBeVisible();
+  });
+
+  it("shows available and reserved Wishes in their own section", async () => {
+    serve(withWishes([headphones, teapot, novel]));
+
+    await renderWishlist();
+
+    const available = page.getByRole("region", { name: "Still available" });
+    const reserved = page.getByRole("region", { name: "Already reserved" });
+
+    // Each card in full: title, note, price, link; then who reserved it.
+    await expect
+      .element(available.getByRole("article", { name: "Headphones" }))
+      .toHaveTextContent("HeadphonesBlack, over-ear€249.99example.com");
+    await expect
+      .element(available.getByRole("link", { name: "example.com" }))
+      .toHaveAttribute("href", headphones.url);
+    await expect
+      .element(reserved.getByRole("article", { name: "Teapot" }))
+      .toHaveTextContent("TeapotReserved by BobSplit with Carol");
+    await expect
+      .element(reserved.getByRole("article", { name: "A novel" }))
+      .toHaveTextContent("A novelReserved by you");
+  });
+
+  it("says so when nothing is reserved yet", async () => {
+    serve(withWishes([headphones]));
+
+    await renderWishlist();
+
+    await expect
+      .element(page.getByRole("region", { name: "Already reserved" }))
+      .toHaveTextContent("Already reservedNothing is reserved yet.");
+  });
+
+  it("says so when the Friend has no Wishlist, with no error", async () => {
+    serve({ owner, wishlist: null });
+
+    await renderWishlist();
+
+    await expect.element(page.getByText("No Wishlist yet")).toBeVisible();
+    await expect
+      .element(page.getByText("Alice has not made a Wishlist yet."))
+      .toBeVisible();
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("says so when the Wishlist has no Wish", async () => {
+    serve(withWishes([]));
+
+    await renderWishlist();
+
+    await expect
+      .element(page.getByText("Alice has not added a Wish yet."))
+      .toBeVisible();
+  });
+
+  it("tells a User who is not a Friend that the Wishlist is not available", async () => {
+    serve({ _tag: "FriendNotFound" }, 404);
+
+    await renderWishlist();
+
+    await expect
+      .element(page.getByText("Wishlist not available"))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Try again" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("offers to try again when the load fails", async () => {
+    serve({ message: "boom" }, 500);
+
+    await renderWishlist();
+
+    await expect
+      .element(page.getByText("Could not load this Wishlist."))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Try again" }))
+      .toBeVisible();
+  });
+});

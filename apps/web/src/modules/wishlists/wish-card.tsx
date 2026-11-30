@@ -1,12 +1,11 @@
 import {
   ArchiveIcon,
   ExternalLinkIcon,
-  GiftIcon,
   LinkIcon,
   PencilIcon,
   Trash2Icon,
 } from "lucide-react";
-import { useId, useState } from "react";
+import { useId } from "react";
 
 import type { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
@@ -26,6 +25,7 @@ import { ArchiveWishDialog } from "#/modules/wishlists/archive-wish-dialog.tsx";
 import { DeleteWishDialog } from "#/modules/wishlists/delete-wish-dialog.tsx";
 import { WishDialog } from "#/modules/wishlists/wish-dialog.tsx";
 import { linkDomain } from "#/modules/wishlists/wish-display.ts";
+import { WishImage } from "#/modules/wishlists/wish-image.tsx";
 
 /** A Wish of My Wishlist as a card: tapping it opens its actions: open its link, edit, archive, delete. */
 export const WishCard = ({
@@ -38,10 +38,6 @@ export const WishCard = ({
   // Each item opens its dialog, rendered outside the menu, through the
   // dialog's controller (ui-sdk: "Opening from a Menu Item").
   const titleId = useId();
-  // A link to an image that no longer loads shows no image, not a broken one.
-  // Kept by link, so a new link is tried again.
-  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
-  const showImage = wish.imageUrl !== null && wish.imageUrl !== failedImageUrl;
   const edit = useResponsiveDialogController();
   const archive = useResponsiveDialogController();
   const remove = useAlertDialogController();
@@ -58,25 +54,7 @@ export const WishCard = ({
             />
           }
         >
-          {/* Every card has the same frame: an image, or a placeholder. */}
-          <span className="bg-muted text-muted-foreground flex aspect-4/3 w-full items-center justify-center overflow-hidden">
-            {showImage ? (
-              // Decorative: the title names the Wish. No referrer, so a site
-              // that refuses images linked from elsewhere still serves it.
-              <img
-                alt=""
-                className="size-full object-cover"
-                loading="lazy"
-                onError={() => {
-                  setFailedImageUrl(wish.imageUrl);
-                }}
-                referrerPolicy="no-referrer"
-                src={wish.imageUrl ?? undefined}
-              />
-            ) : (
-              <GiftIcon aria-hidden className="size-8 opacity-40" />
-            )}
-          </span>
+          <WishImage url={wish.imageUrl} />
           <span className="flex flex-1 flex-col gap-1 p-3">
             <span
               className="line-clamp-2 text-sm leading-snug font-medium break-words"
