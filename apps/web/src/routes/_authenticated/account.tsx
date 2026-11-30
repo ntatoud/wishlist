@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { m } from "@wishlist/i18n/messages";
+
 import { AccountPage } from "#/modules/account/account-page.tsx";
+import { pageTitle } from "#/modules/app/page-title.ts";
 
 const Account = () => {
   const { currentUser } = Route.useRouteContext();
@@ -10,4 +13,5 @@ const Account = () => {
 
 export const Route = createFileRoute("/_authenticated/account")({
   component: Account,
+  head: () => ({ meta: [{ title: pageTitle(m.account_title()) }] }),
 });

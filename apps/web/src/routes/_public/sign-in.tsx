@@ -3,6 +3,7 @@ import { Schema } from "effect";
 
 import { m } from "@wishlist/i18n/messages";
 
+import { pageTitle } from "#/modules/app/page-title.ts";
 import { RedirectSearch, stripRedirectHome } from "#/modules/auth/redirect.ts";
 import { SignInPage } from "#/modules/auth/sign-in-page.tsx";
 
@@ -13,5 +14,5 @@ export const Route = createFileRoute("/_public/sign-in")({
   // Rendered in the browser only: a server-rendered form drops what is typed
   // before hydration.
   ssr: false,
-  head: () => ({ meta: [{ title: m.auth_sign_in_document_title() }] }),
+  head: () => ({ meta: [{ title: pageTitle(m.auth_sign_in_title()) }] }),
 });

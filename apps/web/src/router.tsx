@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 
+import { NotFoundPage } from "#/modules/app/not-found-page.tsx";
 import { routeTree } from "#/routeTree.gen.ts";
 
 export interface RouterContext {
@@ -14,6 +15,7 @@ export const getRouter = () => {
 
   return createTanStackRouter({
     context: { queryClient } satisfies RouterContext,
+    defaultNotFoundComponent: NotFoundPage,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
     routeTree,

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { m } from "@wishlist/i18n/messages";
 
+import { pageTitle } from "#/modules/app/page-title.ts";
 import { getInvite } from "#/modules/invite/get-invite.ts";
 import { assertInviteOpens } from "#/modules/invite/guard.ts";
 import { InviteNotFoundPage } from "#/modules/invite/invite-not-found-page.tsx";
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/invite/$token")({
   head: ({ loaderData }) => {
     const title =
       loaderData === undefined
-        ? m.invite_dead_document_title()
+        ? pageTitle(m.invite_dead_title())
         : m.invite_document_title({ name: loaderData.inviter.displayName });
 
     return {
