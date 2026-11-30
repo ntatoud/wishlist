@@ -1,40 +1,39 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { User } from "@wishlist/contracts/auth/current-user";
+import { Api } from "@wishlist/contracts/api";
+import type { User } from "@wishlist/contracts/auth/current-user";
 import { handler } from "@wishlist/server/handler";
-import { Schema } from "effect";
+import { Effect } from "effect";
+import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
+import { HttpApiClient } from "effect/http-api";
 
-const UNAUTHORIZED = 401;
-
-const decodeUser = Schema.decodeUnknownSync(Schema.toCodecJson(User));
+/** Every request of the client goes to the API's handler, in process. */
+const inProcessFetch: typeof globalThis.fetch = async (input, init) =>
+  await handler(new Request(input, init));
 
 /**
  * The User of the incoming request's Session, or `null` without one. Runs on
- * the server, during server rendering as on a client navigation: it hands the
- * request's cookies to `GET /api/auth/me` in process, so the Session is
- * verified by the API itself.
+ * the server, during server rendering as on a client navigation: it calls
+ * `api.auth.me` with the request's cookies through the typed client of `Api`,
+ * served in process, so the Session is verified by the API itself.
  */
 export const getCurrentUser = createServerFn({ method: "GET" }).handler(
   async (): Promise<typeof User.Type | null> => {
     const request = getRequest();
-    const cookie = request.headers.get("cookie");
+    const cookie = request.headers.get("cookie") ?? "";
 
-    const response = await handler(
-      new Request(new URL("/api/auth/me", request.url), {
-        headers: cookie === null ? {} : { cookie },
-      })
+    return await Effect.runPromise(
+      HttpApiClient.make(Api, {
+        baseUrl: new URL(request.url).origin,
+        transformClient: HttpClient.mapRequest(
+          HttpClientRequest.setHeader("cookie", cookie)
+        ),
+      }).pipe(
+        Effect.flatMap((api) => api.auth.me()),
+        Effect.catchTag("SignedOut", () => Effect.succeed(null)),
+        Effect.provide(FetchHttpClient.layer),
+        Effect.provideService(FetchHttpClient.Fetch, inProcessFetch)
+      )
     );
-
-    if (response.status === UNAUTHORIZED) {
-      return null;
-    }
-
-    if (!response.ok) {
-      throw new Error(
-        `Could not read the current User: /api/auth/me answered ${response.status}.`
-      );
-    }
-
-    return decodeUser(await response.json());
   }
 );
