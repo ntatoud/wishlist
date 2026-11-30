@@ -104,9 +104,13 @@ const LinkRow = ({
   return (
     <div className="bg-muted flex items-center gap-2 rounded-lg p-2">
       <span className="flex-1 truncate font-mono text-xs">{url}</span>
-      <Button onClick={copy} size="sm" variant="outline">
+      <Button
+        aria-label={m.friends_invite_copy()}
+        onClick={copy}
+        size="icon-sm"
+        variant="outline"
+      >
         <CopyIcon aria-hidden />
-        {m.friends_invite_copy()}
       </Button>
       <Button
         aria-label={m.friends_invite_regenerate_label()}
