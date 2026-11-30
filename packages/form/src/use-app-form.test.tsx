@@ -471,6 +471,32 @@ describe("form.Root", () => {
     expect(shown("This email is already used.")).toStrictEqual([]);
   });
 
+  it("clears a refusal on an edit in a form with listeners of its own", async () => {
+    expect.hasAssertions();
+
+    const onChange = vi.fn<() => void>();
+
+    const onSubmit = vi
+      .fn<() => Promise<void>>()
+      .mockRejectedValue(
+        new FieldRefusedError("email", "This email is already used.")
+      );
+
+    await render(<AccountForm onChange={onChange} onSubmit={onSubmit} />);
+    const email = page.getByRole("textbox", { name: "Email" });
+
+    await email.fill("taken@example.com");
+    await page.getByLabelText("Password", { exact: true }).fill("long enough");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect.element(email).toHaveAttribute("aria-invalid", "true");
+
+    await userEvent.keyboard("s");
+
+    await expect.element(email).not.toHaveAttribute("aria-invalid", "true");
+    expect(shown("This email is already used.")).toStrictEqual([]);
+    expect(onChange).toHaveBeenCalledWith(expect.anything());
+  });
+
   it("says the refusal of the field Enter was pressed in", async () => {
     expect.hasAssertions();
 

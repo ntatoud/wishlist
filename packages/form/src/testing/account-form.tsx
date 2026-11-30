@@ -33,11 +33,21 @@ function renderPassword(field: FieldComponents): ReactElement {
 }
 
 /** Two fields, so a submit from one can be refused on the other, as Sign-up refuses an email already used. */
+function ignore(): void {
+  // Listens to nothing: the tests that leave out `onChange` check the form, not its listeners.
+}
+
+/** `onChange` is a listener of the form's own, as `ToggleForm` passes one. */
 export function AccountForm({
+  onChange = ignore,
   onSubmit,
-}: Readonly<{ onSubmit: () => Promise<void> }>): ReactElement {
+}: Readonly<{
+  onChange?: () => void;
+  onSubmit: () => Promise<void>;
+}>): ReactElement {
   const form = useAppForm({
     ...schemaFormOptions(Account, { email: "", password: "" }),
+    listeners: { onChange },
     onSubmit,
   });
 

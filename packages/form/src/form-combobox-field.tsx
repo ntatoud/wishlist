@@ -39,7 +39,7 @@ export function FormComboboxField({
         itemToLabel={(value) => labels.get(value) ?? value}
         value={selectedOf(field.state.value)}
         onValueChange={(value) => {
-          field.handleChange(value ?? "");
+          control.change(value ?? "");
         }}
         name={field.name}
       >

@@ -65,7 +65,7 @@ export function Form({
     });
   }
 
-  // As a server error set on the field itself, which an edit of that field clears (`schemaFormOptions`).
+  // As a server error set on the field itself, which an edit of that field clears (`useFieldControl`).
   // Not through the form's `setErrorMap`: the form clears its own server errors when any field blurs,
   // as the field the submit came from does when the focus moves to the refused one.
   function refuseField(

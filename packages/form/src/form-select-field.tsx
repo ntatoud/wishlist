@@ -56,7 +56,7 @@ export function FormSelectField({
         items={items}
         value={selectedOf(field.state.value, noneLabel)}
         onValueChange={(value) => {
-          field.handleChange(value ?? "");
+          control.change(value ?? "");
         }}
         placeholder={placeholder}
         name={field.name}

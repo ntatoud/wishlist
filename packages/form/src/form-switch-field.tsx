@@ -25,7 +25,7 @@ export function FormSwitchField(): ReactElement {
         size={switchSize[size]}
         checked={field.state.value}
         onCheckedChange={(checked) => {
-          field.handleChange(checked);
+          control.change(checked);
         }}
         onBlur={field.handleBlur}
         aria-invalid={invalid}
