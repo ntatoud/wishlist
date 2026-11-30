@@ -46,5 +46,5 @@ Place each visual next to the short text it supports. Keep only the calls, files
 
 Concrete evidence that the change works, as a before and after:
 
-- **Captures** are required when the diff changes what a screen shows or does: screenshots, or a video for a flow, taken and attached as [`factory/tasks/implement.md`](../../../factory/tasks/implement.md) says (Capture the UI, Attach captures). Reference each by a relative path, `![Tabs at phone width](./after-phone.png)`. A new screen has no Before: say so. Test output goes next to them, never in their place.
+- **Captures** are required when the diff changes what a screen shows or does: screenshots, or a video for a flow, taken and attached as [`factory/tasks/implement.md`](../../../factory/tasks/implement.md) says (Capture the UI, Attach captures). Reference each by a relative path: `![Tabs at phone width](./after-phone.png)` for an image, `![](./after-flow.mp4)` for a video, which GitHub renders as a player. A new screen has no Before: say so. Test output goes next to them, never in their place.
 - **Execution** for everything else: test results or console output. Show the exact test that failed before and passes now, as pseudocode.
