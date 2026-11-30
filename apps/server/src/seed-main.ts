@@ -1,68 +1,72 @@
 import { NodeRuntime } from "@effect/platform-node";
+import { Api } from "@wishlist/contracts/api";
 import { DEV_USERS } from "@wishlist/contracts/auth/dev-sign-in";
 import { Effect, Layer } from "effect";
-import { HttpRouter } from "effect/http";
+import {
+  FetchHttpClient,
+  HttpClient,
+  HttpClientRequest,
+  HttpRouter,
+} from "effect/http";
+import { HttpApiClient } from "effect/http-api";
 
 import { AppLayer } from "#/app.ts";
 import { AppUrl } from "#/env.ts";
 import { DEV_USER_PASSWORD } from "#/modules/auth/index.ts";
 import { Database } from "#/modules/database/index.ts";
 
-const CREATED = 201;
-const EMAIL_ALREADY_USED = 409;
+/**
+ * The app's handler, run in this process on DATABASE_URL (migrated first),
+ * as the `fetch` of an HttpClient: requests never leave the process.
+ */
+const InProcessHttpClient = Layer.unwrap(
+  Effect.gen(function* InProcessHttpClient() {
+    const { handler } = yield* Effect.acquireRelease(
+      Effect.sync(() =>
+        HttpRouter.toWebHandler(AppLayer.pipe(Layer.provide(Database)), {
+          disableLogger: true,
+        })
+      ),
+      ({ dispose }) => Effect.promise(dispose)
+    );
 
-/** Logs what Sign-up answered for `email`; anything but 201 or 409 is a defect. */
-const report = (email: string, response: Response) => {
-  if (response.status === CREATED) {
-    return Effect.logInfo(`Created ${email}`);
-  }
-
-  if (response.status === EMAIL_ALREADY_USED) {
-    return Effect.logInfo(`Kept ${email}: it already exists`);
-  }
-
-  return Effect.promise(async () => await response.text()).pipe(
-    Effect.flatMap((body) =>
-      Effect.die(
-        new Error(`Could not create ${email}: ${response.status} ${body}`)
+    return FetchHttpClient.layer.pipe(
+      Layer.provide(
+        Layer.succeed(
+          FetchHttpClient.Fetch,
+          async (input, init) => await handler(new Request(input, init))
+        )
       )
-    )
-  );
-};
+    );
+  })
+);
 
-// Creates the dev Users (`DEV_USERS`) on DATABASE_URL, migrated first, then
-// exits. They sign up through the app's own Sign-up endpoint, as the browser
-// would: yielded only registers a User inside a request. A User already there
-// is kept as is, so the seed can run again.
+// Creates the dev Users (`DEV_USERS`), then exits. They sign up through the
+// app's own Sign-up endpoint, as the browser would: yielded only registers a
+// User inside a request. A User already there is kept as is, so the seed can
+// run again.
 const seed = Effect.gen(function* seed() {
   const { origin } = yield* AppUrl;
 
-  const app = yield* Effect.acquireRelease(
-    Effect.sync(() =>
-      HttpRouter.toWebHandler(AppLayer.pipe(Layer.provide(Database)), {
-        disableLogger: true,
-      })
+  // What the browser sends: the app's origin, and the CSRF header of its
+  // client.
+  const client = yield* HttpApiClient.make(Api, {
+    baseUrl: origin,
+    transformClient: HttpClient.mapRequest(
+      HttpClientRequest.setHeaders({ origin, "x-effect-auth-csrf": "1" })
     ),
-    ({ dispose }) => Effect.promise(dispose)
-  );
+  });
 
   for (const user of DEV_USERS) {
-    const response = yield* Effect.promise(
-      async () =>
-        await app.handler(
-          new Request(`${origin}/api/auth/sign-up`, {
-            body: JSON.stringify({ ...user, password: DEV_USER_PASSWORD }),
-            headers: {
-              "content-type": "application/json",
-              origin,
-              "x-effect-auth-csrf": "1",
-            },
-            method: "POST",
-          })
-        )
-    );
-
-    yield* report(user.email, response);
+    yield* client.auth
+      .signUp({ payload: { ...user, password: DEV_USER_PASSWORD } })
+      .pipe(
+        Effect.andThen(Effect.logInfo(`Created ${user.email}`)),
+        Effect.catchTag("EmailAlreadyUsed", () =>
+          Effect.logInfo(`Kept ${user.email}: it already exists`)
+        ),
+        Effect.orDie
+      );
   }
 
   yield* Effect.logInfo(
@@ -70,4 +74,6 @@ const seed = Effect.gen(function* seed() {
   );
 });
 
-NodeRuntime.runMain(Effect.scoped(seed));
+NodeRuntime.runMain(
+  seed.pipe(Effect.provide(InProcessHttpClient), Effect.scoped)
+);
