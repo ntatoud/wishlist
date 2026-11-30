@@ -23,7 +23,7 @@ Read the matching file before changing code in that area; the factory's Review e
 
 ## Code graph
 
-T3 Code gives agents in this project the `graphify` MCP server, a code graph of `main`. Ask it first about structure: where a symbol is defined, its callers, the impact of a change, the tests linked to it; a Review sizes a diff's blast radius with `graphify_impact` (`include_risk=true`). Grep stays the tool for literal strings and config. The graph lags a branch, so read the file itself for anything the branch changed. Without the tools, carry on with grep.
+T3 Code gives agents in this project the `graphify` MCP server, which reads a local code graph of the worktree from `graphify-out/` (gitignored; the project's Install script builds it). Ask it first about structure: where a symbol is defined, what depends on it, how two pieces connect. Grep stays the tool for literal strings and config. The graph only sees code as of its last build: after changing code, run `graphify update .` (about a second, no model calls) before asking it again. Without the tools or the graph, carry on with grep.
 
 ## Documentation
 

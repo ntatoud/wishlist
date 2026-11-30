@@ -32,3 +32,6 @@ dist-ssr
 
 # Vitest browser attachments and failure screenshots
 .vitest
+
+# Local code graph, rebuilt per worktree (graphify)
+graphify-out
