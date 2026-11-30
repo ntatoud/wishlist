@@ -23,7 +23,7 @@ Read the matching file before changing code in that area; the factory's Review e
 
 ## Code graph
 
-T3 Code gives agents in this project the `graphify` MCP server, which reads a local code graph of the worktree from `graphify-out/` (gitignored; a local git hook rebuilds it when a worktree is created, and after a branch switch, a pull or a rebase). Ask it first about structure: where a symbol is defined, what depends on it, how two pieces connect. Grep stays the tool for literal strings and config. The graph only sees code as of its last build: after changing code, run `graphify update .` (about a second, no model calls) before asking it again. Without the tools or the graph, carry on with grep.
+T3 Code gives agents in this project the `graphify` MCP server, which reads a local code graph of the worktree from `graphify-out/` (gitignored; `.vite-hooks/graphify-refresh` rebuilds it on `vp install`, and after a branch switch, a pull or a rebase). Ask it first about structure: where a symbol is defined, what depends on it, how two pieces connect. Grep stays the tool for literal strings and config. The graph only sees code as of its last build: after changing code, run `graphify update .` (about a second, no model calls) before asking it again. Without the tools or the graph, carry on with grep.
 
 ## Documentation
 

@@ -5,7 +5,7 @@
   "license": "FSL-1.1-MIT",
   "type": "module",
   "scripts": {
-    "prepare": "effect-tsgo patch --typescript --oxlint --tsrs",
+    "prepare": "vp config --no-agent && sh .vite-hooks/graphify-refresh && effect-tsgo patch --typescript --oxlint --tsrs",
     "dev": "vp run web#dev",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
