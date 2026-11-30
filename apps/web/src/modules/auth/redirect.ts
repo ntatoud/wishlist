@@ -2,7 +2,7 @@ import { Effect, Option, Schema, SchemaTransformation } from "effect";
 
 const APP_ORIGIN = "http://app.invalid";
 
-const HOME = "/";
+export const HOME = "/";
 
 const redirectAfterSignIn = (redirect: string): string => {
   if (!redirect.startsWith("/")) {
