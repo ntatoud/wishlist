@@ -61,6 +61,21 @@ function SearchForm(): ReactElement {
   );
 }
 
+function HandleForm(): ReactElement {
+  const form = useAppForm(schemaFormOptions(Search, { query: "" }));
+
+  return (
+    <form.AppField name="query">
+      {(field) => (
+        <field.Root>
+          <field.Label>Handle</field.Label>
+          <field.Text prefix="@" />
+        </field.Root>
+      )}
+    </form.AppField>
+  );
+}
+
 const Credentials = Schema.Struct({
   password: Schema.String.check(
     Schema.isNonEmpty({ message: "Password is required" })
@@ -234,6 +249,19 @@ describe("field.Text", () => {
     await input.fill("forms");
 
     await expect.element(input).toHaveValue("forms");
+  });
+
+  it("shows its prefix before the text, outside the value and the name", async () => {
+    expect.hasAssertions();
+
+    await render(<HandleForm />);
+    const input = page.getByRole("textbox", { name: "Handle" });
+
+    await input.fill("ada");
+
+    await expect.element(page.getByText("@", { exact: true })).toBeVisible();
+    await expect.element(input).toHaveValue("ada");
+    await expect.element(input).toHaveAccessibleName("Handle");
   });
 });
 

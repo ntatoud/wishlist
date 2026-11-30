@@ -176,7 +176,6 @@
   "validation_wish_price_too_high": "Saisissez un prix plus bas.",
   "validation_wish_forbidden_character": "Retirez le caractère invisible.",
   "auth_handle_label": "Identifiant",
-  "auth_handle_hint": "Vos ami·es vous trouvent grâce à lui, sous la forme @identifiant. Lettres, chiffres et tirets bas.",
   "auth_handle_already_used": "Cet identifiant est déjà pris. Choisissez-en un autre.",
   "validation_handle_required": "Choisissez l'identifiant par lequel vos ami·es vous trouveront.",
   "validation_handle_invalid": "Commencez par une lettre, puis n'utilisez que des lettres, des chiffres et des tirets bas.",

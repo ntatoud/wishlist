@@ -176,7 +176,6 @@
   "validation_wish_price_too_high": "Enter a lower price.",
   "validation_wish_forbidden_character": "Remove the invisible character.",
   "auth_handle_label": "Handle",
-  "auth_handle_hint": "Friends find you by it, as @handle. Letters, digits and underscores.",
   "auth_handle_already_used": "This handle is taken. Pick another one.",
   "validation_handle_required": "Pick the handle Friends will find you by.",
   "validation_handle_invalid": "Start with a letter, then use only letters, digits and underscores.",
