@@ -9,12 +9,15 @@
     "build": "vp run -r build",
     "test": "vp run -r test",
     "typecheck": "vp run -r typecheck",
-    "ready": "effect-tsgo vp check && vp run -r typecheck && vp run -r test && vp run -r build",
-    "fix": "ultracite fix"
+    "ready": "effect-tsgo vp check && vp run -r typecheck && vp run -r lint:boundaries && vp run -r test && vp run -r build",
+    "fix": "ultracite fix",
+    "lint:boundaries": "vp run -r lint:boundaries"
   },
   "devDependencies": {
     "@effect/tsgo": "catalog:",
     "@shadcn/lint": "catalog:",
+    "@swc/core": "catalog:",
+    "dependency-cruiser": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-plugin-react-doctor": "catalog:",

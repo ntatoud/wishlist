@@ -4,12 +4,13 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./api": "./src/api/api.ts",
+    "./api": "./src/modules/api/index.ts",
     "./handler": "./src/handler.ts"
   },
   "scripts": {
     "test": "vp test --passWithNoTests",
-    "typecheck": "effect-tsgo tsrs --noEmit"
+    "typecheck": "effect-tsgo tsrs --noEmit",
+    "lint:boundaries": "depcruise src"
   },
   "dependencies": {
     "effect": "catalog:"

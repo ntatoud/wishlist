@@ -2,8 +2,8 @@ import { Layer } from "effect";
 import { HttpServer } from "effect/http";
 import { HttpApiBuilder, HttpApiScalar } from "effect/http-api";
 
-import { Api } from "./api/api.ts";
-import { SystemHandlers } from "./handlers/system.ts";
+import { Api } from "./modules/api/index.ts";
+import { SystemHandlers } from "./modules/system/handlers.ts";
 
 const ApiRoutes = HttpApiBuilder.layer(Api, {
   openapiPath: "/api/openapi.json",
