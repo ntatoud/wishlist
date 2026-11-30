@@ -2,6 +2,7 @@ import { createRootRouteWithContext } from "@tanstack/react-router";
 
 import { m } from "@wishlist/i18n/messages";
 
+import { rendersNotFoundPage } from "#/modules/app/not-found.ts";
 import { pageTitle } from "#/modules/app/page-title.ts";
 import { currentUserQueryOptions } from "#/modules/auth/current-user.ts";
 import { RootDocument } from "#/modules/root/root-document.tsx";
@@ -18,8 +19,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       staleTime: "static",
     }),
   }),
-  // No route matched the URL: the router flags the match it renders the 404
-  // page in. A route that throws `notFound()` titles its own page.
   head: ({ matches }) => ({
     links: [{ href: appCss, rel: "stylesheet" }],
     meta: [
@@ -29,7 +28,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         name: "viewport",
       },
       {
-        title: matches.some((match) => match._notFound === true)
+        title: rendersNotFoundPage(matches)
           ? pageTitle(m.app_not_found_title())
           : pageTitle(),
       },

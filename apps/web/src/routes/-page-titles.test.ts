@@ -2,6 +2,10 @@ import type { AnyRoute } from "@tanstack/react-router";
 import { Schema } from "effect";
 import { describe, expect, it, vi } from "vite-plus/test";
 
+import { m } from "@wishlist/i18n/messages";
+
+import { isAdminPage } from "#/modules/admin/admin-access.ts";
+import { pageTitle } from "#/modules/app/page-title.ts";
 import { getRouter } from "#/router.tsx";
 
 // The route tree imports the API's handler, which reads the server's env as it
@@ -41,16 +45,22 @@ const Head = Schema.Struct({
 /** What a `head` reads, before any data is loaded. */
 const [rootMatch] = router.matchRoutes("/");
 
-const NO_DATA = {
+const noData = ({ forbidden }: { readonly forbidden: boolean }) => ({
   loaderData: undefined,
-  match: { ...rootMatch, context: { forbidden: false } },
+  match: { ...rootMatch, context: { forbidden } },
   matches: [],
   params: {},
-};
+});
 
-/** The title the `head` of `route` gives, before any data is loaded. */
-const titleOf = async (route: AnyRoute): Promise<string | undefined> => {
-  const result: unknown = await route.options.head?.(NO_DATA);
+/**
+ * The title the `head` of `route` gives, before any data is loaded; for a
+ * User who lacks the Permission of an Admin page when `forbidden`.
+ */
+const titleOf = async (
+  route: AnyRoute,
+  { forbidden = false }: { readonly forbidden?: boolean } = {}
+): Promise<string | undefined> => {
+  const result: unknown = await route.options.head?.(noData({ forbidden }));
 
   const { meta = [] } = Schema.decodeUnknownSync(Schema.UndefinedOr(Head))(
     result
@@ -72,5 +82,28 @@ describe("every route that renders a page", () => {
     );
 
     expect(untitled).toStrictEqual([]);
+  });
+});
+
+describe("every Admin page", () => {
+  // The Admin area renders the Forbidden page in place of the page, whose
+  // `head` titles it (`adminPageTitle`).
+  it("titles the Forbidden page it gives way to", async () => {
+    const adminPages = routes.filter((route) => isAdminPage(String(route.id)));
+
+    const titles = await Promise.all(
+      adminPages.map(async (route) => ({
+        id: String(route.id),
+        title: await titleOf(route, { forbidden: true }),
+      }))
+    );
+
+    expect(adminPages).not.toHaveLength(0);
+    expect(titles).toStrictEqual(
+      adminPages.map((route) => ({
+        id: String(route.id),
+        title: pageTitle(m.auth_forbidden_title()),
+      }))
+    );
   });
 });

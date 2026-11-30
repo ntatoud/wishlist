@@ -59,7 +59,10 @@ export default defineConfig({
       ),
     }),
     loadApiOnStart(),
-    tanstackStart(),
+    tanstackStart({
+      // A test beside the routes is no route.
+      router: { routeFileIgnorePattern: String.raw`\.test\.tsx?$` },
+    }),
     viteReact({ compiler: true }),
   ],
   resolve: { tsconfigPaths: true },
