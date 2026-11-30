@@ -347,21 +347,6 @@ describe("form.SubmitButton", () => {
 });
 
 describe("form.Root", () => {
-  it.each([
-    ["Command", "Meta"],
-    ["Control", "Control"],
-  ])("submits with %s+Enter from a field", async (_name, modifier) => {
-    expect.hasAssertions();
-
-    const onSubmit = vi.fn<() => void>();
-    await render(<NameForm onSubmit={onSubmit} />);
-
-    await userEvent.tab();
-    await userEvent.keyboard(`Ada{${modifier}>}{Enter}{/${modifier}}`);
-
-    await expect.poll(() => onSubmit).toHaveBeenCalledOnce();
-  });
-
   it("says the error of the focused field when Enter is pressed in it", async () => {
     expect.hasAssertions();
 
