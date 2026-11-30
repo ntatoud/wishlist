@@ -7,7 +7,7 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "vp dev --port 3000",
+    "dev": "portless run --name wishlist vp dev",
     "build": "vp build",
     "preview": "vp preview",
     "test": "vp test --passWithNoTests",
@@ -40,6 +40,7 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "oxc-transform-react": "catalog:",
+    "portless": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   }

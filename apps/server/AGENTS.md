@@ -1,6 +1,6 @@
 # apps/server
 
-Effect 4 `HttpApi` app. It has no listener of its own: `apps/web` mounts `handler` on `/api/$`, so `vp dev` from the repo root serves it on `:3000/api`.
+Effect 4 `HttpApi` app. It has no listener of its own: `apps/web` mounts `handler` on `/api/$`, so `vp dev` from the repo root serves it under `/api` of the web app's URL.
 
 ## Layout
 

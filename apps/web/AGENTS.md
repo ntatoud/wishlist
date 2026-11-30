@@ -1,6 +1,6 @@
 # apps/web
 
-TanStack Start (React 19, Tailwind v4) app, dev server on `:3000`. It also hosts `apps/server`: every `/api/*` request goes to the Effect app through `src/routes/api/$.ts`.
+TanStack Start (React 19, Tailwind v4) app, dev server behind portless on `https://wishlist.localhost` (`https://<branch>.wishlist.localhost` in a worktree; `:3000` with `vp dev apps/web`). It also hosts `apps/server`: every `/api/*` request goes to the Effect app through `src/routes/api/$.ts`.
 
 ## Routing
 
