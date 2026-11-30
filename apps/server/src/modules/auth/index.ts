@@ -8,8 +8,8 @@ import { AuthLive } from "#/modules/auth/lib/live.ts";
 import { Users } from "#/modules/auth/lib/service.ts";
 
 /**
- * The auth endpoints of the `Api`: yielded's `session` group (Session
- * reads, Sign-out) and our `auth` group (Sign-up), all under `/api/auth`. Requires the database and
+ * The auth endpoints of the `Api`: yielded's `session` group (Sign-in,
+ * Session reads, Sign-out) and our `auth` group (Sign-up), all under `/api/auth`. Requires the database and
  * `withAuth` around the Api routes. Nothing outside this module imports its
  * `lib/`.
  */
