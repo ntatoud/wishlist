@@ -49,8 +49,8 @@ export const currentUserQueryOptions = queryOptions({
 });
 
 /**
- * After a Sign-in or a Sign-up: drops every query of the User before, the
- * current User included, so the next navigation reads the new one.
+ * After a Sign-in, a Sign-up or a Sign-out: drops every query of the User before, the
+ * current User included, so the next navigation reads the new one, or none.
  */
 export const useForgetCurrentUser = (): (() => void) => {
   const queryClient = useQueryClient();
