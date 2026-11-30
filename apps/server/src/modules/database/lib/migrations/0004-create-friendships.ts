@@ -6,8 +6,8 @@ import { executor, postgres } from "@wishlist/effect-kysely/kysely";
 const { schema } = postgres();
 
 /**
- * Friends (#42). A User's Invite link token: 22 base64url characters, kept in
- * plain text since its User must see and copy it, `null` until first used.
+ * A User's Invite link token: 22 base64url characters, kept in plain text
+ * since its User must see and copy it, `null` until first used.
  * `friendships` holds each pair of Friends once: the smaller User id first.
  */
 export const createFriendships = Effect.gen(function* createFriendships() {

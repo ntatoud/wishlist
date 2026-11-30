@@ -47,8 +47,7 @@ const FriendWishlistHeader = ({ friendId }: { readonly friendId: string }) => {
 };
 
 /**
- * Where a Friend's Wishlist opens. Only its title shows yet: "A Friend's
- * Wishlist" (#54) builds the rest.
+ * Where a Friend's Wishlist opens. Only its title shows yet.
  */
 export const FriendWishlistPage = () => {
   const { friendId } = route.useParams();
