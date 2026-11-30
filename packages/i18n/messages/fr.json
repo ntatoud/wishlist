@@ -147,6 +147,7 @@
   "wishes_edit_title": "Modifier cette envie",
   "wishes_edit_submit": "Enregistrer",
   "wishes_edit_failed": "Impossible d'enregistrer cette envie. Réessayez.",
+  "wishes_open_link": "Ouvrir le lien",
   "wishes_title_label": "Titre",
   "wishes_title_placeholder": "Un vélo bleu",
   "wishes_url_label": "Lien (facultatif)",

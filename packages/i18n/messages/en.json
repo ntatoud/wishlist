@@ -147,6 +147,7 @@
   "wishes_edit_title": "Edit this Wish",
   "wishes_edit_submit": "Save",
   "wishes_edit_failed": "Could not save this Wish. Try again.",
+  "wishes_open_link": "Open link",
   "wishes_title_label": "Title",
   "wishes_title_placeholder": "A blue bike",
   "wishes_url_label": "Link (optional)",

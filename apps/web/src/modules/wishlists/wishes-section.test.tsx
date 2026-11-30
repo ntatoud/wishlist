@@ -127,6 +127,16 @@ describe("the Wishes of My Wishlist", () => {
     ).toStrictEqual(["A bike", "A book"]);
   });
 
+  it("shows no image when its link does not load", async () => {
+    serve([{ ...bike, imageUrl: "https://image.invalid/bike.jpg" }]);
+
+    await renderSection();
+    const card = page.getByRole("button", { name: "A bike" });
+    await expect.element(card).toBeVisible();
+
+    await expect.poll(() => card.element().querySelector("img")).toBeNull();
+  });
+
   it("opens the actions of a Wish when its card is tapped", async () => {
     serve([bike]);
 
@@ -139,6 +149,32 @@ describe("the Wishes of My Wishlist", () => {
     await expect
       .element(page.getByRole("menuitem", { name: "Delete" }))
       .toBeVisible();
+  });
+
+  it("opens the link of a Wish in a new tab from its actions", async () => {
+    serve([bike]);
+
+    await renderSection();
+    await page.getByRole("button", { name: "A bike" }).click();
+
+    const open = page.getByRole("menuitem", { name: "Open link" });
+    await expect.element(open).toHaveAttribute("href", bike.url);
+    await expect.element(open).toHaveAttribute("target", "_blank");
+    await expect.element(open).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("offers no link to open for a Wish without one", async () => {
+    serve([book]);
+
+    await renderSection();
+    await page.getByRole("button", { name: "A book" }).click();
+
+    await expect
+      .element(page.getByRole("menuitem", { name: "Edit" }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("menuitem", { name: "Open link" }))
+      .not.toBeInTheDocument();
   });
 
   it("edits a Wish from its card, the form starting from the Wish", async () => {
