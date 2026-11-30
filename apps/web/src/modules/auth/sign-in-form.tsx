@@ -10,8 +10,7 @@ import { Effect, Schema } from "effect";
 
 import { api } from "#/lib/api.ts";
 
-// The password is only checked by the API: a rule here would tell what a
-// password of this app looks like before it says the password is wrong.
+// No length rule: it would hint at the password policy before the API says the password is wrong.
 const SignInInput = Schema.Struct({
   email: Email,
   password: Schema.String.check(
@@ -23,9 +22,7 @@ const decodeSignIn = Schema.decodeSync(SignInInput);
 
 const emptySignIn: typeof SignInInput.Encoded = { email: "", password: "" };
 
-// Every refusal of yielded's Sign-in action (wrong password, unknown email,
-// disabled User) is a `Failure`: one message for all, so the page never says
-// whether an email belongs to a User.
+// One message for every refusal, so the page never says whether an email belongs to a User.
 const isSignInRefused = Schema.is(Schema.TaggedStruct("Failure", {}));
 
 export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
@@ -34,8 +31,6 @@ export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
 
   const form = useAppForm({
     ...schemaFormOptions(SignInInput, emptySignIn),
-    // No try/catch: a failure is the submit's error, a SubmitFailedError
-    // that the form shows.
     onSubmit: async ({ value }) => {
       await Effect.runPromise(
         Effect.tryPromise({

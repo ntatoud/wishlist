@@ -6,10 +6,6 @@ import { SwitchPageLink } from "#/modules/auth/switch-page-link.tsx";
 
 const route = getRouteApi("/_public/sign-in");
 
-/**
- * Sign-in: a User signs in with their email and password, and lands on the
- * `redirect` path, which the route has already made safe.
- */
 export const SignInPage = () => {
   const { redirect } = route.useSearch();
 

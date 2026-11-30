@@ -327,8 +327,6 @@ describe("/api/auth/signIn", () => {
     expect(response.headers.getSetCookie()).not.toStrictEqual([]);
   });
 
-  // One answer for both: Sign-in never says whether an email belongs to a User.
-  // Each case signs up its own User: the unknown email is not Mae's.
   it.each([
     [
       "a wrong password",

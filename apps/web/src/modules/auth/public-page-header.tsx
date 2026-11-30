@@ -1,4 +1,3 @@
-/** The title and the line under it, at the top of a `_public` page. */
 export const PublicPageHeader = ({
   description,
   title,

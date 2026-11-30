@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-/** The line under a `_public` form that leads to the other one: Sign-in to Sign-up, and back. */
 export const SwitchPageLink = ({
   children,
   prompt,

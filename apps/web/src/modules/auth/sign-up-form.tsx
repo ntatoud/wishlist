@@ -31,8 +31,6 @@ export const SignUpForm = () => {
 
   const form = useAppForm({
     ...schemaFormOptions(SignUpInput, emptySignUp),
-    // No try/catch: a failure is the submit's error, which the form shows.
-    // A taken email goes on its field.
     onSubmit: async ({ value }) => {
       await Effect.runPromise(
         Effect.tryPromise({
