@@ -1,4 +1,3 @@
-import { buttonVariants } from "@wishlist/ui/button";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import type {
@@ -7,6 +6,8 @@ import type {
   MouseEventHandler,
   ReactElement,
 } from "react";
+
+import { buttonVariants } from "@wishlist/ui/button";
 
 /**
  * A plain `<a>` with the look of a button, for a link that knows no router: its `href` and `onClick` come from

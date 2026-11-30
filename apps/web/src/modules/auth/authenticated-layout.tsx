@@ -1,5 +1,6 @@
-import type { User } from "@wishlist/contracts/auth/current-user";
 import type { ReactNode } from "react";
+
+import type { User } from "@wishlist/contracts/auth/current-user";
 
 import { SignOutButton } from "#/modules/auth/sign-out-button.tsx";
 

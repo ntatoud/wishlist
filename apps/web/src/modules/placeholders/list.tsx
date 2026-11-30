@@ -1,4 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import { Array as Arr, DateTime, Option } from "effect";
+import { ListIcon } from "lucide-react";
+
 import type { Placeholder } from "@wishlist/contracts/placeholders/placeholder";
 import { matchQuery } from "@wishlist/ui-state";
 import { Button } from "@wishlist/ui/button";
@@ -10,8 +13,6 @@ import {
   EmptyTitle,
 } from "@wishlist/ui/empty";
 import { Skeleton } from "@wishlist/ui/skeleton";
-import { Array as Arr, DateTime, Option } from "effect";
-import { ListIcon } from "lucide-react";
 
 import { api } from "#/lib/api.ts";
 

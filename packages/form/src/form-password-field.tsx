@@ -1,10 +1,11 @@
+import { EyeIcon, EyeOffIcon } from "lucide-react";
+import type { ComponentProps, ReactElement } from "react";
+
 import {
   PasswordInput,
   PasswordInputControl,
   PasswordInputToggle,
 } from "@wishlist/ui/password-input";
-import { EyeIcon, EyeOffIcon } from "lucide-react";
-import type { ComponentProps, ReactElement } from "react";
 
 import { FieldControlError } from "#/field-control-error.tsx";
 import { useFieldControl } from "#/use-field-control.ts";

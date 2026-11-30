@@ -7,9 +7,10 @@ import {
   AlertDialogDescription as AlertDialogDescriptionPrimitive,
   AlertDialogTitle as AlertDialogTitlePrimitive,
 } from "@ui-sdk/react/alert-dialog";
-import { Button } from "@wishlist/ui/button";
 import { cn } from "cn";
 import type { ComponentProps, ReactElement } from "react";
+
+import { Button } from "@wishlist/ui/button";
 
 function AlertDialogContent({
   className,

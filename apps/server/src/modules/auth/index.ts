@@ -1,6 +1,7 @@
+import { Effect, Layer } from "effect";
+
 import { Api } from "@wishlist/contracts/api";
 import { SESSION_GROUP } from "@wishlist/contracts/auth/auth";
-import { Effect, Layer } from "effect";
 
 import { AppAuthHandlers } from "#/modules/auth/lib/handlers.ts";
 import { AuthHttp } from "#/modules/auth/lib/http.ts";

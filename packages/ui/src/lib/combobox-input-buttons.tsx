@@ -1,7 +1,8 @@
 import { ComboboxClear, ComboboxTrigger } from "@ui-sdk/react/combobox";
-import { InputGroupAddon, InputGroupButton } from "@wishlist/ui/input-group";
 import { ChevronDownIcon, XIcon } from "lucide-react";
 import type { ReactElement } from "react";
+
+import { InputGroupAddon, InputGroupButton } from "@wishlist/ui/input-group";
 
 /** The button that empties the input, or else the one that shows the options. */
 export function ComboboxInputButtons({

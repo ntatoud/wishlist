@@ -1,5 +1,6 @@
-import { postgres } from "@wishlist/effect-kysely/kysely";
 import { CamelCasePlugin } from "kysely";
+
+import { postgres } from "@wishlist/effect-kysely/kysely";
 
 import type { DB } from "#/modules/database/lib/db.gen.ts";
 

@@ -1,5 +1,6 @@
-import { SheetDescription, SheetHeader, SheetTitle } from "@wishlist/ui/sheet";
 import type { ReactElement } from "react";
+
+import { SheetDescription, SheetHeader, SheetTitle } from "@wishlist/ui/sheet";
 
 const title = "Sidebar";
 const description = "Displays the mobile sidebar.";

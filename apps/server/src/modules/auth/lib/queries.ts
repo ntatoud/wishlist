@@ -1,7 +1,8 @@
-import { executor } from "@wishlist/effect-kysely/kysely";
 import { Effect, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
+
+import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
 

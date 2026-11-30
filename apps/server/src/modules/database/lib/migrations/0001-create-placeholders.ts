@@ -1,6 +1,7 @@
-import { executor, postgres } from "@wishlist/effect-kysely/kysely";
 import { Effect } from "effect";
 import { sql } from "kysely";
+
+import { executor, postgres } from "@wishlist/effect-kysely/kysely";
 
 const { schema } = postgres();
 

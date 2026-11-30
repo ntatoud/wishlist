@@ -1,7 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
+import { Equal, Schema } from "effect";
+
 import { NewPlaceholder } from "@wishlist/contracts/placeholders/placeholder";
 import { orSubmitFailed, schemaFormOptions, useAppForm } from "@wishlist/form";
-import { Equal, Schema } from "effect";
 
 import { api } from "#/lib/api.ts";
 

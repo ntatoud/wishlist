@@ -1,9 +1,10 @@
+import type { Auth } from "@yielded/auth";
+import { Context, Effect, Layer, Option } from "effect";
+
 import { DevSignInUnavailable } from "@wishlist/contracts/auth/dev-sign-in";
 import { EmailAlreadyUsed } from "@wishlist/contracts/auth/email-already-used";
 import { SignedUpUser } from "@wishlist/contracts/auth/sign-up";
 import type { SignUpInput } from "@wishlist/contracts/auth/sign-up";
-import type { Auth } from "@yielded/auth";
-import { Context, Effect, Layer, Option } from "effect";
 
 import { DevTools } from "#/env.ts";
 import { AppAuth } from "#/modules/auth/lib/auth.ts";

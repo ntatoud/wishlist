@@ -7,9 +7,10 @@ import {
   DialogDescription as DialogDescriptionPrimitive,
   DialogTitle as DialogTitlePrimitive,
 } from "@ui-sdk/react/dialog";
-import { Button } from "@wishlist/ui/button";
 import { cn } from "cn";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
+
+import { Button } from "@wishlist/ui/button";
 
 import { DialogCloseButton } from "#/lib/dialog-close-button.tsx";
 

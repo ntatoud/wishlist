@@ -1,5 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { Effect, Schema } from "effect";
+
 import { EmailAlreadyUsed } from "@wishlist/contracts/auth/email-already-used";
 import {
   PASSWORD_MIN_LENGTH,
@@ -11,7 +13,6 @@ import {
   SubmitFailedError,
   useAppForm,
 } from "@wishlist/form";
-import { Effect, Schema } from "effect";
 
 import { api } from "#/lib/api.ts";
 import { useForgetCurrentUser } from "#/modules/auth/current-user.ts";

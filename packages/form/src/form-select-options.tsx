@@ -1,5 +1,6 @@
-import { SelectContent, SelectItem } from "@wishlist/ui/select";
 import type { ReactElement } from "react";
+
+import { SelectContent, SelectItem } from "@wishlist/ui/select";
 
 import type { FieldOption } from "#/field-option.ts";
 

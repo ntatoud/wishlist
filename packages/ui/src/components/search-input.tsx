@@ -1,13 +1,14 @@
 import { InputClear } from "@ui-sdk/react/input";
+import { SearchIcon, XIcon } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { ComponentProps, ReactElement, Ref } from "react";
+
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
 } from "@wishlist/ui/input-group";
-import { SearchIcon, XIcon } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
-import type { ComponentProps, ReactElement, Ref } from "react";
 
 import { isFunction } from "#/lib/guards.ts";
 

@@ -1,15 +1,16 @@
-import {
-  PasswordInput,
-  PasswordInputControl,
-  PasswordInputToggle,
-} from "@wishlist/ui/password-input";
-import { elementOf, slot } from "@wishlist/ui/testing/dom";
 import { EyeIcon } from "lucide-react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import type { Locator } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 import type { RenderResult } from "vitest-browser-react";
+
+import {
+  PasswordInput,
+  PasswordInputControl,
+  PasswordInputToggle,
+} from "@wishlist/ui/password-input";
+import { elementOf, slot } from "@wishlist/ui/testing/dom";
 
 vi.setConfig({ testTimeout: 15_000 });
 

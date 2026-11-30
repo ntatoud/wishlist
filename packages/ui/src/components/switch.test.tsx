@@ -1,9 +1,10 @@
 import { checkPattern } from "@ui-sdk/core/testing";
-import { Switch } from "@wishlist/ui/switch";
-import { slot } from "@wishlist/ui/testing/dom";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
+
+import { Switch } from "@wishlist/ui/switch";
+import { slot } from "@wishlist/ui/testing/dom";
 
 type OnCheckedChange = NonNullable<
   React.ComponentProps<typeof Switch>["onCheckedChange"]

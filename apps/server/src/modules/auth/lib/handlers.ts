@@ -1,7 +1,8 @@
-import { Api } from "@wishlist/contracts/api";
-import { CurrentUser } from "@wishlist/contracts/auth/current-user";
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
+
+import { Api } from "@wishlist/contracts/api";
+import { CurrentUser } from "@wishlist/contracts/auth/current-user";
 
 import { Users } from "#/modules/auth/lib/service.ts";
 

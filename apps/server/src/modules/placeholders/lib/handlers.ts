@@ -1,6 +1,7 @@
-import { Api } from "@wishlist/contracts/api";
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
+
+import { Api } from "@wishlist/contracts/api";
 
 import { Placeholders } from "#/modules/placeholders/lib/service.ts";
 

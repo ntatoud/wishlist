@@ -1,4 +1,10 @@
 import { checkPattern } from "@ui-sdk/core/testing";
+import type { ReactElement } from "react";
+import { describe, expect, it, vi } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
+import type { Locator } from "vite-plus/test/browser";
+import { render } from "vitest-browser-react";
+
 import { Button } from "@wishlist/ui/button";
 import {
   Popover,
@@ -9,11 +15,6 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@wishlist/ui/popover";
-import type { ReactElement } from "react";
-import { describe, expect, it, vi } from "vite-plus/test";
-import { page, userEvent } from "vite-plus/test/browser";
-import type { Locator } from "vite-plus/test/browser";
-import { render } from "vitest-browser-react";
 
 vi.setConfig({ testTimeout: 15_000 });
 

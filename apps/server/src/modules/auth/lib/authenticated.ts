@@ -1,10 +1,11 @@
+import { Auth } from "@yielded/auth";
+import { Effect, Layer, Option } from "effect";
+
 import {
   Authenticated,
   SignedOut,
 } from "@wishlist/contracts/auth/authenticated";
 import { CurrentUser } from "@wishlist/contracts/auth/current-user";
-import { Auth } from "@yielded/auth";
-import { Effect, Layer, Option } from "effect";
 
 import { AppAuth } from "#/modules/auth/lib/auth.ts";
 

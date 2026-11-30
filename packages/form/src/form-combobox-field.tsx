@@ -1,5 +1,6 @@
-import { Combobox, ComboboxInput } from "@wishlist/ui/combobox";
 import type { ReactElement } from "react";
+
+import { Combobox, ComboboxInput } from "@wishlist/ui/combobox";
 
 import { FieldControlError } from "#/field-control-error.tsx";
 import type { FieldOption } from "#/field-option.ts";

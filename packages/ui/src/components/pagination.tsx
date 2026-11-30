@@ -1,4 +1,3 @@
-import { Button } from "@wishlist/ui/button";
 import { cn } from "cn";
 import {
   ChevronLeftIcon,
@@ -6,6 +5,8 @@ import {
   MoreHorizontalIcon,
 } from "lucide-react";
 import type { ComponentProps, ReactElement } from "react";
+
+import { Button } from "@wishlist/ui/button";
 
 function Pagination({
   className,
