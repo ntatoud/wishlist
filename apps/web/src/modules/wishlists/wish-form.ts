@@ -8,20 +8,8 @@ import {
   WishUrl,
 } from "@wishlist/contracts/wishlists/wish";
 import type { OwnedWish } from "@wishlist/contracts/wishlists/wish";
-
-import { fractionDigitsOf } from "#/modules/wishlists/wish-display.ts";
-
-const emptyAsNull = SchemaTransformation.transform<string | null, string>({
-  decode: (text) => (text.trim() === "" ? null : text),
-  encode: (text) => text ?? "",
-});
-
-/** A text field that may stay empty: blank sends `null`, anything else goes through `schema`. */
-const optional = <S extends Schema.Codec<string, string>>(schema: S) =>
-  Schema.String.pipe(
-    Schema.decodeTo(Schema.NullOr(Schema.String), emptyAsNull),
-    Schema.decodeTo(Schema.NullOr(schema))
-  );
+import { optionalText } from "@wishlist/form";
+import { currencyFractionDigits } from "@wishlist/i18n/format";
 
 // Spaces are dropped, so "1 234,50" reads as written in French.
 const withoutSpaces = SchemaTransformation.transform<string, string>({
@@ -31,7 +19,7 @@ const withoutSpaces = SchemaTransformation.transform<string, string>({
 
 /** A price as the Owner types it in `currency`, with a dot or a comma, read as minor units. */
 const PriceText = (currency: string) => {
-  const digits = fractionDigitsOf(currency);
+  const digits = currencyFractionDigits(currency);
   const scale = 10 ** digits;
 
   const pattern =
@@ -82,11 +70,11 @@ const PriceText = (currency: string) => {
  */
 export const wishFormSchema = (currency: string) =>
   Schema.Struct({
-    imageUrl: optional(WishUrl),
-    note: optional(WishNote),
+    imageUrl: optionalText(WishUrl),
+    note: optionalText(WishNote),
     price: PriceText(currency),
     title: WishTitle,
-    url: optional(WishUrl),
+    url: optionalText(WishUrl),
   });
 
 /** What the form starts from: empty to add a Wish, `wish` to edit it. */

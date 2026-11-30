@@ -9,6 +9,7 @@ import { useId, useState } from "react";
 
 import type { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
+import { formatPrice } from "@wishlist/i18n/format";
 import { m } from "@wishlist/i18n/messages";
 import { useAlertDialogController } from "@wishlist/ui/alert-dialog";
 import {
@@ -22,10 +23,7 @@ import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
 import { DeleteWishDialog } from "#/modules/wishlists/delete-wish-dialog.tsx";
 import { WishDialog } from "#/modules/wishlists/wish-dialog.tsx";
-import {
-  formatWishPrice,
-  linkDomain,
-} from "#/modules/wishlists/wish-display.ts";
+import { linkDomain } from "#/modules/wishlists/wish-display.ts";
 
 /** A Wish of My Wishlist as a card: tapping it opens its actions: open its link, edit, delete. */
 export const WishCard = ({
@@ -91,7 +89,7 @@ export const WishCard = ({
             <span className="mt-auto flex min-w-0 flex-col gap-0.5 pt-2">
               {wish.price !== null && (
                 <span className="font-heading font-semibold tabular-nums">
-                  {formatWishPrice(wish.price, wishlist.currency)}
+                  {formatPrice(wish.price, wishlist.currency)}
                 </span>
               )}
               {wish.url !== null && (

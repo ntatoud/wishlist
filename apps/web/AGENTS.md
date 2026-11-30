@@ -31,5 +31,7 @@ Build a form with `useAppForm` and `schemaFormOptions` from `@wishlist/form`; `p
 
 - A check names its message with `validationMessage` of `@wishlist/contracts/validation-message`, a catalog key, never a sentence; a new key goes in `ValidationMessages` and in `packages/i18n/src/resolve-message.ts`.
 - Validation does not transform the values: decode them in `onSubmit` with the schema given to `schemaFormOptions`.
+- A text field that may stay empty decodes through `optionalText` of `@wishlist/form`: blank sends `null`.
+- Format a price, a date or a currency with `@wishlist/i18n/format`; a price is in minor units of its currency.
 - When the request of `onSubmit` fails, reject with `SubmitFailedError`, or `FieldRefusedError` when the API refused one field's value. Any other rejection is reported as a bug. Run the request as an Effect (`Effect.tryPromise` whose `catch` builds that error), not in a try/catch.
 - A control without a `field.Label` takes an `aria-label`.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  currencyFractionDigits,
   currencyName,
   formatDate,
   formatDateTime,
@@ -35,12 +36,25 @@ describe("the formats of the current Language", () => {
   it("write a price with the separators and the symbol where each Language puts them", async () => {
     // Intl separates thousands in French with a narrow no-break space, and the symbol with a no-break space.
     await expect(
-      formattedIn("en", () => formatPrice(1234.5, "EUR"))
+      formattedIn("en", () => formatPrice(123_450, "EUR"))
     ).resolves.toBe("€1,234.50");
     await expect(
-      formattedIn("fr", () => formatPrice(1234.5, "EUR"))
+      formattedIn("fr", () => formatPrice(123_450, "EUR"))
     ).resolves.toBe("1 234,50 €");
   });
+
+  it.each([
+    [1500, "JPY", "¥1,500"],
+    [1125, "KWD", "KWD\u00A01.125"],
+    [0, "USD", "$0.00"],
+  ])(
+    "read a price as minor units of its currency: %i %s is %s",
+    async (minor, currency, shown) => {
+      await expect(
+        formattedIn("en", () => formatPrice(minor, currency))
+      ).resolves.toBe(shown);
+    }
+  );
 
   it("name a currency in each Language's words", async () => {
     await expect(formattedIn("en", () => currencyName("USD"))).resolves.toBe(
@@ -67,5 +81,15 @@ describe("the formats of the current Language", () => {
     await expect(formattedIn("fr", () => formatDate(date))).resolves.toBe(
       "30 nov. 2026"
     );
+  });
+});
+
+describe("the minor unit of a currency", () => {
+  it.each([
+    ["EUR", 2],
+    ["JPY", 0],
+    ["KWD", 3],
+  ])("has %s with %i digits after the decimal point", (currency, digits) => {
+    expect(currencyFractionDigits(currency)).toBe(digits);
   });
 });
