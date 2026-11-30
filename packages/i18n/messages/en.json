@@ -174,5 +174,15 @@
   "validation_wish_url_too_long": "Keep it to {max} characters.",
   "validation_wish_price_invalid": "Enter an amount, such as 25 or 25.50.",
   "validation_wish_price_too_high": "Enter a lower price.",
-  "validation_wish_forbidden_character": "Remove the invisible character."
+  "validation_wish_forbidden_character": "Remove the invisible character.",
+  "auth_handle_label": "Handle",
+  "auth_handle_already_used": "This handle is taken. Pick another one.",
+  "validation_handle_required": "Pick the handle Friends will find you by.",
+  "validation_handle_invalid": "Start with a letter, then use only letters, digits and underscores.",
+  "validation_handle_too_short": "Handle must be at least {min} characters.",
+  "validation_handle_too_long": "Handle must be {max} characters or fewer.",
+  "common_handle": "@{handle}",
+  "friends_wishlist_not_found_title": "No Friend here",
+  "friends_wishlist_not_found_description": "No one has this handle, or you are not Friends yet.",
+  "friends_wishlist_not_found_back": "Back to Friends"
 }

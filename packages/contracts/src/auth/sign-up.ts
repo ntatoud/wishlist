@@ -1,6 +1,7 @@
 import { Schema as AuthSchema } from "@yielded/auth";
 import { Schema, SchemaTransformation } from "effect";
 
+import { Handle } from "#/users/handle.ts";
 import { validationMessage } from "#/validation-message.ts";
 
 export const DISPLAY_NAME_MAX_LENGTH = 50;
@@ -104,6 +105,7 @@ export const Password = Schema.String.check(
 export const SignUpInput = Schema.Struct({
   displayName: DisplayName,
   email: Email,
+  handle: Handle,
   password: Password,
 });
 
@@ -114,5 +116,6 @@ export class SignedUpUser extends Schema.Class<
 >("SignedUpUser")({
   displayName: Schema.String,
   email: Schema.String,
+  handle: Schema.String,
   id: Schema.String,
 }) {}

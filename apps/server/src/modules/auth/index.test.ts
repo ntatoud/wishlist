@@ -261,6 +261,95 @@ describe("/api/auth/sign-up", () => {
 
     expect(response.status).toBe(400);
   });
+
+  it("stores the Handle trimmed and lowercased", async () => {
+    const response = await handler(
+      signUp({
+        displayName: "Katherine",
+        email: "katherine@example.com",
+        handle: "  Kat_Johnson ",
+        password: PASSWORD,
+      })
+    );
+
+    expect(response.status).toBe(201);
+    expect(decodeUser(await response.json()).handle).toBe("kat_johnson");
+  });
+
+  it("refuses a Handle already used, whatever its letter case", async () => {
+    await handler(
+      signUp({
+        displayName: "Hedy",
+        email: "hedy@example.com",
+        handle: "hedy",
+        password: PASSWORD,
+      })
+    );
+
+    const response = await handler(
+      signUp({
+        displayName: "Not Hedy",
+        email: "not.hedy@example.com",
+        handle: "HEDY",
+        password: PASSWORD,
+      })
+    );
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toMatchObject({
+      _tag: "HandleAlreadyUsed",
+    });
+    expect(response.headers.getSetCookie()).toStrictEqual([]);
+  });
+
+  it("refuses the second of two Sign-ups racing for one Handle", async () => {
+    const responses = await Promise.all([
+      handler(
+        signUp({
+          displayName: "Joan",
+          email: "joan@example.com",
+          handle: "joan",
+          password: PASSWORD,
+        })
+      ),
+      handler(
+        signUp({
+          displayName: "Not Joan",
+          email: "not.joan@example.com",
+          handle: "Joan",
+          password: PASSWORD,
+        })
+      ),
+    ]);
+
+    expect(
+      responses
+        .map(({ status }) => status)
+        .toSorted((left, right) => left - right)
+    ).toStrictEqual([201, 409]);
+  });
+
+  it.each([
+    ["empty", ""],
+    ["under 3 characters", "ab"],
+    ["over 20 characters", "a".repeat(21)],
+    ["starting with a digit", "1ada"],
+    ["starting with an underscore", "_ada"],
+    ["with a dot", "ada.l"],
+    ["with an @", "@ada"],
+    ["outside ASCII", "adé"],
+  ])("refuses a Handle %s", async (_case, handle) => {
+    const response = await handler(
+      signUp({
+        displayName: "Odd",
+        email: `odd.${handle.length}@example.com`,
+        handle,
+        password: PASSWORD,
+      })
+    );
+
+    expect(response.status).toBe(400);
+  });
 });
 
 describe("/api/auth/sign-up on HTTPS", () => {
@@ -288,6 +377,7 @@ describe("/api/auth/sign-up on HTTPS", () => {
         body: JSON.stringify({
           displayName: "Kay",
           email: "kay@example.com",
+          handle: "kay",
           password: PASSWORD,
         }),
         headers: { ...browserHeaders, origin },
@@ -385,6 +475,7 @@ describe("/api/auth/me", () => {
       signUp({
         displayName: "Ada Lovelace",
         email: "ada@example.com",
+        handle: "ada",
         password: PASSWORD,
       })
     );
@@ -397,6 +488,7 @@ describe("/api/auth/me", () => {
     await expect(response.json()).resolves.toStrictEqual({
       displayName: "Ada Lovelace",
       email: "ada@example.com",
+      handle: "ada",
       id: user.id,
       role: null,
     });

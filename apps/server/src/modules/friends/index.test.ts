@@ -24,6 +24,8 @@ const decodeFriends = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.Array(Friend))
 );
 
+const decodeFriend = Schema.decodeUnknownSync(Schema.toCodecJson(Friend));
+
 const decodeInviteLink = Schema.decodeUnknownSync(InviteLink);
 const decodeInvite = Schema.decodeUnknownSync(Invite);
 const decodeAccepted = Schema.decodeUnknownSync(AcceptedInvite);
@@ -48,12 +50,15 @@ describe("/api/friends and /api/invites", () => {
     )
   );
 
-  /** Signs a new User up; their Session cookie and id. */
+  /** Signs a new User up, their Handle their name in lowercase; their Session cookie, id and Handle. */
   const signUp = async (displayName: string) => {
+    const handle = displayName.toLowerCase();
+
     const response = await handler(
       signUpRequest({
         displayName,
-        email: `${displayName.toLowerCase()}@example.com`,
+        email: `${handle}@example.com`,
+        handle,
         password: "correct horse battery",
       })
     );
@@ -62,7 +67,7 @@ describe("/api/friends and /api/invites", () => {
       Schema.Struct({ id: Schema.String })
     )(await response.json());
 
-    return { cookie: cookiesOf(response), id };
+    return { cookie: cookiesOf(response), handle, id };
   };
 
   const inviteTokenOf = async (cookie: string): Promise<string> => {
@@ -85,9 +90,9 @@ describe("/api/friends and /api/invites", () => {
   const accept = async (token: string, cookie?: string) =>
     await handler(post(`/invites/${token}/accept`, cookie));
 
-  let alice = { cookie: "", id: "" };
-  let bob = { cookie: "", id: "" };
-  let carol = { cookie: "", id: "" };
+  let alice = { cookie: "", handle: "", id: "" };
+  let bob = { cookie: "", handle: "", id: "" };
+  let carol = { cookie: "", handle: "", id: "" };
 
   beforeAll(async () => {
     alice = await signUp("Alice");
@@ -105,14 +110,14 @@ describe("/api/friends and /api/invites", () => {
     await expect(inviteTokenOf(bob.cookie)).resolves.not.toBe(token);
   });
 
-  it("reads an invite by its token without a Session: the inviter's display name", async () => {
+  it("reads an invite by its token without a Session: the inviter's display name and Handle", async () => {
     const token = await inviteTokenOf(alice.cookie);
 
     const response = await handler(get(`/invites/${token}`));
 
     expect(response.status).toBe(200);
     expect(decodeInvite(await response.json())).toStrictEqual({
-      inviter: { displayName: "Alice", id: alice.id },
+      inviter: { displayName: "Alice", handle: "alice", id: alice.id },
     });
   });
 
@@ -144,7 +149,7 @@ describe("/api/friends and /api/invites", () => {
 
     expect(response.status).toBe(200);
     expect(decodeAccepted(await response.json())).toStrictEqual({
-      inviterId: alice.id,
+      inviterHandle: "alice",
     });
     await expect(friendsOf(alice.cookie)).resolves.toContainEqual({
       displayName: "Bob",
@@ -156,16 +161,21 @@ describe("/api/friends and /api/invites", () => {
     });
   });
 
-  it("answers one Friend by id, and 404 for anyone else", async () => {
-    const friend = await handler(get(`/friends/${bob.id}`, alice.cookie));
-    const stranger = await handler(get(`/friends/${bob.id}`, carol.cookie));
-    const self = await handler(get(`/friends/${alice.id}`, alice.cookie));
-    const notAnId = await handler(get("/friends/%00", alice.cookie));
+  it("answers one Friend by Handle, in any letter case, and 404 for anyone else", async () => {
+    const friend = await handler(get("/friends/BOB", alice.cookie));
+    const stranger = await handler(get(`/friends/${bob.handle}`, carol.cookie));
+    const self = await handler(get(`/friends/${alice.handle}`, alice.cookie));
+    const nobody = await handler(get("/friends/nobody", alice.cookie));
+    const notAHandle = await handler(get("/friends/%00", alice.cookie));
 
     expect(friend.status).toBe(200);
-    expect([stranger, self, notAnId].map(({ status }) => status)).toStrictEqual(
-      [404, 404, 404]
-    );
+    expect(decodeFriend(await friend.json())).toMatchObject({
+      handle: "bob",
+      id: bob.id,
+    });
+    expect(
+      [stranger, self, nobody, notAHandle].map(({ status }) => status)
+    ).toStrictEqual([404, 404, 404, 404]);
   });
 
   it("accepts again without an error when already Friends", async () => {
@@ -187,13 +197,13 @@ describe("/api/friends and /api/invites", () => {
 
     expect(response.status).toBe(200);
     expect(decodeAccepted(await response.json())).toStrictEqual({
-      inviterId: dave.id,
+      inviterHandle: "dave",
     });
     await expect(friendsOf(dave.cookie)).resolves.toStrictEqual([]);
   });
 
   describe("regenerating the Invite link", () => {
-    let erin = { cookie: "", id: "" };
+    let erin = { cookie: "", handle: "", id: "" };
     let old = "";
     let token = "";
 
@@ -241,7 +251,7 @@ describe("/api/friends and /api/invites", () => {
 
   it.each([
     ["list Friends", get("/friends")],
-    ["read a Friend", get("/friends/00000000-0000-7000-8000-000000000000")],
+    ["read a Friend", get("/friends/alice")],
     ["read the Invite link", get("/friends/invite-link")],
     ["regenerate the Invite link", post("/friends/invite-link")],
     ["accept an invite", post("/invites/AAAAAAAAAAAAAAAAAAAAAA/accept")],

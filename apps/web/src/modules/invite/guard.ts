@@ -19,9 +19,9 @@ export const assertInviteOpens: (
     redirect({ throw: true, to: "/friends" });
   } else if (invite.alreadyFriends) {
     redirect({
-      params: { friendId: invite.inviter.id },
+      params: { handle: invite.inviter.handle },
       throw: true,
-      to: "/friends/$friendId",
+      to: "/friends/$handle",
     });
   }
 };

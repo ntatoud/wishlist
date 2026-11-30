@@ -16,7 +16,7 @@ export const FriendsHandlers = HttpApiBuilder.group(
       accept: ({ params }) =>
         CurrentUser.use(({ id }) => friends.accept(id, params.token)),
       friend: ({ params }) =>
-        CurrentUser.use(({ id }) => friends.friend(id, params.friendId)),
+        CurrentUser.use(({ id }) => friends.friend(id, params.handle)),
       invite: ({ params }) => friends.invite(params.token),
       inviteLink: () => CurrentUser.use(({ id }) => friends.inviteLink(id)),
       list: () => CurrentUser.use(({ id }) => friends.list(id)),

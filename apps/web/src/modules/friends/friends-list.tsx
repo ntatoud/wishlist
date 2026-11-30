@@ -43,30 +43,38 @@ const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => {
   }
 
   return (
-    <ul className="divide-y rounded-xl border">
+    <ul className="divide-y overflow-hidden rounded-xl border">
       {friends.map((friend) => (
         <li key={friend.id}>
           <Link
-            className="hover:bg-muted flex items-center gap-3 p-3"
-            params={{ friendId: friend.id }}
-            to="/friends/$friendId"
+            className="group hover:bg-muted/60 active:bg-muted focus-visible:ring-ring flex items-center gap-3 px-3 py-2.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset"
+            params={{ handle: friend.handle }}
+            to="/friends/$handle"
           >
             <Avatar>
               <AvatarFallback>{friend.displayName.slice(0, 1)}</AvatarFallback>
             </Avatar>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate font-medium">{friend.displayName}</span>
-              <span className="text-muted-foreground text-xs">
-                <time dateTime={DateTime.formatIso(friend.friendsSince)}>
-                  {m.friends_since({
-                    date: formatDate(DateTime.toDate(friend.friendsSince)),
-                  })}
-                </time>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="flex min-w-0 items-baseline gap-1.5">
+                <span className="truncate text-sm font-medium">
+                  {friend.displayName}
+                </span>
+                <span className="text-muted-foreground truncate text-sm">
+                  {m.common_handle({ handle: friend.handle })}
+                </span>
               </span>
+              <time
+                className="text-muted-foreground text-xs"
+                dateTime={DateTime.formatIso(friend.friendsSince)}
+              >
+                {m.friends_since({
+                  date: formatDate(DateTime.toDate(friend.friendsSince)),
+                })}
+              </time>
             </span>
             <ChevronRightIcon
               aria-hidden
-              className="text-muted-foreground size-4"
+              className="text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
             />
           </Link>
         </li>

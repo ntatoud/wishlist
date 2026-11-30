@@ -27,10 +27,11 @@ export class FriendsApi extends HttpApiGroup.make("friends")
       .middleware(Authenticated)
   )
   .add(
-    // 404 for a User who is not a Friend, the caller included.
-    HttpApiEndpoint.get("friend", "/friends/:friendId", {
+    // By Handle, in any letter case. 404 for a User who is not a Friend, the
+    // caller included.
+    HttpApiEndpoint.get("friend", "/friends/:handle", {
       error: FriendNotFound.pipe(HttpApiSchema.status(404)),
-      params: { friendId: Schema.String },
+      params: { handle: Schema.String },
       success: Friend,
     })
       .annotate(RequiredPermission, "friends:read")

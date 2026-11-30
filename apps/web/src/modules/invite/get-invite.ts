@@ -37,7 +37,7 @@ export const getInvite = createServerFn({ method: "GET" })
           // Signed out, or not allowed to read Friends: not Friends as far
           // as this page goes.
           const alreadyFriends = yield* api.friends
-            .friend({ params: { friendId: inviter.id } })
+            .friend({ params: { handle: inviter.handle } })
             .pipe(
               Effect.as(true),
               Effect.catchTag(

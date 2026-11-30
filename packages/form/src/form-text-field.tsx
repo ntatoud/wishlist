@@ -1,14 +1,25 @@
 import type { ComponentProps, ReactElement } from "react";
 
 import { Input } from "@wishlist/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@wishlist/ui/input-group";
 
 import { FieldControlError } from "#/field-control-error.tsx";
 import { useFieldControl } from "#/use-field-control.ts";
 
+/**
+ * A text input; with a `prefix`, an input group showing it before the text
+ * (`@` before a Handle). The prefix is not part of the value and is hidden
+ * from a screen reader: the label and description say what it means.
+ */
 export function FormTextField({
   autoComplete,
   disabled,
   placeholder,
+  prefix,
   type,
   inputMode,
   "aria-label": ariaLabel,
@@ -20,28 +31,36 @@ export function FormTextField({
   | "type"
   | "inputMode"
   | "aria-label"
->): ReactElement {
+> & { readonly prefix?: string }): ReactElement {
   const control = useFieldControl();
   const { field, id, size, invalid, describedBy } = control;
 
+  const inputProps = {
+    "aria-describedby": describedBy,
+    "aria-invalid": invalid,
+    "aria-label": ariaLabel,
+    autoComplete,
+    disabled,
+    id,
+    inputMode,
+    name: field.name,
+    onBlur: field.handleBlur,
+    onValueChange: control.change,
+    placeholder,
+    type,
+    value: field.state.value,
+  };
+
   return (
     <>
-      <Input
-        autoComplete={autoComplete}
-        disabled={disabled}
-        placeholder={placeholder}
-        type={type}
-        inputMode={inputMode}
-        aria-label={ariaLabel}
-        id={id}
-        name={field.name}
-        size={size}
-        value={field.state.value}
-        onValueChange={control.change}
-        onBlur={field.handleBlur}
-        aria-invalid={invalid}
-        aria-describedby={describedBy}
-      />
+      {prefix === undefined ? (
+        <Input size={size} {...inputProps} />
+      ) : (
+        <InputGroup size={size}>
+          <InputGroupAddon aria-hidden="true">{prefix}</InputGroupAddon>
+          <InputGroupInput {...inputProps} />
+        </InputGroup>
+      )}
       <FieldControlError control={control} />
     </>
   );

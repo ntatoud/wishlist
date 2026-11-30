@@ -27,7 +27,7 @@ export class Users extends Context.Service<
           execute(
             db
               .selectFrom("users")
-              .select(["id", "displayName", "email"])
+              .select(["id", "displayName", "email", "handle"])
               .orderBy("createdAt")
               .orderBy("id")
           ),

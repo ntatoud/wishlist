@@ -9,6 +9,7 @@ import { Role } from "#/auth/permissions.ts";
 export const User = Schema.Struct({
   displayName: Schema.String,
   email: Schema.String,
+  handle: Schema.String,
   id: Schema.String,
   role: Schema.NullOr(Role),
 });

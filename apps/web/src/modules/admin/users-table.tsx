@@ -30,6 +30,7 @@ const Rows = ({
       <TableHeader>
         <TableRow>
           <TableHead>{m.admin_users_name()}</TableHead>
+          <TableHead>{m.auth_handle_label()}</TableHead>
           <TableHead>{m.auth_email_label()}</TableHead>
         </TableRow>
       </TableHeader>
@@ -37,6 +38,9 @@ const Rows = ({
         {users.map((user) => (
           <TableRow key={user.id}>
             <TableCell>{user.displayName}</TableCell>
+            <TableCell className="text-muted-foreground">
+              {m.common_handle({ handle: user.handle })}
+            </TableCell>
             <TableCell className="text-muted-foreground">
               {user.email}
             </TableCell>

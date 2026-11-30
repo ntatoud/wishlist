@@ -7,6 +7,7 @@ export class Friend extends Schema.Class<
 >("Friend")({
   displayName: Schema.String,
   friendsSince: Schema.DateTimeUtcFromDate,
+  handle: Schema.String,
   id: Schema.String,
 }) {}
 
@@ -22,6 +23,7 @@ export const INVITE_TOKEN_PATTERN = /^[\w-]{22}$/u;
 /** The User an Invite link belongs to. */
 export const Inviter = Schema.Struct({
   displayName: Schema.String,
+  handle: Schema.String,
   id: Schema.String,
 });
 
@@ -29,12 +31,12 @@ export const Inviter = Schema.Struct({
 export const Invite = Schema.Struct({ inviter: Inviter });
 
 /**
- * An accepted Invite link: the inviter, now a Friend, unless the link was the
- * User's own.
+ * An accepted Invite link: the inviter's Handle, now a Friend, unless the link
+ * was the User's own.
  */
-export const AcceptedInvite = Schema.Struct({ inviterId: Schema.String });
+export const AcceptedInvite = Schema.Struct({ inviterHandle: Schema.String });
 
-/** The User is not the caller's Friend, or no User has that id. A plain tagged struct on the wire. */
+/** The User is not the caller's Friend, or no User has that Handle. A plain tagged struct on the wire. */
 export const FriendNotFound = Schema.TaggedStruct("FriendNotFound", {});
 
 /**

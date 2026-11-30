@@ -2,11 +2,19 @@
 
 ## User
 
-A person with credentials who can sign in. Identified by their email address, which is unique among Users regardless of letter case, and shown by their display name, which need not be unique. Someone who views a shared wishlist without signing in is not a User.
+A person with credentials who can sign in. Identified by their email address, which is unique among Users regardless of letter case, found by their Handle, and shown by their display name, which need not be unique. Someone who views a shared wishlist without signing in is not a User.
 
 _Avoid_: account, member, customer, subject
 
 _French_: utilisateur·rice
+
+## Handle
+
+The unique name a User picks at Sign-up so others can find them, shown with an `@` (`@alice`). Three to twenty characters: a letter first, then letters, digits or underscores. Stored lowercase, so it is unique regardless of letter case. A Friend's Wishlist opens at `/friends/<handle>`.
+
+_Avoid_: username, nickname, pseudo
+
+_French_: identifiant
 
 ## Session
 
@@ -16,7 +24,7 @@ _French_: session
 
 ## Sign-up
 
-Creating a new User with an email, a display name and a password. Open to anyone. A successful Sign-up also signs the User in.
+Creating a new User with an email, a display name, a Handle and a password. Open to anyone. A successful Sign-up also signs the User in.
 
 _Avoid_: registration, register
 

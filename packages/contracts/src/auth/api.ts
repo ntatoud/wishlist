@@ -11,6 +11,7 @@ import { DevSignInInput, DevSignInUnavailable } from "#/auth/dev-sign-in.ts";
 import { EmailAlreadyUsed } from "#/auth/email-already-used.ts";
 import { RequiredPermission } from "#/auth/permissions.ts";
 import { SignedUpUser, SignUpInput } from "#/auth/sign-up.ts";
+import { HandleAlreadyUsed } from "#/users/handle.ts";
 
 /**
  * Our own auth actions under `/api/auth`, beside yielded's `session` group.
@@ -21,7 +22,10 @@ import { SignedUpUser, SignUpInput } from "#/auth/sign-up.ts";
 export class AppAuthApi extends HttpApiGroup.make("auth")
   .add(
     HttpApiEndpoint.post("signUp", "/auth/sign-up", {
-      error: EmailAlreadyUsed.pipe(HttpApiSchema.status(409)),
+      error: [
+        EmailAlreadyUsed.pipe(HttpApiSchema.status(409)),
+        HandleAlreadyUsed.pipe(HttpApiSchema.status(409)),
+      ],
       payload: SignUpInput,
       success: SignedUpUser.pipe(HttpApiSchema.status(201)),
     })
