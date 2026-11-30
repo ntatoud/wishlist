@@ -21,6 +21,8 @@ const SignedInUserRow = Schema.Struct({
   role: Schema.NullOr(Role),
 });
 
+const userColumns = ["id", "email", "displayName"] as const;
+
 const NewUser = Schema.Struct({
   authRevision: Schema.String,
   displayName: Schema.String,
@@ -42,26 +44,29 @@ const enabledWithId = (id: string) =>
 export const makeUserQueries = Effect.gen(function* makeUserQueries() {
   const execute = yield* executor;
 
-  const users = db.selectFrom("users").select(["id", "email", "displayName"]);
-
   const userWith = (column: "email" | "id") =>
     SqlSchema.findOneOption({
       Request: Schema.String,
       Result: UserRow,
-      execute: (value) => execute(users.where(column, "=", value)),
+      execute: (value) =>
+        execute(
+          db.selectFrom("users").select(userColumns).where(column, "=", value)
+        ),
     });
 
   const userWithEmail = userWith("email");
   const userWithId = userWith("id");
 
   // Postgres makes User ids; Sign-up asks for one before it registers.
-  const newId = SqlSchema.findOne({
+  const newUserId = SqlSchema.findOne({
     Request: Schema.Void,
     Result: Schema.Struct({ id: Schema.String }),
     execute: () => execute(db.selectNoFrom(sql<string>`uuidv7()`.as("id"))),
   });
 
-  const insert = SqlSchema.findOne({
+  // `insertUser` and `enabledUser` keep their errors: yielded's Provisioning
+  // and SessionClaims log them and answer PasswordUnavailable.
+  const insertUser = SqlSchema.findOne({
     Request: NewUser,
     Result: Schema.Struct({ id: Schema.String }),
     execute: (user) =>
@@ -71,8 +76,7 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
   const enabledUser = SqlSchema.findOne({
     Request: Schema.String,
     Result: UserRow,
-    execute: (id) =>
-      execute(enabledWithId(id).select(["id", "email", "displayName"])),
+    execute: (id) => execute(enabledWithId(id).select(userColumns)),
   });
 
   // Read on every request behind `Authenticated`, so a change of Role takes
@@ -92,8 +96,8 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
 
   return {
     enabledUser,
-    insertUser: insert,
-    newUserId: newId(undefined).pipe(
+    insertUser,
+    newUserId: newUserId(undefined).pipe(
       Effect.map(({ id }) => id),
       Effect.orDie
     ),

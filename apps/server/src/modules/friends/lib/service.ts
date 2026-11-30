@@ -66,12 +66,7 @@ export class Friends extends Context.Service<
           ? queries.inviterWithToken(token)
           : Effect.succeedNone
         ).pipe(
-          Effect.flatMap(
-            Option.match({
-              onNone: () => Effect.fail(InviteNotFound.make({})),
-              onSome: Effect.succeed,
-            })
-          )
+          Effect.flatMap(Effect.fromOption(() => InviteNotFound.make({})))
         );
 
       const inviteLink = Effect.fn("Friends.inviteLink")(function* inviteLink(
@@ -127,11 +122,7 @@ export class Friends extends Context.Service<
           ? yield* queries.friendOf(userId, friendId)
           : Option.none();
 
-        if (Option.isNone(found)) {
-          return yield* Effect.fail(FriendNotFound.make({}));
-        }
-
-        return found.value;
+        return yield* Effect.fromOption(found, () => FriendNotFound.make({}));
       });
 
       return Friends.of({

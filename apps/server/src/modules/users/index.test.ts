@@ -5,30 +5,17 @@ import { afterAll, describe, expect, it } from "vite-plus/test";
 import { UserListItem } from "@wishlist/contracts/users/user-list-item";
 
 import { AppLayer } from "#/app.ts";
-import { DEV_USER_PASSWORD, seedDevUsers } from "#/modules/auth/index.ts";
 import {
-  browserHeaders,
   cookiesOf,
+  SeededDatabase,
+  signInRequest,
   TEST_APP_URL,
-  TestDatabase,
   TestEnv,
 } from "#/modules/testing/index.ts";
 
 const decodeUsers = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.Array(UserListItem))
 );
-
-/** A fresh database holding the dev Users, as after `pnpm db:seed`. */
-const SeededDatabase = Layer.effectDiscard(seedDevUsers).pipe(
-  Layer.provideMerge(TestDatabase)
-);
-
-const signIn = (email: string): Request =>
-  new Request(`${TEST_APP_URL}/api/auth/signIn`, {
-    body: JSON.stringify({ payload: { email, password: DEV_USER_PASSWORD } }),
-    headers: browserHeaders,
-    method: "POST",
-  });
 
 const listUsers = (cookie?: string): Request =>
   new Request(`${TEST_APP_URL}/api/users`, {
@@ -44,7 +31,7 @@ describe("/api/users", () => {
   afterAll(dispose);
 
   const signedInAs = async (email: string): Promise<string> =>
-    cookiesOf(await handler(signIn(email)));
+    cookiesOf(await handler(signInRequest({ email })));
 
   it("lists every User to an Admin, with their display name and email", async () => {
     const response = await handler(

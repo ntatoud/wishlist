@@ -1,6 +1,7 @@
 import { PgliteClient } from "@effect/sql-pglite";
 import { ConfigProvider, Layer } from "effect";
 
+import { DEV_USER_PASSWORD, seedDevUsers } from "#/modules/auth/index.ts";
 import { migrate, nameTransforms } from "#/modules/database/index.ts";
 
 /**
@@ -10,6 +11,11 @@ import { migrate, nameTransforms } from "#/modules/database/index.ts";
 export const TestDatabase = Layer.effectDiscard(migrate).pipe(
   Layer.provideMerge(PgliteClient.layer(nameTransforms)),
   Layer.orDie
+);
+
+/** A fresh database holding the dev Users, as after `pnpm db:seed`. */
+export const SeededDatabase = Layer.effectDiscard(seedDevUsers).pipe(
+  Layer.provideMerge(TestDatabase)
 );
 
 /** The origin `TestEnv` serves the app on. */
@@ -45,3 +51,19 @@ export const cookiesOf = (response: Response): string =>
     .getSetCookie()
     .map((cookie) => cookie.split(";")[0])
     .join("; ");
+
+/** A Sign-in request, as the web app sends it; a dev User's password by default. */
+export const signInRequest = (body: {
+  readonly email: string;
+  readonly password?: string;
+}): Request =>
+  new Request(`${TEST_APP_URL}/api/auth/signIn`, {
+    body: JSON.stringify({
+      payload: {
+        email: body.email,
+        password: body.password ?? DEV_USER_PASSWORD,
+      },
+    }),
+    headers: browserHeaders,
+    method: "POST",
+  });

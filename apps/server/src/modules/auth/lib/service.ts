@@ -48,14 +48,15 @@ export class Users extends Context.Service<
       const devTools = yield* DevTools;
 
       const refuseUsedEmail = (email: string) =>
-        queries.userWithEmail(email).pipe(
-          Effect.flatMap(
-            Option.match({
-              onNone: () => Effect.void,
-              onSome: () => Effect.fail(EmailAlreadyUsed.make({})),
-            })
-          )
-        );
+        queries
+          .userWithEmail(email)
+          .pipe(
+            Effect.flatMap((user) =>
+              Option.isSome(user)
+                ? Effect.fail(EmailAlreadyUsed.make({}))
+                : Effect.void
+            )
+          );
 
       const signUp = Effect.fn("Users.signUp")(function* signUp(
         input: typeof SignUpInput.Type
@@ -83,14 +84,11 @@ export class Users extends Context.Service<
 
         // yielded accepted without creating the User: another one holds the
         // email.
-        const user = yield* queries.userWithId(id).pipe(
-          Effect.flatMap(
-            Option.match({
-              onNone: () => Effect.fail(EmailAlreadyUsed.make({})),
-              onSome: Effect.succeed,
-            })
-          )
-        );
+        const user = yield* queries
+          .userWithId(id)
+          .pipe(
+            Effect.flatMap(Effect.fromOption(() => EmailAlreadyUsed.make({})))
+          );
 
         yield* auth
           .signIn({ email: input.email, password: input.password })
