@@ -19,7 +19,11 @@ export const SignInPage = () => {
         description={m.auth_sign_in_description()}
       />
       <SignInForm redirect={redirect} />
-      <SwitchPageLink prompt={m.auth_sign_up_prompt()} to="/sign-up">
+      <SwitchPageLink
+        prompt={m.auth_sign_up_prompt()}
+        redirect={redirect}
+        to="/sign-up"
+      >
         {m.auth_sign_up_link()}
       </SwitchPageLink>
       {import.meta.env.DEV ? <DevSignIn redirect={redirect} /> : null}

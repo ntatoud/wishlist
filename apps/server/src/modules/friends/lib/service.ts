@@ -95,7 +95,8 @@ export class Friends extends Context.Service<
           // The smaller id first, as `friendships` requires. Canonical uuids
           // are lowercase hex at fixed positions: they sort as strings the way
           // Postgres sorts them.
-          const [firstUserId, secondUserId] = [userId, inviter.id].toSorted();
+          const [firstUserId, secondUserId] =
+            userId < inviter.id ? [userId, inviter.id] : [inviter.id, userId];
 
           yield* queries.insertFriendship({ firstUserId, secondUserId });
         }

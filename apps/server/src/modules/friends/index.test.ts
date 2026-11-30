@@ -165,32 +165,45 @@ describe("/api/friends and /api/invites", () => {
     await expect(friendsOf(dave.cookie)).resolves.toStrictEqual([]);
   });
 
-  it("kills the old token on regenerate, and keeps the Friendships", async () => {
-    const erin = await signUp("Erin");
-    const old = await inviteTokenOf(erin.cookie);
-    await accept(old, bob.cookie);
+  describe("regenerating the Invite link", () => {
+    let erin = { cookie: "", id: "" };
+    let old = "";
+    let token = "";
 
-    const regenerated = await handler(
-      post("/friends/invite-link", erin.cookie)
-    );
+    beforeAll(async () => {
+      erin = await signUp("Erin");
+      old = await inviteTokenOf(erin.cookie);
+      await accept(old, bob.cookie);
 
-    expect(regenerated.status).toBe(200);
-    const { token } = decodeInviteLink(await regenerated.json());
-    expect(token).not.toBe(old);
-    expect(token).toMatch(/^[\w-]{22}$/u);
-    await expect(inviteTokenOf(erin.cookie)).resolves.toBe(token);
+      const regenerated = await handler(
+        post("/friends/invite-link", erin.cookie)
+      );
 
-    const deadRead = await handler(get(`/invites/${old}`));
-    expect(deadRead.status).toBe(404);
-    await expect(deadRead.json()).resolves.toStrictEqual({
-      _tag: "InviteNotFound",
+      ({ token } = decodeInviteLink(await regenerated.json()));
     });
-    const deadAccept = await accept(old, carol.cookie);
-    expect(deadAccept.status).toBe(404);
 
-    await expect(friendsOf(erin.cookie)).resolves.toStrictEqual([
-      { displayName: "Bob", id: bob.id },
-    ]);
+    it("gives a new token, which the User reads from then on", async () => {
+      expect(token).not.toBe(old);
+      expect(token).toMatch(/^[\w-]{22}$/u);
+      await expect(inviteTokenOf(erin.cookie)).resolves.toBe(token);
+    });
+
+    it("kills the old token at once, for reading and accepting", async () => {
+      const deadRead = await handler(get(`/invites/${old}`));
+      const deadAccept = await accept(old, carol.cookie);
+
+      expect(deadRead.status).toBe(404);
+      await expect(deadRead.json()).resolves.toStrictEqual({
+        _tag: "InviteNotFound",
+      });
+      expect(deadAccept.status).toBe(404);
+    });
+
+    it("keeps the Friendships made through the old token", async () => {
+      await expect(friendsOf(erin.cookie)).resolves.toStrictEqual([
+        { displayName: "Bob", id: bob.id },
+      ]);
+    });
   });
 
   it("lists a User with no Friends as none", async () => {

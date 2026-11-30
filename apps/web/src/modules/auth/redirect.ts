@@ -36,9 +36,10 @@ const Redirect = Schema.String.pipe(
   Schema.withDecodingDefaultKey(goHome)
 );
 
-export const SignInSearch = Schema.Struct({ redirect: Redirect });
+/** The search params of `/sign-in` and `/sign-up`: where to land once signed in. */
+export const RedirectSearch = Schema.Struct({ redirect: Redirect });
 
-/** `redirect` defaults to `/`, so a URL to `/sign-in` leaves it out then. */
-export const stripRedirectHome = stripSearchParams<typeof SignInSearch.Type>({
+/** `redirect` defaults to `/`, so a URL to `/sign-in` or `/sign-up` leaves it out then. */
+export const stripRedirectHome = stripSearchParams<typeof RedirectSearch.Type>({
   redirect: HOME,
 });
