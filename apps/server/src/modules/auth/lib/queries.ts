@@ -10,6 +10,7 @@ import { db } from "#/modules/database/index.ts";
 const UserRow = Schema.Struct({
   displayName: Schema.String,
   email: Schema.String,
+  handle: Schema.String,
   id: Schema.String,
 });
 
@@ -17,16 +18,18 @@ const UserRow = Schema.Struct({
 const SignedInUserRow = Schema.Struct({
   displayName: Schema.String,
   email: Schema.String,
+  handle: Schema.String,
   id: Schema.String,
   role: Schema.NullOr(Role),
 });
 
-const userColumns = ["id", "email", "displayName"] as const;
+const userColumns = ["id", "email", "displayName", "handle"] as const;
 
 const NewUser = Schema.Struct({
   authRevision: Schema.String,
   displayName: Schema.String,
   email: Schema.String,
+  handle: Schema.String,
   id: Schema.String,
 });
 
@@ -44,7 +47,7 @@ const enabledWithId = (id: string) =>
 export const makeUserQueries = Effect.gen(function* makeUserQueries() {
   const execute = yield* executor;
 
-  const userWith = (column: "email" | "id") =>
+  const userWith = (column: "email" | "handle" | "id") =>
     SqlSchema.findOneOption({
       Request: Schema.String,
       Result: UserRow,
@@ -55,6 +58,7 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
     });
 
   const userWithEmail = userWith("email");
+  const userWithHandle = userWith("handle");
   const userWithId = userWith("id");
 
   // Postgres makes User ids; Sign-up asks for one before it registers.
@@ -85,7 +89,15 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
     Request: Schema.String,
     Result: SignedInUserRow,
     execute: (id) =>
-      execute(enabledWithId(id).select(["id", "displayName", "email", "role"])),
+      execute(
+        enabledWithId(id).select([
+          "id",
+          "displayName",
+          "email",
+          "handle",
+          "role",
+        ])
+      ),
   });
 
   const setRole = SqlSchema.void({
@@ -105,6 +117,8 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
       setRole({ id, role }).pipe(Effect.orDie),
     signedInUser: (id: string) => signedInUser(id).pipe(Effect.orDie),
     userWithEmail: (email: string) => userWithEmail(email).pipe(Effect.orDie),
+    userWithHandle: (handle: string) =>
+      userWithHandle(handle).pipe(Effect.orDie),
     userWithId: (id: string) => userWithId(id).pipe(Effect.orDie),
   };
 });

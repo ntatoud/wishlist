@@ -59,18 +59,44 @@ describe("database", () => {
 
         yield* migrate;
 
-        const insert = (email: string, role: string | null) => sql`
-          INSERT INTO users (email, display_name, auth_revision, role)
-          VALUES (${email}, 'Someone', 'r1', ${role})`;
+        const insert = (handle: string, role: string | null) => sql`
+          INSERT INTO users (email, display_name, handle, auth_revision, role)
+          VALUES (${`${handle}@example.com`}, 'Someone', ${handle}, 'r1', ${role})`;
 
-        yield* insert("none@example.com", null);
-        yield* insert("admin@example.com", "admin");
+        yield* insert("none", null);
+        yield* insert("admin", "admin");
 
-        const refused = yield* insert("super@example.com", "superuser").pipe(
+        const refused = yield* insert("super", "superuser").pipe(Effect.flip);
+
+        assert.strictEqual(refused._tag, "SqlError");
+      }).pipe(Effect.provide(Pglite)),
+    Duration.toMillis(Duration.seconds(30))
+  );
+
+  it.effect(
+    "a User's Handle is unique and lowercase",
+    () =>
+      Effect.gen(function* checksHandle() {
+        const sql = yield* SqlClient.SqlClient;
+
+        yield* migrate;
+
+        const insert = (email: string, handle: string) => sql`
+          INSERT INTO users (email, display_name, handle, auth_revision)
+          VALUES (${email}, 'Someone', ${handle}, 'r1')`;
+
+        yield* insert("ada@example.com", "ada_99");
+
+        const taken = yield* insert("other@example.com", "ada_99").pipe(
           Effect.flip
         );
 
-        assert.strictEqual(refused._tag, "SqlError");
+        const uppercase = yield* insert("upper@example.com", "Ada").pipe(
+          Effect.flip
+        );
+
+        assert.strictEqual(taken._tag, "SqlError");
+        assert.strictEqual(uppercase._tag, "SqlError");
       }).pipe(Effect.provide(Pglite)),
     Duration.toMillis(Duration.seconds(30))
   );

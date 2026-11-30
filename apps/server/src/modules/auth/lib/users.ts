@@ -23,13 +23,14 @@ export const ProvisioningLive = Layer.effect(
             authRevision: randomUUID(),
             displayName: registration.displayName,
             email: identifier.value,
+            handle: registration.handle,
             id: registration.id,
           });
 
           return yield* Schema.decodeEffect(AuthSchema.SubjectId)(id);
         },
         // yielded only takes PasswordUnavailable: keep the cause in the log. A
-        // taken email (two Sign-ups racing) ends here too.
+        // taken email or Handle (two Sign-ups racing) ends here too.
         Effect.tapCause((cause) =>
           Effect.logWarning("Could not insert the User", cause)
         ),

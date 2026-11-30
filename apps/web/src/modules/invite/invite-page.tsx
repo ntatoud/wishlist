@@ -39,15 +39,15 @@ const AcceptButton = ({ token }: { readonly token: string }) => {
         toast.error(m.invite_accept_failed());
       },
       onSuccess: async (
-        { inviterId },
+        { inviterHandle },
         _variables,
         _onMutateResult,
         { client }
       ) => {
         await client.invalidateQueries({ queryKey: api.friends.list.key() });
         await navigate({
-          params: { friendId: inviterId },
-          to: "/friends/$friendId",
+          params: { handle: inviterHandle },
+          to: "/friends/$handle",
         });
       },
     })
@@ -115,6 +115,9 @@ export const InvitePage = () => {
           <h1 className="font-heading text-2xl font-semibold tracking-tight">
             {m.invite_title({ name: inviter.displayName })}
           </h1>
+          <p className="text-muted-foreground text-sm">
+            {m.common_handle({ handle: inviter.handle })}
+          </p>
           <p className="text-muted-foreground text-sm">
             {m.invite_description()}
           </p>

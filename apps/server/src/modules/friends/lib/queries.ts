@@ -36,6 +36,7 @@ const friendsQuery = (userId: string) =>
     .select([
       "users.id",
       "users.displayName",
+      "users.handle",
       "friendships.createdAt as friendsSince",
     ]);
 
@@ -76,7 +77,7 @@ export const makeFriendsQueries = Effect.gen(function* makeFriendsQueries() {
       execute(
         db
           .selectFrom("users")
-          .select(["id", "displayName"])
+          .select(["id", "displayName", "handle"])
           .where("inviteToken", "=", token)
       ),
   });
@@ -103,16 +104,16 @@ export const makeFriendsQueries = Effect.gen(function* makeFriendsQueries() {
       ),
   });
 
-  const friendOf = SqlSchema.findOneOption({
-    Request: Schema.Struct({ friendId: Schema.String, userId: Schema.String }),
+  const friendWithHandle = SqlSchema.findOneOption({
+    Request: Schema.Struct({ handle: Schema.String, userId: Schema.String }),
     Result: Friend,
-    execute: ({ friendId, userId }) =>
-      execute(friendsQuery(userId).where("users.id", "=", friendId)),
+    execute: ({ handle, userId }) =>
+      execute(friendsQuery(userId).where("users.handle", "=", handle)),
   });
 
   return {
-    friendOf: (userId: string, friendId: string) =>
-      friendOf({ friendId, userId }).pipe(Effect.orDie),
+    friendWithHandle: (userId: string, handle: string) =>
+      friendWithHandle({ handle, userId }).pipe(Effect.orDie),
     friendsOf: (userId: string) => friendsOf(userId).pipe(Effect.orDie),
     insertFriendship: (pair: typeof Pair.Type) =>
       insertFriendship(pair).pipe(Effect.orDie),

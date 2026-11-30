@@ -28,7 +28,7 @@ export const seedDevUsers = Effect.gen(function* seedDevUsers() {
   const queries = yield* makeUserQueries;
   const auth = yield* AppAuth;
 
-  for (const { displayName, email, role } of DEV_USERS) {
+  for (const { displayName, email, handle, role } of DEV_USERS) {
     if (Option.isSome(yield* queries.userWithEmail(email))) {
       yield* Effect.logInfo(`Kept ${email}: it already exists`);
       continue;
@@ -40,7 +40,7 @@ export const seedDevUsers = Effect.gen(function* seedDevUsers() {
       .register({
         email,
         newPassword: DEV_USER_PASSWORD,
-        registration: { displayName, id },
+        registration: { displayName, handle, id },
         requestId: id,
       })
       .pipe(

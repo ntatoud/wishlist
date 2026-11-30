@@ -1,11 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
-import { getRouteApi } from "@tanstack/react-router";
-import { GiftIcon } from "lucide-react";
+import { getRouteApi, Link } from "@tanstack/react-router";
+import { Schema } from "effect";
+import { GiftIcon, UserXIcon } from "lucide-react";
 
+import { FriendNotFound } from "@wishlist/contracts/friends/friend";
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
+import { buttonVariants } from "@wishlist/ui/button";
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -18,12 +22,45 @@ import { PageHeader } from "#/modules/app/page-header.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { usePageTitle } from "#/modules/app/use-page-title.ts";
 
-const route = getRouteApi("/_authenticated/friends/$friendId");
+const route = getRouteApi("/_authenticated/friends/$handle");
 
-/** "Alice's Wishlist", once the Friend is read. */
-const FriendWishlistHeader = ({ friendId }: { readonly friendId: string }) => {
+const isFriendNotFound = Schema.is(FriendNotFound);
+
+const MAX_RETRIES = 3;
+
+/** No User has this Handle, or they are not the User's Friend: the same page for both. */
+const NotAFriend = () => (
+  <Empty className="flex-1">
+    <EmptyHeader>
+      <EmptyMedia variant="icon">
+        <UserXIcon aria-hidden />
+      </EmptyMedia>
+      <EmptyTitle>{m.friends_wishlist_not_found_title()}</EmptyTitle>
+      <EmptyDescription>
+        {m.friends_wishlist_not_found_description()}
+      </EmptyDescription>
+    </EmptyHeader>
+    <EmptyContent>
+      <Link className={buttonVariants({ variant: "outline" })} to="/friends">
+        {m.friends_wishlist_not_found_back()}
+      </Link>
+    </EmptyContent>
+  </Empty>
+);
+
+/**
+ * Where a Friend's Wishlist opens, by their Handle. Only its title shows yet.
+ */
+export const FriendWishlistPage = () => {
+  const { handle } = route.useParams();
+
   const friend = useQuery(
-    api.friends.friend.queryOptions({ input: { params: { friendId } } })
+    api.friends.friend.queryOptions({
+      input: { params: { handle } },
+      // A 404 stays a 404: only a failed request is worth another try.
+      retry: (failures, error) =>
+        !isFriendNotFound(error) && failures < MAX_RETRIES,
+    })
   );
 
   usePageTitle(
@@ -38,42 +75,34 @@ const FriendWishlistHeader = ({ friendId }: { readonly friendId: string }) => {
   };
 
   return matchQuery(friend, {
-    Error: () => (
-      <RetryAlert
-        isRetrying={friend.isFetching}
-        message={m.friends_wishlist_load_failed()}
-        onRetry={retry}
-      />
-    ),
+    Error: ({ error }) =>
+      isFriendNotFound(error) ? (
+        <NotAFriend />
+      ) : (
+        <RetryAlert
+          isRetrying={friend.isFetching}
+          message={m.friends_wishlist_load_failed()}
+          onRetry={retry}
+        />
+      ),
     Pending: () => <Skeleton aria-hidden="true" className="h-9 w-56" />,
     Success: ({ data }) => (
-      <PageHeader
-        title={m.friends_wishlist_title({ name: data.displayName })}
-      />
+      <div className="flex flex-1 flex-col gap-6">
+        <PageHeader
+          title={m.friends_wishlist_title({ name: data.displayName })}
+        />
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <GiftIcon aria-hidden />
+            </EmptyMedia>
+            <EmptyTitle>{m.friends_wishlist_empty_title()}</EmptyTitle>
+            <EmptyDescription>
+              {m.friends_wishlist_empty_description()}
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      </div>
     ),
   });
-};
-
-/**
- * Where a Friend's Wishlist opens. Only its title shows yet.
- */
-export const FriendWishlistPage = () => {
-  const { friendId } = route.useParams();
-
-  return (
-    <div className="flex flex-1 flex-col gap-6">
-      <FriendWishlistHeader friendId={friendId} />
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <GiftIcon aria-hidden />
-          </EmptyMedia>
-          <EmptyTitle>{m.friends_wishlist_empty_title()}</EmptyTitle>
-          <EmptyDescription>
-            {m.friends_wishlist_empty_description()}
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
-    </div>
-  );
 };

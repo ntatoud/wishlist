@@ -5,6 +5,7 @@ import { DevSignInUnavailable } from "@wishlist/contracts/auth/dev-sign-in";
 import { EmailAlreadyUsed } from "@wishlist/contracts/auth/email-already-used";
 import { SignedUpUser } from "@wishlist/contracts/auth/sign-up";
 import type { SignUpInput } from "@wishlist/contracts/auth/sign-up";
+import { HandleAlreadyUsed } from "@wishlist/contracts/users/handle";
 
 import { DevTools } from "#/env.ts";
 import { AppAuth } from "#/modules/auth/lib/auth.ts";
@@ -14,9 +15,9 @@ import { makeUserQueries } from "#/modules/auth/lib/queries.ts";
 /**
  * Sign-up. yielded registers without saying whether the email was free: when
  * another User holds it, it accepts and creates nothing. So Sign-up checks the
- * email first, and after registering looks for the User it asked for, by the
- * id it handed to the registration; the unique email is the backstop of a
- * race.
+ * email and the Handle first, and after registering looks for the User it
+ * asked for, by the id it handed to the registration; the unique email and
+ * Handle are the backstop of a race.
  *
  * Dev sign-in, in development only, signs in as a User of `pnpm db:seed` with
  * their shared password.
@@ -28,7 +29,7 @@ export class Users extends Context.Service<
       input: typeof SignUpInput.Type
     ) => Effect.Effect<
       SignedUpUser,
-      typeof EmailAlreadyUsed.Type,
+      typeof EmailAlreadyUsed.Type | typeof HandleAlreadyUsed.Type,
       Auth.AuthRequest
     >;
     readonly devSignIn: (
@@ -58,27 +59,45 @@ export class Users extends Context.Service<
             )
           );
 
+      const refuseUsedHandle = (handle: string) =>
+        queries
+          .userWithHandle(handle)
+          .pipe(
+            Effect.flatMap((user) =>
+              Option.isSome(user)
+                ? Effect.fail(HandleAlreadyUsed.make({}))
+                : Effect.void
+            )
+          );
+
+      const refuseUsed = (input: typeof SignUpInput.Type) =>
+        refuseUsedEmail(input.email).pipe(
+          Effect.andThen(refuseUsedHandle(input.handle))
+        );
+
       const signUp = Effect.fn("Users.signUp")(function* signUp(
         input: typeof SignUpInput.Type
       ) {
-        yield* refuseUsedEmail(input.email);
+        yield* refuseUsed(input);
 
         const id = yield* queries.newUserId;
 
-        // A failed registration: the email was taken in between (the unique
-        // email refused the User), or it is a defect.
+        // A failed registration: the email or the Handle was taken in between
+        // (a unique key refused the User), or it is a defect.
         yield* auth
           .register({
             email: input.email,
             newPassword: input.password,
-            registration: { displayName: input.displayName, id },
+            registration: {
+              displayName: input.displayName,
+              handle: input.handle,
+              id,
+            },
             requestId: id,
           })
           .pipe(
             Effect.catchCause((cause) =>
-              refuseUsedEmail(input.email).pipe(
-                Effect.andThen(Effect.die(cause))
-              )
+              refuseUsed(input).pipe(Effect.andThen(Effect.die(cause)))
             )
           );
 

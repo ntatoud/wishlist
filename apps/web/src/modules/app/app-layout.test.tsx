@@ -16,6 +16,7 @@ import { AppLayout } from "#/modules/app/app-layout.tsx";
 const ada = {
   displayName: "Ada Lovelace",
   email: "ada@example.com",
+  handle: "ada",
   id: "0196f0c4-0000-7000-8000-000000000001",
   role: null,
 };
@@ -24,6 +25,7 @@ const ada = {
 const grace = {
   displayName: "Grace Hopper",
   email: "grace@example.com",
+  handle: "grace",
   id: "0196f0c4-0000-7000-8000-000000000002",
   role: "admin" as const,
 };

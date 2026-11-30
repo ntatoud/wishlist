@@ -22,7 +22,7 @@ import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedFriendsIndexRouteImport } from './routes/_authenticated/friends/index'
-import { Route as AuthenticatedFriendsFriendIdRouteImport } from './routes/_authenticated/friends/$friendId'
+import { Route as AuthenticatedFriendsHandleRouteImport } from './routes/_authenticated/friends/$handle'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -88,10 +88,10 @@ const AuthenticatedFriendsIndexRoute =
     path: '/friends/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedFriendsFriendIdRoute =
-  AuthenticatedFriendsFriendIdRouteImport.update({
-    id: '/friends/$friendId',
-    path: '/friends/$friendId',
+const AuthenticatedFriendsHandleRoute =
+  AuthenticatedFriendsHandleRouteImport.update({
+    id: '/friends/$handle',
+    path: '/friends/$handle',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
@@ -105,7 +105,7 @@ export interface FileRoutesByFullPath {
   '/api/$': typeof ApiSplatRoute
   '/invite/$token': typeof InviteTokenRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
-  '/friends/$friendId': typeof AuthenticatedFriendsFriendIdRoute
+  '/friends/$handle': typeof AuthenticatedFriendsHandleRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/friends/': typeof AuthenticatedFriendsIndexRoute
 }
@@ -118,7 +118,7 @@ export interface FileRoutesByTo {
   '/api/$': typeof ApiSplatRoute
   '/invite/$token': typeof InviteTokenRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
-  '/friends/$friendId': typeof AuthenticatedFriendsFriendIdRoute
+  '/friends/$handle': typeof AuthenticatedFriendsHandleRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/friends': typeof AuthenticatedFriendsIndexRoute
 }
@@ -135,7 +135,7 @@ export interface FileRoutesById {
   '/invite/$token': typeof InviteTokenRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
-  '/_authenticated/friends/$friendId': typeof AuthenticatedFriendsFriendIdRoute
+  '/_authenticated/friends/$handle': typeof AuthenticatedFriendsHandleRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/friends/': typeof AuthenticatedFriendsIndexRoute
 }
@@ -151,7 +151,7 @@ export interface FileRouteTypes {
     | '/api/$'
     | '/invite/$token'
     | '/admin/users'
-    | '/friends/$friendId'
+    | '/friends/$handle'
     | '/admin/'
     | '/friends/'
   fileRoutesByTo: FileRoutesByTo
@@ -164,7 +164,7 @@ export interface FileRouteTypes {
     | '/api/$'
     | '/invite/$token'
     | '/admin/users'
-    | '/friends/$friendId'
+    | '/friends/$handle'
     | '/admin'
     | '/friends'
   id:
@@ -180,7 +180,7 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/_authenticated/'
     | '/_authenticated/admin/users'
-    | '/_authenticated/friends/$friendId'
+    | '/_authenticated/friends/$handle'
     | '/_authenticated/admin/'
     | '/_authenticated/friends/'
   fileRoutesById: FileRoutesById
@@ -285,11 +285,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFriendsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/friends/$friendId': {
-      id: '/_authenticated/friends/$friendId'
-      path: '/friends/$friendId'
-      fullPath: '/friends/$friendId'
-      preLoaderRoute: typeof AuthenticatedFriendsFriendIdRouteImport
+    '/_authenticated/friends/$handle': {
+      id: '/_authenticated/friends/$handle'
+      path: '/friends/$handle'
+      fullPath: '/friends/$handle'
+      preLoaderRoute: typeof AuthenticatedFriendsHandleRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
   }
@@ -316,7 +316,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedReservedRoute: typeof AuthenticatedReservedRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
-  AuthenticatedFriendsFriendIdRoute: typeof AuthenticatedFriendsFriendIdRoute
+  AuthenticatedFriendsHandleRoute: typeof AuthenticatedFriendsHandleRoute
   AuthenticatedFriendsIndexRoute: typeof AuthenticatedFriendsIndexRoute
 }
 
@@ -325,7 +325,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedReservedRoute: AuthenticatedReservedRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
-  AuthenticatedFriendsFriendIdRoute: AuthenticatedFriendsFriendIdRoute,
+  AuthenticatedFriendsHandleRoute: AuthenticatedFriendsHandleRoute,
   AuthenticatedFriendsIndexRoute: AuthenticatedFriendsIndexRoute,
 }
 

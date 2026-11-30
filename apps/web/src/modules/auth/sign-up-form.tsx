@@ -7,6 +7,7 @@ import {
   PASSWORD_MIN_LENGTH,
   SignUpInput,
 } from "@wishlist/contracts/auth/sign-up";
+import { HandleAlreadyUsed } from "@wishlist/contracts/users/handle";
 import {
   FieldRefusedError,
   schemaFormOptions,
@@ -23,10 +24,13 @@ const decodeSignUp = Schema.decodeSync(SignUpInput);
 const emptySignUp: typeof SignUpInput.Encoded = {
   displayName: "",
   email: "",
+  handle: "",
   password: "",
 };
 
 const isEmailAlreadyUsed = Schema.is(EmailAlreadyUsed);
+
+const isHandleAlreadyUsed = Schema.is(HandleAlreadyUsed);
 
 export const SignUpForm = ({ redirect }: { readonly redirect: string }) => {
   const navigate = useNavigate();
@@ -38,14 +42,27 @@ export const SignUpForm = ({ redirect }: { readonly redirect: string }) => {
     onSubmit: async ({ value }) => {
       await Effect.runPromise(
         Effect.tryPromise({
-          catch: (error) =>
-            isEmailAlreadyUsed(error)
-              ? new FieldRefusedError("email", m.auth_email_already_used(), {
-                  cause: error,
-                })
-              : new SubmitFailedError(m.auth_sign_up_failed(), {
-                  cause: error,
-                }),
+          catch: (error) => {
+            if (isEmailAlreadyUsed(error)) {
+              return new FieldRefusedError(
+                "email",
+                m.auth_email_already_used(),
+                { cause: error }
+              );
+            }
+
+            if (isHandleAlreadyUsed(error)) {
+              return new FieldRefusedError(
+                "handle",
+                m.auth_handle_already_used(),
+                { cause: error }
+              );
+            }
+
+            return new SubmitFailedError(m.auth_sign_up_failed(), {
+              cause: error,
+            });
+          },
           try: async () =>
             await signUp.mutateAsync({ payload: decodeSignUp(value) }),
         }).pipe(
@@ -68,6 +85,15 @@ export const SignUpForm = ({ redirect }: { readonly redirect: string }) => {
             <field.Root>
               <field.Label>{m.auth_display_name_label()}</field.Label>
               <field.Text autoComplete="nickname" />
+            </field.Root>
+          )}
+        </form.AppField>
+        <form.AppField name="handle">
+          {(field) => (
+            <field.Root>
+              <field.Label>{m.auth_handle_label()}</field.Label>
+              <field.Text autoComplete="username" />
+              <field.Description>{m.auth_handle_hint()}</field.Description>
             </field.Root>
           )}
         </form.AppField>

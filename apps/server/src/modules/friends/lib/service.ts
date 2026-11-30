@@ -10,14 +10,11 @@ import {
   InviteLink,
   InviteNotFound,
 } from "@wishlist/contracts/friends/friend";
+import { HANDLE_PATTERN } from "@wishlist/contracts/users/handle";
 
 import { makeFriendsQueries } from "#/modules/friends/lib/queries.ts";
 
 const TOKEN_BYTES = 16;
-
-/** A User id; anything else is no User, answered before Postgres refuses it. */
-const USER_ID_PATTERN =
-  /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu;
 
 /** 128 random bits, base64url: 22 characters. */
 const newToken = Effect.sync(() =>
@@ -37,7 +34,7 @@ export class Friends extends Context.Service<
     readonly list: (userId: string) => Effect.Effect<readonly Friend[]>;
     readonly friend: (
       userId: string,
-      friendId: string
+      handle: string
     ) => Effect.Effect<Friend, typeof FriendNotFound.Type>;
     readonly inviteLink: (
       userId: string
@@ -111,15 +108,19 @@ export class Friends extends Context.Service<
           yield* queries.insertFriendship({ firstUserId, secondUserId });
         }
 
-        return AcceptedInvite.make({ inviterId: inviter.id });
+        return AcceptedInvite.make({ inviterHandle: inviter.handle });
       });
 
+      // Handles are stored lowercase. Any other shape is no User, answered
+      // before the query: Postgres refuses some bytes (NUL) outright.
       const friend = Effect.fn("Friends.friend")(function* friend(
         userId: string,
-        friendId: string
+        handle: string
       ) {
-        const found = USER_ID_PATTERN.test(friendId)
-          ? yield* queries.friendOf(userId, friendId)
+        const lowercased = handle.toLowerCase();
+
+        const found = HANDLE_PATTERN.test(lowercased)
+          ? yield* queries.friendWithHandle(userId, lowercased)
           : Option.none();
 
         return yield* Effect.fromOption(found, () => FriendNotFound.make({}));

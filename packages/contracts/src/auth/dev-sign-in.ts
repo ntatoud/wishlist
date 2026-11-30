@@ -9,9 +9,24 @@ import { Email } from "#/auth/sign-up.ts";
  * with Dev sign-in, by email.
  */
 export const DEV_USERS = [
-  { displayName: "User", email: "user@wishlist.dev", role: null },
-  { displayName: "Friend", email: "friend@wishlist.dev", role: null },
-  { displayName: "Admin", email: "admin@wishlist.dev", role: "admin" },
+  {
+    displayName: "User",
+    email: "user@wishlist.dev",
+    handle: "user",
+    role: null,
+  },
+  {
+    displayName: "Friend",
+    email: "friend@wishlist.dev",
+    handle: "friend",
+    role: null,
+  },
+  {
+    displayName: "Admin",
+    email: "admin@wishlist.dev",
+    handle: "admin",
+    role: "admin",
+  },
 ] as const;
 
 export const DevSignInInput = Schema.Struct({ email: Email });

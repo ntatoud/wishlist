@@ -33,17 +33,23 @@ export const browserHeaders = {
   "x-effect-auth-csrf": "1",
 };
 
-/** A Sign-up request, as the web app sends it. */
+let handles = 0;
+
+/** A Sign-up request, as the web app sends it; a Handle no other test takes by default. */
 export const signUpRequest = (body: {
   readonly email: string;
   readonly displayName: string;
+  readonly handle?: string;
   readonly password: string;
-}): Request =>
-  new Request(`${TEST_APP_URL}/api/auth/sign-up`, {
-    body: JSON.stringify(body),
+}): Request => {
+  handles += 1;
+
+  return new Request(`${TEST_APP_URL}/api/auth/sign-up`, {
+    body: JSON.stringify({ handle: `user_${handles}`, ...body }),
     headers: browserHeaders,
     method: "POST",
   });
+};
 
 /** The `name=value` pairs of the response's cookies, as a browser sends them back. */
 export const cookiesOf = (response: Response): string =>

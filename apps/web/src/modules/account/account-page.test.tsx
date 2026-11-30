@@ -17,6 +17,7 @@ import { PreferencesProvider } from "#/modules/preferences/preferences-provider.
 const ada = {
   displayName: "Ada Lovelace",
   email: "ada@example.com",
+  handle: "ada",
   id: "0196f0c4-0000-7000-8000-000000000001",
   role: null,
 };
@@ -56,6 +57,12 @@ describe("the Account page", () => {
     await expect
       .element(page.getByRole("radio", { name: "English" }))
       .toBeChecked();
+  });
+
+  it("shows the User's Handle with its @", async () => {
+    await renderAccountPage();
+
+    await expect.element(page.getByText("@ada")).toBeVisible();
   });
 
   it("speaks French once French is chosen", async () => {

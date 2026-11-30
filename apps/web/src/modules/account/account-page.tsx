@@ -24,6 +24,12 @@ export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
       </div>
       <div className="flex flex-col gap-1">
         <dt className="text-muted-foreground text-sm">
+          {m.auth_handle_label()}
+        </dt>
+        <dd>{m.common_handle({ handle: user.handle })}</dd>
+      </div>
+      <div className="flex flex-col gap-1">
+        <dt className="text-muted-foreground text-sm">
           {m.auth_email_label()}
         </dt>
         <dd>{user.email}</dd>

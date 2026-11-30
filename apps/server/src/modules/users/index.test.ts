@@ -36,7 +36,7 @@ describe("/api/users", () => {
   const signedInAs = async (email: string): Promise<string> =>
     cookiesOf(await handler(signInRequest({ email })));
 
-  it("lists every User to an Admin, with their display name and email", async () => {
+  it("lists every User to an Admin, with their display name, Handle and email", async () => {
     const response = await handler(
       listUsers(await signedInAs("admin@wishlist.dev"))
     );
@@ -44,11 +44,15 @@ describe("/api/users", () => {
     expect(response.status).toBe(200);
     const users = decodeUsers(await response.json());
     expect(
-      users.map(({ displayName, email }) => ({ displayName, email }))
+      users.map(({ displayName, email, handle }) => ({
+        displayName,
+        email,
+        handle,
+      }))
     ).toStrictEqual([
-      { displayName: "User", email: "user@wishlist.dev" },
-      { displayName: "Friend", email: "friend@wishlist.dev" },
-      { displayName: "Admin", email: "admin@wishlist.dev" },
+      { displayName: "User", email: "user@wishlist.dev", handle: "user" },
+      { displayName: "Friend", email: "friend@wishlist.dev", handle: "friend" },
+      { displayName: "Admin", email: "admin@wishlist.dev", handle: "admin" },
     ]);
     expect(new Set(users.map(({ id }) => id)).size).toBe(3);
   });

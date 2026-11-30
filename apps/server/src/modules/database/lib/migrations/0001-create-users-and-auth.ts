@@ -30,7 +30,7 @@ const flag =
     table.addColumn(name, "boolean", (column) => column.notNull());
 
 /**
- * `users`, and yielded's tables under the prefix `auth_`, laid out as
+ * `users`, each with a unique Handle, and yielded's tables under the prefix `auth_`, laid out as
  * `AuthPersistence.managed` names them (`modules/auth`): its columns, unique
  * keys and indexes. Its instants are epoch milliseconds, in `bigint`s.
  */
@@ -45,6 +45,7 @@ export const createUsersAndAuth = Effect.gen(function* createUsersAndAuth() {
       )
       .addColumn("email", "text", (column) => column.notNull())
       .addColumn("display_name", "text", (column) => column.notNull())
+      .addColumn("handle", "text", (column) => column.notNull())
       .addColumn("enabled", "boolean", (column) =>
         column.notNull().defaultTo(true)
       )
@@ -57,6 +58,13 @@ export const createUsersAndAuth = Effect.gen(function* createUsersAndAuth() {
       )
       .addPrimaryKeyConstraint("users_pkey", ["id"])
       .addUniqueConstraint("users_email_key", ["email"])
+      .addUniqueConstraint("users_handle_key", ["handle"])
+      // `HANDLE_PATTERN` of the contract: stored lowercase, so the unique key
+      // holds whatever the letter case.
+      .addCheckConstraint(
+        "users_handle_format",
+        sql`handle ~ '^[a-z][a-z0-9_]{2,19}$'`
+      )
   );
 
   yield* execute(

@@ -18,6 +18,7 @@ vi.mock(import("@wishlist/server/handler"), () => ({
 const admin = {
   displayName: "Admin",
   email: "admin@wishlist.dev",
+  handle: "admin",
   id: "0196f0c4-0000-7000-8000-000000000001",
   role: "admin" as const,
 };
@@ -25,6 +26,7 @@ const admin = {
 const user = {
   displayName: "User",
   email: "user@wishlist.dev",
+  handle: "user",
   id: "0196f0c4-0000-7000-8000-000000000002",
   role: null,
 };

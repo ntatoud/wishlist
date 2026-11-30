@@ -7,6 +7,7 @@ import { assertSignedIn, refuseSignedIn } from "#/modules/auth/guard.ts";
 const ada = {
   displayName: "Ada",
   email: "ada@example.com",
+  handle: "ada",
   id: "0196f0c4-0000-7000-8000-000000000001",
   role: null,
 };
