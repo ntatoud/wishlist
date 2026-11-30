@@ -6,16 +6,53 @@ body,
   min-height: 100%;
 }
 
-/* Below the bottom tabs, clear of the home indicator of a phone (the viewport
-   is `viewport-fit=cover`). */
-@utility pb-safe {
-  padding-bottom: env(safe-area-inset-bottom);
+/*
+ * Safe area: the viewport is `viewport-fit=cover`, so the page runs under the
+ * notch, the rounded corners and the home indicator of a phone. Each side's
+ * inset is 0 elsewhere.
+ */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* A bottom tab's height, above the safe area; `pb-tab-bar` clears it. */
+  --tab-bar-height: calc(var(--spacing) * 16);
 }
 
-/* The height of a bottom tab: the bar's height above the safe area, which
-   `pb-tab-bar` clears. */
-:root {
-  --tab-bar-height: calc(var(--spacing) * 16);
+@theme {
+  /* The bottom tabs cast a shadow upward, over the page that scrolls below. */
+  --shadow-tab-bar:
+    0 -1px 0 var(--border),
+    0 -8px 24px -12px color-mix(in oklab, var(--foreground) 25%, transparent);
+}
+
+/* The inset alone (`pb-safe`), or added to a spacing step (`pb-safe-4`). */
+@utility pt-safe {
+  padding-top: var(--safe-top);
+}
+
+@utility pt-safe-* {
+  padding-top: calc(var(--safe-top) + --spacing(--value(number)));
+}
+
+@utility pb-safe {
+  padding-bottom: var(--safe-bottom);
+}
+
+@utility pb-safe-* {
+  padding-bottom: calc(var(--safe-bottom) + --spacing(--value(number)));
+}
+
+@utility px-safe {
+  padding-right: var(--safe-right);
+  padding-left: var(--safe-left);
+}
+
+@utility px-safe-* {
+  padding-right: calc(var(--safe-right) + --spacing(--value(number)));
+  padding-left: calc(var(--safe-left) + --spacing(--value(number)));
 }
 
 @utility h-tab-bar {
@@ -25,6 +62,6 @@ body,
 /* Page content clears the bottom tabs, the safe area, and a gap. */
 @utility pb-tab-bar {
   padding-bottom: calc(
-    var(--tab-bar-height) + env(safe-area-inset-bottom) + var(--spacing) * 4
+    var(--tab-bar-height) + var(--safe-bottom) + var(--spacing) * 4
   );
 }

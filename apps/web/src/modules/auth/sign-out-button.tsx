@@ -1,3 +1,5 @@
+import { LogOutIcon } from "lucide-react";
+
 import { Button } from "@wishlist/ui/button";
 
 import { useSignOut } from "#/modules/auth/use-sign-out.ts";
@@ -12,8 +14,9 @@ export const SignOutButton = () => {
       onClick={() => {
         signOut.mutate({ payload: {} });
       }}
-      variant="outline"
+      variant="destructive"
     >
+      <LogOutIcon aria-hidden data-icon="inline-start" />
       Sign out
     </Button>
   );

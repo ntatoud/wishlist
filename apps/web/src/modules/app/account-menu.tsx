@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { LogOutIcon, UserIcon } from "lucide-react";
 
 import type { User } from "@wishlist/contracts/auth/current-user";
 import { Avatar, AvatarFallback } from "@wishlist/ui/avatar";
@@ -32,13 +33,18 @@ export const AccountMenu = ({ user }: { readonly user: typeof User.Type }) => {
         </Avatar>
       </MenuTrigger>
       <MenuContent>
-        <MenuItem render={<Link to="/account" />}>Account</MenuItem>
+        <MenuItem render={<Link to="/account" />}>
+          <UserIcon aria-hidden />
+          Account
+        </MenuItem>
         <MenuSeparator />
         <MenuItem
+          destructive
           onSelect={async () => {
             await signOut.mutateAsync({ payload: {} });
           }}
         >
+          <LogOutIcon aria-hidden />
           Sign out
         </MenuItem>
       </MenuContent>
