@@ -18,9 +18,15 @@ if (existsSync(rootEnv)) {
 }
 
 // Vite loads the API handler on the first request. Load it when the dev server
-// starts instead, so the server's own checks (its env) stop it at once.
+// starts instead, so the server's own checks (its env) stop it at once. Not
+// under Vitest: its server inlines the handler's dependencies, and `ws`, a
+// CommonJS one, then fails to load.
 const loadApiOnStart = (): Plugin => ({
   configureServer: async (server) => {
+    if (process.env.VITEST !== undefined) {
+      return;
+    }
+
     await server.ssrLoadModule("@wishlist/server/handler");
   },
   name: "wishlist:load-api-on-start",

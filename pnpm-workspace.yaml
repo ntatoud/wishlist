@@ -23,6 +23,8 @@ catalog:
   "@effect/sql-pglite": 4.1.7
   "@effect/vitest": 4.1.7
   kysely: 0.29.9
+  "@yielded/auth": 0.1.0-beta.49
+  "@yielded/auth-persistence": 0.1.0-beta.49
   kysely-codegen: 0.20.0
   pg: 8.23.1
   "@tanstack/react-query": 5.108.4

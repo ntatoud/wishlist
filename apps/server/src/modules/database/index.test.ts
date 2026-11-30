@@ -29,11 +29,21 @@ describe("database", () => {
 
         assert.deepStrictEqual(
           tables.map(({ tableName }) => tableName),
-          ["effect_sql_migrations", "placeholders"]
+          [
+            "auth_credentials",
+            "auth_identifiers",
+            "auth_passwords",
+            "auth_pending",
+            "auth_proofs",
+            "auth_sessions",
+            "effect_sql_migrations",
+            "placeholders",
+            "users",
+          ]
         );
         assert.deepStrictEqual(
           applied.map(({ migrationId }) => migrationId),
-          [1]
+          [1, 2]
         );
       }).pipe(Effect.provide(Pglite)),
     Duration.toMillis(Duration.seconds(30))

@@ -3,17 +3,25 @@ import { Config, Effect, Exit, Schema } from "effect";
 const PositiveInt = Schema.Int.check(Schema.isGreaterThan(0));
 
 /**
- * Every environment variable the server reads. Nothing else in the server
- * reads the environment: code that needs a value takes it from `Env`.
+ * The origin the browser reaches the app on. yielded checks the Origin of auth
+ * requests against it, and its cookies are Secure unless it is loopback HTTP.
  */
-export const Env = Config.all({
-  database: Config.all({
-    maxConnections: Config.schema(PositiveInt, "DATABASE_MAX_CONNECTIONS").pipe(
-      Config.withDefault(10)
-    ),
-    url: Config.Redacted("DATABASE_URL"),
-  }),
+export const AppUrl = Config.URL("APP_URL");
+
+/** The Postgres the server stores its data in. */
+export const DatabaseEnv = Config.all({
+  maxConnections: Config.schema(PositiveInt, "DATABASE_MAX_CONNECTIONS").pipe(
+    Config.withDefault(10)
+  ),
+  url: Config.Redacted("DATABASE_URL"),
 });
+
+/**
+ * Every environment variable the server reads. Nothing else in the server
+ * reads the environment: code that needs a value takes it from `Env`, or from
+ * the part of it above that it needs.
+ */
+export const Env = Config.all({ appUrl: AppUrl, database: DatabaseEnv });
 
 export type EnvValues = Config.Success<typeof Env>;
 

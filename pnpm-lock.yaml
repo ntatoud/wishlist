@@ -222,6 +222,12 @@ catalogs:
     '@vitest/browser-playwright':
       specifier: 5.1.1
       version: 5.1.1
+    '@yielded/auth':
+      specifier: 0.1.0-beta.49
+      version: 0.1.0-beta.49
+    '@yielded/auth-persistence':
+      specifier: 0.1.0-beta.49
+      version: 0.1.0-beta.49
     effect:
       specifier: 4.1.7
       version: 4.1.7
@@ -332,6 +338,12 @@ importers:
       '@wishlist/effect-kysely':
         specifier: workspace:*
         version: link:../../packages/effect-kysely
+      '@yielded/auth':
+        specifier: 'catalog:'
+        version: 0.1.0-beta.49(effect@4.1.7)
+      '@yielded/auth-persistence':
+        specifier: 'catalog:'
+        version: 0.1.0-beta.49(effect@4.1.7)
       effect:
         specifier: 'catalog:'
         version: 4.1.7
@@ -451,6 +463,9 @@ importers:
 
   packages/contracts:
     dependencies:
+      '@yielded/auth':
+        specifier: 'catalog:'
+        version: 0.1.0-beta.49(effect@4.1.7)
       effect:
         specifier: 'catalog:'
         version: 4.1.7
@@ -2431,6 +2446,21 @@ packages:
     engines: {node: '>=20.0.0'}
     cpu: [x64]
     os: [win32]
+
+  '@yielded/auth-persistence@0.1.0-beta.49':
+    resolution: {integrity: sha512-DjQ+MB+d8hL21ax7b0jgHSxeR+gEeJg4Uf7kxJbUFXVwwsP/QL6nCkUSY5iynlX8hcBb5DTV+8RaJdhvAPz+1g==}
+    peerDependencies:
+      effect: ^4.1.2
+
+  '@yielded/auth@0.1.0-beta.49':
+    resolution: {integrity: sha512-ZfqcyvJO2I0PMIm0ZIU0c/dhRn9j80sUuDZc+Jg4L8rdIAuzHh52hYhXstTD2CFtlNRJyu1pEQxUQsWwfuL01g==}
+    peerDependencies:
+      effect: ^4.1.2
+
+  '@yielded/oauth@0.1.0-beta.49':
+    resolution: {integrity: sha512-72QK+QroH2umLKLTeeW+eaErNWgCWoTfx3tjvvEeChWrTj4P5EqpdHw13KLbFM3/OnqJocRuYwX5XR1GxluMVg==}
+    peerDependencies:
+      effect: ^4.1.2
 
   '@yuku-core/binding-android-arm64@0.19.0':
     resolution: {integrity: sha512-wdL2XmTiZixAOaHk9Z0JJZ8u9Qm8d333Zjpc6gaxXFX+UR5BlsfxZ7a2+2Rm71pamppsPYGUGFq2oVLbh6DISw==}
@@ -5552,6 +5582,20 @@ snapshots:
 
   '@voidzero-dev/vite-plus-win32-x64-msvc@1.8.0':
     optional: true
+
+  '@yielded/auth-persistence@0.1.0-beta.49(effect@4.1.7)':
+    dependencies:
+      '@yielded/auth': 0.1.0-beta.49(effect@4.1.7)
+      effect: 4.1.7
+
+  '@yielded/auth@0.1.0-beta.49(effect@4.1.7)':
+    dependencies:
+      '@yielded/oauth': 0.1.0-beta.49(effect@4.1.7)
+      effect: 4.1.7
+
+  '@yielded/oauth@0.1.0-beta.49(effect@4.1.7)':
+    dependencies:
+      effect: 4.1.7
 
   '@yuku-core/binding-android-arm64@0.19.0':
     optional: true

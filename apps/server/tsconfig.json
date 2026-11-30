@@ -28,6 +28,7 @@
           "@effect/sql-pg",
           "@effect/sql-pglite",
           "@effect/platform-node",
+          "@effect/platform-node-shared",
           "@effect/vitest"
         ],
         "diagnosticSeverity": {}

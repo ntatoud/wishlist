@@ -4,7 +4,7 @@ import { HttpRouter } from "effect/http";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { AppLayer } from "#/app.ts";
-import { TestDatabase } from "#/modules/testing/index.ts";
+import { TestDatabase, TestEnv } from "#/modules/testing/index.ts";
 
 const decodePlaceholder = Schema.decodeUnknownSync(
   Schema.toCodecJson(Placeholder)
@@ -23,7 +23,7 @@ const post = (body: { readonly label: string }): Request =>
 
 describe("/api/placeholders", () => {
   const { handler, dispose } = HttpRouter.toWebHandler(
-    AppLayer.pipe(Layer.provide(TestDatabase)),
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
     { disableLogger: true }
   );
 
