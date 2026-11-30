@@ -18,7 +18,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # Full history so `origin/main` exists: `vp run test` only runs the tests
+      # affected by the changes since it.
       - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
 
       # Installs Vite+, Node.js and pnpm, then runs `vp install` (which runs the
       # root `prepare` script that applies the Effect patches).
@@ -52,3 +56,7 @@ jobs:
 
       # check (fmt + lint with Effect rules) -> typecheck (tsrs) -> test -> build
       - run: vp run ready
+
+      # On main there is nothing changed since origin/main, so run every test.
+      - if: github.event_name == 'push'
+        run: vp run test:all
