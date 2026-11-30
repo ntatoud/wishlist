@@ -1,0 +1,45 @@
+import { Context, Schema } from "effect";
+
+/** A Role a User may hold, beside none. Admin is the only one (ADR 0003). */
+export const Role = Schema.Literal("admin");
+
+/** The Permissions every User holds, with or without a Role. */
+export const DEFAULT_PERMISSIONS = [
+  "me:read",
+  "placeholders:list",
+  "placeholders:create",
+] as const;
+
+/** What each Role adds to the default Permissions. */
+export const ROLE_PERMISSIONS = {
+  admin: ["users:list"],
+} as const satisfies Record<typeof Role.Type, readonly string[]>;
+
+/** The right to one kind of action on one kind of thing: `resource:action`. */
+export const Permission = Schema.Literals([
+  ...DEFAULT_PERMISSIONS,
+  ...ROLE_PERMISSIONS.admin,
+]);
+
+/**
+ * The Permissions of a User with `role`: the default ones, plus those of the
+ * Role. The server checks them on every endpoint; the web app derives the same
+ * set to guard pages.
+ */
+export const permissionsOf = (
+  role: typeof Role.Type | null
+): ReadonlySet<typeof Permission.Type> =>
+  new Set<typeof Permission.Type>([
+    ...DEFAULT_PERMISSIONS,
+    ...(role === null ? [] : ROLE_PERMISSIONS[role]),
+  ]);
+
+/**
+ * The Permission an endpoint behind `Authenticated` requires, declared with
+ * `.annotate(RequiredPermission, "placeholders:list")`. Every such endpoint
+ * declares exactly one; endpoints that need no Session declare none.
+ */
+export class RequiredPermission extends Context.Service<
+  RequiredPermission,
+  typeof Permission.Type
+>()("@wishlist/contracts/auth/RequiredPermission") {}

@@ -2,6 +2,7 @@ import { Effect, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
 
+import { Role } from "@wishlist/contracts/auth/permissions";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
@@ -10,6 +11,13 @@ const UserRow = Schema.Struct({
   displayName: Schema.String,
   email: Schema.String,
   id: Schema.String,
+});
+
+/** The User of a Session, with their Role, as `Authenticated` reads them. */
+const SignedInUserRow = Schema.Struct({
+  displayName: Schema.String,
+  id: Schema.String,
+  role: Schema.NullOr(Role),
 });
 
 const NewUser = Schema.Struct({
@@ -60,6 +68,27 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
       execute(users.where("id", "=", id).where("enabled", "=", true)),
   });
 
+  // Read on every request behind `Authenticated`, so a change of Role takes
+  // effect on the User's next request (ADR 0003).
+  const signedInUser = SqlSchema.findOneOption({
+    Request: Schema.String,
+    Result: SignedInUserRow,
+    execute: (id) =>
+      execute(
+        db
+          .selectFrom("users")
+          .select(["id", "displayName", "role"])
+          .where("id", "=", id)
+          .where("enabled", "=", true)
+      ),
+  });
+
+  const setRole = SqlSchema.void({
+    Request: Schema.Struct({ id: Schema.String, role: Schema.NullOr(Role) }),
+    execute: ({ id, role }) =>
+      execute(db.updateTable("users").set({ role }).where("id", "=", id)),
+  });
+
   return {
     enabledUser,
     insertUser: insert,
@@ -67,6 +96,9 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
       Effect.map(({ id }) => id),
       Effect.orDie
     ),
+    setRole: (id: string, role: typeof Role.Type | null) =>
+      setRole({ id, role }).pipe(Effect.orDie),
+    signedInUser: (id: string) => signedInUser(id).pipe(Effect.orDie),
     userWithEmail: (email: string) => userWithEmail(email).pipe(Effect.orDie),
     userWithId: (id: string) => userWithId(id).pipe(Effect.orDie),
   };

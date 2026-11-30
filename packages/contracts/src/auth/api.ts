@@ -9,12 +9,13 @@ import { Authenticated } from "#/auth/authenticated.ts";
 import { User } from "#/auth/current-user.ts";
 import { DevSignInInput, DevSignInUnavailable } from "#/auth/dev-sign-in.ts";
 import { EmailAlreadyUsed } from "#/auth/email-already-used.ts";
+import { RequiredPermission } from "#/auth/permissions.ts";
 import { SignedUpUser, SignUpInput } from "#/auth/sign-up.ts";
 
 /**
  * Our own auth actions under `/api/auth`, beside yielded's `session` group.
  * Sign-up signs the new User in: it answers with the Session cookie. `me`
- * answers the signed-in User, or 401 without a Session. Dev sign-in, in
+ * answers the signed-in User with their Role, or 401 without a Session. Dev sign-in, in
  * development only, signs in as a User of `pnpm db:seed`.
  */
 export class AppAuthApi extends HttpApiGroup.make("auth")
@@ -26,9 +27,9 @@ export class AppAuthApi extends HttpApiGroup.make("auth")
     })
   )
   .add(
-    HttpApiEndpoint.get("me", "/auth/me", { success: User }).middleware(
-      Authenticated
-    )
+    HttpApiEndpoint.get("me", "/auth/me", { success: User })
+      .annotate(RequiredPermission, "me:read")
+      .middleware(Authenticated)
   )
   .add(
     HttpApiEndpoint.post("devSignIn", "/auth/dev-sign-in", {

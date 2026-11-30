@@ -20,15 +20,15 @@ const localRequest = Auth.AuthRequest.of({
 });
 
 /**
- * Creates the dev Users (`DEV_USERS`) with `DEV_USER_PASSWORD`, through
- * yielded's registration as Sign-up does, but without a request. A User
+ * Creates the dev Users (`DEV_USERS`) with `DEV_USER_PASSWORD` and their Role,
+ * through yielded's registration as Sign-up does, but without a request. A User
  * already there is kept as is, so it can run again.
  */
 export const seedDevUsers = Effect.gen(function* seedDevUsers() {
   const queries = yield* makeUserQueries;
   const auth = yield* AppAuth;
 
-  for (const { displayName, email } of DEV_USERS) {
+  for (const { displayName, email, role } of DEV_USERS) {
     if (Option.isSome(yield* queries.userWithEmail(email))) {
       yield* Effect.logInfo(`Kept ${email}: it already exists`);
       continue;
@@ -47,6 +47,9 @@ export const seedDevUsers = Effect.gen(function* seedDevUsers() {
         Effect.provideService(Auth.AuthRequest, localRequest),
         Effect.orDie
       );
+
+    // Sign-up never grants a Role: only the seed sets one, after registering.
+    yield* queries.setRole(id, role);
 
     yield* Effect.logInfo(`Created ${email}`);
   }

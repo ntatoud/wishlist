@@ -1,11 +1,34 @@
-import { ConfigProvider, Layer, Schema } from "effect";
-import { HttpRouter } from "effect/http";
+import {
+  ConfigProvider,
+  Context,
+  Effect,
+  Layer,
+  ManagedRuntime,
+  Option,
+  Schema,
+} from "effect";
+import { HttpRouter, HttpServer } from "effect/http";
+import {
+  HttpApi,
+  HttpApiBuilder,
+  HttpApiEndpoint,
+  HttpApiGroup,
+} from "effect/http-api";
+import { SqlClient } from "effect/sql";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
+import { Api } from "@wishlist/contracts/api";
+import { Authenticated } from "@wishlist/contracts/auth/authenticated";
+import { RequiredPermission } from "@wishlist/contracts/auth/permissions";
 import { SignedUpUser } from "@wishlist/contracts/auth/sign-up";
 
 import { AppLayer } from "#/app.ts";
-import { DEV_USER_PASSWORD, seedDevUsers } from "#/modules/auth/index.ts";
+import {
+  AuthenticatedLive,
+  DEV_USER_PASSWORD,
+  seedDevUsers,
+  withAuth,
+} from "#/modules/auth/index.ts";
 import {
   browserHeaders,
   cookiesOf,
@@ -372,6 +395,7 @@ describe("/api/auth/me", () => {
     await expect(response.json()).resolves.toStrictEqual({
       displayName: "Ada Lovelace",
       id: user.id,
+      role: null,
     });
   });
 
@@ -472,15 +496,20 @@ describe("pnpm db:seed", () => {
 
   afterAll(dispose);
 
-  it.each(["user@wishlist.dev", "friend@wishlist.dev"])(
-    "creates %s, who signs in with the dev password",
-    async (email) => {
+  it.each([
+    ["user@wishlist.dev", null],
+    ["friend@wishlist.dev", null],
+    ["admin@wishlist.dev", "admin"],
+  ])(
+    "creates %s, with the Role %s, who signs in with the dev password",
+    async (email, role) => {
       const response = await handler(
         signIn({ email, password: DEV_USER_PASSWORD })
       );
 
       expect(response.status).toBe(200);
-      expect(response.headers.getSetCookie()).not.toStrictEqual([]);
+      const user = await handler(me(cookiesOf(response)));
+      await expect(user.json()).resolves.toMatchObject({ role });
     }
   );
 });
@@ -552,5 +581,156 @@ describe("/api/auth/dev-sign-in outside development", () => {
 
     expect(response.status).toBe(404);
     expect(response.headers.getSetCookie()).toStrictEqual([]);
+  });
+});
+
+describe("pnpm db:seed run twice", () => {
+  const SeededTwice = Layer.effectDiscard(seedDevUsers).pipe(
+    Layer.provideMerge(SeededDatabase)
+  );
+
+  const { handler, dispose } = HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([SeededTwice, TestEnv])),
+    { disableLogger: true }
+  );
+
+  afterAll(dispose);
+
+  it("keeps the Admin an Admin", async () => {
+    const response = await handler(
+      signIn({ email: "admin@wishlist.dev", password: DEV_USER_PASSWORD })
+    );
+
+    expect(response.status).toBe(200);
+    const user = await handler(me(cookiesOf(response)));
+    await expect(user.json()).resolves.toMatchObject({ role: "admin" });
+  });
+});
+
+describe("Permissions", () => {
+  it("every endpoint behind Authenticated declares one", () => {
+    const undeclared: string[] = [];
+
+    HttpApi.reflect(Api, {
+      onEndpoint: ({ endpoint, group }) => {
+        const permission = Context.getOption(
+          endpoint.annotations,
+          RequiredPermission
+        );
+
+        if (
+          endpoint.middlewares.has(Authenticated) &&
+          Option.isNone(permission)
+        ) {
+          undeclared.push(`${group.identifier}.${endpoint.identifier}`);
+        }
+      },
+      onGroup: () => {},
+    });
+
+    expect(undeclared).toStrictEqual([]);
+  });
+});
+
+/**
+ * A test-only endpoint behind `Authenticated` that requires `users:list`, a
+ * Permission only the Admin Role grants.
+ */
+class AdminOnlyApi extends HttpApi.make("adminOnly").add(
+  HttpApiGroup.make("adminOnly")
+    .add(
+      HttpApiEndpoint.get("users", "/api/test/users").annotate(
+        RequiredPermission,
+        "users:list"
+      )
+    )
+    .middleware(Authenticated)
+) {}
+
+const AdminOnlyRoutes = HttpApiBuilder.layer(AdminOnlyApi).pipe(
+  Layer.provide(
+    HttpApiBuilder.group(AdminOnlyApi, "adminOnly", (handlers) =>
+      handlers.handle("users", () => Effect.void)
+    )
+  ),
+  Layer.provide(AuthenticatedLive),
+  withAuth,
+  Layer.provide(HttpServer.layerServices)
+);
+
+const adminOnly = (cookie?: string): Request =>
+  new Request(`${TEST_APP_URL}/api/test/users`, {
+    headers: cookie === undefined ? {} : { cookie },
+  });
+
+describe("an endpoint whose Permission only an Admin holds", () => {
+  // One memo map: the handler and `database` share one PGlite database.
+  const memoMap = Layer.makeMemoMapUnsafe();
+
+  const { handler, dispose } = HttpRouter.toWebHandler(
+    Layer.mergeAll(AppLayer, AdminOnlyRoutes).pipe(
+      Layer.provide([SeededDatabase, TestEnv])
+    ),
+    { disableLogger: true, memoMap }
+  );
+
+  const database = ManagedRuntime.make(SeededDatabase, { memoMap });
+
+  afterAll(async () => {
+    await dispose();
+    await database.dispose();
+  });
+
+  const signedInAs = async (email: string): Promise<string> =>
+    cookiesOf(await handler(signIn({ email, password: DEV_USER_PASSWORD })));
+
+  it("lets an Admin through", async () => {
+    const response = await handler(
+      adminOnly(await signedInAs("admin@wishlist.dev"))
+    );
+
+    expect(response.status).toBe(204);
+  });
+
+  it("answers 403 Forbidden to a User without a Role", async () => {
+    const response = await handler(
+      adminOnly(await signedInAs("user@wishlist.dev"))
+    );
+
+    expect(response.status).toBe(403);
+    await expect(response.json()).resolves.toStrictEqual({
+      _tag: "Forbidden",
+    });
+  });
+
+  it("answers 401 SignedOut to a visitor", async () => {
+    const response = await handler(adminOnly());
+
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toStrictEqual({
+      _tag: "SignedOut",
+    });
+  });
+
+  it("refuses an Admin's next request once their Role is removed", async () => {
+    const session = await signedInAs("admin@wishlist.dev");
+
+    const before = await handler(adminOnly(session));
+
+    expect(before.status).toBe(204);
+
+    await database.runPromise(
+      Effect.gen(function* demote() {
+        const sql = yield* SqlClient.SqlClient;
+
+        yield* sql`UPDATE users SET role = NULL WHERE email = 'admin@wishlist.dev'`;
+      })
+    );
+
+    const response = await handler(adminOnly(session));
+
+    expect(response.status).toBe(403);
+    const user = await handler(me(session));
+    await expect(user.json()).resolves.toMatchObject({ role: null });
   });
 });
