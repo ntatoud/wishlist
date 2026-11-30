@@ -1,5 +1,6 @@
 import { Link2OffIcon } from "lucide-react";
 
+import { m } from "@wishlist/i18n/messages";
 import {
   Empty,
   EmptyDescription,
@@ -18,10 +19,8 @@ export const InviteNotFoundPage = () => (
         <EmptyMedia variant="icon">
           <Link2OffIcon aria-hidden />
         </EmptyMedia>
-        <EmptyTitle>This link no longer works</EmptyTitle>
-        <EmptyDescription>
-          Ask the person who sent it for their new one.
-        </EmptyDescription>
+        <EmptyTitle>{m.invite_dead_title()}</EmptyTitle>
+        <EmptyDescription>{m.invite_dead_description()}</EmptyDescription>
       </EmptyHeader>
     </Empty>
   </PublicLayout>

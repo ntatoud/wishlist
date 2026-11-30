@@ -1,5 +1,6 @@
 import { GiftIcon } from "lucide-react";
 
+import { m } from "@wishlist/i18n/messages";
 import {
   Empty,
   EmptyDescription,
@@ -16,14 +17,16 @@ import { PageHeader } from "#/modules/app/page-header.tsx";
  */
 export const FriendWishlistPage = () => (
   <div className="flex flex-1 flex-col gap-6">
-    <PageHeader title="Wishlist" />
+    <PageHeader title={m.friends_wishlist_title()} />
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <GiftIcon aria-hidden />
         </EmptyMedia>
-        <EmptyTitle>You are Friends</EmptyTitle>
-        <EmptyDescription>Their Wishlist will show here.</EmptyDescription>
+        <EmptyTitle>{m.friends_wishlist_empty_title()}</EmptyTitle>
+        <EmptyDescription>
+          {m.friends_wishlist_empty_description()}
+        </EmptyDescription>
       </EmptyHeader>
     </Empty>
   </div>

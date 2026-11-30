@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { CopyIcon, RefreshCwIcon } from "lucide-react";
 import { useState } from "react";
 
+import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
 import {
   AlertDialog,
@@ -42,9 +43,9 @@ const RegenerateButton = () => {
     try {
       await regenerate.mutateAsync();
       setOpen(false);
-      toast.success("New link ready. The old one no longer works.");
+      toast.success(m.friends_invite_regenerated());
     } catch {
-      toast.error("Could not regenerate your link. Try again.");
+      toast.error(m.friends_invite_regenerate_failed());
     }
   };
 
@@ -52,23 +53,28 @@ const RegenerateButton = () => {
     <AlertDialog onOpenChange={setOpen} open={open}>
       <AlertDialogTrigger
         render={
-          <Button aria-label="Regenerate link" size="icon-sm" variant="ghost" />
+          <Button
+            aria-label={m.friends_invite_regenerate_label()}
+            size="icon-sm"
+            variant="ghost"
+          />
         }
       >
         <RefreshCwIcon aria-hidden />
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Regenerate your Invite link?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {m.friends_invite_regenerate_title()}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            Your current link stops working for everyone who has it. Your
-            Friends stay your Friends.
+            {m.friends_invite_regenerate_description()}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{m.common_cancel()}</AlertDialogCancel>
           <Button disabled={regenerate.isPending} onClick={onRegenerate}>
-            Regenerate
+            {m.friends_invite_regenerate_confirm()}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -82,9 +88,9 @@ const LinkRow = ({ token }: { readonly token: string }) => {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
-      toast.success("Link copied");
+      toast.success(m.friends_invite_copied());
     } catch {
-      toast.error("Could not copy the link. Select it and copy it instead.");
+      toast.error(m.friends_invite_copy_failed());
     }
   };
 
@@ -93,7 +99,7 @@ const LinkRow = ({ token }: { readonly token: string }) => {
       <span className="flex-1 truncate font-mono text-xs">{url}</span>
       <Button onClick={copy} size="sm" variant="outline">
         <CopyIcon aria-hidden />
-        Copy
+        {m.friends_invite_copy()}
       </Button>
       <RegenerateButton />
     </div>
@@ -112,13 +118,13 @@ const InviteLinkState = () => {
     Error: () => (
       <RetryAlert
         isRetrying={link.isFetching}
-        message="Could not load your link."
+        message={m.friends_invite_load_failed()}
         onRetry={retry}
       />
     ),
     Pending: () => (
       <>
-        <output className="sr-only">Loading your link…</output>
+        <output className="sr-only">{m.friends_invite_loading()}</output>
         <Skeleton aria-hidden="true" className="h-12 w-full rounded-lg" />
       </>
     ),
@@ -133,11 +139,10 @@ export const InviteCard = () => (
     className="flex flex-col gap-2 rounded-xl border p-4"
   >
     <h2 className="font-medium" id="invite-a-friend">
-      Invite a Friend
+      {m.friends_invite_title()}
     </h2>
     <p className="text-muted-foreground text-sm">
-      Anyone who opens your link and accepts becomes your Friend: you see each
-      other&apos;s Wishlists.
+      {m.friends_invite_description()}
     </p>
     <InviteLinkState />
   </section>

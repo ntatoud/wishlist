@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { currencyName, formatDateTime, formatPrice } from "#/format.ts";
+import {
+  currencyName,
+  formatDate,
+  formatDateTime,
+  formatPrice,
+} from "#/format.ts";
 import { paraglideMiddleware } from "#/paraglide/server.js";
 
 /** What `format` gives during a request whose `language` cookie names `locale`. */
@@ -53,5 +58,14 @@ describe("the formats of the current Language", () => {
     await expect(
       formattedIn("fr", () => formatDateTime(date))
     ).resolves.toContain("30 nov. 2026");
+  });
+
+  it("write a day without its time in each Language's words", async () => {
+    await expect(formattedIn("en", () => formatDate(date))).resolves.toBe(
+      "Nov 30, 2026"
+    );
+    await expect(formattedIn("fr", () => formatDate(date))).resolves.toBe(
+      "30 nov. 2026"
+    );
   });
 });

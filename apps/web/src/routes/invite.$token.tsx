@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { m } from "@wishlist/i18n/messages";
+
 import { getInvite } from "#/modules/invite/get-invite.ts";
 import { assertInviteOpens } from "#/modules/invite/guard.ts";
 import { InviteNotFoundPage } from "#/modules/invite/invite-not-found-page.tsx";
@@ -19,8 +21,8 @@ export const Route = createFileRoute("/invite/$token")({
   head: ({ loaderData }) => {
     const title =
       loaderData === undefined
-        ? "This link no longer works · Wishlist"
-        : `${loaderData.inviter.displayName} invites you to be Friends on Wishlist`;
+        ? m.invite_dead_document_title()
+        : m.invite_document_title({ name: loaderData.inviter.displayName });
 
     return {
       meta: [{ title }, { content: title, property: "og:title" }, NOT_INDEXED],

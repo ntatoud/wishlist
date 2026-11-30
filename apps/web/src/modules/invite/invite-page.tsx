@@ -9,6 +9,7 @@ import { Schema } from "effect";
 import { UserPlusIcon } from "lucide-react";
 
 import { InviteNotFound } from "@wishlist/contracts/friends/friend";
+import { m } from "@wishlist/i18n/messages";
 import { Avatar, AvatarFallback } from "@wishlist/ui/avatar";
 import { Button, buttonVariants } from "@wishlist/ui/button";
 import { toast } from "@wishlist/ui/toast";
@@ -48,7 +49,7 @@ const AcceptButton = ({ token }: { readonly token: string }) => {
         return;
       }
 
-      toast.error("Could not accept the invite. Try again.");
+      toast.error(m.invite_accept_failed());
     }
   };
 
@@ -60,7 +61,7 @@ const AcceptButton = ({ token }: { readonly token: string }) => {
       size="lg"
     >
       <UserPlusIcon aria-hidden />
-      Accept
+      {m.invite_accept()}
     </Button>
   );
 };
@@ -76,7 +77,7 @@ const SignInOrUp = ({ token }: { readonly token: string }) => {
         search={search}
         to="/sign-in"
       >
-        Sign in
+        {m.auth_sign_in_link()}
       </Link>
       <Link
         className={buttonVariants({
@@ -87,7 +88,7 @@ const SignInOrUp = ({ token }: { readonly token: string }) => {
         search={search}
         to="/sign-up"
       >
-        Sign up
+        {m.auth_sign_up_link()}
       </Link>
     </div>
   );
@@ -110,11 +111,10 @@ export const InvitePage = () => {
         </Avatar>
         <div className="flex flex-col gap-1">
           <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            {inviter.displayName} invites you to be Friends
+            {m.invite_title({ name: inviter.displayName })}
           </h1>
           <p className="text-muted-foreground text-sm">
-            Friends see each other&apos;s Wishlists and can reserve a gift
-            without the other knowing.
+            {m.invite_description()}
           </p>
         </div>
         {currentUser === null ? (

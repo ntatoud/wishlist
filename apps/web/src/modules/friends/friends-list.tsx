@@ -4,6 +4,8 @@ import { Array as Arr, DateTime, Option } from "effect";
 import { ChevronRightIcon, UsersIcon } from "lucide-react";
 
 import type { Friend } from "@wishlist/contracts/friends/friend";
+import { formatDate } from "@wishlist/i18n/format";
+import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
 import { Avatar, AvatarFallback } from "@wishlist/ui/avatar";
 import {
@@ -28,10 +30,8 @@ const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => {
           <EmptyMedia variant="icon">
             <UsersIcon aria-hidden />
           </EmptyMedia>
-          <EmptyTitle>No Friends yet</EmptyTitle>
-          <EmptyDescription>
-            Send your Invite link above: whoever accepts it becomes your Friend.
-          </EmptyDescription>
+          <EmptyTitle>{m.friends_empty_title()}</EmptyTitle>
+          <EmptyDescription>{m.friends_empty_description()}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -52,9 +52,10 @@ const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => {
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate font-medium">{friend.displayName}</span>
               <span className="text-muted-foreground text-xs">
-                Friends since{" "}
                 <time dateTime={DateTime.formatIso(friend.friendsSince)}>
-                  {DateTime.toDate(friend.friendsSince).toLocaleDateString()}
+                  {m.friends_since({
+                    date: formatDate(DateTime.toDate(friend.friendsSince)),
+                  })}
                 </time>
               </span>
             </span>
@@ -81,14 +82,14 @@ export const FriendsList = () => {
     Error: () => (
       <RetryAlert
         isRetrying={friends.isFetching}
-        message="Could not load your Friends."
+        message={m.friends_load_failed()}
         onRetry={retry}
       />
     ),
     // The skeletons are hidden from a screen reader, which hears the status instead.
     Pending: () => (
       <>
-        <output className="sr-only">Loading your Friends…</output>
+        <output className="sr-only">{m.friends_loading()}</output>
         <ul aria-hidden="true" className="divide-y rounded-xl border">
           {SKELETON_ROWS.map((row) => (
             <li className="flex h-16 items-center gap-3 px-3" key={row}>
@@ -103,7 +104,7 @@ export const FriendsList = () => {
       <div className="flex flex-col gap-4">
         {Option.isSome(refreshError) && (
           <p className="text-destructive text-sm" role="alert">
-            Could not refresh your Friends.
+            {m.friends_refresh_failed()}
           </p>
         )}
         <Friends friends={data} />
