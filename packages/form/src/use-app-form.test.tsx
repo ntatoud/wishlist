@@ -1,3 +1,4 @@
+import { detectPlatform } from "@tanstack/react-hotkeys";
 import { Schema } from "effect";
 import type { ReactElement } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
@@ -347,6 +348,19 @@ describe("form.SubmitButton", () => {
 });
 
 describe("form.Root", () => {
+  it("submits with Command+Enter, or Control+Enter off macOS, from a field", async () => {
+    expect.hasAssertions();
+
+    const modifier = detectPlatform() === "mac" ? "Meta" : "Control";
+    const onSubmit = vi.fn<() => void>();
+    await render(<NameForm onSubmit={onSubmit} />);
+
+    await userEvent.tab();
+    await userEvent.keyboard(`Ada{${modifier}>}{Enter}{/${modifier}}`);
+
+    await expect.poll(() => onSubmit).toHaveBeenCalledOnce();
+  });
+
   it("says the error of the focused field when Enter is pressed in it", async () => {
     expect.hasAssertions();
 

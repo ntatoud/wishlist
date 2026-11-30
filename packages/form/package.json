@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@tanstack/react-form": "1.33.6",
+    "@tanstack/react-hotkeys": "catalog:",
     "@wishlist/ui": "workspace:*",
     "cn": "0.5.2",
     "effect": "catalog:",
