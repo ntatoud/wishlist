@@ -37,8 +37,6 @@
   "validation_password_too_short": "Password must be at least {min} characters.",
   "validation_password_too_long": "Password must be {max} characters or fewer.",
   "validation_current_password_required": "Enter your password.",
-  "validation_label_required": "Enter a label.",
-  "validation_label_too_long": "Keep it under {max} characters.",
   "form_show_password": "Show password",
   "ui_close": "Close",
   "ui_clear": "Clear",

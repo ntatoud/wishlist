@@ -13,8 +13,6 @@ export interface ValidationMessages {
   readonly validation_email_invalid: undefined;
   readonly validation_email_required: undefined;
   readonly validation_email_too_long: { readonly max: number };
-  readonly validation_label_required: undefined;
-  readonly validation_label_too_long: { readonly max: number };
   readonly validation_password_forbidden_character: undefined;
   readonly validation_password_required: undefined;
   readonly validation_password_too_long: { readonly max: number };

@@ -66,8 +66,8 @@ const signOut = (cookie: string): Request =>
     method: "POST",
   });
 
-const placeholders = (cookie: string): Request =>
-  new Request(`${TEST_APP_URL}/api/placeholders`, { headers: { cookie } });
+const myWishlist = (cookie: string): Request =>
+  new Request(`${TEST_APP_URL}/api/wishlists/mine`, { headers: { cookie } });
 
 const me = (cookie?: string): Request =>
   new Request(`${TEST_APP_URL}/api/auth/me`, {
@@ -440,7 +440,7 @@ describe("/api/auth/signOut", () => {
     expect(response.status).toBe(200);
     expect(response.headers.getSetCookie().join("; ")).toContain("Max-Age=0");
 
-    const listed = await handler(placeholders(session));
+    const listed = await handler(myWishlist(session));
 
     expect(listed.status).toBe(401);
     await expect(listed.json()).resolves.toStrictEqual({ _tag: "SignedOut" });
@@ -465,7 +465,7 @@ describe("/api/auth/signOut", () => {
     await handler(signOut(laptop));
 
     const onLaptop = await handler(me(laptop));
-    const listedOnPhone = await handler(placeholders(phone));
+    const listedOnPhone = await handler(myWishlist(phone));
     const onPhone = await handler(me(phone));
 
     expect(onLaptop.status).toBe(401);

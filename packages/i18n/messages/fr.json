@@ -37,8 +37,6 @@
   "validation_password_too_short": "Le mot de passe doit faire au moins {min} caractères.",
   "validation_password_too_long": "Le mot de passe doit faire {max} caractères au plus.",
   "validation_current_password_required": "Saisissez votre mot de passe.",
-  "validation_label_required": "Saisissez un libellé.",
-  "validation_label_too_long": "Pas plus de {max} caractères.",
   "form_show_password": "Afficher le mot de passe",
   "ui_close": "Fermer",
   "ui_clear": "Effacer",

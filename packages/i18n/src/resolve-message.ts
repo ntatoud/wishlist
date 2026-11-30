@@ -22,8 +22,6 @@ const validationWording: ValidationWording = {
   validation_email_invalid: m.validation_email_invalid,
   validation_email_required: m.validation_email_required,
   validation_email_too_long: m.validation_email_too_long,
-  validation_label_required: m.validation_label_required,
-  validation_label_too_long: m.validation_label_too_long,
   validation_password_forbidden_character:
     m.validation_password_forbidden_character,
   validation_password_required: m.validation_password_required,

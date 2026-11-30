@@ -6,8 +6,6 @@ export const Role = Schema.Literal("admin");
 /** The Permissions every User holds, with or without a Role. */
 export const DEFAULT_PERMISSIONS = [
   "me:read",
-  "placeholders:list",
-  "placeholders:create",
   "wishlists:read",
   "wishlists:create",
   "wishlists:update",
@@ -40,7 +38,7 @@ export const permissionsOf = (
 
 /**
  * The Permission an endpoint behind `Authenticated` requires, declared with
- * `.annotate(RequiredPermission, "placeholders:list")`. Every such endpoint
+ * `.annotate(RequiredPermission, "wishlists:read")`. Every such endpoint
  * declares exactly one; endpoints that need no Session declare none.
  */
 export class RequiredPermission extends Context.Service<

@@ -27,7 +27,7 @@ class ApiClient extends Context.Service<
 
 /**
  * TanStack Query options for every endpoint of `Api`, e.g.
- * `useQuery(api.placeholders.list.queryOptions())`. A failed call rejects with
+ * `useQuery(api.wishlists.mine.queryOptions())`. A failed call rejects with
  * the endpoint's typed error.
  */
 export const api = makeHttpApiProcedures(Api, {

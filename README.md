@@ -48,7 +48,7 @@ The server runs pending migrations when it handles its first request. To add a t
 2. Register it in `apps/server/src/modules/database/lib/migrations.ts` under `<NNNN>_<name>` (listed by hand: the server is bundled into the web app, so the files are not read at runtime).
 3. Run `vpr db:gen` and commit `db.gen.ts`.
 
-`placeholders` is a placeholder table: replace it with the first real one. Tests run on PGlite (Postgres in WebAssembly), so they need no server.
+Tests run on PGlite (Postgres in WebAssembly), so they need no server.
 
 ## Lint and format
 
