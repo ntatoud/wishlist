@@ -4,18 +4,22 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prepare": "effect-tsgo patch --typescript --oxlint --tsrs",
     "dev": "vp run web#dev",
     "build": "vp run -r build",
     "test": "vp run -r test",
-    "ready": "vp check && vp run -r test && vp run -r build",
+    "typecheck": "vp run -r typecheck",
+    "ready": "effect-tsgo vp check && vp run -r typecheck && vp run -r test && vp run -r build",
     "fix": "ultracite fix"
   },
   "devDependencies": {
+    "@effect/tsgo": "catalog:",
     "@shadcn/lint": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-plugin-react-doctor": "catalog:",
     "oxlint-tsgolint": "catalog:",
+    "typescript": "catalog:",
     "ultracite": "catalog:",
     "vite-plus": "catalog:"
   },

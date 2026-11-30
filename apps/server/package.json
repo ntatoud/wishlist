@@ -1,0 +1,22 @@
+{
+  "name": "@wishlist/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./api": "./src/api/api.ts",
+    "./handler": "./src/handler.ts"
+  },
+  "scripts": {
+    "test": "vp test --passWithNoTests",
+    "typecheck": "effect-tsgo tsrs --noEmit"
+  },
+  "dependencies": {
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/tsgo": "catalog:",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}
