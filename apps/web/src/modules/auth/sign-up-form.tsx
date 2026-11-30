@@ -28,7 +28,7 @@ const emptySignUp: typeof SignUpInput.Encoded = {
 
 const isEmailAlreadyUsed = Schema.is(EmailAlreadyUsed);
 
-export const SignUpForm = () => {
+export const SignUpForm = ({ redirect }: { readonly redirect: string }) => {
   const navigate = useNavigate();
   const forgetCurrentUser = useForgetCurrentUser();
   const signUp = useMutation(api.auth.signUp.mutationOptions());
@@ -52,7 +52,7 @@ export const SignUpForm = () => {
           Effect.flatMap(() =>
             Effect.promise(async () => {
               forgetCurrentUser();
-              await navigate({ to: "/" });
+              await navigate({ href: redirect });
             })
           )
         )

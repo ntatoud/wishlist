@@ -3,11 +3,11 @@ import { Schema } from "effect";
 
 import { m } from "@wishlist/i18n/messages";
 
-import { SignInSearch, stripRedirectHome } from "#/modules/auth/redirect.ts";
+import { RedirectSearch, stripRedirectHome } from "#/modules/auth/redirect.ts";
 import { SignInPage } from "#/modules/auth/sign-in-page.tsx";
 
 export const Route = createFileRoute("/_public/sign-in")({
-  validateSearch: Schema.toStandardSchemaV1(SignInSearch),
+  validateSearch: Schema.toStandardSchemaV1(RedirectSearch),
   search: { middlewares: [stripRedirectHome] },
   component: SignInPage,
   // Rendered in the browser only: a server-rendered form drops what is typed

@@ -4,6 +4,7 @@ import { Migrator } from "effect/sql";
 import { createUsersAndAuth } from "#/modules/database/lib/migrations/0001-create-users-and-auth.ts";
 import { addUserRole } from "#/modules/database/lib/migrations/0002-add-user-role.ts";
 import { createWishlists } from "#/modules/database/lib/migrations/0003-create-wishlists.ts";
+import { createFriendships } from "#/modules/database/lib/migrations/0004-create-friendships.ts";
 
 // Listed by hand, not read from the file system: the server is bundled into the
 // web app, where the migration files do not exist at runtime. A key is
@@ -12,6 +13,7 @@ export const migrations = Migrator.fromRecord({
   "0001_create_users_and_auth": createUsersAndAuth,
   "0002_add_user_role": addUserRole,
   "0003_create_wishlists": createWishlists,
+  "0004_create_friendships": createFriendships,
 });
 
 const runMigrations = Migrator.make({});

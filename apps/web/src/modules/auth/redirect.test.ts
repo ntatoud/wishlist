@@ -7,9 +7,9 @@ import {
 import { Schema } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { SignInSearch, stripRedirectHome } from "#/modules/auth/redirect.ts";
+import { RedirectSearch, stripRedirectHome } from "#/modules/auth/redirect.ts";
 
-const decode = Schema.decodeUnknownSync(SignInSearch);
+const decode = Schema.decodeUnknownSync(RedirectSearch);
 
 describe("the search params of /sign-in", () => {
   it("keep a redirect to a path of the app, with its search and hash", () => {
@@ -45,7 +45,7 @@ const signInHref = (redirect: string): string => {
     getParentRoute: () => rootRoute,
     path: "/sign-in",
     search: { middlewares: [stripRedirectHome] },
-    validateSearch: Schema.toStandardSchemaV1(SignInSearch),
+    validateSearch: Schema.toStandardSchemaV1(RedirectSearch),
   });
 
   const router = createRouter({

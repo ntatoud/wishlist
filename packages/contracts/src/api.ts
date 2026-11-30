@@ -3,6 +3,7 @@ import { HttpApi, OpenApi } from "effect/http-api";
 
 import { AppAuthApi } from "#/auth/api.ts";
 import { AuthApi, SESSION_GROUP } from "#/auth/auth.ts";
+import { FriendsApi } from "#/friends/api.ts";
 import { SystemApi } from "#/system/api.ts";
 import { UsersApi } from "#/users/api.ts";
 import { WishlistsApi } from "#/wishlists/api.ts";
@@ -15,6 +16,7 @@ export class Api extends HttpApi.make("wishlist")
   .add(WishlistsApi)
   .add(AppAuthApi)
   .add(UsersApi)
+  .add(FriendsApi)
   .prefix("/api")
   // After the prefix: yielded checks its routes against the contract, whose
   // basePath already holds `/api`. Named `session`, as it only holds Session

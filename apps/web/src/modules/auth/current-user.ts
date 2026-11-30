@@ -1,17 +1,10 @@
 import { queryOptions, useQueryClient } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
 import { Effect } from "effect";
-import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
-import { HttpApiClient } from "effect/http-api";
 
-import { Api } from "@wishlist/contracts/api";
 import type { User } from "@wishlist/contracts/auth/current-user";
-import { handler } from "@wishlist/server/handler";
 
-/** Every request of the client goes to the API's handler, in process. */
-const inProcessFetch: typeof globalThis.fetch = async (input, init) =>
-  await handler(new Request(input, init));
+import { callApiInProcess } from "#/lib/in-process-api.ts";
 
 /**
  * The User of the incoming request's Session, or `null` without one. Runs on
@@ -20,24 +13,12 @@ const inProcessFetch: typeof globalThis.fetch = async (input, init) =>
  * served in process, so the Session is verified by the API itself.
  */
 const getCurrentUser = createServerFn({ method: "GET" }).handler(
-  async (): Promise<typeof User.Type | null> => {
-    const request = getRequest();
-    const cookie = request.headers.get("cookie") ?? "";
-
-    return await Effect.runPromise(
-      HttpApiClient.make(Api, {
-        baseUrl: new URL(request.url).origin,
-        transformClient: HttpClient.mapRequest(
-          HttpClientRequest.setHeader("cookie", cookie)
-        ),
-      }).pipe(
-        Effect.flatMap((api) => api.auth.me()),
-        Effect.catchTag("SignedOut", () => Effect.succeed(null)),
-        Effect.provide(FetchHttpClient.layer),
-        Effect.provideService(FetchHttpClient.Fetch, inProcessFetch)
-      )
-    );
-  }
+  async (): Promise<typeof User.Type | null> =>
+    await callApiInProcess((api) =>
+      api.auth
+        .me()
+        .pipe(Effect.catchTag("SignedOut", () => Effect.succeed(null)))
+    )
 );
 
 /**

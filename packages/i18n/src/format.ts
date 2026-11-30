@@ -14,6 +14,18 @@ const dateTimeFormats: Readonly<Record<Locale, Intl.DateTimeFormat>> = {
 export const formatDateTime = (date: Date): string =>
   dateTimeFormats[getLocale()].format(date);
 
+const dateFormatOf = (locale: Locale): Intl.DateTimeFormat =>
+  new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+
+const dateFormats: Readonly<Record<Locale, Intl.DateTimeFormat>> = {
+  en: dateFormatOf("en"),
+  fr: dateFormatOf("fr"),
+};
+
+/** A day, without its time, as people write it in the current Language: "Nov 30, 2026", "30 nov. 2026". */
+export const formatDate = (date: Date): string =>
+  dateFormats[getLocale()].format(date);
+
 /**
  * An amount of money in `currency` (ISO 4217, "EUR"), as people write it in the current Language: "€1,234.50",
  * "1 234,50 €". The Language sets the separators and where the symbol goes, never the currency.

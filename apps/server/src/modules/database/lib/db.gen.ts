@@ -80,6 +80,12 @@ export interface AuthSessions {
   subjectId: string;
 }
 
+export interface Friendships {
+  createdAt: Generated<Timestamp>;
+  firstUserId: string;
+  secondUserId: string;
+}
+
 export interface Users {
   authRevision: string;
   createdAt: Generated<Timestamp>;
@@ -87,6 +93,7 @@ export interface Users {
   email: string;
   enabled: Generated<boolean>;
   id: Generated<string>;
+  inviteToken: string | null;
   role: string | null;
   updatedAt: Generated<Timestamp>;
 }
@@ -108,6 +115,7 @@ export interface DB {
   authPending: AuthPending;
   authProofs: AuthProofs;
   authSessions: AuthSessions;
+  friendships: Friendships;
   users: Users;
   wishlists: Wishlists;
 }
