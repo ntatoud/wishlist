@@ -1,0 +1,383 @@
+import { Layer, Schema } from "effect";
+import { HttpRouter } from "effect/http";
+import { afterAll, describe, expect, it } from "vite-plus/test";
+
+import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
+import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
+
+import { AppLayer } from "#/app.ts";
+import {
+  cookiesOf,
+  signUpRequest,
+  TEST_APP_URL,
+  TestDatabase,
+  TestEnv,
+} from "#/modules/testing/index.ts";
+
+const decodeWishlist = Schema.decodeUnknownSync(Schema.toCodecJson(Wishlist));
+
+const decodeWish = Schema.decodeUnknownSync(Schema.toCodecJson(OwnedWish));
+
+const decodeWishes = Schema.decodeUnknownSync(
+  Schema.toCodecJson(Schema.Array(OwnedWish))
+);
+
+interface WishBody {
+  readonly title: unknown;
+  readonly url: unknown;
+  readonly price: unknown;
+  readonly note: unknown;
+}
+
+const NO_ID = "0190a0a0-0000-7000-8000-000000000000";
+
+const request = (
+  method: string,
+  path: string,
+  cookie: string | undefined,
+  body?: WishBody | Readonly<Record<string, string>>
+): Request => {
+  const headers = new Headers({ "content-type": "application/json" });
+
+  if (cookie !== undefined) {
+    headers.set("cookie", cookie);
+  }
+
+  const init: RequestInit = { headers, method };
+
+  if (body !== undefined) {
+    init.body = JSON.stringify(body);
+  }
+
+  return new Request(`${TEST_APP_URL}/api${path}`, init);
+};
+
+const list = (cookie: string | undefined, wishlistId: string) =>
+  request("GET", `/wishlists/${wishlistId}/wishes`, cookie);
+
+const add = (cookie: string | undefined, wishlistId: string, body: WishBody) =>
+  request("POST", `/wishlists/${wishlistId}/wishes`, cookie, body);
+
+const edit = (cookie: string | undefined, wishId: string, body: WishBody) =>
+  request("PUT", `/wishes/${wishId}`, cookie, body);
+
+const remove = (cookie: string | undefined, wishId: string) =>
+  request("DELETE", `/wishes/${wishId}`, cookie);
+
+const bike: WishBody = {
+  note: "The blue one",
+  price: 24_999,
+  title: "A bike",
+  url: "https://example.com/bike",
+};
+
+const book: WishBody = { note: null, price: null, title: "A book", url: null };
+
+describe("/api/wishlists/:id/wishes and /api/wishes/:id", () => {
+  const { handler, dispose } = HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    { disableLogger: true }
+  );
+
+  let users = 0;
+
+  // A new User and their Wishlist.
+  const owner = async () => {
+    users += 1;
+
+    const signedUp = await handler(
+      signUpRequest({
+        displayName: `Owner ${users}`,
+        email: `owner${users}@example.com`,
+        password: "correct horse battery",
+      })
+    );
+
+    const session = cookiesOf(signedUp);
+
+    const created = await handler(
+      request("POST", "/wishlists", session, {
+        currency: "EUR",
+        name: "Birthday",
+      })
+    );
+
+    const wishlist = decodeWishlist(await created.json());
+
+    return { session, wishlistId: wishlist.id };
+  };
+
+  const addOne = async (
+    session: string,
+    wishlistId: string,
+    body: WishBody
+  ) => {
+    const response = await handler(add(session, wishlistId, body));
+
+    expect(response.status).toBe(201);
+
+    return decodeWish(await response.json());
+  };
+
+  const wishesOf = async (session: string, wishlistId: string) => {
+    const response = await handler(list(session, wishlistId));
+
+    expect(response.status).toBe(200);
+
+    return decodeWishes(await response.json());
+  };
+
+  afterAll(dispose);
+
+  it("answers no Wish for a new Wishlist", async () => {
+    const { session, wishlistId } = await owner();
+
+    await expect(wishesOf(session, wishlistId)).resolves.toStrictEqual([]);
+  });
+
+  it("adds a Wish with its title, link and note trimmed", async () => {
+    const { session, wishlistId } = await owner();
+
+    const added = await addOne(session, wishlistId, {
+      note: "  The blue one ",
+      price: 24_999,
+      title: "  A bike  ",
+      url: " https://example.com/bike ",
+    });
+
+    expect(added).toMatchObject({
+      note: "The blue one",
+      price: 24_999,
+      title: "A bike",
+      url: "https://example.com/bike",
+    });
+    const [listed] = await wishesOf(session, wishlistId);
+    expect(listed?.id).toBe(added.id);
+  });
+
+  it("adds a Wish with only a title", async () => {
+    const { session, wishlistId } = await owner();
+
+    const added = await addOne(session, wishlistId, book);
+
+    expect(added).toMatchObject({
+      note: null,
+      price: null,
+      title: "A book",
+      url: null,
+    });
+  });
+
+  it("gives an OwnedWish no Reservation field", async () => {
+    const { session, wishlistId } = await owner();
+    await addOne(session, wishlistId, bike);
+
+    const response = await handler(list(session, wishlistId));
+    const [wish] = (await response.json()) as readonly object[];
+
+    expect(Object.keys(wish ?? {}).toSorted()).toStrictEqual([
+      "contentUpdatedAt",
+      "createdAt",
+      "id",
+      "note",
+      "price",
+      "title",
+      "url",
+    ]);
+  });
+
+  it("lists the Wishes newest first", async () => {
+    const { session, wishlistId } = await owner();
+    await addOne(session, wishlistId, { ...book, title: "First" });
+    await addOne(session, wishlistId, { ...book, title: "Second" });
+    await addOne(session, wishlistId, { ...book, title: "Third" });
+
+    const wishes = await wishesOf(session, wishlistId);
+
+    expect(wishes.map(({ title }) => title)).toStrictEqual([
+      "Third",
+      "Second",
+      "First",
+    ]);
+  });
+
+  it("edits a Wish, which moves its contentUpdatedAt", async () => {
+    const { session, wishlistId } = await owner();
+    const added = await addOne(session, wishlistId, bike);
+    // The timestamps keep milliseconds: the edit comes at least one later.
+    await new Promise((resolve) => {
+      setTimeout(resolve, 5);
+    });
+
+    const response = await handler(
+      edit(session, added.id, { ...bike, price: 19_999, title: "A red bike" })
+    );
+
+    expect(response.status).toBe(200);
+    const edited = decodeWish(await response.json());
+    expect(edited).toMatchObject({ price: 19_999, title: "A red bike" });
+    expect(edited.contentUpdatedAt.epochMilliseconds).toBeGreaterThan(
+      added.contentUpdatedAt.epochMilliseconds
+    );
+    const [listed] = await wishesOf(session, wishlistId);
+    expect(listed?.title).toBe("A red bike");
+  });
+
+  it("edits a Wish to clear its link, price and note", async () => {
+    const { session, wishlistId } = await owner();
+    const added = await addOne(session, wishlistId, bike);
+
+    const response = await handler(
+      edit(session, added.id, { ...book, title: "A bike" })
+    );
+
+    const edited = decodeWish(await response.json());
+    expect(edited).toMatchObject({ note: null, price: null, url: null });
+  });
+
+  it("leaves contentUpdatedAt untouched by an edit that changes no content", async () => {
+    const { session, wishlistId } = await owner();
+    const added = await addOne(session, wishlistId, bike);
+
+    // Trimmed, the title and link are what they were.
+    const response = await handler(
+      edit(session, added.id, {
+        ...bike,
+        title: ` ${String(bike.title)} `,
+        url: ` ${String(bike.url)}`,
+      })
+    );
+
+    expect(response.status).toBe(200);
+    const edited = decodeWish(await response.json());
+    expect(edited.contentUpdatedAt).toStrictEqual(added.contentUpdatedAt);
+  });
+
+  it("deletes a Wish, which the Owner never sees again", async () => {
+    const { session, wishlistId } = await owner();
+    const kept = await addOne(session, wishlistId, book);
+    const deleted = await addOne(session, wishlistId, bike);
+
+    const response = await handler(remove(session, deleted.id));
+
+    expect(response.status).toBe(204);
+    const wishes = await wishesOf(session, wishlistId);
+    expect(wishes.map(({ id }) => id)).toStrictEqual([kept.id]);
+    const again = await handler(edit(session, deleted.id, bike));
+    expect(again.status).toBe(404);
+    const twice = await handler(remove(session, deleted.id));
+    expect(twice.status).toBe(404);
+  });
+
+  it("hides the Wishes of a deleted Wishlist", async () => {
+    const { session, wishlistId } = await owner();
+    const wish = await addOne(session, wishlistId, bike);
+
+    await handler(request("DELETE", `/wishlists/${wishlistId}`, session));
+
+    const listed = await handler(list(session, wishlistId));
+    const edited = await handler(edit(session, wish.id, book));
+    expect([listed.status, edited.status]).toStrictEqual([404, 404]);
+  });
+
+  it.each([
+    ["an empty title", { ...book, title: "   " }],
+    ["a title over 200 characters", { ...book, title: "a".repeat(201) }],
+    ["a NUL character in the title", { ...book, title: "a\u0000b" }],
+    ["a note over 1000 characters", { ...book, note: "a".repeat(1001) }],
+    ["an empty note", { ...book, note: "  " }],
+    ["a link that is not http or https", { ...book, url: "ftp://x.com/a" }],
+    ["a link that is not a URL", { ...book, url: "bike shop" }],
+    [
+      "a link over 2048 characters",
+      { ...book, url: `https://example.com/${"a".repeat(2029)}` },
+    ],
+    ["a negative price", { ...book, price: -1 }],
+    ["a price over 99,999,999", { ...book, price: 100_000_000 }],
+    ["a price that is not whole minor units", { ...book, price: 12.5 }],
+    ["a missing title", { note: null, price: null, url: null }],
+  ])("refuses %s", async (_case, body) => {
+    const { session, wishlistId } = await owner();
+    const wish = await addOne(session, wishlistId, book);
+
+    const added = await handler(add(session, wishlistId, body as WishBody));
+    const edited = await handler(edit(session, wish.id, body as WishBody));
+
+    expect([added.status, edited.status]).toStrictEqual([400, 400]);
+    const wishes = await wishesOf(session, wishlistId);
+    expect(wishes).toStrictEqual([wish]);
+  });
+
+  it("accepts the limits: a 200 character title, a 1000 character note, a 2048 character link, a price of 0 and of 99,999,999", async () => {
+    const { session, wishlistId } = await owner();
+
+    const statuses = await Promise.all(
+      [
+        { ...book, title: "a".repeat(200) },
+        { ...book, note: "a".repeat(1000) },
+        { ...book, url: `http://example.com/${"a".repeat(2029)}` },
+        { ...book, price: 0 },
+        { ...book, price: 99_999_999 },
+      ].map(async (body) => {
+        const response = await handler(add(session, wishlistId, body));
+
+        return response.status;
+      })
+    );
+
+    expect(statuses).toStrictEqual([201, 201, 201, 201, 201]);
+  });
+
+  it("refuses an id that is not a UUID", async () => {
+    const { session } = await owner();
+
+    const responses = await Promise.all([
+      handler(list(session, "not-a-uuid")),
+      handler(edit(session, "not-a-uuid", book)),
+    ]);
+
+    expect(responses.map(({ status }) => status)).toStrictEqual([400, 400]);
+  });
+
+  it("does not let another User read, add to, edit or delete these Wishes", async () => {
+    const { session, wishlistId } = await owner();
+    const other = await owner();
+    const wish = await addOne(session, wishlistId, bike);
+
+    const responses = await Promise.all([
+      handler(list(other.session, wishlistId)),
+      handler(add(other.session, wishlistId, book)),
+      handler(edit(other.session, wish.id, book)),
+      handler(remove(other.session, wish.id)),
+    ]);
+
+    const bodies = await Promise.all(
+      responses.map(async (response) => await response.json())
+    );
+
+    expect(responses.map(({ status }) => status)).toStrictEqual([
+      404, 404, 404, 404,
+    ]);
+    expect(bodies).toStrictEqual([
+      { _tag: "WishlistNotFound" },
+      { _tag: "WishlistNotFound" },
+      { _tag: "WishNotFound" },
+      { _tag: "WishNotFound" },
+    ]);
+    await expect(wishesOf(session, wishlistId)).resolves.toStrictEqual([wish]);
+    await expect(
+      wishesOf(other.session, other.wishlistId)
+    ).resolves.toStrictEqual([]);
+  });
+
+  it.each([
+    ["list", () => list(undefined, NO_ID)],
+    ["add", () => add(undefined, NO_ID, book)],
+    ["edit", () => edit(undefined, NO_ID, book)],
+    ["delete", () => remove(undefined, NO_ID)],
+  ])("refuses to %s Wishes without a Session", async (_action, make) => {
+    const response = await handler(make());
+
+    expect(response.status).toBe(401);
+  });
+});

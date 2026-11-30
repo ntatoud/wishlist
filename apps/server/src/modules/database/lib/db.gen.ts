@@ -98,6 +98,21 @@ export interface Users {
   updatedAt: Generated<Timestamp>;
 }
 
+export interface Wishes {
+  archivedAt: Timestamp | null;
+  archiveReason: string | null;
+  contentUpdatedAt: Generated<Timestamp>;
+  createdAt: Generated<Timestamp>;
+  deletedAt: Timestamp | null;
+  id: Generated<string>;
+  note: string | null;
+  price: number | null;
+  title: string;
+  updatedAt: Generated<Timestamp>;
+  url: string | null;
+  wishlistId: string;
+}
+
 export interface Wishlists {
   createdAt: Generated<Timestamp>;
   currency: Generated<string>;
@@ -117,5 +132,6 @@ export interface DB {
   authSessions: AuthSessions;
   friendships: Friendships;
   users: Users;
+  wishes: Wishes;
   wishlists: Wishlists;
 }

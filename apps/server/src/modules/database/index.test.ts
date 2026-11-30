@@ -39,6 +39,7 @@ describe("database", () => {
             "effect_sql_migrations",
             "friendships",
             "users",
+            "wishes",
             "wishlists",
           ]
         );
