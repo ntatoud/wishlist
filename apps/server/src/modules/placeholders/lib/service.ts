@@ -3,7 +3,7 @@ import { executor } from "@wishlist/effect-kysely/kysely";
 import { Context, Effect, Layer, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 
-import { db } from "#/database/db.ts";
+import { db } from "#/modules/database/index.ts";
 
 const LIST_LIMIT = 50;
 

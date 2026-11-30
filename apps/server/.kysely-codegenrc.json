@@ -2,5 +2,5 @@
   "camelCase": true,
   "dialect": "postgres",
   "excludePattern": "effect_sql_migrations",
-  "outFile": "src/database/db.gen.ts"
+  "outFile": "src/modules/database/lib/db.gen.ts"
 }

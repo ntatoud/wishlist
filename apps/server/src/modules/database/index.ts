@@ -1,0 +1,22 @@
+/**
+ * The database.
+ *
+ * - `Database`: Postgres at DATABASE_URL, every pending migration applied.
+ *   Fails with `DatabaseUnreachable` when it cannot connect.
+ * - `db`: the Kysely query builder, typed by the schema. Run its queries with
+ *   `executor` from `@wishlist/effect-kysely/kysely`.
+ * - `migrate`: applies every pending migration on the SqlClient in context,
+ *   for a client built elsewhere (tests).
+ * - `nameTransforms`: the snake_case/camelCase transforms every SqlClient of
+ *   this database uses.
+ */
+export {
+  Database,
+  DatabaseUnreachable,
+} from "#/modules/database/lib/client.ts";
+
+export { db } from "#/modules/database/lib/db.ts";
+
+export { migrate } from "#/modules/database/lib/migrations.ts";
+
+export { nameTransforms } from "#/modules/database/lib/names.ts";

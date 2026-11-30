@@ -68,7 +68,10 @@ new ConfiguredRuleTester().run("module-boundaries", rule, {
       code: `import { Api } from "@wishlist/contracts/api";`,
       filename: notesLib,
     },
-    { code: `import { db } from "#/database/db.ts";`, filename: notesLib },
+    {
+      code: `import { db } from "#/modules/database/index.ts";`,
+      filename: notesLib,
+    },
     ...[otherModule, app, testingModule, notesTest].map((filename) => ({
       code: `import { NotesModule } from "#/modules/notes/index.ts";`,
       filename,

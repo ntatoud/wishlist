@@ -18,14 +18,14 @@ src/modules/<name>/
 - `packages/contracts` (`@wishlist/contracts`): one folder per feature (`placeholders/placeholder.ts` for schemas, `placeholders/api.ts` for the `HttpApiGroup`), merged into the `Api` in `src/api.ts`. It imports only `effect`. The handlers implement it; the web app derives its `HttpApiClient` from it.
 - `src/app.ts`: wires every `<Name>Module`, OpenAPI (`/api/openapi.json`) and Scalar docs (`/api/docs`) into `AppLayer`.
 - `src/handler.ts`: turns `AppLayer` into the web handler, exported as `@wishlist/server/handler`, and provides it the `Database` layer.
-- `src/database/`: Postgres client (`database.ts`), migrations, and the Kysely `db` typed by the generated `db.gen.ts`. Config comes from `src/config.ts` (`DATABASE_URL`).
-- `src/modules/system`: `/health`, which touches no database. `src/modules/testing`: `TestDatabase`, a fresh PGlite with every migration applied.
+- `src/modules/database`: the database, a module like the others. Its `index.ts` gives `Database` (Postgres at `DATABASE_URL`, migrated), `db` (the Kysely query builder), `migrate` and `nameTransforms`; its config, client, migration list and generated `db.gen.ts` stay in its `lib/`.
+- `src/modules/system`: `/health`, which touches no database. `src/modules/testing`: `TestDatabase`, a fresh PGlite migrated through `migrate`.
 
 ## Database
 
-- Build queries with `db` (`src/database/db.ts`) and run them with `executor` from `@wishlist/effect-kysely/kysely`, never Kysely's own `.execute()`: the executor runs them on the `SqlClient`, so they join the fiber's transaction and fail with a `SqlError`.
+- Build queries with `db` (from `#/modules/database/index.ts`) and run them with `executor` from `@wishlist/effect-kysely/kysely`, never Kysely's own `.execute()`: the executor runs them on the `SqlClient`, so they join the fiber's transaction and fail with a `SqlError`.
 - Columns are snake_case in SQL and camelCase in TypeScript; the client and Kysely's `CamelCasePlugin` translate both ways.
-- New table: add `src/database/migrations/<NNNN>-<name>.ts` exporting an Effect, register it in `src/database/migrations.ts` under `<NNNN>_<name>` (listed by hand: the server is bundled into the web app, so the files are not read at runtime), then `vpr db:gen` and commit `db.gen.ts`.
+- New table: add `src/modules/database/lib/migrations/<NNNN>-<name>.ts` exporting an Effect, register it in `src/modules/database/lib/migrations.ts` under `<NNNN>_<name>` (listed by hand: the server is bundled into the web app, so the files are not read at runtime), then `vpr db:gen` and commit `db.gen.ts`.
 - Migrations run when `Database` is built, so on the server's first request. `vpr db:migrate` runs them by hand.
 
 ## Adding a module
@@ -40,6 +40,6 @@ Copy `src/modules/placeholders`:
 
 ## Conventions
 
-- Import through the `#/` subpath import (`package.json` `imports`, e.g. `#/database/db.ts`) or another package's exports, never a relative path: lint refuses `./` and `../` in `src/`. `#/` imports carry the `.ts` extension.
+- Import through the `#/` subpath import (`package.json` `imports`, e.g. `#/modules/database/index.ts`) or another package's exports, never a relative path: lint refuses `./` and `../` in `src/`. `#/` imports carry the `.ts` extension.
 - `effect/http` and `effect/http-api` are unstable in Effect 4; `tsconfig.json` allows them. Import from those subpaths, not `@effect/platform`.
 - Lint adds the `@effect/tsgo` strict preset (`oxlint.config.ts`); its rules only run through the patched toolchain the root `prepare` script installs, or `effect-tsgo vp check`.
