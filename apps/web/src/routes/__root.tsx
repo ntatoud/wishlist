@@ -1,5 +1,7 @@
 import { createRootRouteWithContext } from "@tanstack/react-router";
 
+import { m } from "@wishlist/i18n/messages";
+
 import { currentUserQueryOptions } from "#/modules/auth/current-user.ts";
 import { RootDocument } from "#/modules/root/root-document.tsx";
 import type { RouterContext } from "#/router.tsx";
@@ -23,7 +25,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
         name: "viewport",
       },
-      { title: "Wishlist" },
+      { title: m.common_app_name() },
     ],
   }),
   shellComponent: RootDocument,

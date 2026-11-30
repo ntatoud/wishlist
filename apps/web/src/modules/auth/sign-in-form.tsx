@@ -3,11 +3,13 @@ import { useNavigate } from "@tanstack/react-router";
 import { Effect, Schema } from "effect";
 
 import { Email } from "@wishlist/contracts/auth/sign-up";
+import { validationMessage } from "@wishlist/contracts/validation-message";
 import {
   schemaFormOptions,
   SubmitFailedError,
   useAppForm,
 } from "@wishlist/form";
+import { m } from "@wishlist/i18n/messages";
 
 import { api } from "#/lib/api.ts";
 import { useForgetCurrentUser } from "#/modules/auth/current-user.ts";
@@ -16,7 +18,7 @@ import { useForgetCurrentUser } from "#/modules/auth/current-user.ts";
 const SignInInput = Schema.Struct({
   email: Email,
   password: Schema.String.check(
-    Schema.isNonEmpty({ message: "Enter your password." })
+    Schema.isNonEmpty(validationMessage("validation_current_password_required"))
   ),
 });
 
@@ -40,8 +42,8 @@ export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
           catch: (error) =>
             new SubmitFailedError(
               isSignInRefused(error)
-                ? "Email or password is incorrect."
-                : "Could not sign you in. Try again.",
+                ? m.auth_sign_in_refused()
+                : m.auth_sign_in_failed(),
               { cause: error }
             ),
           try: async () =>
@@ -66,7 +68,7 @@ export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
         <form.AppField name="email">
           {(field) => (
             <field.Root>
-              <field.Label>Email</field.Label>
+              <field.Label>{m.auth_email_label()}</field.Label>
               <field.Text autoComplete="email" type="email" />
             </field.Root>
           )}
@@ -74,12 +76,12 @@ export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
         <form.AppField name="password">
           {(field) => (
             <field.Root>
-              <field.Label>Password</field.Label>
+              <field.Label>{m.auth_password_label()}</field.Label>
               <field.Password autoComplete="current-password" />
             </field.Root>
           )}
         </form.AppField>
-        <form.SubmitButton>Sign in</form.SubmitButton>
+        <form.SubmitButton>{m.auth_sign_in_submit()}</form.SubmitButton>
       </form.Root>
     </form.AppForm>
   );

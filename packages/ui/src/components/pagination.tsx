@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import type { ComponentProps, ReactElement } from "react";
 
+import { m } from "@wishlist/i18n/messages";
 import { Button } from "@wishlist/ui/button";
 
 function Pagination({
@@ -15,7 +16,7 @@ function Pagination({
   return (
     <nav
       role="navigation"
-      aria-label="pagination"
+      aria-label={m.ui_pagination()}
       data-slot="pagination"
       className={cn("mx-auto flex w-full justify-center", className)}
       {...props}
@@ -80,12 +81,12 @@ function PaginationLink({
 
 function PaginationPrevious({
   className,
-  text = "Previous",
+  text = m.ui_previous(),
   ...props
 }: ComponentProps<typeof PaginationLink> & { text?: string }): ReactElement {
   return (
     <PaginationLink
-      aria-label="Go to previous page"
+      aria-label={m.ui_previous_page()}
       size="default"
       className={cn("pl-2!", className)}
       {...props}
@@ -98,12 +99,12 @@ function PaginationPrevious({
 
 function PaginationNext({
   className,
-  text = "Next",
+  text = m.ui_next(),
   ...props
 }: ComponentProps<typeof PaginationLink> & { text?: string }): ReactElement {
   return (
     <PaginationLink
-      aria-label="Go to next page"
+      aria-label={m.ui_next_page()}
       size="default"
       className={cn("pr-2!", className)}
       {...props}
@@ -129,7 +130,7 @@ function PaginationEllipsis({
       {...props}
     >
       <MoreHorizontalIcon />
-      <span className="sr-only">More pages</span>
+      <span className="sr-only">{m.ui_more_pages()}</span>
     </span>
   );
 }

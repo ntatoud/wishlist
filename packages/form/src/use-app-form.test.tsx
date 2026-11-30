@@ -5,6 +5,8 @@ import { page, userEvent } from "vite-plus/test/browser";
 import type { Locator } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
+import { validationMessage } from "@wishlist/contracts/validation-message";
+
 import { FieldRefusedError } from "#/field-refused.ts";
 import { schemaFormOptions } from "#/schema-form-options.ts";
 import { SubmitFailedError } from "#/submit-failed.ts";
@@ -232,6 +234,51 @@ describe("field.Text", () => {
     await input.fill("forms");
 
     await expect.element(input).toHaveValue("forms");
+  });
+});
+
+// A check of a contract names its message by a key, with the values it shows; the form words it.
+const ShortName = Schema.Struct({
+  name: Schema.String.check(
+    Schema.isMaxLength(
+      3,
+      validationMessage("validation_label_too_long", { max: 3 })
+    )
+  ),
+});
+
+function ShortNameForm(): ReactElement {
+  const form = useAppForm(schemaFormOptions(ShortName, { name: "" }));
+
+  return (
+    <form.AppForm>
+      <form.Root className="flex w-80 flex-col gap-2 p-4">
+        <form.AppField name="name">
+          {(field) => (
+            <field.Root>
+              <field.Label>Name</field.Label>
+              <field.Text />
+            </field.Root>
+          )}
+        </form.AppField>
+        <form.SubmitButton>Save</form.SubmitButton>
+      </form.Root>
+    </form.AppForm>
+  );
+}
+
+describe("the message of a contract check", () => {
+  it("is worded in the current Language, with the values it carries", async () => {
+    expect.hasAssertions();
+
+    await render(<ShortNameForm />);
+
+    await nameInput.fill("Adaline");
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect
+      .element(nameInput)
+      .toHaveAccessibleDescription("Keep it under 3 characters.");
   });
 });
 

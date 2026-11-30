@@ -1,6 +1,8 @@
 import { Schema as AuthSchema } from "@yielded/auth";
 import { Schema, SchemaTransformation } from "effect";
 
+import { validationMessage } from "#/validation-message.ts";
+
 export const DISPLAY_NAME_MAX_LENGTH = 50;
 
 export const PASSWORD_MIN_LENGTH = 12;
@@ -23,13 +25,15 @@ export const Email = Schema.String.pipe(
     )
   )
 ).check(
-  Schema.isNonEmpty({ message: "Enter your email address." }),
-  Schema.makeFilter((value: string) => value === "" || isYieldedEmail(value), {
-    message: "Invalid email address. Expected format: name@example.com",
-  }),
-  Schema.makeFilter((value: string) => value.length <= EMAIL_MAX_LENGTH, {
-    message: `Email address must be ${EMAIL_MAX_LENGTH} characters or fewer.`,
-  })
+  Schema.isNonEmpty(validationMessage("validation_email_required")),
+  Schema.makeFilter(
+    (value: string) => value === "" || isYieldedEmail(value),
+    validationMessage("validation_email_invalid")
+  ),
+  Schema.makeFilter(
+    (value: string) => value.length <= EMAIL_MAX_LENGTH,
+    validationMessage("validation_email_too_long", { max: EMAIL_MAX_LENGTH })
+  )
 );
 
 /** Counted in characters (code points), as yielded counts: "😀" is one. */
@@ -47,12 +51,12 @@ const characterCount = (value: string): number => {
 export const DisplayName = Schema.String.pipe(
   Schema.decode(SchemaTransformation.trim())
 ).check(
-  Schema.isNonEmpty({ message: "Enter the name others will see." }),
+  Schema.isNonEmpty(validationMessage("validation_display_name_required")),
   Schema.makeFilter(
     (value: string) => characterCount(value) <= DISPLAY_NAME_MAX_LENGTH,
-    {
-      message: `Display name must be ${DISPLAY_NAME_MAX_LENGTH} characters or fewer.`,
-    }
+    validationMessage("validation_display_name_too_long", {
+      max: DISPLAY_NAME_MAX_LENGTH,
+    })
   )
 );
 
@@ -73,25 +77,26 @@ const byteCount = (value: string): number =>
  * after NFC normalization.
  */
 export const Password = Schema.String.check(
-  Schema.isNonEmpty({ message: "Enter a password." }),
-  Schema.isPattern(NO_LONE_SURROGATE, {
-    message: "Password contains a character that can't be used.",
-  }),
+  Schema.isNonEmpty(validationMessage("validation_password_required")),
+  Schema.isPattern(
+    NO_LONE_SURROGATE,
+    validationMessage("validation_password_forbidden_character")
+  ),
   Schema.makeFilter(
     (value: string) =>
       value === "" ||
       characterCount(value.normalize("NFC")) >= PASSWORD_MIN_LENGTH,
-    {
-      message: `Password must be at least ${PASSWORD_MIN_LENGTH} characters.`,
-    }
+    validationMessage("validation_password_too_short", {
+      min: PASSWORD_MIN_LENGTH,
+    })
   ),
   Schema.makeFilter(
     (value: string) =>
       characterCount(value.normalize("NFC")) <= PASSWORD_MAX_LENGTH &&
       byteCount(value.normalize("NFC")) <= PASSWORD_MAX_BYTES,
-    {
-      message: `Password must be ${PASSWORD_MAX_LENGTH} characters or fewer.`,
-    }
+    validationMessage("validation_password_too_long", {
+      max: PASSWORD_MAX_LENGTH,
+    })
   )
 );
 

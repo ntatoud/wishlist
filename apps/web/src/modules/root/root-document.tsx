@@ -3,16 +3,19 @@ import { HeadContent, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import type { ReactNode } from "react";
 
+import { getLocale } from "@wishlist/i18n/runtime";
 import { Toaster } from "@wishlist/ui/toast";
 
-/** The HTML document every route renders in, with the devtools. */
+import { PreferencesProvider } from "#/modules/preferences/preferences-provider.tsx";
+
+/** The HTML document every route renders in, in the Language of the request, with the devtools. */
 export const RootDocument = ({ children }: { children: ReactNode }) => (
-  <html lang="en">
+  <html lang={getLocale()}>
     <head>
       <HeadContent />
     </head>
     <body>
-      {children}
+      <PreferencesProvider>{children}</PreferencesProvider>
       <Toaster />
       <TanStackDevtools
         config={{ position: "bottom-right" }}

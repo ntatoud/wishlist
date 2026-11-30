@@ -42,6 +42,8 @@ catalog:
   vitest-browser-react: 2.3.0
   "@tanstack/react-hotkeys": 0.26.0
   portless: 0.18.1
+  "@inlang/paraglide-js": 3.2.2
+  "@inlang/plugin-message-format": 4.6.2
 
 overrides:
   vite@*: "catalog:"

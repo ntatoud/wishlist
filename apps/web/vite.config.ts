@@ -1,5 +1,7 @@
 import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -47,6 +49,15 @@ export default defineConfig({
     // end, e.g. the "aborted" a cancelled /api request logs.
     devtools({ consolePiping: { enabled: false } }),
     tailwindcss(),
+    // Recompiles the catalog of @wishlist/i18n when a message changes; `vp install` compiles it the same way.
+    paraglideVitePlugin({
+      outdir: fileURLToPath(
+        new URL("../../packages/i18n/src/paraglide", import.meta.url)
+      ),
+      project: fileURLToPath(
+        new URL("../../packages/i18n/project.inlang", import.meta.url)
+      ),
+    }),
     loadApiOnStart(),
     tanstackStart(),
     viteReact({ compiler: true }),

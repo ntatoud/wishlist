@@ -17,6 +17,7 @@
   "dependencies": {
     "@tanstack/react-form": "1.33.6",
     "@tanstack/react-hotkeys": "catalog:",
+    "@wishlist/i18n": "workspace:*",
     "@wishlist/ui": "workspace:*",
     "cn": "0.5.2",
     "effect": "catalog:",
@@ -29,6 +30,7 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "@vitest/browser-playwright": "catalog:",
+    "@wishlist/contracts": "workspace:*",
     "oxc-transform-react": "catalog:",
     "playwright": "catalog:",
     "vite-plus": "catalog:",

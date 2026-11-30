@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
+import { m } from "@wishlist/i18n/messages";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
@@ -17,7 +18,7 @@ export const useSignOut = () => {
   return useMutation({
     ...api.session.signOut.mutationOptions(),
     onError: () => {
-      toast.error("Could not sign you out. Try again.");
+      toast.error(m.auth_sign_out_failed());
     },
     onSuccess: async () => {
       forgetCurrentUser();

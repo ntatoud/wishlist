@@ -6,9 +6,13 @@ A person with credentials who can sign in. Identified by their email address, wh
 
 _Avoid_: account, member, customer, subject
 
+_French_: utilisateur·rice
+
 ## Session
 
 The period during which a signed-in User is recognised on a device, from sign-in until sign-out, expiry or revocation.
+
+_French_: session
 
 ## Sign-up
 
@@ -16,11 +20,15 @@ Creating a new User with an email, a display name and a password. Open to anyone
 
 _Avoid_: registration, register
 
+_French_: inscription, s'inscrire
+
 ## Sign-in
 
 Starting a Session by proving who you are with your email and password. Emails are compared without regard to letter case.
 
 _Avoid_: login, log in
+
+_French_: connexion, se connecter
 
 ## Sign-out
 
@@ -28,11 +36,15 @@ Ending the Session on the current device only. Sessions on the User's other devi
 
 _Avoid_: logout, log out
 
+_French_: déconnexion, se déconnecter
+
 ## Admin
 
 The Role of a User who may manage other Users, for instance by listing them. An Admin can do everything any other User can. Being an Admin grants nothing on another User's wishlists: who may see or change a wishlist depends on its owner and who it is shared with. Sign-up never makes an Admin.
 
 _Avoid_: administrator, superuser
+
+_French_: admin
 
 ## Permission
 
@@ -40,19 +52,27 @@ The right to perform one kind of action on one kind of thing, such as listing Us
 
 _Avoid_: right, privilege, scope, grant
 
+_French_: permission
+
 ## Role
 
 A named set of Permissions a User holds on top of the default ones. A User has at most one Role; a User without one holds only the default Permissions. Admin is the only Role.
 
 _Avoid_: group, profile, "user" as a Role
 
+_French_: rôle
+
 ## Wishlist
 
 A named list of Wishes that one User owns. A User can own several Wishlists.
 
+_French_: liste d'envies
+
 ## Owner
 
 The User who owns a Wishlist. The Owner never sees whether a Wish on their Wishlist is reserved, or by whom.
+
+_French_: propriétaire
 
 ## Wish
 
@@ -60,11 +80,15 @@ One thing on a Wishlist that its Owner would like to receive: a title, and optio
 
 _Avoid_: item, gift, product
 
+_French_: envie
+
 ## Reservation
 
 A User's claim that they will give a particular Wish. A Wish has at most one Reservation. Only the User who made it can cancel it. It may carry one comment from the User who made it, such as who is sharing the cost. The Owner's Friends see each Reservation, its comment and who made it; the Owner never does.
 
 _Avoid_: booking, claim, purchase
+
+_French_: réservation, réserver
 
 ## Friend
 
@@ -72,14 +96,28 @@ A User with whom another User shares a two-way Friendship: each sees the other's
 
 _Avoid_: contact, follower, connection
 
+_French_: ami·e
+
 ## Invite link
 
 A User's personal, unguessable address that makes whoever accepts it their Friend. It can be sent to many people and used by all of them; when its User regenerates it, the previous one stops working and existing Friendships stay.
 
 _Avoid_: share link, referral link
 
+_French_: lien d'invitation
+
 ## Archive
 
 What the Owner does to a Wish they received, already have, or no longer want, giving one of those three as the reason: it leaves the Wishlist for the Owner's history, keeps its Reservation, and can be restored. Friends no longer see it; the User who reserved it sees it with the reason. Unlike deleting a Wish, which the Owner never sees again and which leaves the User who reserved it only a notice that the Owner removed it.
 
 _Avoid_: soft delete, hide
+
+_French_: archiver
+
+## Language
+
+The language the app speaks to whoever is using it: English or French. It is chosen per device, starts from the browser's language and falls back to English, and anyone can change it, signed in or not.
+
+_Avoid_: locale
+
+_French_: langue

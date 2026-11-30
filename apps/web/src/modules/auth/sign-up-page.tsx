@@ -1,3 +1,5 @@
+import { m } from "@wishlist/i18n/messages";
+
 import { DevSignIn } from "#/modules/auth/dev-sign-in.tsx";
 import { PublicPageHeader } from "#/modules/auth/public-page-header.tsx";
 import { SignUpForm } from "#/modules/auth/sign-up-form.tsx";
@@ -10,12 +12,12 @@ import { SwitchPageLink } from "#/modules/auth/switch-page-link.tsx";
 export const SignUpPage = () => (
   <>
     <PublicPageHeader
-      title="Sign up"
-      description="Sign up to start a wishlist."
+      title={m.auth_sign_up_title()}
+      description={m.auth_sign_up_description()}
     />
     <SignUpForm />
-    <SwitchPageLink prompt="Already have an account?" to="/sign-in">
-      Sign in
+    <SwitchPageLink prompt={m.auth_sign_in_prompt()} to="/sign-in">
+      {m.auth_sign_in_link()}
     </SwitchPageLink>
     {import.meta.env.DEV ? <DevSignIn /> : null}
   </>
