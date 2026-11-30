@@ -8,6 +8,7 @@ import { render } from "vitest-browser-react";
 import { FieldRefusedError } from "#/field-refused.ts";
 import { schemaFormOptions } from "#/schema-form-options.ts";
 import { SubmitFailedError } from "#/submit-failed.ts";
+import { AccountForm } from "#/testing/account-form.tsx";
 import { NameForm } from "#/testing/name-form.tsx";
 import { PasswordsForm } from "#/testing/passwords-form.tsx";
 import { useAppForm } from "#/use-app-form.ts";
@@ -440,6 +441,34 @@ describe("form.Root", () => {
 
     await expect.element(input).not.toHaveAttribute("aria-invalid", "true");
     expect(shown("This name is taken.")).toStrictEqual([]);
+  });
+
+  it("keeps a refusal on its field when the submit came from another field", async () => {
+    expect.hasAssertions();
+
+    const onSubmit = vi
+      .fn<() => Promise<void>>()
+      .mockRejectedValue(
+        new FieldRefusedError("email", "This email is already used.")
+      );
+
+    await render(<AccountForm onSubmit={onSubmit} />);
+    const email = page.getByRole("textbox", { name: "Email" });
+
+    await email.fill("taken@example.com");
+    await page.getByLabelText("Password", { exact: true }).fill("long enough");
+    await userEvent.keyboard("{Enter}");
+
+    await expect.element(email).toHaveFocus();
+    await expect.element(email).toHaveAttribute("aria-invalid", "true");
+    await expect
+      .element(email)
+      .toHaveAccessibleDescription("This email is already used.");
+
+    await userEvent.keyboard("s");
+
+    await expect.element(email).not.toHaveAttribute("aria-invalid", "true");
+    expect(shown("This email is already used.")).toStrictEqual([]);
   });
 
   it("says the refusal of the field Enter was pressed in", async () => {

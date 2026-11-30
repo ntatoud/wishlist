@@ -1,5 +1,5 @@
 import { useSelector } from "@tanstack/react-form";
-import type { ValidationError } from "@tanstack/react-form";
+import type { AnyFieldApi, ValidationError } from "@tanstack/react-form";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { Effect } from "effect";
 import { useRef, useState } from "react";
@@ -65,14 +65,19 @@ export function Form({
     });
   }
 
-  // As a server error of the field, which TanStack Form clears once the field holds a valid value again.
+  // As a server error set on the field itself, which an edit of that field clears (`schemaFormOptions`).
+  // Not through the form's `setErrorMap`: the form clears its own server errors when any field blurs,
+  // as the field the submit came from does when the focus moves to the refused one.
   function refuseField(
     element: HTMLFormElement,
     error: FieldRefusedError
   ): void {
-    form.setErrorMap({
-      onServer: { fields: { [error.field]: error.message } },
-    });
+    const fieldInfo: Record<
+      string,
+      { instance: AnyFieldApi | null } | undefined
+    > = form.fieldInfo;
+
+    fieldInfo[error.field]?.instance?.setErrorMap({ onServer: error.message });
     // A frame later, once the field shows the error it describes itself with.
     requestAnimationFrame(() => {
       const control = element.querySelector<HTMLElement>(
