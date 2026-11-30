@@ -1,7 +1,9 @@
 import type { User } from "@wishlist/contracts/auth/current-user";
 import type { ReactNode } from "react";
 
-/** The pages of a signed-in User, under a header that names them. */
+import { SignOutButton } from "#/modules/auth/sign-out-button.tsx";
+
+/** The pages of a signed-in User, under a header that names them and lets them sign out. */
 export const AuthenticatedLayout = ({
   user,
   children,
@@ -15,9 +17,12 @@ export const AuthenticatedLayout = ({
         <span className="font-heading font-semibold tracking-tight">
           Wishlist
         </span>
-        <span className="text-muted-foreground text-sm">
-          {user.displayName}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="text-muted-foreground text-sm">
+            {user.displayName}
+          </span>
+          <SignOutButton />
+        </div>
       </div>
     </header>
     {children}
