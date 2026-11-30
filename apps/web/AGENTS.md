@@ -32,6 +32,6 @@ Routes stay thin: a route file holds the route options and renders a component f
 Build a form with `useAppForm` and `schemaFormOptions` from `@wishlist/form` (its one entry point, `packages/form/src/index.ts`); `schemaFormOptions` validates with an Effect schema. `packages/form/src/testing/*-form.tsx` are working examples.
 
 - Validation does not transform the values, so decode them in `onSubmit` with the schema given to `schemaFormOptions`.
-- When the request of `onSubmit` fails, reject with `new SubmitFailedError(message)`, or `new FieldRefusedError(name, message)` when the API refused the value of one field: it shows on that field. Any other rejection is reported as a bug. No try/catch: run the request as an Effect, `Effect.tryPromise` whose `catch` builds that error, and `Effect.runPromise` it (`src/modules/auth/sign-in-form.tsx`).
+- When the request of `onSubmit` fails, reject with `new SubmitFailedError(message)`, or `new FieldRefusedError(name, message)` when the API refused the value of one field: it shows on that field until the user edits it. Any other rejection is reported as a bug. No try/catch: run the request as an Effect, `Effect.tryPromise` whose `catch` builds that error, and `Effect.runPromise` it (`src/modules/auth/sign-in-form.tsx`).
 - Validate a route's search params with an Effect schema: `validateSearch: Schema.toStandardSchemaV1(schema)`.
 - A control without a `field.Label` takes an `aria-label`.

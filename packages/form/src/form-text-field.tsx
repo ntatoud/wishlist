@@ -29,7 +29,7 @@ export function FormTextField({
         name={field.name}
         size={size}
         value={field.state.value}
-        onValueChange={field.handleChange}
+        onValueChange={control.change}
         onBlur={field.handleBlur}
         aria-invalid={invalid}
         aria-describedby={describedBy}

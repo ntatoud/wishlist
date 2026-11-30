@@ -18,6 +18,8 @@ function describedByOf(ids: readonly (string | false)[]): string | undefined {
 }
 
 export interface FieldControl<Value> {
+  /** Sets the value, as the control's change handler, and drops the field's refusal by the server. */
+  readonly change: (value: Value) => void;
   readonly describedBy: string | undefined;
   readonly errorId: string;
   readonly errors: readonly (Message | undefined)[];
@@ -42,7 +44,17 @@ export function useFieldControl<Value = string>(): FieldControl<Value> {
   const errorId = `${id}-error`;
   const invalid = meta.isTouched && !meta.isValid;
 
+  // The refusal `form.Root` set holds until the user edits the field.
+  function change(value: Value): void {
+    if (field.state.meta.errorMap.onServer !== undefined) {
+      field.setErrorMap({ onServer: undefined });
+    }
+
+    field.handleChange(value);
+  }
+
   return {
+    change,
     describedBy: describedByOf([
       layout?.hasDescription === true && layout.descriptionId,
       invalid && errorId,

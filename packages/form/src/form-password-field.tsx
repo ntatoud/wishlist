@@ -32,7 +32,7 @@ export function FormPasswordField({
         size={size}
         name={field.name}
         value={field.state.value}
-        onValueChange={field.handleChange}
+        onValueChange={control.change}
         autoComplete={autoComplete}
       >
         <PasswordInputControl
