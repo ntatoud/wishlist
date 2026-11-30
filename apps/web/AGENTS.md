@@ -16,7 +16,7 @@ Routes stay thin: a route file holds the route options and renders a component f
 
 - `src/modules/root`: `RootDocument`, the HTML shell of `__root.tsx`.
 - `src/modules/placeholders`: `PlaceholdersPage`, rendered by `/`, with its form and list.
-- `src/modules/auth`: `PublicLayout`, the `_public` layout route (`routes/_public/route.tsx`), `SignUpPage`, rendered by `/sign-up`, and `SignInPage`, rendered by `/sign-in`, each with its form. The `/sign-in` route checks its `redirect` search param with `redirectAfterSignIn` (`redirect.ts`), which keeps it only when it is a path of the app, so the page gets a safe path. `PublicPageHeader` titles each page, and `SwitchPageLink` is the line under each form that leads to the other.
+- `src/modules/auth`: `PublicLayout`, the `_public` layout route (`routes/_public/route.tsx`), `SignUpPage`, rendered by `/sign-up`, and `SignInPage`, rendered by `/sign-in`, each with its form. The `/sign-in` route validates its search params with `SignInSearch` (`redirect.ts`), an Effect schema given as a Standard Schema: `redirect` decodes to a path of the app, or `/`, so the page gets a safe path. `PublicPageHeader` titles each page, and `SwitchPageLink` is the line under each form that leads to the other.
 
 ## Conventions
 
@@ -32,5 +32,6 @@ Routes stay thin: a route file holds the route options and renders a component f
 Build a form with `useAppForm` and `schemaFormOptions` from `@wishlist/form` (its one entry point, `packages/form/src/index.ts`); `schemaFormOptions` validates with an Effect schema. `packages/form/src/testing/*-form.tsx` are working examples.
 
 - Validation does not transform the values, so decode them in `onSubmit` with the schema given to `schemaFormOptions`.
-- When the request of `onSubmit` fails, throw `new SubmitFailedError(message)`, or `new FieldRefusedError(name, message)` when the API refused the value of one field: it shows on that field. Any other error thrown is reported as a bug.
+- When the request of `onSubmit` fails, reject with `new SubmitFailedError(message)`, or `new FieldRefusedError(name, message)` when the API refused the value of one field: it shows on that field. Any other rejection is reported as a bug. No try/catch: run the request as an Effect, `Effect.tryPromise` whose `catch` builds that error, and `Effect.runPromise` it (`src/modules/auth/sign-in-form.tsx`).
+- Validate a route's search params with an Effect schema: `validateSearch: Schema.toStandardSchemaV1(schema)`.
 - A control without a `field.Label` takes an `aria-label`.

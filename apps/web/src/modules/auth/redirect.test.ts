@@ -1,16 +1,19 @@
+import { Schema } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { redirectAfterSignIn } from "#/modules/auth/redirect.ts";
+import { SignInSearch } from "#/modules/auth/redirect.ts";
 
-describe("the redirect after Sign-in", () => {
-  it("keeps a path of the app, with its search and hash", () => {
-    expect(redirectAfterSignIn("/lists/42?tab=items#top")).toBe(
-      "/lists/42?tab=items#top"
-    );
+const decode = Schema.decodeUnknownSync(SignInSearch);
+
+describe("the search params of /sign-in", () => {
+  it("keep a redirect to a path of the app, with its search and hash", () => {
+    expect(decode({ redirect: "/lists/42?tab=items#top" })).toStrictEqual({
+      redirect: "/lists/42?tab=items#top",
+    });
   });
 
-  it("goes to / without a redirect", () => {
-    expect(redirectAfterSignIn(undefined)).toBe("/");
+  it("redirect to / without a redirect", () => {
+    expect(decode({})).toStrictEqual({ redirect: "/" });
   });
 
   it.each([
@@ -21,7 +24,9 @@ describe("the redirect after Sign-in", () => {
     ["an encoded dot that normalizes to //host", "/%2e//evil.example"],
     ["a relative path", "lists/42"],
     ["an empty string", ""],
-  ])("ignores %s", (_case, redirect) => {
-    expect(redirectAfterSignIn(redirect)).toBe("/");
+    // The router parses `?redirect=42` as a number.
+    ["a number", 42],
+  ])("redirect to / instead of %s", (_case, redirect) => {
+    expect(decode({ redirect })).toStrictEqual({ redirect: "/" });
   });
 });

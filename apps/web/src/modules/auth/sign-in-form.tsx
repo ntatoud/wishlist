@@ -6,7 +6,7 @@ import {
   SubmitFailedError,
   useAppForm,
 } from "@wishlist/form";
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 import { api } from "#/lib/api.ts";
 
@@ -28,29 +28,36 @@ const emptySignIn: typeof SignInInput.Encoded = { email: "", password: "" };
 // whether an email belongs to a User.
 const isSignInRefused = Schema.is(Schema.TaggedStruct("Failure", {}));
 
-/** `redirect` is a path of the app, checked by the route. */
 export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
   const navigate = useNavigate();
   const signIn = useMutation(api.session.signIn.mutationOptions());
 
   const form = useAppForm({
     ...schemaFormOptions(SignInInput, emptySignIn),
+    // No try/catch: a failure is the submit's error, a SubmitFailedError
+    // that the form shows.
     onSubmit: async ({ value }) => {
-      try {
-        await signIn.mutateAsync({ payload: { payload: decodeSignIn(value) } });
-      } catch (error) {
-        if (isSignInRefused(error)) {
-          throw new SubmitFailedError("Email or password is incorrect.", {
-            cause: error,
-          });
-        }
-
-        throw new SubmitFailedError("Could not sign you in. Try again.", {
-          cause: error,
-        });
-      }
-
-      await navigate({ href: redirect });
+      await Effect.runPromise(
+        Effect.tryPromise({
+          catch: (error) =>
+            new SubmitFailedError(
+              isSignInRefused(error)
+                ? "Email or password is incorrect."
+                : "Could not sign you in. Try again.",
+              { cause: error }
+            ),
+          try: async () =>
+            await signIn.mutateAsync({
+              payload: { payload: decodeSignIn(value) },
+            }),
+        }).pipe(
+          Effect.flatMap(() =>
+            Effect.promise(async () => {
+              await navigate({ href: redirect });
+            })
+          )
+        )
+      );
     },
   });
 
