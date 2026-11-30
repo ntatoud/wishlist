@@ -27,5 +27,28 @@ jobs:
           node-version: "24"
           cache: true
 
+      # The browser tests of packages/ui and packages/form (Vitest browser mode,
+      # Playwright provider) need Chromium's headless shell. Cache it per
+      # installed Playwright version.
+      - name: Read Playwright version
+        id: playwright
+        run: echo "version=$(cd packages/ui && vp exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6.1.0
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        working-directory: packages/ui
+        run: vp exec playwright install --with-deps --only-shell chromium
+
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        working-directory: packages/ui
+        run: vp exec playwright install-deps chromium
+
       # check (fmt + lint with Effect rules) -> typecheck (tsrs) -> test -> build
       - run: vp run ready
