@@ -65,13 +65,13 @@ export function ColorForm({
     return (
       <field.Root>
         <field.Label>Color</field.Label>
-        <field.Description>Your favorite.</field.Description>
         {control === "Select" && (
           <field.Select options={colors} placeholder="Choose a color" />
         )}
         {control === "Combobox" && (
           <field.Combobox options={colors} placeholder="Search a color" />
         )}
+        <field.Description>Your favorite.</field.Description>
       </field.Root>
     );
   }

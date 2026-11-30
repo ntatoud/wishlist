@@ -28,8 +28,8 @@ function renderDescribedName(field: FieldComponents): ReactElement {
   return (
     <field.Root>
       <field.Label>Name</field.Label>
-      <field.Description>As others see it.</field.Description>
       <field.Text />
+      <field.Description>As others see it.</field.Description>
     </field.Root>
   );
 }
@@ -161,7 +161,7 @@ describe("field.Label", () => {
 });
 
 describe("field.Description", () => {
-  it("describes the control, then the control's error after it", async () => {
+  it("describes the control, and gives way to the control's error while it shows", async () => {
     expect.hasAssertions();
 
     await render(<DescribedForm />);
@@ -173,9 +173,16 @@ describe("field.Description", () => {
 
     await page.getByRole("button", { name: "Save" }).click();
 
+    await expect.element(input).toHaveAccessibleDescription("Name is required");
+    await expect
+      .element(page.getByText("As others see it."))
+      .not.toBeInTheDocument();
+
+    await userEvent.keyboard("Ada");
+
     await expect
       .element(input)
-      .toHaveAccessibleDescription("As others see it. Name is required");
+      .toHaveAccessibleDescription("As others see it.");
   });
 });
 

@@ -1,5 +1,6 @@
 import { useSelector } from "@tanstack/react-form";
 import { Field } from "@wishlist/ui/field";
+import { cn } from "cn";
 import { createContext, use, useId, useState } from "react";
 import type { ComponentProps, ReactElement } from "react";
 
@@ -8,6 +9,7 @@ import type { Size } from "#/size.ts";
 
 interface FieldLayout {
   id: string;
+  invalid: boolean;
   size: Size;
   descriptionId: string;
   hasDescription: boolean;
@@ -55,6 +57,7 @@ export function FormField({
     descriptionId: `${id}-description`,
     hasDescription,
     id,
+    invalid,
     setHasDescription,
     size,
   };
@@ -66,7 +69,8 @@ export function FormField({
         role={undefined}
         name={field.name}
         invalid={invalid}
-        className={className}
+        // Closer than the fields of a form are to each other, so a label, its control and its error read as one.
+        className={cn("gap-2", className)}
       >
         {children}
       </Field>

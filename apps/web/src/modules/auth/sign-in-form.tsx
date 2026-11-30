@@ -61,7 +61,7 @@ export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
 
   return (
     <form.AppForm>
-      <form.Root className="flex flex-col gap-4">
+      <form.Root className="flex flex-col gap-6">
         <form.AppField name="email">
           {(field) => (
             <field.Root>

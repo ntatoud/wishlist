@@ -1,6 +1,6 @@
 import { FieldDescription } from "@wishlist/ui/field";
 import { useLayoutEffect } from "react";
-import type { ComponentProps, ReactElement } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { useRequiredFieldLayout } from "#/form-field.tsx";
 
@@ -10,8 +10,8 @@ export function FormDescription({
 }: Pick<
   ComponentProps<typeof FieldDescription>,
   "children" | "className"
->): ReactElement {
-  const { descriptionId, setHasDescription } =
+>): ReactNode {
+  const { descriptionId, invalid, setHasDescription } =
     useRequiredFieldLayout("field.Description");
 
   useLayoutEffect(() => {
@@ -21,6 +21,11 @@ export function FormDescription({
       setHasDescription(false);
     };
   }, [setHasDescription]);
+
+  // The error takes its place: a hint next to the error would mostly say the same thing twice.
+  if (invalid) {
+    return null;
+  }
 
   return (
     <FieldDescription id={descriptionId} className={className}>

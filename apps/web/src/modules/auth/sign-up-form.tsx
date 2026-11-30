@@ -62,7 +62,7 @@ export const SignUpForm = () => {
 
   return (
     <form.AppForm>
-      <form.Root className="flex flex-col gap-4">
+      <form.Root className="flex flex-col gap-6">
         <form.AppField name="displayName">
           {(field) => (
             <field.Root>
@@ -83,10 +83,10 @@ export const SignUpForm = () => {
           {(field) => (
             <field.Root>
               <field.Label>Password</field.Label>
+              <field.Password autoComplete="new-password" />
               <field.Description>
                 At least {PASSWORD_MIN_LENGTH} characters.
               </field.Description>
-              <field.Password autoComplete="new-password" />
             </field.Root>
           )}
         </form.AppField>

@@ -43,11 +43,8 @@ describe("field.Select", () => {
 
     await expect.element(select).toHaveFocus();
     await expect.element(select).toHaveAttribute("aria-invalid", "true");
-    // `ui-sdk`'s Field puts the error of a control it does not own ahead of the description: both are said.
-    await expect
-      .element(select)
-      .toHaveAccessibleDescription(/Your favorite\./u);
-    await expect.element(select).toHaveAccessibleDescription(/Choose a color/u);
+    // The error takes the description's place.
+    await expect.element(select).toHaveAccessibleDescription("Choose a color");
     expect(submitted).toStrictEqual([]);
 
     await select.click();
@@ -151,9 +148,7 @@ describe("field.Combobox", () => {
 
     await expect.element(input).toHaveFocus();
     await expect.element(input).toBeInvalid();
-    await expect
-      .element(input)
-      .toHaveAccessibleDescription("Your favorite. Choose a color");
+    await expect.element(input).toHaveAccessibleDescription("Choose a color");
 
     await userEvent.keyboard("Blu");
     await page.getByRole("option", { name: "Blue" }).click();
