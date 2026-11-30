@@ -63,6 +63,7 @@ describe("database", () => {
 
         yield* insert("none@example.com", null);
         yield* insert("admin@example.com", "admin");
+
         const refused = yield* insert("super@example.com", "superuser").pipe(
           Effect.flip
         );

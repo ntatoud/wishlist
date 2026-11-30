@@ -15,8 +15,6 @@ export const addUserRole = Effect.gen(function* addUserRole() {
   yield* execute(
     schema
       .alterTable("users")
-      .addColumn("role", "text", (column) =>
-        column.check(sql`role = 'admin'`)
-      )
+      .addColumn("role", "text", (column) => column.check(sql`role = 'admin'`))
   );
 });
