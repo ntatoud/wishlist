@@ -6,6 +6,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 import type { Plugin } from "vite-plus";
+import { playwright } from "vite-plus/test/browser-playwright";
 
 import lint from "./oxlint.config.ts";
 
@@ -54,4 +55,26 @@ export default defineConfig({
   // Without portless (`vp dev apps/web`), the port APP_URL of .env.example
   // expects. portless passes its own with --port, which wins.
   server: { port: 3000, strictPort: true },
+  test: {
+    projects: [
+      // Plain modules run in Node.
+      { extends: true, test: { include: ["src/**/*.test.ts"], name: "node" } },
+      // Components run in a browser, compiled as the app compiles them, without
+      // TanStack Start: a test mounts its own router.
+      {
+        plugins: [tailwindcss(), viteReact({ compiler: true })],
+        test: {
+          browser: {
+            enabled: true,
+            headless: true,
+            instances: [{ browser: "chromium" }],
+            provider: playwright(),
+          },
+          include: ["src/**/*.test.tsx"],
+          name: "browser",
+          setupFiles: ["src/styles.css"],
+        },
+      },
+    ],
+  },
 });
