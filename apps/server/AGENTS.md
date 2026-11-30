@@ -34,7 +34,7 @@ src/modules/<name>/
 
 Copy `src/modules/placeholders`:
 
-1. In `packages/contracts/src/<name>/`: the schemas and the `HttpApiGroup`. `.add` the group in `packages/contracts/src/api.ts`. Paths are relative; `/api` is the `Api` prefix.
+1. In `packages/contracts/src/<name>/`: the schemas and the `HttpApiGroup`. An error an endpoint declares is a `Schema.TaggedStruct`, its status set on the endpoint, not a `Schema.TaggedError` class (ADR 0002). `.add` the group in `packages/contracts/src/api.ts`. Paths are relative; `/api` is the `Api` prefix.
 2. `lib/service.ts`: the service and its queries. A `SqlError` is a defect (`Effect.orDie`) unless the contract declares an error for it; decode rows with `SqlSchema`. Keep the queries in `service.ts` while the service only runs them: a separate `queries.ts` would leave `service.ts` passing calls through, a repository by another name. Split them once the service holds logic of its own (several queries in one transaction, a rule checked before a write, a call to another module): `lib/queries.ts` then holds the queries, each decoded with `SqlSchema`, and `lib/service.ts` the rules that call them. Both stay in `lib/`, so the module's interface does not change.
 3. `lib/handlers.ts`: one handler per endpoint, calling the service.
 4. `index.ts`: export `<Name>Module`, the handlers with the service's Layer provided. Add it to `ApiRoutes` in `app.ts`.
