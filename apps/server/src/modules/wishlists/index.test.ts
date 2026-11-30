@@ -1,6 +1,6 @@
 import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
-import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 
@@ -112,19 +112,13 @@ describe("/api/wishlists", () => {
 
   afterAll(dispose);
 
-  describe("without a Wishlist", () => {
-    let session = "";
+  it("answers none when the User has no Wishlist, not an error", async () => {
+    const session = await signUp();
 
-    beforeAll(async () => {
-      session = await signUp();
-    });
+    const response = await handler(mine(session));
 
-    it("answers none, not an error", async () => {
-      const response = await handler(mine(session));
-
-      expect(response.status).toBe(200);
-      await expect(response.json()).resolves.toBeNull();
-    });
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toBeNull();
   });
 
   it("creates a Wishlist with its name trimmed, then answers it as mine", async () => {
@@ -233,45 +227,40 @@ describe("/api/wishlists", () => {
     expect(response.status).toBe(400);
   });
 
-  describe("another User's Wishlist", () => {
-    let owner = "";
-    let other = "";
-    let wishlist: Wishlist;
+  it("does not give another User's Wishlist to read", async () => {
+    const owner = await signUp();
+    const other = await signUp();
+    await createOne(owner);
 
-    beforeAll(async () => {
-      owner = await signUp();
-      other = await signUp();
-      wishlist = await createOne(owner);
-    });
+    await expect(myWishlist(other)).resolves.toBeNull();
+  });
 
-    it("is not theirs to read", async () => {
-      await expect(myWishlist(other)).resolves.toBeNull();
-    });
+  it("does not let another User rename, change or delete a Wishlist", async () => {
+    const owner = await signUp();
+    const other = await signUp();
+    const wishlist = await createOne(owner);
 
-    it("is not theirs to rename, change or delete", async () => {
-      const responses = await Promise.all([
-        handler(rename(other, wishlist.id, "Mine now")),
-        handler(changeCurrency(other, wishlist.id, "USD")),
-        handler(remove(other, wishlist.id)),
-      ]);
+    const responses = await Promise.all([
+      handler(rename(other, wishlist.id, "Mine now")),
+      handler(changeCurrency(other, wishlist.id, "USD")),
+      handler(remove(other, wishlist.id)),
+    ]);
 
-      const bodies = await Promise.all(
-        responses.map(async (response) => decodeTagged(await response.json()))
-      );
+    const bodies = await Promise.all(
+      responses.map(async (response) => decodeTagged(await response.json()))
+    );
 
-      expect(responses.map(({ status }) => status)).toStrictEqual([
-        404, 404, 404,
-      ]);
-      expect(bodies).toStrictEqual([
-        { _tag: "WishlistNotFound" },
-        { _tag: "WishlistNotFound" },
-        { _tag: "WishlistNotFound" },
-      ]);
+    expect(responses.map(({ status }) => status)).toStrictEqual([
+      404, 404, 404,
+    ]);
+    expect(bodies).toStrictEqual([
+      { _tag: "WishlistNotFound" },
+      { _tag: "WishlistNotFound" },
+      { _tag: "WishlistNotFound" },
+    ]);
 
-      const unchanged = await myWishlist(owner);
-      expect(unchanged?.name).toBe("Birthday");
-      expect(unchanged?.currency).toBe("EUR");
-    });
+    const unchanged = await myWishlist(owner);
+    expect(unchanged).toMatchObject({ currency: "EUR", name: "Birthday" });
   });
 
   it.each([
