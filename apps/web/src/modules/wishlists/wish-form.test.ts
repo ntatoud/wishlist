@@ -3,7 +3,10 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 
-import { WishForm, wishFormValues } from "#/modules/wishlists/wish-form.ts";
+import {
+  wishFormSchema,
+  wishFormValues,
+} from "#/modules/wishlists/wish-form.ts";
 
 const filled = {
   note: "",
@@ -13,11 +16,11 @@ const filled = {
 };
 
 const decodeIn = (currency: string, values: typeof filled) =>
-  Schema.decodeUnknownSync(WishForm(currency))(values);
+  Schema.decodeUnknownSync(wishFormSchema(currency))(values);
 
 /** The message of the first issue of a refused form, or `undefined` when it decodes. */
 const refusalIn = (currency: string, values: typeof filled) => {
-  const result = Schema.decodeUnknownResult(WishForm(currency))(values);
+  const result = Schema.decodeUnknownResult(wishFormSchema(currency))(values);
 
   return Result.isFailure(result)
     ? /validation_wish_\w+/u.exec(result.failure.message)?.[0]

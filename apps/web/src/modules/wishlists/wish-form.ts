@@ -9,12 +9,7 @@ import {
 } from "@wishlist/contracts/wishlists/wish";
 import type { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 
-/** The digits after the decimal point of `currency`'s minor unit: 2 for EUR, 0 for JPY, 3 for KWD. */
-export const fractionDigitsOf = (currency: string): number =>
-  new Intl.NumberFormat("en", {
-    currency,
-    style: "currency",
-  }).resolvedOptions().maximumFractionDigits ?? 2;
+import { fractionDigitsOf } from "#/modules/wishlists/wish-display.ts";
 
 const emptyAsNull = SchemaTransformation.transform<string | null, string>({
   decode: (text) => (text.trim() === "" ? null : text),
@@ -85,7 +80,7 @@ const PriceText = (currency: string) => {
  * The form that adds or edits a Wish on a Wishlist in `currency`: every field
  * is text, and decodes to what the API takes, the price in minor units.
  */
-export const WishForm = (currency: string) =>
+export const wishFormSchema = (currency: string) =>
   Schema.Struct({
     note: optional(WishNote),
     price: PriceText(currency),
@@ -97,10 +92,10 @@ export const WishForm = (currency: string) =>
 export const wishFormValues = (
   wish: OwnedWish | null,
   currency: string
-): ReturnType<typeof WishForm>["Encoded"] =>
+): ReturnType<typeof wishFormSchema>["Encoded"] =>
   wish === null
     ? { note: "", price: "", title: "", url: "" }
-    : Schema.encodeSync(WishForm(currency))({
+    : Schema.encodeSync(wishFormSchema(currency))({
         note: wish.note,
         price: wish.price,
         title: wish.title,

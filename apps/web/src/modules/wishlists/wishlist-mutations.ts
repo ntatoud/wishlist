@@ -13,3 +13,15 @@ export const refetchMine = async ({
 }): Promise<void> => {
   await client.invalidateQueries({ queryKey: api.wishlists.mine.key() });
 };
+
+/**
+ * Called by the `onSuccess` of every mutation of a Wish, with its context:
+ * the Wishes of My Wishlist are read again.
+ */
+export const refetchWishes = async ({
+  client,
+}: {
+  readonly client: QueryClient;
+}): Promise<void> => {
+  await client.invalidateQueries({ queryKey: api.wishlists.wishes.key() });
+};
