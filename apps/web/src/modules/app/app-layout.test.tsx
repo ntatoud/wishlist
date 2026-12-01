@@ -196,7 +196,7 @@ describe("from a desktop width", () => {
 
     await expect
       .element(page.getByRole("menuitem", { name: "Admin" }))
-      .toHaveAttribute("href", "/admin/users");
+      .toHaveAttribute("href", "/admin");
   });
 
   it("offers no Admin in the avatar menu to a User without it", async () => {

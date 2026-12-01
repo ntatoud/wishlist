@@ -14,6 +14,11 @@ import type {
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
 import { Button } from "@wishlist/ui/button";
+import {
+  SettingsCard,
+  SettingsRowControl,
+  SettingsRowText,
+} from "@wishlist/ui/settings-card";
 import { Skeleton } from "@wishlist/ui/skeleton";
 import { Switch } from "@wishlist/ui/switch";
 import { toast } from "@wishlist/ui/toast";
@@ -103,48 +108,48 @@ const Flags = ({
               {section.description()}
             </p>
           </div>
-          <ul className="divide-y rounded-xl border">
+          <SettingsCard>
             {section.flags.map((flag) => {
               const texts = FLAG_TEXTS[flag];
               const descriptionId = `feature-flag-${flag}-description`;
 
               return (
-                <li className="flex items-center gap-4 p-4" key={flag}>
-                  <div className="flex flex-1 flex-col gap-1">
-                    <span className="font-medium">{texts.label()}</span>
-                    <span
+                <div data-slot="field" key={flag}>
+                  <SettingsRowText>
+                    <p className="font-medium">{texts.label()}</p>
+                    <p
                       className="text-muted-foreground text-sm"
                       id={descriptionId}
                     >
                       {texts.description()}
-                    </span>
+                    </p>
                     <code className="text-muted-foreground text-xs">
                       {flag}
                     </code>
-                  </div>
-                  <Switch
-                    aria-describedby={descriptionId}
-                    aria-label={texts.label()}
-                    checked={states[flag]}
-                    disabled={set.isPending}
-                    onCheckedChange={(enabled) => {
-                      set.mutate({
-                        params: { name: flag },
-                        payload: { enabled },
-                      });
-                    }}
-                  />
-                </li>
+                  </SettingsRowText>
+                  <SettingsRowControl className="items-start @xl:items-end">
+                    <Switch
+                      aria-describedby={descriptionId}
+                      aria-label={texts.label()}
+                      checked={states[flag]}
+                      disabled={set.isPending}
+                      onCheckedChange={(enabled) => {
+                        set.mutate({
+                          params: { name: flag },
+                          payload: { enabled },
+                        });
+                      }}
+                    />
+                  </SettingsRowControl>
+                </div>
               );
             })}
-          </ul>
+          </SettingsCard>
         </section>
       ))}
     </div>
   );
 };
-
-const SKELETON_ROWS = FEATURE_FLAGS.map((flag) => flag);
 
 export const FeatureFlagsList = () => {
   const flags = useQuery(api.featureFlags.list.queryOptions());
@@ -174,13 +179,14 @@ export const FeatureFlagsList = () => {
     Pending: () => (
       <>
         <output className="sr-only">{m.admin_feature_flags_loading()}</output>
-        <ul aria-hidden="true" className="divide-y rounded-xl border">
-          {SKELETON_ROWS.map((row) => (
-            <li className="flex h-20 items-center px-4" key={row}>
+        {/* A row per flag, the height of the rows to come. */}
+        <SettingsCard aria-hidden="true">
+          {FEATURE_FLAGS.map((flag) => (
+            <div className="flex h-20 items-center px-5" key={flag}>
               <Skeleton className="h-4 w-1/2" />
-            </li>
+            </div>
           ))}
-        </ul>
+        </SettingsCard>
       </>
     ),
     Success: ({ data, refreshError }) => (

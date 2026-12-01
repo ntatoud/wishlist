@@ -48,7 +48,7 @@ export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
           <Link
             aria-label={m.app_admin()}
             className="inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
-            to="/admin/users"
+            to="/admin"
           >
             {m.account_admin_open()}
             <ArrowRightIcon aria-hidden className="size-4" />

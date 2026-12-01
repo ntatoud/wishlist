@@ -7,7 +7,11 @@ const PAGES = [
   { label: m.admin_feature_flags_title, to: "/admin/feature-flags" },
 ] as const;
 
-/** The pages of the Admin area, as links. */
+/**
+ * The pages of the Admin area, as links. Not `@wishlist/ui/tabs`, a tablist
+ * that switches panels in place: these navigate, as the app's own tabs do
+ * (`app-layout.tsx`).
+ */
 export const AdminNavigation = () => (
   <nav aria-label={m.admin_navigation()} className="flex gap-1 border-b">
     {PAGES.map(({ label, to }) => (

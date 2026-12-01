@@ -1,10 +1,12 @@
 import { createRootRouteWithContext } from "@tanstack/react-router";
 
+import { ALL_FLAGS_OFF } from "@wishlist/contracts/feature-flags/feature-flag";
 import { m } from "@wishlist/i18n/messages";
 
+import { readWithoutWaiting } from "#/lib/read-without-waiting.ts";
 import { pageTitle } from "#/modules/app/page-title.ts";
 import { currentUserQueryOptions } from "#/modules/auth/current-user.ts";
-import { loadFeatureFlags } from "#/modules/feature-flags/feature-flags.ts";
+import { featureFlagsQueryOptions } from "#/modules/feature-flags/feature-flags.ts";
 import { openGraphMeta } from "#/modules/open-graph/open-graph-meta.ts";
 import { CATCH_INSTALL_PROMPT } from "#/modules/pwa/install-prompt.ts";
 import { RootDocument } from "#/modules/root/root-document.tsx";
@@ -22,14 +24,19 @@ const REGISTER_SERVICE_WORKER = `navigator.serviceWorker?.register("/sw.js", { u
 export const Route = createRootRouteWithContext<RouterContext>()({
   // The current User, or `null`: read on the server for the first page, then
   // kept in the query cache until a Sign-in or a Sign-up drops it. The Feature
-  // flags never hold a navigation back (`loadFeatureFlags`).
+  // flags never hold a navigation back; with none read yet, a failed read
+  // turns every flag off rather than failing the page (ADR 0008).
   beforeLoad: async ({ context }) => {
     const [currentUser, featureFlags] = await Promise.all([
       context.queryClient.query({
         ...currentUserQueryOptions,
         staleTime: "static",
       }),
-      loadFeatureFlags(context.queryClient),
+      readWithoutWaiting(
+        context.queryClient,
+        featureFlagsQueryOptions,
+        ALL_FLAGS_OFF
+      ),
     ]);
 
     return { currentUser, featureFlags };

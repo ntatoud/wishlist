@@ -42,7 +42,7 @@ export const AccountMenu = ({ user }: { readonly user: typeof User.Type }) => {
           {m.app_tab_account()}
         </MenuItem>
         <WithRole role="admin" user={user}>
-          <MenuItem render={<Link to="/admin/users" />}>
+          <MenuItem render={<Link to="/admin" />}>
             <ShieldIcon aria-hidden />
             {m.app_admin()}
           </MenuItem>

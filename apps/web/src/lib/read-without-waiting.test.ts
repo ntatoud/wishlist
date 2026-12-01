@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { readWithoutWaiting } from "#/modules/feature-flags/feature-flags.ts";
+import { readWithoutWaiting } from "#/lib/read-without-waiting.ts";
 
 const query = (queryFn: () => Promise<string>) => ({
   queryFn,
@@ -48,5 +48,22 @@ describe("reading without waiting", () => {
         "fallback"
       )
     ).resolves.toBe("fallback");
+  });
+
+  it("keeps the cached data when the read in the background fails", async () => {
+    const queryClient = newQueryClient();
+    queryClient.setQueryData(["flags"], "cached", { updatedAt: 0 });
+
+    await expect(
+      readWithoutWaiting(
+        queryClient,
+        query(async () => await Promise.reject(new Error("down"))),
+        "fallback"
+      )
+    ).resolves.toBe("cached");
+    await vi.waitFor(() => {
+      expect(queryClient.getQueryState(["flags"])?.fetchStatus).toBe("idle");
+    });
+    expect(queryClient.getQueryData(["flags"])).toBe("cached");
   });
 });
