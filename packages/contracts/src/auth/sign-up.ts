@@ -1,4 +1,4 @@
-import { Schema as AuthSchema } from "@yielded/auth";
+import { Email as YieldedEmail } from "@yielded/auth/Schema";
 import { Schema, SchemaTransformation } from "effect";
 
 import { Handle } from "#/users/handle.ts";
@@ -15,7 +15,7 @@ const EMAIL_MAX_LENGTH = 256;
 // yielded's own rule: ASCII addresses with a dotted domain. It refuses
 // anything else after our check, which answers 500, so the contract refuses it
 // first, with a 400.
-const isYieldedEmail = Schema.is(AuthSchema.Email);
+const isYieldedEmail = Schema.is(YieldedEmail);
 
 /** Trimmed and lowercased: one User per email, whatever its letter case. */
 export const Email = Schema.String.pipe(
