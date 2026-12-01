@@ -460,6 +460,96 @@ describe("/api/auth/signIn", () => {
   );
 });
 
+const signInByLogin = (body: {
+  readonly login: string;
+  readonly password: string;
+}): Request =>
+  new Request(`${TEST_APP_URL}/api/auth/sign-in`, {
+    body: JSON.stringify(body),
+    headers: browserHeaders,
+    method: "POST",
+  });
+
+describe("/api/auth/sign-in", () => {
+  const { handler, dispose } = lazyWebHandler(() =>
+    HttpRouter.toWebHandler(
+      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+      { disableLogger: true }
+    )
+  );
+
+  afterAll(dispose);
+
+  const signedUp = async (
+    email: string,
+    handle: string
+  ): Promise<SignedUpUser> => {
+    const response = await handler(
+      signUp({ displayName: "Ada", email, handle, password: PASSWORD })
+    );
+
+    return decodeUser(await response.json());
+  };
+
+  it.each([
+    ["its email", "ada@example.com", "  Ada@EXAMPLE.com "],
+    ["its Handle", "bea@example.com", " Bea "],
+    ["its Handle with its @", "cyd@example.com", "@cyd"],
+  ])(
+    "signs the User in by %s, with a Session readable afterwards",
+    async (_case, email, login) => {
+      const handle = email.split("@")[0] ?? "";
+      const user = await signedUp(email, handle);
+
+      const response = await handler(
+        signInByLogin({ login, password: PASSWORD })
+      );
+
+      expect(response.status).toBe(204);
+      const session = await handler(getSession(cookiesOf(response)));
+      await expect(session.json()).resolves.toMatchObject({
+        _tag: "Success",
+        value: { subjectId: user.id },
+      });
+    }
+  );
+
+  it.each([
+    ["a wrong password by email", "dee@example.com", "not the password"],
+    ["a wrong password by Handle", "dee", "not the password"],
+    ["an unknown email", "nobody@example.com", PASSWORD],
+    ["an unknown Handle", "nobody", PASSWORD],
+  ])(
+    "refuses %s with 401 SignInRefused, without a Session",
+    async (_case, login, password) => {
+      await handler(
+        signUp({
+          displayName: "Dee",
+          email: "dee@example.com",
+          handle: "dee",
+          password: PASSWORD,
+        })
+      );
+
+      const response = await handler(signInByLogin({ login, password }));
+
+      expect(response.status).toBe(401);
+      await expect(response.json()).resolves.toStrictEqual({
+        _tag: "SignInRefused",
+      });
+      expect(response.headers.getSetCookie()).toStrictEqual([]);
+    }
+  );
+
+  it("answers 400 without a login", async () => {
+    const response = await handler(
+      signInByLogin({ login: "  ", password: PASSWORD })
+    );
+
+    expect(response.status).toBe(400);
+  });
+});
+
 describe("/api/auth/me", () => {
   const { handler, dispose } = lazyWebHandler(() =>
     HttpRouter.toWebHandler(

@@ -58,7 +58,7 @@ export const cookiesOf = (response: Response): string =>
     .map((cookie) => cookie.split(";")[0])
     .join("; ");
 
-/** A Sign-in request, as the web app sends it; a dev User's password by default. */
+/** A Sign-in request to yielded's endpoint, by email; a dev User's password by default. */
 export const signInRequest = (body: {
   readonly email: string;
   readonly password?: string;

@@ -3,6 +3,8 @@ import { Context, Effect, Layer, Option } from "effect";
 
 import { DevSignInUnavailable } from "@wishlist/contracts/auth/dev-sign-in";
 import { EmailAlreadyUsed } from "@wishlist/contracts/auth/email-already-used";
+import { SignInRefused } from "@wishlist/contracts/auth/sign-in";
+import type { SignInInput } from "@wishlist/contracts/auth/sign-in";
 import { SignedUpUser } from "@wishlist/contracts/auth/sign-up";
 import type { SignUpInput } from "@wishlist/contracts/auth/sign-up";
 import { HandleAlreadyUsed } from "@wishlist/contracts/users/handle";
@@ -19,6 +21,10 @@ import { makeUserQueries } from "#/modules/auth/lib/queries.ts";
  * asked for, by the id it handed to the registration; the unique email and
  * Handle are the backstop of a race.
  *
+ * Sign-in takes an email or a Handle: yielded signs in by email alone, so a
+ * Handle is first read as its User's email. Every refusal is the same
+ * SignInRefused.
+ *
  * Dev sign-in, in development only, signs in as a User of `pnpm db:seed` with
  * their shared password.
  */
@@ -32,6 +38,9 @@ export class Users extends Context.Service<
       typeof EmailAlreadyUsed.Type | typeof HandleAlreadyUsed.Type,
       Auth.AuthRequest
     >;
+    readonly signIn: (
+      input: typeof SignInInput.Type
+    ) => Effect.Effect<void, typeof SignInRefused.Type, Auth.AuthRequest>;
     readonly devSignIn: (
       email: string
     ) => Effect.Effect<
@@ -116,6 +125,32 @@ export class Users extends Context.Service<
         return SignedUpUser.make(user);
       });
 
+      // A Handle may start with its `@`; an email has its `@` further on.
+      const emailOf = (login: string) =>
+        login.slice(1).includes("@")
+          ? Effect.succeed(login)
+          : queries.userWithHandle(login.replace(/^@/u, "")).pipe(
+              Effect.flatMap(Effect.fromOption(() => SignInRefused.make({}))),
+              Effect.map((user) => user.email)
+            );
+
+      const signIn = Effect.fn("Users.signIn")(function* signIn(
+        input: typeof SignInInput.Type
+      ) {
+        const email = yield* emailOf(input.login);
+
+        // Any other failure is the server's, not a wrong password.
+        yield* auth
+          .signIn({ email, password: input.password })
+          .pipe(
+            Effect.catch((error) =>
+              error._tag === "PasswordRejected"
+                ? Effect.fail(SignInRefused.make({}))
+                : Effect.die(error)
+            )
+          );
+      });
+
       // Refused outside development; a failed sign-in means the User was not
       // seeded, or their password changed.
       const devSignIn = Effect.fn("Users.devSignIn")(function* devSignIn(
@@ -131,7 +166,7 @@ export class Users extends Context.Service<
         );
       });
 
-      return Users.of({ devSignIn, signUp });
+      return Users.of({ devSignIn, signIn, signUp });
     })
   );
 }

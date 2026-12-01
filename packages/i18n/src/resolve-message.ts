@@ -26,6 +26,7 @@ const validationWording: ValidationWording = {
   validation_handle_required: m.validation_handle_required,
   validation_handle_too_long: m.validation_handle_too_long,
   validation_handle_too_short: m.validation_handle_too_short,
+  validation_login_required: m.validation_login_required,
   validation_password_forbidden_character:
     m.validation_password_forbidden_character,
   validation_password_required: m.validation_password_required,
