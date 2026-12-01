@@ -13,12 +13,6 @@ import { RequiredPermission } from "#/auth/permissions.ts";
 import { SignedUpUser, SignUpInput } from "#/auth/sign-up.ts";
 import { HandleAlreadyUsed } from "#/users/handle.ts";
 
-/**
- * Our own auth actions under `/api/auth`, beside yielded's `session` group.
- * Sign-up signs the new User in: it answers with the Session cookie. `me`
- * answers the signed-in User with their Role, or 401 without a Session. Dev sign-in, in
- * development only, signs in as a User of `pnpm db:seed`.
- */
 export class AppAuthApi extends HttpApiGroup.make("auth")
   .add(
     HttpApiEndpoint.post("signUp", "/auth/sign-up", {
@@ -28,18 +22,34 @@ export class AppAuthApi extends HttpApiGroup.make("auth")
       ],
       payload: SignUpInput,
       success: SignedUpUser.pipe(HttpApiSchema.status(201)),
-    })
+    }).annotateMerge(
+      OpenApi.annotations({
+        description:
+          "Creates a User and signs them in: the answer sets the Session cookie. 409 when the email or the Handle is already used.",
+      })
+    )
   )
   .add(
     HttpApiEndpoint.get("me", "/auth/me", { success: User })
       .annotate(RequiredPermission, "me:read")
       .middleware(Authenticated)
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "The signed-in User, with their Role. 401 without a Session.",
+        })
+      )
   )
   .add(
     HttpApiEndpoint.post("devSignIn", "/auth/dev-sign-in", {
       error: DevSignInUnavailable.pipe(HttpApiSchema.status(404)),
       payload: DevSignInInput,
-    })
+    }).annotateMerge(
+      OpenApi.annotations({
+        description:
+          "Signs in as a User of `pnpm db:seed`, by email, and sets the Session cookie. Development only: 404 when the server is not in development or no seeded User has that email.",
+      })
+    )
   )
   .annotateMerge(
     OpenApi.annotations({

@@ -1,5 +1,10 @@
 import { Schema } from "effect";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
+import {
+  HttpApiEndpoint,
+  HttpApiGroup,
+  HttpApiSchema,
+  OpenApi,
+} from "effect/http-api";
 
 import { Authenticated } from "#/auth/authenticated.ts";
 import { RequiredPermission } from "#/auth/permissions.ts";
@@ -14,10 +19,6 @@ import {
 
 const TokenParams = { token: Schema.String };
 
-/**
- * Friends and Invite links. Every endpoint needs a Session (401 without, 403
- * without its Permission) but `invite`, which anyone holding the token reads.
- */
 export class FriendsApi extends HttpApiGroup.make("friends")
   .add(
     HttpApiEndpoint.get("list", "/friends", {
@@ -25,10 +26,14 @@ export class FriendsApi extends HttpApiGroup.make("friends")
     })
       .annotate(RequiredPermission, "friends:list")
       .middleware(Authenticated)
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "The signed-in User's Friends, by display name, each with the date they became Friends.",
+        })
+      )
   )
   .add(
-    // By Handle, in any letter case. 404 for a User who is not a Friend, the
-    // caller included.
     HttpApiEndpoint.get("friend", "/friends/:handle", {
       error: FriendNotFound.pipe(HttpApiSchema.status(404)),
       params: { handle: Schema.String },
@@ -36,32 +41,52 @@ export class FriendsApi extends HttpApiGroup.make("friends")
     })
       .annotate(RequiredPermission, "friends:read")
       .middleware(Authenticated)
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "One Friend of the signed-in User, by Handle in any letter case. 404 when no User has that Handle or they are not a Friend, the caller included.",
+        })
+      )
   )
   .add(
-    // Creates the link on first use.
     HttpApiEndpoint.get("inviteLink", "/friends/invite-link", {
       success: InviteLink,
     })
       .annotate(RequiredPermission, "invite-link:read")
       .middleware(Authenticated)
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "The token of the signed-in User's Invite link, created on first use. The link is `/invite/<token>`.",
+        })
+      )
   )
   .add(
-    // The old token stops working at once; Friendships stay.
     HttpApiEndpoint.post("regenerateInviteLink", "/friends/invite-link", {
       success: InviteLink,
     })
       .annotate(RequiredPermission, "invite-link:regenerate")
       .middleware(Authenticated)
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Replaces the signed-in User's Invite link with a new token. The old token stops working at once; existing Friendships stay.",
+        })
+      )
   )
   .add(
     HttpApiEndpoint.get("invite", "/invites/:token", {
       error: InviteNotFound.pipe(HttpApiSchema.status(404)),
       params: TokenParams,
       success: Invite,
-    })
+    }).annotateMerge(
+      OpenApi.annotations({
+        description:
+          "Whose Invite link a token is. Needs no Session: anyone holding the token reads it. 404 for a token that never existed or was regenerated away.",
+      })
+    )
   )
   .add(
-    // Already Friends is no error; the User's own link creates nothing.
     HttpApiEndpoint.post("accept", "/invites/:token/accept", {
       error: InviteNotFound.pipe(HttpApiSchema.status(404)),
       params: TokenParams,
@@ -69,4 +94,16 @@ export class FriendsApi extends HttpApiGroup.make("friends")
     })
       .annotate(RequiredPermission, "friends:add")
       .middleware(Authenticated)
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Makes the signed-in User and the link's owner Friends, and answers the inviter's Handle. Already being Friends is no error; accepting one's own link creates nothing.",
+        })
+      )
+  )
+  .annotateMerge(
+    OpenApi.annotations({
+      description:
+        "Friends and Invite links. Every endpoint needs a Session (401 without it, 403 without its Permission) except reading an Invite, which anyone holding the token may do.",
+    })
   ) {}
