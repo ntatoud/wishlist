@@ -14,10 +14,7 @@ export const SignInPage = () => {
 
   return (
     <>
-      <PublicPageHeader
-        title={m.auth_sign_in_title()}
-        description={m.auth_sign_in_description()}
-      />
+      <PublicPageHeader title={m.auth_sign_in_title()} />
       <SignInForm redirect={redirect} />
       <SwitchPageLink
         prompt={m.auth_sign_up_prompt()}
