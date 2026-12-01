@@ -2,7 +2,7 @@
 
 ## User
 
-A person with credentials who can sign in. Identified by their email address, which is unique among Users regardless of letter case, found by their Handle, and shown by their display name, which need not be unique. Someone who views a shared wishlist without signing in is not a User.
+A person with credentials who can sign in. Identified by their email address, which is unique among Users regardless of letter case, found by their Handle, and shown by their display name, which need not be unique. Someone who views a shared wishlist without signing in is not a User. A User can delete themselves after confirming their password: their Friendships end, their Wishlists are deleted, their Handle becomes free and every one of their Sessions ends.
 
 _Avoid_: account, member, customer, subject
 
@@ -84,11 +84,19 @@ _French_: propriétaire
 
 ## Wish
 
-One thing on a Wishlist that its Owner would like to receive: a title, and optionally a link, a price and a note. The note is the Owner's own words about the Wish; viewers cannot write one.
+One thing on a Wishlist that its Owner would like to receive: a title, and optionally a link, a price and a note. Its Owner adds it, or a Friend does as a Secret Wish. The note is the words of whoever added the Wish; no one else can write one.
 
 _Avoid_: item, gift, product
 
 _French_: envie
+
+## Secret Wish
+
+A Wish a Friend adds to an Owner's Wishlist because the Owner wants it without having listed it. The Owner never learns it exists; the Friends who see the Wishlist see it and who added it. The Friend who adds it either reserves it at once or leaves it for another Friend to reserve, and only they can change or delete it. It is deleted when their Friendship with the Owner ends.
+
+_Avoid_: hidden wish, suggestion, hint
+
+_French_: envie secrète
 
 ## Reservation
 
