@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
+import { ArrowRightIcon } from "lucide-react";
 
 import type { User } from "@wishlist/contracts/auth/current-user";
 import { m } from "@wishlist/i18n/messages";
-import { buttonVariants } from "@wishlist/ui/button";
 
 import { AccountSection } from "#/modules/account/account-section.tsx";
 import { AccountSetting } from "#/modules/account/account-setting.tsx";
@@ -48,10 +48,11 @@ export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
         <AccountSetting label={m.app_admin()}>
           <Link
             aria-label={m.app_admin()}
-            className={buttonVariants({ variant: "outline" })}
+            className="inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
             to="/admin/users"
           >
             {m.account_admin_open()}
+            <ArrowRightIcon aria-hidden className="size-4" />
           </Link>
         </AccountSetting>
       </WithPermission>
