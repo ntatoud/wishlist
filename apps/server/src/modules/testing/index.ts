@@ -1,25 +1,43 @@
-import { PgliteClient } from "@effect/sql-pglite";
-import { ConfigProvider, Layer } from "effect";
+import { openAsBlob } from "node:fs";
 
-import { DEV_USER_PASSWORD, seedDevUsers } from "#/modules/auth/index.ts";
-import { migrate, nameTransforms } from "#/modules/database/index.ts";
+import { PgliteClient } from "@effect/sql-pglite";
+import { ConfigProvider, Effect, Layer } from "effect";
+import { inject } from "vite-plus/test";
+
+import { DEV_USER_PASSWORD } from "#/modules/auth/index.ts";
+import { nameTransforms } from "#/modules/database/index.ts";
+import type { Templates } from "#/modules/testing/templates.ts";
 
 // Tests build the app as the host does (`src/handler.ts`).
 export { lazyWebHandler } from "#/web-handler.ts";
 
 /**
+ * Loads a copy of the PGlite data directory `global-setup.ts` saved once for
+ * the run, so no suite pays for `initdb`, the migrations or the dev Users'
+ * password hashes, and none sees another's rows.
+ */
+const fromTemplate = (template: keyof Templates) =>
+  Layer.unwrap(
+    Effect.promise(
+      async () => await openAsBlob(inject("databaseTemplates")[template])
+    ).pipe(
+      Effect.map((loadDataDir) =>
+        PgliteClient.layer({ ...nameTransforms, loadDataDir })
+      )
+    )
+  ).pipe(Layer.orDie);
+
+/** A fresh database, no migration applied. */
+export const EmptyDatabase = fromTemplate("empty");
+
+/**
  * A fresh database, every migration applied, configured as the server's
  * client: Postgres compiled to WebAssembly, so no server is needed.
  */
-export const TestDatabase = Layer.effectDiscard(migrate).pipe(
-  Layer.provideMerge(PgliteClient.layer(nameTransforms)),
-  Layer.orDie
-);
+export const TestDatabase = fromTemplate("migrated");
 
 /** A fresh database holding the dev Users, as after `pnpm db:seed`. */
-export const SeededDatabase = Layer.effectDiscard(seedDevUsers).pipe(
-  Layer.provideMerge(TestDatabase)
-);
+export const SeededDatabase = fromTemplate("seeded");
 
 /** The origin `TestEnv` serves the app on. */
 export const TEST_APP_URL = "http://localhost:3000";

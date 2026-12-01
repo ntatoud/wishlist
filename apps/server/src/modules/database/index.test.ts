@@ -1,11 +1,9 @@
-import { PgliteClient } from "@effect/sql-pglite";
 import { assert, describe, it } from "@effect/vitest";
 import { ConfigProvider, Duration, Effect, Layer } from "effect";
 import { SqlClient } from "effect/sql";
 
-import { Database, migrate, nameTransforms } from "#/modules/database/index.ts";
-
-const Pglite = PgliteClient.layer(nameTransforms).pipe(Layer.orDie);
+import { Database, migrate } from "#/modules/database/index.ts";
+import { EmptyDatabase } from "#/modules/testing/index.ts";
 
 // No server listens on port 1: the connection is refused at once.
 const unreachableUrl = "postgres://wishlist:s3cret@127.0.0.1:1/wishlist";
@@ -49,7 +47,7 @@ describe("database", () => {
           applied.map(({ migrationId }) => migrationId),
           [1, 2, 3, 4, 5, 6, 7]
         );
-      }).pipe(Effect.provide(Pglite)),
+      }).pipe(Effect.provide(EmptyDatabase)),
     Duration.toMillis(Duration.seconds(30))
   );
 
@@ -71,7 +69,7 @@ describe("database", () => {
         const refused = yield* insert("super", "superuser").pipe(Effect.flip);
 
         assert.strictEqual(refused._tag, "SqlError");
-      }).pipe(Effect.provide(Pglite)),
+      }).pipe(Effect.provide(EmptyDatabase)),
     Duration.toMillis(Duration.seconds(30))
   );
 
@@ -99,7 +97,7 @@ describe("database", () => {
 
         assert.strictEqual(taken._tag, "SqlError");
         assert.strictEqual(uppercase._tag, "SqlError");
-      }).pipe(Effect.provide(Pglite)),
+      }).pipe(Effect.provide(EmptyDatabase)),
     Duration.toMillis(Duration.seconds(30))
   );
 
