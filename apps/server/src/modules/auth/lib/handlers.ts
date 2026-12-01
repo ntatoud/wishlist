@@ -15,6 +15,7 @@ export const AppAuthHandlers = HttpApiBuilder.group(
     return handlers.handleAll({
       devSignIn: ({ payload }) => users.devSignIn(payload.email),
       me: () => Effect.service(CurrentUser),
+      signIn: ({ payload }) => users.signIn(payload),
       signUp: ({ payload }) => users.signUp(payload),
     });
   })

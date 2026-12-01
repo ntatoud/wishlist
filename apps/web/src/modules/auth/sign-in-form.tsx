@@ -2,8 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Effect, Schema } from "effect";
 
-import { Email } from "@wishlist/contracts/auth/sign-up";
-import { validationMessage } from "@wishlist/contracts/validation-message";
+import { SignInInput, SignInRefused } from "@wishlist/contracts/auth/sign-in";
 import {
   schemaFormOptions,
   SubmitFailedError,
@@ -14,25 +13,17 @@ import { m } from "@wishlist/i18n/messages";
 import { api } from "#/lib/api.ts";
 import { useForgetCurrentUser } from "#/modules/auth/current-user.ts";
 
-// No length rule: it would hint at the password policy before the API says the password is wrong.
-const SignInInput = Schema.Struct({
-  email: Email,
-  password: Schema.String.check(
-    Schema.isNonEmpty(validationMessage("validation_current_password_required"))
-  ),
-});
-
 const decodeSignIn = Schema.decodeSync(SignInInput);
 
-const emptySignIn: typeof SignInInput.Encoded = { email: "", password: "" };
+const emptySignIn: typeof SignInInput.Encoded = { login: "", password: "" };
 
-// One message for every refusal, so the page never says whether an email belongs to a User.
-const isSignInRefused = Schema.is(Schema.TaggedStruct("Failure", {}));
+// One message for every refusal, so the page never says whether a User exists.
+const isSignInRefused = Schema.is(SignInRefused);
 
 export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
   const navigate = useNavigate();
   const forgetCurrentUser = useForgetCurrentUser();
-  const signIn = useMutation(api.session.signIn.mutationOptions());
+  const signIn = useMutation(api.auth.signIn.mutationOptions());
 
   const form = useAppForm({
     ...schemaFormOptions(SignInInput, emptySignIn),
@@ -46,10 +37,11 @@ export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
                 : m.auth_sign_in_failed(),
               { cause: error }
             ),
-          try: async () =>
+          try: async () => {
             await signIn.mutateAsync({
-              payload: { payload: decodeSignIn(value) },
-            }),
+              payload: decodeSignIn(value),
+            });
+          },
         }).pipe(
           Effect.flatMap(() =>
             Effect.promise(async () => {
@@ -65,11 +57,11 @@ export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
   return (
     <form.AppForm>
       <form.Root className="flex flex-col gap-6">
-        <form.AppField name="email">
+        <form.AppField name="login">
           {(field) => (
             <field.Root>
-              <field.Label>{m.auth_email_label()}</field.Label>
-              <field.Text autoComplete="email" type="email" />
+              <field.Label>{m.auth_login_label()}</field.Label>
+              <field.Text autoComplete="username" />
             </field.Root>
           )}
         </form.AppField>

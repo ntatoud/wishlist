@@ -10,6 +10,7 @@ import { User } from "#/auth/current-user.ts";
 import { DevSignInInput, DevSignInUnavailable } from "#/auth/dev-sign-in.ts";
 import { EmailAlreadyUsed } from "#/auth/email-already-used.ts";
 import { RequiredPermission } from "#/auth/permissions.ts";
+import { SignInInput, SignInRefused } from "#/auth/sign-in.ts";
 import { SignedUpUser, SignUpInput } from "#/auth/sign-up.ts";
 import { HandleAlreadyUsed } from "#/users/handle.ts";
 
@@ -26,6 +27,17 @@ export class AppAuthApi extends HttpApiGroup.make("auth")
       OpenApi.annotations({
         description:
           "Creates a User and signs them in: the answer sets the Session cookie. 409 when the email or the Handle is already used.",
+      })
+    )
+  )
+  .add(
+    HttpApiEndpoint.post("signIn", "/auth/sign-in", {
+      error: SignInRefused.pipe(HttpApiSchema.status(401)),
+      payload: SignInInput,
+    }).annotateMerge(
+      OpenApi.annotations({
+        description:
+          "Signs a User in by their email or their Handle, and sets the Session cookie. 401 SignInRefused when no User has it or the password is wrong.",
       })
     )
   )
@@ -54,6 +66,6 @@ export class AppAuthApi extends HttpApiGroup.make("auth")
   .annotateMerge(
     OpenApi.annotations({
       description:
-        "Our own auth actions, beside yielded's `session` group: yielded has no browser action for Sign-up. Sign-up creates the User and signs them in with the Session cookie; `me` answers the signed-in User. Dev sign-in, answered only when the server runs in development, signs in as a User of `pnpm db:seed` by email.",
+        "Our own auth actions, beside yielded's `session` group: yielded has no browser action for Sign-up, and its Sign-in takes an email alone. Sign-in takes an email or a Handle. Sign-up creates the User and signs them in with the Session cookie; `me` answers the signed-in User. Dev sign-in, answered only when the server runs in development, signs in as a User of `pnpm db:seed` by email.",
     })
   ) {}
