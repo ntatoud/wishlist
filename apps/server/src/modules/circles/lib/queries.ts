@@ -24,10 +24,6 @@ const OwnedBy = Schema.Struct({ id: Schema.String, ownerId: Schema.String });
 
 const Named = Schema.Struct({ name: Schema.String, ownerId: Schema.String });
 
-/** The Owner's Circle `id`, or no row. */
-const owned = ({ id, ownerId }: typeof OwnedBy.Type) =>
-  db.updateTable("circles").where("id", "=", id).where("ownerId", "=", ownerId);
-
 /**
  * A write that the unique key refused, as another Circle of the Owner holds
  * the name: `CircleNameTaken`. Any other error is a defect.
@@ -106,7 +102,10 @@ const makeCircleWriteQueries = Effect.gen(function* makeCircleWriteQueries() {
     Result: Circle,
     execute: ({ id, ownerId, name }) =>
       execute(
-        owned({ id, ownerId })
+        db
+          .updateTable("circles")
+          .where("id", "=", id)
+          .where("ownerId", "=", ownerId)
           .set({ name, updatedAt: new Date() })
           .returning(columns)
       ),

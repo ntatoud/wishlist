@@ -15,6 +15,7 @@ import {
   CircleLimitReached,
   CircleNameTaken,
   CircleNotFound,
+  MAX_CIRCLES,
 } from "#/circles/circle.ts";
 import { HTTP_CONFLICT, HTTP_CREATED, HTTP_NOT_FOUND } from "#/http-status.ts";
 
@@ -50,8 +51,7 @@ export class CirclesApi extends HttpApiGroup.make("circles")
       .annotate(RequiredPermission, "circles:create")
       .annotateMerge(
         OpenApi.annotations({
-          description:
-            "Creates an empty Circle. 409 when another of the caller's Circles holds the name in any letter case, or when they already hold 20.",
+          description: `Creates an empty Circle. 409 when another of the caller's Circles holds the name in any letter case, or when they already hold ${MAX_CIRCLES}.`,
         })
       )
   )
