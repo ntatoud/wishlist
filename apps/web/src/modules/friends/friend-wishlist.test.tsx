@@ -140,10 +140,11 @@ describe("a Friend's Wishlist", () => {
     const available = page.getByRole("region", { name: "Still available" });
     const reserved = page.getByRole("region", { name: "Already reserved" });
 
-    // Each card in full: title, note, price, link; then who reserved it.
+    // Each card in full: title, note, price, link; then who reserved it, and
+    // what the caller may do with it.
     await expect
       .element(available.getByRole("article", { name: "Headphones" }))
-      .toHaveTextContent("HeadphonesBlack, over-ear€249.99example.com");
+      .toHaveTextContent("HeadphonesBlack, over-ear€249.99example.comReserve");
     await expect
       .element(available.getByRole("link", { name: "example.com" }))
       .toHaveAttribute("href", headphones.url);
@@ -152,7 +153,9 @@ describe("a Friend's Wishlist", () => {
       .toHaveTextContent("TeapotReserved by BobSplit with Carol");
     await expect
       .element(reserved.getByRole("article", { name: "A novel" }))
-      .toHaveTextContent("A novelReserved by you");
+      .toHaveTextContent(
+        "A novelReserved by youEdit commentCancel Reservation"
+      );
   });
 
   it("says so when nothing is reserved yet", async () => {

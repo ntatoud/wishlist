@@ -1,3 +1,4 @@
+import type { QueryClient } from "@tanstack/react-query";
 import { Schema } from "effect";
 
 import { FriendNotFound } from "@wishlist/contracts/friends/friend";
@@ -5,6 +6,12 @@ import type {
   FriendWish,
   FriendWishlist,
 } from "@wishlist/contracts/wishlists/friend-wishlist";
+import {
+  ReservationNotFound,
+  WishAlreadyReserved,
+  WishArchived,
+} from "@wishlist/contracts/wishlists/reservation";
+import { WishNotFound } from "@wishlist/contracts/wishlists/wish";
 import { m } from "@wishlist/i18n/messages";
 
 import { api } from "#/lib/api.ts";
@@ -48,3 +55,38 @@ export const friendWishlistHeading = ({
         }),
         title: wishlist.name,
       };
+
+/** Called by the `onSuccess` of every Reservation mutation, with its context: every Friend's Wishlist is read again. */
+export const refetchFriendWishlists = async ({
+  client,
+}: {
+  readonly client: QueryClient;
+}): Promise<void> => {
+  await client.invalidateQueries({
+    queryKey: api.wishlists.friendWishlist.key(),
+  });
+};
+
+const isStale = Schema.is(
+  Schema.Union([
+    WishAlreadyReserved,
+    WishArchived,
+    WishNotFound,
+    ReservationNotFound,
+  ])
+);
+
+/**
+ * Whether a Reservation was refused because the page is out of date: someone
+ * reserved the Wish first, or it left the Wishlist. The page then reads the
+ * Wishlist again, with a toast saying why.
+ */
+export const staleRefusalMessage = (error: unknown): string | null => {
+  if (!isStale(error)) {
+    return null;
+  }
+
+  return error._tag === "WishAlreadyReserved"
+    ? m.friends_wish_already_reserved_toast()
+    : m.friends_wish_gone_toast();
+};
