@@ -32,17 +32,15 @@ const refuseUsedEmail = (queries: Queries, email: string) =>
 
 // A reserved Handle is refused as a used one, so it is not told apart.
 const refuseUsedHandle = (queries: Queries, handle: string) =>
-  isReservedHandle(handle)
-    ? Effect.fail(HandleAlreadyUsed.make({}))
-    : queries
-        .userWithHandle(handle)
-        .pipe(
-          Effect.flatMap((user) =>
-            Option.isSome(user)
-              ? Effect.fail(HandleAlreadyUsed.make({}))
-              : Effect.void
-          )
-        );
+  queries
+    .userWithHandle(handle)
+    .pipe(
+      Effect.flatMap((user) =>
+        isReservedHandle(handle) || Option.isSome(user)
+          ? Effect.fail(HandleAlreadyUsed.make({}))
+          : Effect.void
+      )
+    );
 
 const refuseUsed = (queries: Queries, input: typeof SignUpInput.Type) =>
   refuseUsedEmail(queries, input.email).pipe(
