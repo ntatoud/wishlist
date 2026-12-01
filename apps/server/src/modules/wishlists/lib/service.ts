@@ -10,6 +10,7 @@ import type {
   Wishlist,
 } from "@wishlist/contracts/wishlists/wishlist";
 
+import { inTransaction } from "#/modules/database/index.ts";
 import { makeWishlistQueries } from "#/modules/wishlists/lib/queries.ts";
 import type { WishlistChanges } from "#/modules/wishlists/lib/queries.ts";
 
@@ -61,21 +62,18 @@ export class Wishlists extends Context.Service<
 
       // One live Wishlist per User in V0: the check, not a unique key, holds
       // it, so V1 lifts it here. A deleted Wishlist does not count.
-      const create = Effect.fn("Wishlists.create")(
-        function* create(ownerId: string, input: typeof NewWishlist.Type) {
-          yield* queries.lockOwner(ownerId);
+      const create = Effect.fn("Wishlists.create")(function* create(
+        ownerId: string,
+        input: typeof NewWishlist.Type
+      ) {
+        yield* queries.lockOwner(ownerId);
 
-          if (Option.isSome(yield* queries.liveOf(ownerId))) {
-            return yield* Effect.fail(WishlistLimitReached.make({}));
-          }
+        if (Option.isSome(yield* queries.liveOf(ownerId))) {
+          return yield* Effect.fail(WishlistLimitReached.make({}));
+        }
 
-          return yield* queries.insert({ ...input, ownerId });
-        },
-        (effect) =>
-          sql
-            .withTransaction(effect)
-            .pipe(Effect.catchTag("SqlError", Effect.die))
-      );
+        return yield* queries.insert({ ...input, ownerId });
+      }, inTransaction(sql));
 
       const update = (
         ownerId: string,

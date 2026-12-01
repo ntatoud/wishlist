@@ -9,6 +9,8 @@
  *   for a client built elsewhere (tests).
  * - `replaceDataOnce`: empties every table and fills it again, once, on the
  *   copy of production a Deploy Preview starts from.
+ * - `inTransaction`: runs an `Effect.fn` body in one transaction of a
+ *   SqlClient, a SqlError as a defect.
  * - `nameTransforms`: the snake_case/camelCase transforms every SqlClient of
  *   this database uses.
  */
@@ -20,6 +22,8 @@ export {
 export { db } from "#/modules/database/lib/db.ts";
 
 export { migrate } from "#/modules/database/lib/migrations.ts";
+
+export { inTransaction } from "#/modules/database/lib/transaction.ts";
 
 export { nameTransforms } from "#/modules/database/lib/names.ts";
 

@@ -14,6 +14,7 @@ import {
 } from "@wishlist/contracts/friends/friend";
 import { HANDLE_PATTERN } from "@wishlist/contracts/users/handle";
 
+import { inTransaction } from "#/modules/database/index.ts";
 import { makeFriendsQueries } from "#/modules/friends/lib/queries.ts";
 
 const TOKEN_BYTES = 16;
@@ -163,22 +164,19 @@ export class Friends extends Context.Service<
 
       // The Friendship goes first: once it is gone, no new Reservation across
       // it is let through, and the delete that follows takes every one left.
-      const remove = Effect.fn("Friends.remove")(
-        function* remove(userId: string, handle: string) {
-          const { id } = yield* friend(userId, handle);
-          const pair = pairOf(userId, id);
+      const remove = Effect.fn("Friends.remove")(function* remove(
+        userId: string,
+        handle: string
+      ) {
+        const { id } = yield* friend(userId, handle);
+        const pair = pairOf(userId, id);
 
-          if (!(yield* queries.deleteFriendship(pair))) {
-            return yield* Effect.fail(FriendNotFound.make({}));
-          }
+        if (!(yield* queries.deleteFriendship(pair))) {
+          return yield* Effect.fail(FriendNotFound.make({}));
+        }
 
-          return yield* queries.deleteReservationsBetween(pair);
-        },
-        (effect) =>
-          sql
-            .withTransaction(effect)
-            .pipe(Effect.catchTag("SqlError", Effect.die))
-      );
+        return yield* queries.deleteReservationsBetween(pair);
+      }, inTransaction(sql));
 
       return Friends.of({
         accept,
