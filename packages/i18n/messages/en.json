@@ -229,5 +229,11 @@
   "common_handle": "@{handle}",
   "friends_wishlist_not_found_title": "No Friend here",
   "friends_wishlist_not_found_description": "No one has this handle, or you are not Friends yet.",
-  "friends_wishlist_not_found_back": "Back to Friends"
+  "friends_wishlist_not_found_back": "Back to Friends",
+  "pwa_install": "Install the app",
+  "pwa_install_steps_ios": "In Safari, tap the Share button, then Add to Home Screen.",
+  "pwa_install_steps_manual": "Open your browser's menu, then choose Install app or Add to Home screen. If neither is there, open Wishlist in Chrome, Edge or Safari.",
+  "pwa_install_steps_chrome": "Click the install icon at the right of the address bar, or open Chrome's ⋮ menu, then Cast, save and share, then Install Wishlist. If neither is there, reload the page.",
+  "pwa_install_steps_edge": "Click the install icon at the right of the address bar, or open Edge's ⋯ menu, then Apps, then Install Wishlist. If neither is there, reload the page.",
+  "pwa_install_steps_safari": "In Safari's menu bar, choose File, then Add to Dock."
 }
