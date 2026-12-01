@@ -24,7 +24,7 @@ export default defineConfig({
     },
   },
   test: {
-    // Builds the migrated and seeded databases once; each suite loads a copy.
+    // Builds the empty, migrated and seeded databases once; each suite loads a copy.
     globalSetup: ["src/modules/testing/global-setup.ts"],
     // A suite's first request still loads its PGlite database and builds the
     // app, about 1.5s on a laptop; a slow CI runner can take longer than
