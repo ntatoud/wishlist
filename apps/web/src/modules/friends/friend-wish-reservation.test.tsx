@@ -167,7 +167,7 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
       .not.toBeInTheDocument();
   });
 
-  it("opens a Wish's link from a tap anywhere on its card, but on its actions", async () => {
+  it("opens a Wish's link from a tap anywhere on its card, but on Reserve and my comment", async () => {
     const linked = { url: "https://example.com/item" };
     serve(
       [
@@ -194,12 +194,12 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
     expect(
       tapped(card("A teapot").getByText("Reserved by Bob").element())
     ).toBe(linkOf("A teapot"));
+
+    expect(tapped(card("A kite").getByText("Reserved by you").element())).toBe(
+      linkOf("A kite")
+    );
     expect(
-      tapped(
-        card("A kite")
-          .getByRole("button", { name: "Your Reservation" })
-          .element()
-      )
+      tapped(card("A kite").getByText("Blue one").element())?.closest("button")
     ).toBe(
       card("A kite").getByRole("button", { name: "Your Reservation" }).element()
     );
@@ -230,7 +230,7 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
     await expect.element(page.getByText("Reserved.")).toBeVisible();
     await expect
       .element(page.getByRole("region", { name: "Already reserved" }))
-      .toHaveTextContent("Already reservedA lampReserved by youWith Sam");
+      .toHaveTextContent("Already reservedA lampWith SamReserved by you");
     expect(sent).toStrictEqual([
       {
         body: { comment: "With Sam" },

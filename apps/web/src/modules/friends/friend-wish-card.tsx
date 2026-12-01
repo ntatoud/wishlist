@@ -4,6 +4,7 @@ import { useId } from "react";
 
 import type { FriendWish } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { m } from "@wishlist/i18n/messages";
+import { Badge } from "@wishlist/ui/badge";
 import { Button } from "@wishlist/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@wishlist/ui/menu";
 import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
@@ -25,16 +26,20 @@ const reservedBy = (reservation: NonNullable<FriendWish["reservation"]>) =>
     : m.friends_wish_reserved_by({ name: reservation.reserver.displayName });
 
 /**
- * The actions on my own Reservation, in a menu: edit its comment, or cancel
- * it. Refused because the page is out of date, the Wishlist is read again.
+ * My own Reservation's comment, the whole box the trigger of a menu to edit
+ * it or cancel the Reservation. Refused because the page is out of date, the
+ * Wishlist is read again.
  */
-const MyReservationMenu = ({
+const MyReservation = ({
+  comment,
   ownerName,
   wish,
 }: {
+  readonly comment: string | null;
   readonly ownerName: string;
   readonly wish: FriendWish;
 }) => {
+  const commentId = useId();
   // The item opens the dialog, rendered outside the menu, through its
   // controller (ui-sdk: "Opening from a Menu Item").
   const edit = useResponsiveDialogController();
@@ -60,15 +65,24 @@ const MyReservationMenu = ({
       <Menu>
         <MenuTrigger
           render={
-            <Button
+            <button
+              aria-describedby={comment === null ? undefined : commentId}
               aria-label={m.friends_wish_reservation_menu()}
-              className="relative z-10 -my-0.5 -mr-1"
-              size="icon-xs"
-              variant="ghost"
+              className="bg-muted hover:bg-muted/70 focus-visible:ring-ring/50 relative z-10 mt-2 flex w-full items-start gap-1 rounded-lg px-2 py-1.5 text-left text-xs outline-none focus-visible:ring-3"
+              type="button"
             />
           }
         >
-          <EllipsisIcon aria-hidden />
+          {comment === null ? (
+            <span className="text-muted-foreground min-w-0 flex-1">
+              {m.friends_wish_reservation_menu()}
+            </span>
+          ) : (
+            <span className="min-w-0 flex-1 break-words" id={commentId}>
+              {comment}
+            </span>
+          )}
+          <EllipsisIcon aria-hidden className="text-muted-foreground size-4" />
         </MenuTrigger>
         <MenuContent>
           <MenuItem onSelect={async () => await edit.open()}>
@@ -92,8 +106,22 @@ const MyReservationMenu = ({
   );
 };
 
-/** Who reserved the Wish and their comment; on my own, its menu. */
-const ReservationNote = ({
+/** Who reserved the Wish, as a badge in the corner of its image. */
+const ReservationBadge = ({
+  reservation,
+}: {
+  readonly reservation: NonNullable<FriendWish["reservation"]>;
+}) => (
+  <Badge
+    className="pointer-events-none absolute top-2 left-2 max-w-[calc(100%-1rem)] shadow-sm"
+    variant={reservation.isMine ? "default" : "secondary"}
+  >
+    <span className="truncate">{reservedBy(reservation)}</span>
+  </Badge>
+);
+
+/** The comment of a Reservation: mine opens its menu, another's is text. */
+const ReservationComment = ({
   ownerName,
   reservation,
   wish,
@@ -101,21 +129,25 @@ const ReservationNote = ({
   readonly ownerName: string;
   readonly reservation: NonNullable<FriendWish["reservation"]>;
   readonly wish: FriendWish;
-}) => (
-  <span className="bg-muted mt-2 flex items-start gap-1 rounded-lg px-2 py-1.5 text-xs">
-    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <span className="font-medium">{reservedBy(reservation)}</span>
-      {reservation.comment !== null && (
-        <span className="text-muted-foreground break-words">
-          {reservation.comment}
-        </span>
-      )}
-    </span>
-    {reservation.isMine && (
-      <MyReservationMenu ownerName={ownerName} wish={wish} />
-    )}
-  </span>
-);
+}) => {
+  if (reservation.isMine) {
+    return (
+      <MyReservation
+        comment={reservation.comment}
+        ownerName={ownerName}
+        wish={wish}
+      />
+    );
+  }
+
+  return (
+    reservation.comment !== null && (
+      <span className="bg-muted text-muted-foreground mt-2 rounded-lg px-2 py-1.5 text-xs break-words">
+        {reservation.comment}
+      </span>
+    )
+  );
+};
 
 /** Reserve a Wish nobody has reserved, through the dialog of its comment. */
 const ReserveButton = ({
@@ -149,8 +181,8 @@ const ReserveButton = ({
 
 /**
  * A Wish of a Friend's Wishlist as a card: its content, and, once reserved,
- * who reserved it and their comment, with a menu on my own; available, a
- * button to reserve it.
+ * a badge of who reserved it and their comment, the trigger of a menu on my
+ * own; available, a button to reserve it.
  */
 export const FriendWishCard = ({
   currency,
@@ -176,13 +208,16 @@ export const FriendWishCard = ({
           wish={wish}
         >
           {wish.reservation !== null && (
-            <ReservationNote
+            <ReservationComment
               ownerName={ownerName}
               reservation={wish.reservation}
               wish={wish}
             />
           )}
         </WishCardBody>
+        {wish.reservation !== null && (
+          <ReservationBadge reservation={wish.reservation} />
+        )}
         {wish.reservation === null && (
           <ReserveButton ownerName={ownerName} wish={wish} />
         )}
