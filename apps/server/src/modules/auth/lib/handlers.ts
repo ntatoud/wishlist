@@ -13,6 +13,12 @@ export const AppAuthHandlers = HttpApiBuilder.group(
     const users = yield* Users;
 
     return handlers.handleAll({
+      changeDisplayName: ({ payload }) =>
+        Effect.service(CurrentUser).pipe(
+          Effect.flatMap(({ id }) =>
+            users.changeDisplayName(id, payload.displayName)
+          )
+        ),
       devSignIn: ({ payload }) => users.devSignIn(payload.email),
       me: () => Effect.service(CurrentUser),
       signIn: ({ payload }) => users.signIn(payload),

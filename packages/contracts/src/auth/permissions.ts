@@ -6,6 +6,7 @@ export const Role = Schema.Literal("admin");
 /** The Permissions every User holds, with or without a Role. */
 export const DEFAULT_PERMISSIONS = [
   "me:read",
+  "me:update",
   "wishlists:read",
   "wishlists:create",
   "wishlists:update",

@@ -6,6 +6,7 @@ import {
 } from "effect/http-api";
 
 import { Authenticated } from "#/auth/authenticated.ts";
+import { ChangeDisplayName } from "#/auth/change-display-name.ts";
 import { User } from "#/auth/current-user.ts";
 import { DevSignInInput, DevSignInUnavailable } from "#/auth/dev-sign-in.ts";
 import { EmailAlreadyUsed } from "#/auth/email-already-used.ts";
@@ -59,6 +60,20 @@ export class AppAuthApi extends HttpApiGroup.make("auth")
       )
   )
   .add(
+    HttpApiEndpoint.put("changeDisplayName", "/auth/me/display-name", {
+      payload: ChangeDisplayName,
+      success: User,
+    })
+      .annotate(RequiredPermission, "me:update")
+      .middleware(Authenticated)
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Changes the signed-in User's display name, under Sign-up's rules, and answers the User. 400 when the name breaks them; 401 without a Session.",
+        })
+      )
+  )
+  .add(
     HttpApiEndpoint.post("devSignIn", "/auth/dev-sign-in", {
       error: DevSignInUnavailable.pipe(HttpApiSchema.status(HTTP_NOT_FOUND)),
       payload: DevSignInInput,
@@ -72,6 +87,6 @@ export class AppAuthApi extends HttpApiGroup.make("auth")
   .annotateMerge(
     OpenApi.annotations({
       description:
-        "Our own auth actions, beside yielded's `session` group: yielded has no browser action for Sign-up, and its Sign-in takes an email alone. Sign-in takes an email or a Handle. Sign-up creates the User and signs them in with the Session cookie; `me` answers the signed-in User. Dev sign-in, answered only when the server runs in development, signs in as a User of `pnpm db:seed` by email.",
+        "Our own auth actions, beside yielded's `session` group: yielded has no browser action for Sign-up, and its Sign-in takes an email alone. Sign-in takes an email or a Handle. Sign-up creates the User and signs them in with the Session cookie; `me` answers the signed-in User, who changes their display name with `changeDisplayName`. Dev sign-in, answered only when the server runs in development, signs in as a User of `pnpm db:seed` by email.",
     })
   ) {}
