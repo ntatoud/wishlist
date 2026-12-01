@@ -61,6 +61,10 @@ export class Friends extends Context.Service<
       userId: string,
       otherId: string
     ) => Effect.Effect<boolean>;
+    readonly holdFriendship: (
+      userId: string,
+      otherId: string
+    ) => Effect.Effect<boolean>;
     readonly inviteLink: (
       userId: string
     ) => Effect.Effect<typeof InviteLink.Type>;
@@ -183,6 +187,12 @@ export class Friends extends Context.Service<
             .friendship(pairOf(userId, otherId))
             .pipe(Effect.withSpan("Friends.areFriends")),
         friend,
+        // Inside a transaction, a removal of the Friendship waits for it to
+        // end, then deletes what it wrote across the Friendship.
+        holdFriendship: (userId, otherId) =>
+          queries
+            .heldFriendship(pairOf(userId, otherId))
+            .pipe(Effect.withSpan("Friends.holdFriendship")),
         invite,
         inviteLink,
         list: (userId) =>

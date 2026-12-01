@@ -123,17 +123,25 @@ export const makeFriendsQueries = Effect.gen(function* makeFriendsQueries() {
       execute(friendsQuery(userId).where("users.handle", "=", handle)),
   });
 
+  const friendshipQuery = ({ firstUserId, secondUserId }: typeof Pair.Type) =>
+    db
+      .selectFrom("friendships")
+      .select("firstUserId")
+      .where("firstUserId", "=", firstUserId)
+      .where("secondUserId", "=", secondUserId);
+
   const friendship = SqlSchema.findOneOption({
     Request: Pair,
     Result: Schema.Struct({ firstUserId: Schema.String }),
-    execute: ({ firstUserId, secondUserId }) =>
-      execute(
-        db
-          .selectFrom("friendships")
-          .select("firstUserId")
-          .where("firstUserId", "=", firstUserId)
-          .where("secondUserId", "=", secondUserId)
-      ),
+    execute: (pair) => execute(friendshipQuery(pair)),
+  });
+
+  // `for share`: a removal of the Friendship waits until the transaction
+  // that read it ends.
+  const heldFriendship = SqlSchema.findOneOption({
+    Request: Pair,
+    Result: Schema.Struct({ firstUserId: Schema.String }),
+    execute: (pair) => execute(friendshipQuery(pair).forShare()),
   });
 
   const countReservations = SqlSchema.findOne({
@@ -199,6 +207,8 @@ export const makeFriendsQueries = Effect.gen(function* makeFriendsQueries() {
       deleteFriendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
     deleteReservationsBetween: (pair: typeof Pair.Type) =>
       deleteReservationsBetween(pair).pipe(Effect.orDie),
+    heldFriendship: (pair: typeof Pair.Type) =>
+      heldFriendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
     friendship: (pair: typeof Pair.Type) =>
       friendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
     friendWithHandle: (userId: string, handle: string) =>

@@ -9,14 +9,14 @@ import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 
 import { AppLayer } from "#/app.ts";
 import {
-  browserHeaders,
+  apiRequest as request,
   cookiesOf,
   lazyWebHandler,
   signUpRequest,
-  TEST_APP_URL,
   TestDatabase,
   TestEnv,
 } from "#/modules/testing/index.ts";
+import type { ApiBody } from "#/modules/testing/index.ts";
 
 const decodeFriendWishlist = Schema.decodeUnknownSync(
   Schema.toCodecJson(FriendWishlist)
@@ -35,34 +35,11 @@ const decodeId = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }));
 /** A Wish id no Wish has. */
 const UNKNOWN_WISH = "0190a4c4-0000-7000-8000-000000000000";
 
-type Body = Readonly<Record<string, string | number | null>>;
-
 interface User {
   readonly cookie: string;
   readonly handle: string;
   readonly id: string;
 }
-
-const request = (
-  method: string,
-  path: string,
-  cookie: string | undefined,
-  body?: Body
-): Request => {
-  const headers = new Headers(browserHeaders);
-
-  if (cookie !== undefined) {
-    headers.set("cookie", cookie);
-  }
-
-  const init: RequestInit = { headers, method };
-
-  if (body !== undefined) {
-    init.body = JSON.stringify(body);
-  }
-
-  return new Request(`${TEST_APP_URL}/api${path}`, init);
-};
 
 /** The status and error tag of an answer. */
 const refusal = async (response: Response) => {
@@ -426,7 +403,7 @@ describe("/api/wishes/:id/reservation", () => {
     await reserve(bob, socks, "Secret");
 
     /** The body of the Owner's write, which must succeed. */
-    const write = async (method: string, path: string, body?: Body) => {
+    const write = async (method: string, path: string, body?: ApiBody) => {
       const response = await handler(request(method, path, alice.cookie, body));
 
       expect(response.status).toBe(200);

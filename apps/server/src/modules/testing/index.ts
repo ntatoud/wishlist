@@ -33,6 +33,34 @@ export const browserHeaders = {
   "x-effect-auth-csrf": "1",
 };
 
+/** A JSON body the tests send: flat fields. */
+export type ApiBody = Readonly<Record<string, string | number | null>>;
+
+/**
+ * A request to the API as the web app sends it: `method` on `/api<path>`,
+ * with the Session `cookie` when given and `body` as JSON.
+ */
+export const apiRequest = (
+  method: string,
+  path: string,
+  cookie?: string,
+  body?: ApiBody
+): Request => {
+  const headers = new Headers(browserHeaders);
+
+  if (cookie !== undefined) {
+    headers.set("cookie", cookie);
+  }
+
+  const init: RequestInit = { headers, method };
+
+  if (body !== undefined) {
+    init.body = JSON.stringify(body);
+  }
+
+  return new Request(`${TEST_APP_URL}/api${path}`, init);
+};
+
 let handles = 0;
 
 /** A Sign-up request, as the web app sends it; a Handle no other test takes by default. */

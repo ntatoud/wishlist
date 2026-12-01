@@ -53,12 +53,13 @@ const RemoveFriendBody = ({
 }: {
   readonly controller: AlertDialogController;
   readonly friend: RemovedFriend;
-  readonly onRemoved: () => Promise<void>;
+  readonly onRemoved?: (() => Promise<void>) | undefined;
 }) => {
   const removal = useQuery(
     api.friends.removal.queryOptions({
+      // Dropped once the dialog closes: a reopening never shows an old count.
+      gcTime: 0,
       input: { params: { handle } },
-      staleTime: 0,
     })
   );
 
@@ -66,7 +67,7 @@ const RemoveFriendBody = ({
   const settle = async ({ client }: { readonly client: QueryClient }) => {
     controller.close();
     toast.success(m.friends_removed({ name }));
-    await onRemoved();
+    await onRemoved?.();
     client.removeQueries({ queryKey: friendWishlistQuery(handle).queryKey });
     await client.invalidateQueries({ queryKey: api.friends.list.key() });
   };
@@ -131,7 +132,7 @@ export const RemoveFriendDialog = ({
 }: {
   readonly controller: AlertDialogController;
   readonly friend: RemovedFriend;
-  readonly onRemoved: () => Promise<void>;
+  readonly onRemoved?: (() => Promise<void>) | undefined;
 }) => (
   <AlertDialog controller={controller}>
     <AlertDialogContent>

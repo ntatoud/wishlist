@@ -7,17 +7,13 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "@wishlist/ui/menu";
 import { RemoveFriendDialog } from "#/modules/friends/remove-friend-dialog.tsx";
 import type { RemovedFriend } from "#/modules/friends/remove-friend-dialog.tsx";
 
-const stay = async () => {
-  await Promise.resolve();
-};
-
 /** What the User may do with a Friend: remove them, behind a warning. */
 export const FriendMenu = ({
   friend,
-  onRemoved = stay,
+  onRemoved,
 }: {
   readonly friend: RemovedFriend;
-  readonly onRemoved?: () => Promise<void>;
+  readonly onRemoved?: (() => Promise<void>) | undefined;
 }) => {
   // The item opens its dialog, rendered outside the menu, through the
   // dialog's controller (ui-sdk: "Opening from a Menu Item").

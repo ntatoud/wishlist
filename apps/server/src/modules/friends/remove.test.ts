@@ -13,11 +13,10 @@ import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 
 import { AppLayer } from "#/app.ts";
 import {
-  browserHeaders,
+  apiRequest as request,
   cookiesOf,
   lazyWebHandler,
   signUpRequest,
-  TEST_APP_URL,
   TestDatabase,
   TestEnv,
 } from "#/modules/testing/index.ts";
@@ -43,27 +42,6 @@ interface User {
   readonly handle: string;
   readonly id: string;
 }
-
-const request = (
-  method: string,
-  path: string,
-  cookie?: string,
-  body?: Readonly<Record<string, string | null>>
-): Request => {
-  const headers = new Headers(browserHeaders);
-
-  if (cookie !== undefined) {
-    headers.set("cookie", cookie);
-  }
-
-  const init: RequestInit = { headers, method };
-
-  if (body !== undefined) {
-    init.body = JSON.stringify(body);
-  }
-
-  return new Request(`${TEST_APP_URL}/api${path}`, init);
-};
 
 describe("removing a Friend", () => {
   const { handler, dispose } = lazyWebHandler(() =>

@@ -182,6 +182,29 @@ describe("removing a Friend", () => {
     expect(sent).toStrictEqual([]);
   });
 
+  it("reads the count again on each opening, never showing the last one", async () => {
+    serve({ reservations: 0 });
+    await renderAt(() => <FriendWishlist handle="alice" />);
+
+    await openRemoval();
+    await expect
+      .element(dialog().getByText(/Any Reservation Alice made/u))
+      .toBeVisible();
+    await dialog().getByRole("button", { name: "Cancel" }).click();
+    await expect.element(dialog()).not.toBeInTheDocument();
+
+    serve({ reservations: 2 });
+    await openRemoval();
+
+    // Right after it opens, before the count comes back.
+    expect(document.body.textContent).not.toContain(
+      "Any Reservation Alice made"
+    );
+    await expect
+      .element(dialog().getByText(/Your 2 Reservations/u))
+      .toBeVisible();
+  });
+
   it("stays open with an error when the removal fails", async () => {
     serve({
       answer: { body: { message: "down" }, status: 500 },

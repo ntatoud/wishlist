@@ -1,4 +1,5 @@
 import { Context, Effect, Layer } from "effect";
+import { SqlClient } from "effect/sql";
 
 import {
   OwnWish,
@@ -61,11 +62,16 @@ export class Reservations extends Context.Service<
     Effect.gen(function* layer() {
       const queries = yield* makeReservationQueries;
       const friends = yield* Friends;
+      const sql = yield* SqlClient.SqlClient;
 
-      /** The live Wish `wishId` of a Friend of `userId`; the Owner's own is `OwnWish`. */
+      /**
+       * The live Wish `wishId` of a Friend of `userId`; the Owner's own is
+       * `OwnWish`. `areFriends` checks the Friendship.
+       */
       const friendWish = Effect.fn(function* friendWish(
         userId: string,
-        wishId: string
+        wishId: string,
+        areFriends: typeof friends.areFriends = friends.areFriends
       ) {
         const wish = yield* queries
           .liveWish(wishId)
@@ -75,7 +81,7 @@ export class Reservations extends Context.Service<
           return yield* Effect.fail(OwnWish.make({}));
         }
 
-        if (!(yield* friends.areFriends(userId, wish.ownerId))) {
+        if (!(yield* areFriends(userId, wish.ownerId))) {
           return yield* Effect.fail(WishNotFound.make({}));
         }
 
@@ -92,27 +98,39 @@ export class Reservations extends Context.Service<
           )
         );
 
-      const reserve = Effect.fn("Reservations.reserve")(function* reserve(
-        userId: string,
-        wishId: string,
-        comment: string | null
-      ) {
-        const wish = yield* friendWish(userId, wishId);
+      // The Friendship is held until the insert commits: a removal racing it
+      // waits, then deletes the new Reservation along with the others.
+      const reserve = Effect.fn("Reservations.reserve")(
+        function* reserve(
+          userId: string,
+          wishId: string,
+          comment: string | null
+        ) {
+          const wish = yield* friendWish(
+            userId,
+            wishId,
+            friends.holdFriendship
+          );
 
-        if (wish.archived) {
-          return yield* Effect.fail(WishArchived.make({}));
-        }
+          if (wish.archived) {
+            return yield* Effect.fail(WishArchived.make({}));
+          }
 
-        const inserted = yield* queries.insert({
-          comment: kept(comment),
-          userId,
-          wishId,
-        });
+          const inserted = yield* queries.insert({
+            comment: kept(comment),
+            userId,
+            wishId,
+          });
 
-        return yield* Effect.fromOption(inserted, () =>
-          WishAlreadyReserved.make({})
-        );
-      });
+          return yield* Effect.fromOption(inserted, () =>
+            WishAlreadyReserved.make({})
+          );
+        },
+        (effect) =>
+          sql
+            .withTransaction(effect)
+            .pipe(Effect.catchTag("SqlError", Effect.die))
+      );
 
       const editComment = Effect.fn("Reservations.editComment")(
         function* editComment(
