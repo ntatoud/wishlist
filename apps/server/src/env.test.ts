@@ -1,39 +1,41 @@
 import { assert, describe, it } from "@effect/vitest";
 import { ConfigProvider, Effect, Redacted } from "effect";
 
-import { DatabaseEnv, devToolsIn } from "#/env.ts";
+import { databaseUrlIn, devToolsIn } from "#/env.ts";
 
-const databaseUrlFrom = (env: Record<string, string>) =>
-  DatabaseEnv.pipe(
-    Effect.map(({ url }) => Redacted.value(url)),
+const databaseUrlFrom = (
+  previewDatabaseUrl: string | undefined,
+  env: Record<string, string>
+) =>
+  databaseUrlIn(previewDatabaseUrl).pipe(
+    Effect.map(Redacted.value),
     Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnvRecord(env)))
   );
 
 describe("the database URL", () => {
-  it.effect("takes DATABASE_URL over NETLIFY_DB_URL", () =>
-    Effect.gen(function* prefersDatabaseUrl() {
-      const url = yield* databaseUrlFrom({
+  it.effect("is DATABASE_URL", () =>
+    Effect.gen(function* takesDatabaseUrl() {
+      const url = yield* databaseUrlFrom(undefined, {
         DATABASE_URL: "postgres://own",
-        NETLIFY_DB_URL: "postgres://netlify",
       });
 
       assert.strictEqual(url, "postgres://own");
     })
   );
 
-  it.effect("takes NETLIFY_DB_URL when DATABASE_URL is unset", () =>
-    Effect.gen(function* fallsBackToNetlify() {
-      const url = yield* databaseUrlFrom({
-        NETLIFY_DB_URL: "postgres://netlify",
+  it.effect("is the baked branch in a Deploy Preview, over DATABASE_URL", () =>
+    Effect.gen(function* takesPreviewBranch() {
+      const url = yield* databaseUrlFrom("postgres://preview", {
+        DATABASE_URL: "postgres://production",
       });
 
-      assert.strictEqual(url, "postgres://netlify");
+      assert.strictEqual(url, "postgres://preview");
     })
   );
 
-  it.effect("names DATABASE_URL when neither is set", () =>
+  it.effect("names DATABASE_URL when it is unset", () =>
     Effect.gen(function* namesDatabaseUrl() {
-      const error = yield* Effect.flip(databaseUrlFrom({}));
+      const error = yield* Effect.flip(databaseUrlFrom(undefined, {}));
 
       assert.include(error.message, "DATABASE_URL");
     })

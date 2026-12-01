@@ -16,7 +16,6 @@
   "dependencies": {
     "@fontsource-variable/inter": "catalog:",
     "@fontsource-variable/nunito": "catalog:",
-    "@netlify/database": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/react-devtools": "0.10.15",
     "@tanstack/react-query": "catalog:",
