@@ -10,7 +10,7 @@ const content = {
 describe(shareText, () => {
   it("puts the link on its own line after the words", () => {
     expect(shareText(content.message, content.url)).toBe(
-      "Join me & see my Wishes\nhttps://wishlist.app/invite/abc"
+      "Join me & see my Wishes\n\nhttps://wishlist.app/invite/abc"
     );
   });
 
@@ -24,7 +24,7 @@ describe(shareUrl, () => {
     const url = new URL(shareUrl("whatsapp", content));
 
     expect(url.searchParams.get("text")).toBe(
-      "Join me & see my Wishes\nhttps://wishlist.app/invite/abc"
+      "Join me & see my Wishes\n\nhttps://wishlist.app/invite/abc"
     );
   });
 

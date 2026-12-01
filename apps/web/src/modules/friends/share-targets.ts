@@ -3,11 +3,11 @@ interface ShareContent {
   readonly url: string;
 }
 
-/** The message as sent: the User's words, then the link on its own line. */
+/** The message as sent: the User's words, then an empty line, then the link. */
 export const shareText = (message: string, url: string): string => {
   const words = message.trim();
 
-  return words === "" ? url : `${words}\n${url}`;
+  return words === "" ? url : `${words}\n\n${url}`;
 };
 
 const encodedText = ({ message, url }: ShareContent): string =>
