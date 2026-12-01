@@ -21,6 +21,9 @@ export const DEFAULT_PERMISSIONS = [
   "wishes:update",
   "wishes:delete",
   "wishes:archive",
+  "reservations:create",
+  "reservations:update",
+  "reservations:delete",
 ] as const;
 
 /** What each Role adds to the default Permissions. */

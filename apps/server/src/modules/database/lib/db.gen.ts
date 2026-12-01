@@ -86,6 +86,14 @@ export interface Friendships {
   secondUserId: string;
 }
 
+export interface Reservations {
+  comment: string | null;
+  createdAt: Generated<Timestamp>;
+  updatedAt: Generated<Timestamp>;
+  userId: string;
+  wishId: string;
+}
+
 export interface Users {
   authRevision: string;
   createdAt: Generated<Timestamp>;
@@ -133,6 +141,7 @@ export interface DB {
   authProofs: AuthProofs;
   authSessions: AuthSessions;
   friendships: Friendships;
+  reservations: Reservations;
   users: Users;
   wishes: Wishes;
   wishlists: Wishlists;

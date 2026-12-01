@@ -22,6 +22,8 @@ export interface ValidationMessages {
   readonly validation_password_required: undefined;
   readonly validation_password_too_long: { readonly max: number };
   readonly validation_password_too_short: { readonly min: number };
+  readonly validation_reservation_comment_too_long: { readonly max: number };
+  readonly validation_reservation_forbidden_character: undefined;
   readonly validation_wish_forbidden_character: undefined;
   readonly validation_wish_note_too_long: { readonly max: number };
   readonly validation_wish_price_invalid: undefined;

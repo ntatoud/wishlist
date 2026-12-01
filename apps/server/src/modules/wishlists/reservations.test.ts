@@ -1,0 +1,444 @@
+import { Layer, Schema } from "effect";
+import { HttpRouter } from "effect/http";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+
+import { InviteLink } from "@wishlist/contracts/friends/friend";
+import { FriendWishlist } from "@wishlist/contracts/wishlists/friend-wishlist";
+import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
+import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
+
+import { AppLayer } from "#/app.ts";
+import {
+  browserHeaders,
+  cookiesOf,
+  lazyWebHandler,
+  signUpRequest,
+  TEST_APP_URL,
+  TestDatabase,
+  TestEnv,
+} from "#/modules/testing/index.ts";
+
+const decodeFriendWishlist = Schema.decodeUnknownSync(
+  Schema.toCodecJson(FriendWishlist)
+);
+
+const decodeWishlist = Schema.decodeUnknownSync(Schema.toCodecJson(Wishlist));
+
+const decodeWish = Schema.decodeUnknownSync(Schema.toCodecJson(OwnedWish));
+
+const decodeTagged = Schema.decodeUnknownSync(
+  Schema.Struct({ _tag: Schema.String })
+);
+
+const decodeId = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }));
+
+/** A Wish id no Wish has. */
+const UNKNOWN_WISH = "0190a4c4-0000-7000-8000-000000000000";
+
+type Body = Readonly<Record<string, string | number | null>>;
+
+interface User {
+  readonly cookie: string;
+  readonly handle: string;
+  readonly id: string;
+}
+
+const request = (
+  method: string,
+  path: string,
+  cookie: string | undefined,
+  body?: Body
+): Request => {
+  const headers = new Headers(browserHeaders);
+
+  if (cookie !== undefined) {
+    headers.set("cookie", cookie);
+  }
+
+  const init: RequestInit = { headers, method };
+
+  if (body !== undefined) {
+    init.body = JSON.stringify(body);
+  }
+
+  return new Request(`${TEST_APP_URL}/api${path}`, init);
+};
+
+const wish = (title: string) => ({
+  imageUrl: null,
+  note: null,
+  price: null,
+  title,
+  url: null,
+});
+
+describe("/api/wishes/:id/reservation", () => {
+  const { handler, dispose } = lazyWebHandler(() =>
+    HttpRouter.toWebHandler(
+      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+      { disableLogger: true }
+    )
+  );
+
+  const signUp = async (displayName: string): Promise<User> => {
+    const handle = displayName.toLowerCase();
+
+    const response = await handler(
+      signUpRequest({
+        displayName,
+        email: `${handle}@example.com`,
+        handle,
+        password: "correct horse battery",
+      })
+    );
+
+    const { id } = decodeId(await response.json());
+
+    return { cookie: cookiesOf(response), handle, id };
+  };
+
+  const befriend = async (inviter: User, invitee: User) => {
+    const link = await handler(
+      request("GET", "/friends/invite-link", inviter.cookie)
+    );
+
+    const { token } = Schema.decodeUnknownSync(InviteLink)(await link.json());
+
+    const accepted = await handler(
+      request("POST", `/invites/${token}/accept`, invitee.cookie)
+    );
+
+    expect(accepted.status).toBe(200);
+  };
+
+  const addWish = async (cookie: string, wishlistId: string, title: string) => {
+    const response = await handler(
+      request("POST", `/wishlists/${wishlistId}/wishes`, cookie, wish(title))
+    );
+
+    expect(response.status).toBe(201);
+
+    const { id } = decodeWish(await response.json());
+
+    return id;
+  };
+
+  const reservation = async (
+    method: "POST" | "PUT" | "DELETE",
+    user: User,
+    wishId: string,
+    comment?: string | null
+  ) =>
+    await handler(
+      request(
+        method,
+        `/wishes/${wishId}/reservation`,
+        user.cookie,
+        comment === undefined ? undefined : { comment }
+      )
+    );
+
+  const reserve = async (
+    user: User,
+    wishId: string,
+    comment: string | null = null
+  ) => await reservation("POST", user, wishId, comment);
+
+  /** The status and error tag of an answer. */
+  const refusal = async (response: Response) => {
+    const { _tag: tag } = decodeTagged(await response.json());
+
+    return { status: response.status, tag };
+  };
+
+  /** The Reservation of `wishId` as `viewer` sees it on its Owner's Wishlist. */
+  const seenBy = async (viewer: User, owner: User, wishId: string) => {
+    const response = await handler(
+      request("GET", `/friends/${owner.handle}/wishlist`, viewer.cookie)
+    );
+
+    expect(response.status).toBe(200);
+
+    const { wishlist } = decodeFriendWishlist(await response.json());
+
+    return wishlist?.wishes.find(({ id }) => id === wishId)?.reservation;
+  };
+
+  let alice: User;
+  let bob: User;
+  let carol: User;
+  let dave: User;
+  let wishlistId = "";
+
+  beforeAll(async () => {
+    alice = await signUp("Alice");
+    bob = await signUp("Bob");
+    carol = await signUp("Carol");
+    // Dave is nobody's Friend.
+    dave = await signUp("Dave");
+    await befriend(alice, bob);
+    await befriend(carol, alice);
+
+    const created = await handler(
+      request("POST", "/wishlists", alice.cookie, {
+        currency: "EUR",
+        name: "Birthday",
+      })
+    );
+
+    ({ id: wishlistId } = decodeWishlist(await created.json()));
+  });
+
+  afterAll(dispose);
+
+  it("reserves a Friend's Wish with a trimmed comment, which every Friend then sees", async () => {
+    const bike = await addWish(alice.cookie, wishlistId, "A bike");
+
+    const response = await reserve(bob, bike, "  Split with Sam  ");
+
+    expect(response.status).toBe(201);
+    await expect(response.json()).resolves.toStrictEqual({
+      comment: "Split with Sam",
+      wishId: bike,
+    });
+
+    await expect(seenBy(bob, alice, bike)).resolves.toStrictEqual({
+      comment: "Split with Sam",
+      isMine: true,
+      reserver: { displayName: "Bob", id: bob.id },
+    });
+    await expect(seenBy(carol, alice, bike)).resolves.toStrictEqual({
+      comment: "Split with Sam",
+      isMine: false,
+      reserver: { displayName: "Bob", id: bob.id },
+    });
+  });
+
+  it("keeps no comment for a blank one, and refuses one over 500 characters", async () => {
+    const book = await addWish(alice.cookie, wishlistId, "A book");
+    const tooLong = await reserve(bob, book, "a".repeat(501));
+
+    expect(tooLong.status).toBe(400);
+
+    const blank = await reserve(bob, book, "   ");
+
+    expect(blank.status).toBe(201);
+    await expect(blank.json()).resolves.toStrictEqual({
+      comment: null,
+      wishId: book,
+    });
+
+    const longest = await reservation("PUT", bob, book, "a".repeat(500));
+
+    expect(longest.status).toBe(200);
+  });
+
+  it("lets one of two Friends reserving at once through, and refuses the other", async () => {
+    const lamp = await addWish(alice.cookie, wishlistId, "A lamp");
+
+    const answers = await Promise.all([
+      reserve(bob, lamp),
+      reserve(carol, lamp),
+    ]);
+    const statuses = answers.map(({ status }) => status).toSorted();
+
+    expect(statuses).toStrictEqual([201, 409]);
+
+    const refused = answers.find(({ status }) => status === 409);
+
+    expect(refused).toBeDefined();
+    await expect(refusal(refused ?? Response.error())).resolves.toStrictEqual({
+      status: 409,
+      tag: "WishAlreadyReserved",
+    });
+  });
+
+  it("refuses a second Reservation, even by the same Friend", async () => {
+    const pen = await addWish(alice.cookie, wishlistId, "A pen");
+    await reserve(bob, pen);
+
+    await expect(refusal(await reserve(bob, pen))).resolves.toStrictEqual({
+      status: 409,
+      tag: "WishAlreadyReserved",
+    });
+    await expect(refusal(await reserve(carol, pen))).resolves.toStrictEqual({
+      status: 409,
+      tag: "WishAlreadyReserved",
+    });
+  });
+
+  it("refuses the Owner reserving their own Wish", async () => {
+    const mug = await addWish(alice.cookie, wishlistId, "A mug");
+
+    await expect(refusal(await reserve(alice, mug))).resolves.toStrictEqual({
+      status: 403,
+      tag: "OwnWish",
+    });
+  });
+
+  it("answers 404 to a User who is not the Owner's Friend, and for an unknown or deleted Wish", async () => {
+    const cup = await addWish(alice.cookie, wishlistId, "A cup");
+    const gone = await addWish(alice.cookie, wishlistId, "Gone");
+
+    const deleted = await handler(
+      request("DELETE", `/wishes/${gone}`, alice.cookie)
+    );
+
+    expect(deleted.status).toBe(204);
+
+    const notFound = { status: 404, tag: "WishNotFound" };
+
+    await expect(refusal(await reserve(dave, cup))).resolves.toStrictEqual(
+      notFound
+    );
+    await expect(
+      refusal(await reserve(bob, UNKNOWN_WISH))
+    ).resolves.toStrictEqual(notFound);
+    await expect(refusal(await reserve(bob, gone))).resolves.toStrictEqual(
+      notFound
+    );
+  });
+
+  it("refuses reserving an archived Wish, and cancelling a Reservation of one", async () => {
+    const kite = await addWish(alice.cookie, wishlistId, "A kite");
+    const ball = await addWish(alice.cookie, wishlistId, "A ball");
+    await reserve(bob, ball);
+
+    for (const id of [kite, ball]) {
+      const archived = await handler(
+        request("POST", `/wishes/${id}/archive`, alice.cookie, {
+          reason: "Received",
+        })
+      );
+
+      expect(archived.status).toBe(200);
+    }
+
+    const archivedWish = { status: 409, tag: "WishArchived" };
+
+    await expect(refusal(await reserve(carol, kite))).resolves.toStrictEqual(
+      archivedWish
+    );
+    await expect(
+      refusal(await reservation("DELETE", bob, ball))
+    ).resolves.toStrictEqual(archivedWish);
+  });
+
+  it("lets only the author edit their comment", async () => {
+    const hat = await addWish(alice.cookie, wishlistId, "A hat");
+    await reserve(bob, hat, "Red");
+
+    const edited = await reservation("PUT", bob, hat, " Blue ");
+
+    expect(edited.status).toBe(200);
+    await expect(edited.json()).resolves.toStrictEqual({
+      comment: "Blue",
+      wishId: hat,
+    });
+    await expect(seenBy(carol, alice, hat)).resolves.toMatchObject({
+      comment: "Blue",
+    });
+
+    await expect(
+      refusal(await reservation("PUT", carol, hat, "Mine now"))
+    ).resolves.toStrictEqual({ status: 404, tag: "ReservationNotFound" });
+    await expect(
+      refusal(await reservation("PUT", alice, hat, "Peek"))
+    ).resolves.toStrictEqual({ status: 404, tag: "WishNotFound" });
+
+    const cleared = await reservation("PUT", bob, hat, "");
+
+    await expect(cleared.json()).resolves.toStrictEqual({
+      comment: null,
+      wishId: hat,
+    });
+  });
+
+  it("lets only the author cancel, which makes the Wish available again", async () => {
+    const tent = await addWish(alice.cookie, wishlistId, "A tent");
+    await reserve(bob, tent);
+
+    await expect(
+      refusal(await reservation("DELETE", carol, tent))
+    ).resolves.toStrictEqual({ status: 404, tag: "ReservationNotFound" });
+
+    const cancelled = await reservation("DELETE", bob, tent);
+
+    expect(cancelled.status).toBe(204);
+    await expect(seenBy(carol, alice, tent)).resolves.toBeNull();
+    await expect(
+      refusal(await reservation("DELETE", bob, tent))
+    ).resolves.toStrictEqual({ status: 404, tag: "ReservationNotFound" });
+
+    const again = await reserve(carol, tent);
+
+    expect(again.status).toBe(201);
+  });
+
+  it("answers 401 without a Session", async () => {
+    const response = await handler(
+      request("POST", `/wishes/${UNKNOWN_WISH}/reservation`, undefined, {
+        comment: null,
+      })
+    );
+
+    expect(response.status).toBe(401);
+  });
+
+  it("leaves every answer the Owner gets unchanged by a Reservation", async () => {
+    const scarf = await addWish(alice.cookie, wishlistId, "A scarf");
+    const gloves = await addWish(alice.cookie, wishlistId, "Gloves");
+
+    const archiving = await handler(
+      request("POST", `/wishes/${gloves}/archive`, alice.cookie, {
+        reason: "AlreadyHave",
+      })
+    );
+
+    expect(archiving.status).toBe(200);
+
+    const ownerReads = async () => {
+      const bodies = [];
+
+      for (const path of [
+        "/wishlists/mine",
+        `/wishlists/${wishlistId}/wishes`,
+        `/wishlists/${wishlistId}/history`,
+      ]) {
+        const response = await handler(request("GET", path, alice.cookie));
+
+        bodies.push(await response.text());
+      }
+
+      return bodies;
+    };
+
+    const before = await ownerReads();
+
+    expect((await reserve(bob, scarf, "Secret")).status).toBe(201);
+    expect((await reserve(carol, gloves)).status).toBe(409);
+
+    await expect(ownerReads()).resolves.toStrictEqual(before);
+
+    // The Owner's writes answer the Wish alone, with no trace of it.
+    const writes = [
+      request("PUT", `/wishes/${scarf}`, alice.cookie, wish("A wool scarf")),
+      request("POST", `/wishes/${scarf}/archive`, alice.cookie, {
+        reason: "Received",
+      }),
+      request("DELETE", `/wishes/${scarf}/archive`, alice.cookie),
+    ];
+
+    for (const write of writes) {
+      const response = await handler(write);
+
+      expect(response.status).toBe(200);
+
+      const body = await response.text();
+
+      expect(body).not.toContain("reserv");
+      expect(body).not.toContain("Secret");
+      expect(body).not.toContain(bob.id);
+    }
+  });
+});

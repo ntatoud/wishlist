@@ -12,6 +12,14 @@ import { FriendNotFound } from "#/friends/friend.ts";
 import { ArchivedWish, ArchiveWish } from "#/wishlists/archived-wish.ts";
 import { FriendWishlist } from "#/wishlists/friend-wishlist.ts";
 import {
+  MyReservation,
+  OwnWish,
+  ReservationInput,
+  ReservationNotFound,
+  WishAlreadyReserved,
+  WishArchived,
+} from "#/wishlists/reservation.ts";
+import {
   OwnedWish,
   WishId,
   WishInput,
@@ -34,6 +42,10 @@ const notFound = WishlistNotFound.pipe(HttpApiSchema.status(404));
 const wishParams = { id: WishId };
 
 const wishNotFound = WishNotFound.pipe(HttpApiSchema.status(404));
+
+const reservationNotFound = ReservationNotFound.pipe(HttpApiSchema.status(404));
+
+const wishArchived = WishArchived.pipe(HttpApiSchema.status(409));
 
 export class WishlistsApi extends HttpApiGroup.make("wishlists")
   .add(
@@ -214,10 +226,58 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
         })
       )
   )
+  .add(
+    HttpApiEndpoint.post("reserveWish", "/wishes/:id/reservation", {
+      error: [
+        wishNotFound,
+        WishAlreadyReserved.pipe(HttpApiSchema.status(409)),
+        OwnWish.pipe(HttpApiSchema.status(403)),
+        wishArchived,
+      ],
+      params: wishParams,
+      payload: ReservationInput,
+      success: MyReservation.pipe(HttpApiSchema.status(201)),
+    })
+      .annotate(RequiredPermission, "reservations:create")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Reserves a Wish of a Friend, with an optional comment: trimmed, empty means none. 404 for a Wish that is not a Friend's live Wish; 403 for the caller's own; 409 when someone already reserved it, or when it is archived.",
+        })
+      )
+  )
+  .add(
+    HttpApiEndpoint.put("editReservation", "/wishes/:id/reservation", {
+      error: [wishNotFound, reservationNotFound],
+      params: wishParams,
+      payload: ReservationInput,
+      success: MyReservation,
+    })
+      .annotate(RequiredPermission, "reservations:update")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Replaces the comment of the caller's Reservation of a Friend's Wish. 404 when the caller did not reserve it.",
+        })
+      )
+  )
+  .add(
+    HttpApiEndpoint.delete("cancelReservation", "/wishes/:id/reservation", {
+      error: [wishNotFound, reservationNotFound, wishArchived],
+      params: wishParams,
+    })
+      .annotate(RequiredPermission, "reservations:delete")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Cancels the caller's Reservation of a Friend's Wish. 404 when the caller did not reserve it; 409 once the Wish is archived.",
+        })
+      )
+  )
   .middleware(Authenticated)
   .annotateMerge(
     OpenApi.annotations({
       description:
-        "The signed-in User's own Wishlist and its Wishes, and a Friend's Wishlist. An id that is not the caller's live Wishlist or live Wish answers 404, whoever owns it. A Wish of the caller's own never carries a Reservation: the Owner does not see who reserved what.",
+        "The signed-in User's own Wishlist and its Wishes, a Friend's Wishlist, and the caller's Reservations of a Friend's Wishes. An id that is not the caller's live Wishlist or live Wish answers 404, whoever owns it; a Reservation's Wish is a Friend's instead. A Wish of the caller's own never carries a Reservation: the Owner does not see who reserved what.",
     })
   ) {}

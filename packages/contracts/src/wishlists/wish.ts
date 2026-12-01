@@ -109,5 +109,8 @@ export class OwnedWish extends Schema.Class<
 /** The id of a Wish in a path: a UUID, or 400. */
 export const WishId = Schema.String.check(Schema.isUUID());
 
-/** No live Wish of the caller's has this id: deleted, another User's, or none. */
+/**
+ * No live Wish the caller may reach has this id: deleted, none, or another
+ * User's (for a Reservation, a User who is not the caller's Friend).
+ */
 export const WishNotFound = Schema.TaggedStruct("WishNotFound", {});

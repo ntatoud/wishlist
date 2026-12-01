@@ -32,6 +32,10 @@ const validationWording: ValidationWording = {
   validation_password_required: m.validation_password_required,
   validation_password_too_long: m.validation_password_too_long,
   validation_password_too_short: m.validation_password_too_short,
+  validation_reservation_comment_too_long:
+    m.validation_reservation_comment_too_long,
+  validation_reservation_forbidden_character:
+    m.validation_reservation_forbidden_character,
   validation_wish_forbidden_character: m.validation_wish_forbidden_character,
   validation_wish_note_too_long: m.validation_wish_note_too_long,
   validation_wish_price_invalid: m.validation_wish_price_invalid,
