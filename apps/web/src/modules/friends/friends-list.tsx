@@ -20,6 +20,7 @@ import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { FriendMenu } from "#/modules/friends/friend-menu.tsx";
 import { InviteShare } from "#/modules/friends/invite-share.tsx";
 
 const SKELETON_ROWS = [0, 1, 2] as const;
@@ -45,9 +46,9 @@ const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => {
   return (
     <ul className="divide-y overflow-hidden rounded-xl border">
       {friends.map((friend) => (
-        <li key={friend.id}>
+        <li className="flex items-center gap-1 pr-2" key={friend.id}>
           <Link
-            className="group hover:bg-muted/60 active:bg-muted focus-visible:ring-ring flex items-center gap-3 px-3 py-2.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset"
+            className="group hover:bg-muted/60 active:bg-muted focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset"
             params={{ handle: friend.handle }}
             to="/friends/$handle"
           >
@@ -77,13 +78,14 @@ const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => {
               className="text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
             />
           </Link>
+          <FriendMenu friend={friend} />
         </li>
       ))}
     </ul>
   );
 };
 
-/** The User's Friends; tapping one opens their Wishlist. */
+/** The User's Friends; tapping one opens their Wishlist, its menu removes them. */
 export const FriendsList = () => {
   const friends = useQuery(api.friends.list.queryOptions());
 

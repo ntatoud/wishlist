@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Option, Schema } from "effect";
 import { GiftIcon, UserXIcon } from "lucide-react";
 import { useId } from "react";
@@ -22,6 +22,7 @@ import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { FriendMenu } from "#/modules/friends/friend-menu.tsx";
 import { FriendWishCard } from "#/modules/friends/friend-wish-card.tsx";
 import {
   friendWishlistHeading,
@@ -150,11 +151,17 @@ const Wishes = ({
 };
 
 /**
- * A Friend's Wishlist, read only: its Owner and name, then its Wishes, still
- * available and already reserved.
+ * A Friend's Wishlist, read only: its Owner and name, with a menu to remove
+ * them, then its Wishes, still available and already reserved.
  */
 export const FriendWishlist = ({ handle }: { readonly handle: string }) => {
   const friendWishlist = useQuery(friendWishlistQuery(handle));
+  const navigate = useNavigate();
+
+  // Removed, the Friend's Wishlist is out of reach: back to the Friends.
+  const leave = async () => {
+    await navigate({ to: "/friends" });
+  };
 
   const retry = async () => {
     await friendWishlist.refetch();
@@ -198,7 +205,10 @@ export const FriendWishlist = ({ handle }: { readonly handle: string }) => {
             </p>
           )}
           <div className="flex flex-col gap-1">
-            <PageHeader title={title} />
+            <PageHeader
+              action={<FriendMenu friend={owner} onRemoved={leave} />}
+              title={title}
+            />
             <p className="text-muted-foreground text-sm">{subtitle}</p>
           </div>
           {wishlist === null ? (
