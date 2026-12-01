@@ -112,3 +112,158 @@ body,
 @utility animate-float {
   animation: float 7s ease-in-out infinite;
 }
+
+/*
+ * Page transitions: `src/modules/app/view-transition.ts` names the move.
+ * Navigating blocks input until the transition ends, so it stays short.
+ */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* iOS's push curve: fast off the mark, long settle. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* The top bar and the tabs stay put and switch at once, as in a native app. */
+@utility view-transition-top-bar {
+  view-transition-name: top-bar;
+}
+
+@utility view-transition-tab-bar {
+  view-transition-name: tab-bar;
+}
+
+::view-transition-group(top-bar),
+::view-transition-group(tab-bar),
+::view-transition-new(top-bar),
+::view-transition-new(tab-bar) {
+  animation: none;
+}
+
+::view-transition-old(top-bar),
+::view-transition-old(tab-bar) {
+  display: none;
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-slide-from {
+  from {
+    translate: var(--page-from) 0;
+  }
+}
+
+@keyframes page-slide-to {
+  to {
+    translate: var(--page-to) 0;
+  }
+}
+
+@keyframes page-shift-in {
+  from {
+    opacity: 0;
+    translate: var(--page-from) 0;
+  }
+}
+
+@keyframes page-shift-out {
+  to {
+    opacity: 0;
+    translate: var(--page-to) 0;
+  }
+}
+
+/*
+ * A browser without view transition types crossfades every navigation; with
+ * them, a fade, and the slides of a reduced motion. The old page leaves faster
+ * than the new one arrives, so the two barely overlap.
+ */
+::view-transition-old(root) {
+  animation: page-fade-out 0.1s var(--ease-out) both;
+}
+
+::view-transition-new(root) {
+  animation: page-fade-in 0.2s var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /*
+   * On a phone, the page under slides in over the current one, which shifts
+   * back a quarter; going back reverses it. Both stay opaque: the default
+   * blending, made for a crossfade, would brighten where they overlap.
+   */
+  @media (width < 48rem) {
+    :active-view-transition-type(push, pop) {
+      &::view-transition-old(root),
+      &::view-transition-new(root) {
+        animation-duration: 0.35s;
+        animation-timing-function: var(--ease-drawer);
+        mix-blend-mode: normal;
+      }
+    }
+
+    :active-view-transition-type(push) {
+      &::view-transition-old(root) {
+        --page-to: -25%;
+        animation-name: page-slide-to;
+      }
+
+      &::view-transition-new(root) {
+        --page-from: 100%;
+        animation-name: page-slide-from;
+      }
+    }
+
+    :active-view-transition-type(pop) {
+      &::view-transition-old(root) {
+        --page-to: 100%;
+        z-index: 1;
+        animation-name: page-slide-to;
+      }
+
+      &::view-transition-new(root) {
+        --page-from: -25%;
+        animation-name: page-slide-from;
+      }
+    }
+  }
+
+  /*
+   * On a wide screen the page is a column in the middle: a slide across the
+   * window would be too far, so it shifts a little along the same axis.
+   */
+  @media (width >= 48rem) {
+    :active-view-transition-type(push) {
+      &::view-transition-old(root) {
+        --page-to: -2rem;
+        animation-name: page-shift-out;
+      }
+
+      &::view-transition-new(root) {
+        --page-from: 2rem;
+        animation-name: page-shift-in;
+      }
+    }
+
+    :active-view-transition-type(pop) {
+      &::view-transition-old(root) {
+        --page-to: 2rem;
+        animation-name: page-shift-out;
+      }
+
+      &::view-transition-new(root) {
+        --page-from: -2rem;
+        animation-name: page-shift-in;
+      }
+    }
+  }
+}

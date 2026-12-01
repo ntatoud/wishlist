@@ -22,7 +22,7 @@ export const AppLayout = ({
   readonly children: ReactNode;
 }) => (
   <div className="flex min-h-dvh flex-col">
-    <header className="bg-background pt-safe sticky top-0 z-10 hidden border-b md:block">
+    <header className="bg-background pt-safe view-transition-top-bar sticky top-0 z-10 hidden border-b md:block">
       <div className="px-safe-6 mx-auto flex h-14 max-w-3xl items-center gap-6">
         <Logo className="text-2xl" label={m.common_app_name()} />
         <nav
@@ -49,7 +49,7 @@ export const AppLayout = ({
     </main>
     <nav
       aria-label={m.app_tabs_navigation()}
-      className="bg-card shadow-tab-bar pb-safe px-safe fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 md:hidden"
+      className="bg-card shadow-tab-bar pb-safe px-safe view-transition-tab-bar fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 md:hidden"
     >
       {[...PAGE_TABS, ACCOUNT_TAB].map((tab) => (
         <Link
