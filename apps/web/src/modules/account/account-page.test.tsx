@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { Schema } from "effect";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
-import { page } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { cookieName } from "@wishlist/i18n/runtime";
@@ -178,6 +178,42 @@ describe("the Account page, its display name", () => {
       .element(page.getByText("Ada Lovelace"))
       .not.toBeInTheDocument();
     expect(sent).toStrictEqual([{ displayName: "Ada King" }]);
+    await expect
+      .element(page.getByRole("button", { name: "Edit your display name" }))
+      .toHaveFocus();
+  });
+
+  it("edits in its row, the name selected, and Cancel puts it back unsent", async () => {
+    const sent = serveDisplayName();
+    await renderAccountPage();
+
+    await page.getByRole("button", { name: "Edit your display name" }).click();
+    const field = page.getByRole("textbox", { name: "Display name" });
+    await expect.element(field).toHaveFocus();
+    expect(window.getSelection()?.toString()).toBe("Ada Lovelace");
+    await field.fill("Ada King");
+    await page.getByRole("button", { name: "Cancel" }).click();
+
+    await expect.element(field).not.toBeInTheDocument();
+    await expect.element(page.getByText("Ada Lovelace")).toBeVisible();
+    expect(sent).toStrictEqual([]);
+  });
+
+  it("cancels on Escape", async () => {
+    const sent = serveDisplayName();
+    await renderAccountPage();
+
+    await page.getByRole("button", { name: "Edit your display name" }).click();
+    await page.getByRole("textbox", { name: "Display name" }).fill("Ada King");
+    await userEvent.keyboard("{Escape}");
+
+    await expect
+      .element(page.getByRole("textbox", { name: "Display name" }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("button", { name: "Edit your display name" }))
+      .toHaveFocus();
+    expect(sent).toStrictEqual([]);
   });
 
   it("refuses a blank display name without sending it", async () => {
