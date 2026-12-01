@@ -13,6 +13,7 @@ export const DEFAULT_PERMISSIONS = [
   "friends:list",
   "friends:read",
   "friends:add",
+  "friend-wishlists:read",
   "invite-link:read",
   "invite-link:regenerate",
   "wishes:read",

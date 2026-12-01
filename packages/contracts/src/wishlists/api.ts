@@ -8,7 +8,9 @@ import {
 
 import { Authenticated } from "#/auth/authenticated.ts";
 import { RequiredPermission } from "#/auth/permissions.ts";
+import { FriendNotFound } from "#/friends/friend.ts";
 import { ArchivedWish, ArchiveWish } from "#/wishlists/archived-wish.ts";
+import { FriendWishlist } from "#/wishlists/friend-wishlist.ts";
 import {
   OwnedWish,
   WishId,
@@ -198,10 +200,24 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
         })
       )
   )
+  .add(
+    HttpApiEndpoint.get("friendWishlist", "/friends/:handle/wishlist", {
+      error: FriendNotFound.pipe(HttpApiSchema.status(404)),
+      params: { handle: Schema.String },
+      success: FriendWishlist,
+    })
+      .annotate(RequiredPermission, "friend-wishlists:read")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "A Friend's Wishlist, by their Handle in any letter case: its Owner, then its live Wishes not archived, newest first, each with its Reservation. `wishlist` is null while the Friend has none. 404 for a User who is not a Friend, the caller included.",
+        })
+      )
+  )
   .middleware(Authenticated)
   .annotateMerge(
     OpenApi.annotations({
       description:
-        "The signed-in User's own Wishlist and its Wishes. An id that is not the caller's live Wishlist or live Wish answers 404, whoever owns it. A Wish here never carries a Reservation: the Owner does not see who reserved what.",
+        "The signed-in User's own Wishlist and its Wishes, and a Friend's Wishlist. An id that is not the caller's live Wishlist or live Wish answers 404, whoever owns it. A Wish of the caller's own never carries a Reservation: the Owner does not see who reserved what.",
     })
   ) {}

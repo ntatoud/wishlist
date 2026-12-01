@@ -4,6 +4,7 @@ import { HttpApiBuilder } from "effect/http-api";
 import { Api } from "@wishlist/contracts/api";
 import { CurrentUser } from "@wishlist/contracts/auth/current-user";
 
+import { FriendWishlists } from "#/modules/wishlists/lib/friend-wishlists.ts";
 import { Wishlists } from "#/modules/wishlists/lib/service.ts";
 import { Wishes } from "#/modules/wishlists/lib/wishes.ts";
 
@@ -13,9 +14,10 @@ export const WishlistsHandlers = HttpApiBuilder.group(
   Effect.fn(function* WishlistsHandlers(handlers) {
     const wishlists = yield* Wishlists;
     const wishes = yield* Wishes;
+    const friendWishlists = yield* FriendWishlists;
 
     // Every handler acts as the signed-in User, on their own Wishlists and
-    // Wishes only.
+    // Wishes only, but `friendWishlist`, which reads a Friend's.
     return handlers.handleAll({
       addWish: ({ params, payload }) =>
         CurrentUser.use(({ id: ownerId }) =>
@@ -43,6 +45,8 @@ export const WishlistsHandlers = HttpApiBuilder.group(
         CurrentUser.use(({ id: ownerId }) =>
           wishes.edit(ownerId, params.id, payload)
         ),
+      friendWishlist: ({ params }) =>
+        CurrentUser.use(({ id }) => friendWishlists.read(id, params.handle)),
       history: ({ params }) =>
         CurrentUser.use(({ id: ownerId }) =>
           wishes.archived(ownerId, params.id)
