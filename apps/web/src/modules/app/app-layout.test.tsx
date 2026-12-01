@@ -141,7 +141,7 @@ describe("from a desktop width", () => {
 
     await expect.element(main).toBeVisible();
     await expect
-      .element(page.getByText("Wishlist", { exact: true }))
+      .element(page.getByRole("img", { name: "Zenvie" }))
       .toBeVisible();
     await expect
       .element(

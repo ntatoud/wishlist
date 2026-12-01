@@ -1,9 +1,12 @@
 /* `@wishlist/ui` draws every component with these: an app rebrands here, not in its components.
    The values are shadcn's neutral preset (base color neutral, Inter, radius 0.625rem). */
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/nunito";
 
 @theme {
   --font-sans: "Inter Variable", sans-serif;
+  /* The letters of the logo: rounded like the corners of its gift. */
+  --font-logo: "Nunito Variable", sans-serif;
 }
 
 /* Declared again on each element with its own scheme, so a part of the page can take another one. */
@@ -43,4 +46,9 @@
   --shade: light-dark(oklch(0 0 0 / 0.08), oklch(0 0 0 / 0.6));
   /* Drawn over the primary of a button or badge: none, a flat fill as in shadcn. */
   --primary-sheen: none;
+  /* The gift of the logo, each part apart so a theme can color it on its own: by
+     default the text's color. The Z is cut out of the box, so the page shows through.
+     The icons (`logo.svg`) draw the gift light on a dark tile, with their own values. */
+  --logo-box: var(--foreground);
+  --logo-bow: var(--logo-box);
 }

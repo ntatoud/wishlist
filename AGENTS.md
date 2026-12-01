@@ -1,4 +1,4 @@
-# Wishlist
+# Zenvie
 
 A pnpm monorepo on Vite+ (`vp`, see `CLAUDE.md`). `apps/web` is the TanStack Start UI and serves the API of `apps/server`, an Effect `HttpApi` app, under `/api`. Shared code lives in `packages/*`.
 

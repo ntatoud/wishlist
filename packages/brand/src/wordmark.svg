@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 2 150 50">
+  <!-- The name, with the gift of logo.svg standing in for its Z. The Z is cut
+       out of the box. One color per part, so the theme can set each on its own. -->
+  <style>
+    .gift { fill: #171717; }
+    .bow { fill: #171717; }
+    .name { fill: #171717; font-family: "Nunito Variable", Nunito, ui-rounded, ui-sans-serif, system-ui, sans-serif; font-size: 40px; font-weight: 800; letter-spacing: -0.025em; }
+  </style>
+  <defs>
+    <mask id="z" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect x="16" y="24" width="32" height="26" rx="4" fill="#fff"/>
+      <path d="M10 30.5H42L22 43.5H54" fill="none" stroke="#000" stroke-width="5" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g transform="translate(0 -7.75) scale(1.115) translate(-16 0)">
+    <rect class="gift" x="16" y="24" width="32" height="26" rx="4" mask="url(#z)"/>
+    <g class="bow" transform="translate(32 24)">
+      <path d="M0 0C-5.5 0-11-3-9.8-7.2C-8.6-11.2-2.5-9.5 0 0Z"/>
+      <path d="M0 0C5.5 0 11-3 9.8-7.2C8.6-11.2 2.5-9.5 0 0Z"/>
+      <circle r="3.2"/>
+    </g>
+  </g>
+  <text class="name" x="38" y="44">envie</text>
+</svg>
