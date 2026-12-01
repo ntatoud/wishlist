@@ -2,7 +2,7 @@ import { getRouteApi } from "@tanstack/react-router";
 
 import { m } from "@wishlist/i18n/messages";
 
-import { DevSignIn } from "#/modules/auth/dev-sign-in.tsx";
+import { DevSignIn, DEV_SIGN_IN_OFFERED } from "#/modules/auth/dev-sign-in.tsx";
 import { PublicPageHeader } from "#/modules/auth/public-page-header.tsx";
 import { SignUpForm } from "#/modules/auth/sign-up-form.tsx";
 import { SwitchPageLink } from "#/modules/auth/switch-page-link.tsx";
@@ -30,7 +30,7 @@ export const SignUpPage = () => {
       >
         {m.auth_sign_in_link()}
       </SwitchPageLink>
-      {import.meta.env.DEV ? <DevSignIn redirect={redirect} /> : null}
+      {DEV_SIGN_IN_OFFERED && <DevSignIn redirect={redirect} />}
     </>
   );
 };
