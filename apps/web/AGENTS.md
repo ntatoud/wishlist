@@ -9,6 +9,7 @@ TanStack Start (React 19, Tailwind v4). It also serves `apps/server`: every `/ap
 - `/api/*` belongs to `apps/server`: add endpoints there, not as `server.handlers` routes. Server code the UI calls without an HTTP contract is a `createServerFn`.
 - Call the API through TanStack Query with the procedures of `src/lib/api.ts`, derived from `@wishlist/contracts` so server code stays out of the client bundle.
 - Render a query through `matchQuery` (`@wishlist/ui-state`); anything else that loads answers a `UiState`.
+- A tab's route starts its page's first query in a `loader` with `prefetchInBrowser`, without awaiting it (ADR 0009).
 - A page only a signed-in User reaches goes under `routes/_authenticated/`, which gives it `currentUser` from the router context. That User is read once, on the server: whatever changes the User calls `useForgetCurrentUser` before it navigates.
 - A page of the Admin area goes under `routes/_authenticated/admin/`, declares its Permission with `staticData: { requiredPermission }` (ADR 0003; a test fails without), and is linked from `AdminNavigation`. Guard with Permissions, never the Role: `hasPermission` in a `beforeLoad`. To only show UI, `WithRole` (`src/modules/auth/`); hiding UI enforces nothing, the server and the page guard do.
 - Read a Feature flag from the router context (`featureFlags`), never by a query of your own: the root route reads them once for every route, without holding a navigation back (ADR 0008).
