@@ -45,9 +45,12 @@ export const databaseUrlIn = (previewDatabaseUrl: string | undefined) =>
     ? Config.Redacted("DATABASE_URL")
     : Config.succeed(Redacted.make(previewDatabaseUrl));
 
+/** The pool's size when DATABASE_MAX_CONNECTIONS is unset. */
+const DEFAULT_DATABASE_MAX_CONNECTIONS = 10;
+
 export const DatabaseEnv = Config.all({
   maxConnections: Config.schema(PositiveInt, "DATABASE_MAX_CONNECTIONS").pipe(
-    Config.withDefault(10)
+    Config.withDefault(DEFAULT_DATABASE_MAX_CONNECTIONS)
   ),
   url: databaseUrlIn(globalThis.__NETLIFY_PREVIEW_DATABASE_URL__),
 });

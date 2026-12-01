@@ -9,6 +9,12 @@ import {
 import { Authenticated } from "#/auth/authenticated.ts";
 import { RequiredPermission } from "#/auth/permissions.ts";
 import { FriendNotFound } from "#/friends/friend.ts";
+import {
+  HTTP_CONFLICT,
+  HTTP_CREATED,
+  HTTP_FORBIDDEN,
+  HTTP_NOT_FOUND,
+} from "#/http-status.ts";
 import { ArchivedWish, ArchiveWish } from "#/wishlists/archived-wish.ts";
 import { FriendWishlist } from "#/wishlists/friend-wishlist.ts";
 import {
@@ -38,15 +44,17 @@ import {
 
 const params = { id: WishlistId };
 
-const notFound = WishlistNotFound.pipe(HttpApiSchema.status(404));
+const notFound = WishlistNotFound.pipe(HttpApiSchema.status(HTTP_NOT_FOUND));
 
 const wishParams = { id: WishId };
 
-const wishNotFound = WishNotFound.pipe(HttpApiSchema.status(404));
+const wishNotFound = WishNotFound.pipe(HttpApiSchema.status(HTTP_NOT_FOUND));
 
-const reservationNotFound = ReservationNotFound.pipe(HttpApiSchema.status(404));
+const reservationNotFound = ReservationNotFound.pipe(
+  HttpApiSchema.status(HTTP_NOT_FOUND)
+);
 
-const wishArchived = WishArchived.pipe(HttpApiSchema.status(409));
+const wishArchived = WishArchived.pipe(HttpApiSchema.status(HTTP_CONFLICT));
 
 export class WishlistsApi extends HttpApiGroup.make("wishlists")
   .add(
@@ -63,9 +71,9 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
   )
   .add(
     HttpApiEndpoint.post("create", "/wishlists", {
-      error: WishlistLimitReached.pipe(HttpApiSchema.status(409)),
+      error: WishlistLimitReached.pipe(HttpApiSchema.status(HTTP_CONFLICT)),
       payload: NewWishlist,
-      success: Wishlist.pipe(HttpApiSchema.status(201)),
+      success: Wishlist.pipe(HttpApiSchema.status(HTTP_CREATED)),
     })
       .annotate(RequiredPermission, "wishlists:create")
       .annotateMerge(
@@ -135,7 +143,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       error: notFound,
       params,
       payload: WishInput,
-      success: OwnedWish.pipe(HttpApiSchema.status(201)),
+      success: OwnedWish.pipe(HttpApiSchema.status(HTTP_CREATED)),
     })
       .annotate(RequiredPermission, "wishes:create")
       .annotateMerge(
@@ -215,7 +223,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
   )
   .add(
     HttpApiEndpoint.get("friendWishlist", "/friends/:handle/wishlist", {
-      error: FriendNotFound.pipe(HttpApiSchema.status(404)),
+      error: FriendNotFound.pipe(HttpApiSchema.status(HTTP_NOT_FOUND)),
       params: { handle: Schema.String },
       success: FriendWishlist,
     })
@@ -231,13 +239,13 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
     HttpApiEndpoint.post("reserveWish", "/wishes/:id/reservation", {
       error: [
         wishNotFound,
-        WishAlreadyReserved.pipe(HttpApiSchema.status(409)),
-        OwnWish.pipe(HttpApiSchema.status(403)),
+        WishAlreadyReserved.pipe(HttpApiSchema.status(HTTP_CONFLICT)),
+        OwnWish.pipe(HttpApiSchema.status(HTTP_FORBIDDEN)),
         wishArchived,
       ],
       params: wishParams,
       payload: ReservationInput,
-      success: MyReservation.pipe(HttpApiSchema.status(201)),
+      success: MyReservation.pipe(HttpApiSchema.status(HTTP_CREATED)),
     })
       .annotate(RequiredPermission, "reservations:create")
       .annotateMerge(
@@ -291,7 +299,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
     HttpApiEndpoint.delete("dismissReservation", "/reservations/:id", {
       error: [
         reservationNotFound,
-        ReservationStillLive.pipe(HttpApiSchema.status(409)),
+        ReservationStillLive.pipe(HttpApiSchema.status(HTTP_CONFLICT)),
       ],
       params: wishParams,
     })

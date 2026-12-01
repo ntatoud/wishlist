@@ -22,6 +22,20 @@ export default defineConfig({
     // factories `Schema.TaggedError<Self>()(...)` and `Data.taggedEnum`'s
     // constructors, which are calls, not throws (as mattpocock/cookout does).
     "unicorn/throw-new-error": "off",
+    // Ultracite turns it off; a named constant says what a number means and
+    // where else it lives. -1, 0, 1 and 2 read as themselves.
+    "no-magic-numbers": [
+      "error",
+      {
+        ignore: [-1, 0, 1, 2],
+        ignoreArrayIndexes: true,
+        ignoreDefaultValues: true,
+        ignoreEnums: true,
+        ignoreNumericLiteralTypes: true,
+        ignoreReadonlyClassProperties: true,
+        ignoreTypeIndexes: true,
+      },
+    ],
   },
   overrides: [
     {
@@ -63,6 +77,12 @@ export default defineConfig({
       rules: {
         "shadcn/no-inline-styles": "off",
       },
+    },
+    {
+      // A test reads best with the values it asserts on in plain sight: the
+      // HTTP status it expects, the fixture's price, the box it renders into.
+      files: ["**/*.test.ts", "**/*.test.tsx"],
+      rules: { "no-magic-numbers": "off" },
     },
     {
       // A server module of src/modules is used through its index.ts only.

@@ -22,6 +22,8 @@ const dateFormats: Readonly<Record<Locale, Intl.DateTimeFormat>> = {
   fr: dateFormatOf("fr"),
 };
 
+const DECIMAL_BASE = 10;
+
 /** A day, without its time, as people write it in the current Language: "Nov 30, 2026", "30 nov. 2026". */
 export const formatDate = (date: Date): string =>
   dateFormats[getLocale()].format(date);
@@ -34,13 +36,17 @@ export const currencyFractionDigits = (currency: string): number =>
   new Intl.NumberFormat("en", { currency, style: "currency" }).resolvedOptions()
     .maximumFractionDigits ?? 2;
 
+/** How many of `currency`'s minor units make one major unit: 100 cents to the euro, 1 yen to the yen. */
+export const minorUnitsPerMajor = (currency: string): number =>
+  DECIMAL_BASE ** currencyFractionDigits(currency);
+
 /**
  * A price kept in minor units of `currency` (ISO 4217, "EUR"), as people write it in the current Language: 123450 is
  * "€1,234.50", "1 234,50 €". The Language sets the separators and where the symbol goes, never the currency.
  */
 export const formatPrice = (minor: number, currency: string): string =>
   new Intl.NumberFormat(getLocale(), { currency, style: "currency" }).format(
-    minor / 10 ** currencyFractionDigits(currency)
+    minor / minorUnitsPerMajor(currency)
   );
 
 const currencyNamesOf = (locale: Locale): Intl.DisplayNames =>
