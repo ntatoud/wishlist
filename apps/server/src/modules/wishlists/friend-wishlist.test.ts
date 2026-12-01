@@ -1,7 +1,5 @@
-import type { Context } from "effect";
-import { Effect, Layer, Schema } from "effect";
+import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
-import { SqlClient } from "effect/sql";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { InviteLink } from "@wishlist/contracts/friends/friend";
@@ -68,36 +66,12 @@ const wish = (title: string) => ({
 });
 
 describe("/api/friends/:handle/wishlist", () => {
-  // The database's context, to archive a Wish: no endpoint does it yet.
-  let database: Context.Context<SqlClient.SqlClient> | undefined;
-
   const { handler, dispose } = lazyWebHandler(() =>
     HttpRouter.toWebHandler(
-      Layer.merge(
-        AppLayer,
-        Layer.effectDiscard(
-          Effect.gen(function* captureDatabase() {
-            database = yield* Effect.context<SqlClient.SqlClient>();
-          })
-        )
-      ).pipe(Layer.provide([TestDatabase, TestEnv])),
+      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
       { disableLogger: true }
     )
   );
-
-  const archive = async (wishId: string) => {
-    if (database === undefined) {
-      throw new Error("The database is built on the first request.");
-    }
-
-    await Effect.runPromise(
-      Effect.gen(function* archiveWish() {
-        const sql = yield* SqlClient.SqlClient;
-
-        yield* sql`update wishes set archived_at = now() where id = ${wishId}`;
-      }).pipe(Effect.provideContext(database), Effect.orDie)
-    );
-  };
 
   const signUp = async (displayName: string) => {
     const handle = displayName.toLowerCase();
@@ -242,7 +216,13 @@ describe("/api/friends/:handle/wishlist", () => {
     const archived = await addWish(alice.cookie, aliceWishlistId, wish("Old"));
     const deleted = await addWish(alice.cookie, aliceWishlistId, wish("Gone"));
 
-    await archive(archived);
+    const archiving = await handler(
+      request("POST", `/wishes/${archived}/archive`, alice.cookie, {
+        reason: "Received",
+      })
+    );
+
+    expect(archiving.status).toBe(200);
     await expect(
       statusOf("DELETE", `/wishes/${deleted}`, alice.cookie)
     ).resolves.toBe(204);

@@ -24,7 +24,7 @@ export const wishColumns = [
   "contentUpdatedAt",
 ] as const;
 
-const archivedColumns = [...columns, "archivedAt", "archiveReason"] as const;
+const archivedColumns = [...wishColumns, "archivedAt", "archiveReason"] as const;
 
 const Content = Schema.Struct({
   imageUrl: Schema.NullOr(Schema.String),
@@ -160,7 +160,7 @@ export const makeWishQueries = Effect.gen(function* makeWishQueries() {
         liveOwned({ id, ownerId })
           .where("archivedAt", "is not", null)
           .set({ archiveReason: null, archivedAt: null, updatedAt: new Date() })
-          .returning(columns)
+          .returning(wishColumns)
       ),
   });
 
