@@ -1,7 +1,11 @@
 import { Schema } from "effect";
 
 import { FriendNotFound } from "@wishlist/contracts/friends/friend";
-import type { FriendWish } from "@wishlist/contracts/wishlists/friend-wishlist";
+import type {
+  FriendWish,
+  FriendWishlist,
+} from "@wishlist/contracts/wishlists/friend-wishlist";
+import { m } from "@wishlist/i18n/messages";
 
 import { api } from "#/lib/api.ts";
 
@@ -23,3 +27,24 @@ export const friendWishlistQuery = (handle: string) =>
     retry: (failures, error) =>
       !isFriendNotFound(error) && failures < MAX_RETRIES,
   });
+
+/**
+ * The heading of a Friend's Wishlist: its name, under it whose it is. With no
+ * Wishlist, whose it would be, under it their Handle.
+ */
+export const friendWishlistHeading = ({
+  owner,
+  wishlist,
+}: typeof FriendWishlist.Type) =>
+  wishlist === null
+    ? {
+        subtitle: m.common_handle({ handle: owner.handle }),
+        title: m.friends_wishlist_title({ name: owner.displayName }),
+      }
+    : {
+        subtitle: m.friends_wishlist_subtitle({
+          handle: owner.handle,
+          name: owner.displayName,
+        }),
+        title: wishlist.name,
+      };

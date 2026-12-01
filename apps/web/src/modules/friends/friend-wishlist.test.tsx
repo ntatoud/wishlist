@@ -119,15 +119,17 @@ describe("a Friend's Wishlist", () => {
     vi.unstubAllGlobals();
   });
 
-  it("names the Owner and the Wishlist", async () => {
+  it("titles the page with the Wishlist's name, whose it is under it", async () => {
     serve(withWishes([headphones]));
 
     await renderWishlist();
 
     await expect
       .element(page.getByRole("heading", { level: 1 }))
-      .toHaveTextContent("Alice's Wishlist");
-    await expect.element(page.getByText("Birthday")).toBeVisible();
+      .toHaveTextContent("Birthday");
+    await expect
+      .element(page.getByText("Alice's Wishlist · @alice"))
+      .toBeVisible();
   });
 
   it("shows available and reserved Wishes in their own section", async () => {
@@ -168,6 +170,10 @@ describe("a Friend's Wishlist", () => {
 
     await renderWishlist();
 
+    await expect
+      .element(page.getByRole("heading", { level: 1 }))
+      .toHaveTextContent("Alice's Wishlist");
+    await expect.element(page.getByText("@alice")).toBeVisible();
     await expect.element(page.getByText("No Wishlist yet")).toBeVisible();
     await expect
       .element(page.getByText("Alice has not made a Wishlist yet."))

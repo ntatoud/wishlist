@@ -48,6 +48,7 @@
   "friends_loading": "Chargement de vos ami·es…",
   "friends_refresh_failed": "Impossible d'actualiser vos ami·es.",
   "friends_wishlist_title": "Wishlist de {name}",
+  "friends_wishlist_subtitle": "Wishlist de {name} · @{handle}",
   "friends_wishlist_load_failed": "Impossible de charger cette wishlist.",
   "friends_wishlist_loading": "Chargement de la wishlist…",
   "friends_wishlist_refresh_failed": "Impossible d'actualiser cette wishlist.",

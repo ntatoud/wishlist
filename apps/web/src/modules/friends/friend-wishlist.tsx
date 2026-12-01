@@ -24,6 +24,7 @@ import { PageHeader } from "#/modules/app/page-header.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { FriendWishCard } from "#/modules/friends/friend-wish-card.tsx";
 import {
+  friendWishlistHeading,
   friendWishlistQuery,
   splitByReservation,
 } from "#/modules/friends/friend-wishes.ts";
@@ -175,8 +176,10 @@ export const FriendWishlist = ({ handle }: { readonly handle: string }) => {
         </div>
       </>
     ),
-    Success: ({ data: { owner, wishlist }, refreshError }) => {
+    Success: ({ data, refreshError }) => {
+      const { owner, wishlist } = data;
       const name = owner.displayName;
+      const { subtitle, title } = friendWishlistHeading(data);
 
       return (
         <div className="flex flex-col gap-6">
@@ -186,10 +189,8 @@ export const FriendWishlist = ({ handle }: { readonly handle: string }) => {
             </p>
           )}
           <div className="flex flex-col gap-1">
-            <PageHeader title={m.friends_wishlist_title({ name })} />
-            {wishlist !== null && (
-              <p className="text-muted-foreground">{wishlist.name}</p>
-            )}
+            <PageHeader title={title} />
+            <p className="text-muted-foreground">{subtitle}</p>
           </div>
           {wishlist === null ? (
             <Notice

@@ -4,12 +4,15 @@ import { getRouteApi } from "@tanstack/react-router";
 import { m } from "@wishlist/i18n/messages";
 
 import { usePageTitle } from "#/modules/app/use-page-title.ts";
-import { friendWishlistQuery } from "#/modules/friends/friend-wishes.ts";
+import {
+  friendWishlistHeading,
+  friendWishlistQuery,
+} from "#/modules/friends/friend-wishes.ts";
 import { FriendWishlist } from "#/modules/friends/friend-wishlist.tsx";
 
 const route = getRouteApi("/_authenticated/friends/$handle");
 
-/** A Friend's Wishlist, its tab titled "Alice's Wishlist" once it is read. */
+/** A Friend's Wishlist, its tab titled with the Wishlist's name once it is read. */
 export const FriendWishlistPage = () => {
   const { handle } = route.useParams();
 
@@ -19,9 +22,7 @@ export const FriendWishlistPage = () => {
   usePageTitle(
     friendWishlist.data === undefined
       ? undefined
-      : m.friends_wishlist_title({
-          name: friendWishlist.data.owner.displayName,
-        }),
+      : friendWishlistHeading(friendWishlist.data).title,
     m.friends_title()
   );
 
