@@ -86,8 +86,8 @@ body,
 
 /*
  * The motion of the public and dead-end pages, each behind `motion-safe:`.
- * `translate` and `rotate` are their own properties, so a `rotate-*` class
- * on the element stays under the animation.
+ * `translate` and `rotate` are their own properties, so they add to the
+ * element's transform instead of replacing it.
  */
 @keyframes rise {
   from {
@@ -108,12 +108,7 @@ body,
   animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* A gift that bobs in place; `float-delay-*` sets each one apart. */
+/* A gift that bobs in place. */
 @utility animate-float {
-  animation: float 7s ease-in-out var(--float-delay, 0s) infinite;
-}
-
-/* Starts a float that many seconds in, so gifts side by side bob apart. */
-@utility float-delay-* {
-  --float-delay: calc(--value(integer) * -1s);
+  animation: float 7s ease-in-out infinite;
 }

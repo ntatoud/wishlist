@@ -7,10 +7,9 @@ import { PublicLayout } from "#/modules/auth/public-layout.tsx";
 
 /** A token no Invite link holds: never existed, or regenerated away. */
 export const InviteNotFoundPage = () => (
-  <PublicLayout>
+  <PublicLayout framed={false}>
     <DeadEnd
       back={m.app_not_found_back()}
-      className="p-0"
       description={m.invite_dead_description()}
       icon={<Link2OffIcon aria-hidden />}
       title={m.invite_dead_title()}

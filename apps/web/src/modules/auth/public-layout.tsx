@@ -7,15 +7,21 @@ import { m } from "@wishlist/i18n/messages";
 import { Backdrop } from "#/modules/app/backdrop.tsx";
 import { LanguageSwitcher } from "#/modules/preferences/language-switcher.tsx";
 
+const FRAME =
+  "sm:bg-card/80 sm:max-w-md sm:rounded-3xl sm:border sm:p-8 sm:shadow-xl sm:backdrop-blur-md";
+
 /**
  * The pages with no app around them (Sign-in, Sign-up, an Invite link): the
- * logo and the Language switcher above a column, centred, that is a card from
- * `sm`, over the `Backdrop`.
+ * logo and the Language switcher above a column, centred, over the
+ * `Backdrop`.
  */
 export const PublicLayout = ({
   children,
+  framed = true,
 }: {
   readonly children: ReactNode;
+  /** In a card from `sm`; a dead end stands on the page without one. */
+  readonly framed?: boolean;
 }) => (
   <div className="relative isolate flex min-h-dvh flex-col">
     <Backdrop />
@@ -26,7 +32,9 @@ export const PublicLayout = ({
       <LanguageSwitcher />
     </header>
     <main className="px-safe-4 pb-safe-8 flex flex-1 flex-col justify-center pt-8">
-      <div className="sm:bg-card/80 motion-safe:animate-rise mx-auto flex w-full max-w-sm flex-col gap-6 sm:max-w-md sm:rounded-3xl sm:border sm:p-8 sm:shadow-xl sm:backdrop-blur-md">
+      <div
+        className={`motion-safe:animate-rise mx-auto flex w-full max-w-sm flex-col gap-6 ${framed ? FRAME : ""}`}
+      >
         {children}
       </div>
     </main>
