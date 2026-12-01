@@ -922,3 +922,49 @@ describe("an endpoint whose Permission only an Admin holds", () => {
     await expect(user.json()).resolves.toMatchObject({ role: null });
   });
 });
+
+describe("a password a User signs up with", () => {
+  // One memo map: the handler and `database` share one PGlite database.
+  const memoMap = Layer.makeMemoMapUnsafe();
+
+  const { handler, dispose } = lazyWebHandler(() =>
+    HttpRouter.toWebHandler(
+      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+      { disableLogger: true, memoMap }
+    )
+  );
+
+  const database = ManagedRuntime.make(TestDatabase, { memoMap });
+
+  afterAll(async () => {
+    await dispose();
+    await database.dispose();
+  });
+
+  // The tests hash at the production cost: they run `AuthLive`, as the host
+  // does. OWASP's Argon2id minimum: 19 MiB, 2 passes, 1 lane.
+  it("is hashed with Argon2id at the production cost", async () => {
+    const response = await handler(
+      signUp({
+        displayName: "Hash",
+        email: "hash@example.com",
+        password: PASSWORD,
+      })
+    );
+
+    expect(response.status).toBe(201);
+
+    const verifiers = await database.runPromise(
+      Effect.gen(function* verifiers() {
+        const sql = yield* SqlClient.SqlClient;
+
+        return yield* sql<{ readonly verifier: string }>`
+          SELECT verifier FROM auth_passwords`;
+      })
+    );
+
+    expect(verifiers.map(({ verifier }) => verifier)).toStrictEqual([
+      expect.stringMatching(/^\$argon2id\$v=19\$m=19456,t=2,p=1\$/u),
+    ]);
+  });
+});
