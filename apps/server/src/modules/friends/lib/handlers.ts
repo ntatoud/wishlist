@@ -20,6 +20,10 @@ export const FriendsHandlers = HttpApiBuilder.group(
       invite: ({ params }) => friends.invite(params.token),
       inviteLink: () => CurrentUser.use(({ id }) => friends.inviteLink(id)),
       list: () => CurrentUser.use(({ id }) => friends.list(id)),
+      removal: ({ params }) =>
+        CurrentUser.use(({ id }) => friends.removal(id, params.handle)),
+      remove: ({ params }) =>
+        CurrentUser.use(({ id }) => friends.remove(id, params.handle)),
       regenerateInviteLink: () =>
         CurrentUser.use(({ id }) => friends.regenerateInviteLink(id)),
     });

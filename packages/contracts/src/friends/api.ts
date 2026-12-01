@@ -12,6 +12,7 @@ import {
   AcceptedInvite,
   Friend,
   FriendNotFound,
+  FriendRemoval,
   Invite,
   InviteLink,
   InviteNotFound,
@@ -45,6 +46,35 @@ export class FriendsApi extends HttpApiGroup.make("friends")
         OpenApi.annotations({
           description:
             "One Friend of the signed-in User, by Handle in any letter case. 404 when no User has that Handle or they are not a Friend, the caller included.",
+        })
+      )
+  )
+  .add(
+    HttpApiEndpoint.get("removal", "/friends/:handle/removal", {
+      error: FriendNotFound.pipe(HttpApiSchema.status(404)),
+      params: { handle: Schema.String },
+      success: FriendRemoval,
+    })
+      .annotate(RequiredPermission, "friends:remove")
+      .middleware(Authenticated)
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "What removing a Friend would cancel: how many Reservations the signed-in User holds on the Friend's Wishes, archived and deleted ones included. Theirs on the caller's Wishes are not counted. 404 as for reading a Friend.",
+        })
+      )
+  )
+  .add(
+    HttpApiEndpoint.delete("remove", "/friends/:handle", {
+      error: FriendNotFound.pipe(HttpApiSchema.status(404)),
+      params: { handle: Schema.String },
+    })
+      .annotate(RequiredPermission, "friends:remove")
+      .middleware(Authenticated)
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Ends the Friendship with a Friend, and cancels every Reservation across it, both ways, archived and deleted Wishes included, in one transaction. The Friend gets no message. 404 as for reading a Friend.",
         })
       )
   )

@@ -26,7 +26,9 @@ export default defineConfig({
   test: {
     // A suite's first request builds its in-memory PGlite database, runs the
     // migrations and hashes a password; on a CI runner shared with the browser
-    // tests that takes longer than Vitest's 5s default.
+    // tests that takes longer than Vitest's 5s default, and its 10s for a
+    // hook, where a suite's first request often runs.
+    hookTimeout: 30_000,
     testTimeout: 30_000,
   },
 });

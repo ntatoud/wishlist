@@ -1,10 +1,12 @@
 import { Context, Effect, Layer, Option } from "effect";
 import { Base64Url } from "effect/encoding";
+import { SqlClient } from "effect/sql";
 
 import type { Friend } from "@wishlist/contracts/friends/friend";
 import {
   AcceptedInvite,
   FriendNotFound,
+  FriendRemoval,
   INVITE_TOKEN_PATTERN,
   Invite,
   InviteLink,
@@ -36,7 +38,8 @@ const pairOf = (userId: string, otherId: string) =>
 /**
  * Friends and Invite links. Accepting a link makes both Users Friends at once:
  * sending it was the inviter's consent. Already Friends is no error, and a
- * User's own link creates nothing.
+ * User's own link creates nothing. Either Friend ends the Friendship, which
+ * cancels every Reservation across it, both ways.
  */
 export class Friends extends Context.Service<
   Friends,
@@ -46,6 +49,14 @@ export class Friends extends Context.Service<
       userId: string,
       handle: string
     ) => Effect.Effect<Friend, typeof FriendNotFound.Type>;
+    readonly removal: (
+      userId: string,
+      handle: string
+    ) => Effect.Effect<typeof FriendRemoval.Type, typeof FriendNotFound.Type>;
+    readonly remove: (
+      userId: string,
+      handle: string
+    ) => Effect.Effect<void, typeof FriendNotFound.Type>;
     readonly areFriends: (
       userId: string,
       otherId: string
@@ -69,6 +80,7 @@ export class Friends extends Context.Service<
     Friends,
     Effect.gen(function* layer() {
       const queries = yield* makeFriendsQueries;
+      const sql = yield* SqlClient.SqlClient;
 
       // A token of another shape is answered before the query: Postgres
       // refuses some bytes (NUL) outright, which would be a 500.
@@ -134,6 +146,36 @@ export class Friends extends Context.Service<
         return yield* Effect.fromOption(found, () => FriendNotFound.make({}));
       });
 
+      const removal = Effect.fn("Friends.removal")(function* removal(
+        userId: string,
+        handle: string
+      ) {
+        const { id } = yield* friend(userId, handle);
+
+        return FriendRemoval.make({
+          reservations: yield* queries.countReservations(userId, id),
+        });
+      });
+
+      // The Friendship goes first: once it is gone, no new Reservation across
+      // it is let through, and the delete that follows takes every one left.
+      const remove = Effect.fn("Friends.remove")(
+        function* remove(userId: string, handle: string) {
+          const { id } = yield* friend(userId, handle);
+          const pair = pairOf(userId, id);
+
+          if (!(yield* queries.deleteFriendship(pair))) {
+            return yield* Effect.fail(FriendNotFound.make({}));
+          }
+
+          return yield* queries.deleteReservationsBetween(pair);
+        },
+        (effect) =>
+          sql
+            .withTransaction(effect)
+            .pipe(Effect.catchTag("SqlError", Effect.die))
+      );
+
       return Friends.of({
         accept,
         areFriends: (userId, otherId) =>
@@ -146,6 +188,8 @@ export class Friends extends Context.Service<
         list: (userId) =>
           queries.friendsOf(userId).pipe(Effect.withSpan("Friends.list")),
         regenerateInviteLink,
+        removal,
+        remove,
       });
     })
   );
