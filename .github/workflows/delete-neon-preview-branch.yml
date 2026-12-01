@@ -1,0 +1,21 @@
+# Deletes the Neon branch a Deploy Preview's build made (docs/adr/0007) once
+# its PR is closed, merged or not.
+name: Delete Neon preview branch
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  delete-preview-branch:
+    name: Delete preview branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: solitary-queen-66706942
+          branch: preview/pr-${{ github.event.number }}
+          api_key: ${{ secrets.NEON_API_KEY }}

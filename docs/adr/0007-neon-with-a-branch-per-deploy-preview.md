@@ -14,6 +14,7 @@ A Deploy Preview's build (`apps/web/scripts/build-deploy-preview.sh`) makes its 
 
 - `NEON_API_KEY`, set on the site for Deploy Previews, is a key of this Neon project alone; `NEON_PROJECT_ID` is in `apps/web/netlify.toml`.
 - The baked URL wins over `DATABASE_URL` (`databaseUrlIn`, `apps/server/src/env.ts`): a `DATABASE_URL` set for every context never points a preview at production. It is a secret in the server bundle of a preview, which Netlify does not serve; its branch holds the seed alone.
+- Closing a PR, merged or not, deletes its branch (`.github/workflows/delete-neon-preview-branch.yml`), which needs `NEON_API_KEY` as a GitHub secret too.
 - A branch expires 7 days after its preview's last build, which pushes the date back each time. A preview idle for longer loses its database until its next build, which makes a new branch and seeds it.
 - Branch deploys get no branch and no `DATABASE_URL`: the site only builds `main`.
 - Locally, `.env` keeps the Postgres of `compose.yaml`; `neon env pull --file .env.neon` writes Neon's URLs to a file of their own.
