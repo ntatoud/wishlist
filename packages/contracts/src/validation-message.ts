@@ -13,6 +13,7 @@ export interface ValidationMessages {
   readonly validation_email_invalid: undefined;
   readonly validation_email_required: undefined;
   readonly validation_email_too_long: { readonly max: number };
+  readonly validation_event_date_invalid: undefined;
   readonly validation_handle_invalid: undefined;
   readonly validation_handle_required: undefined;
   readonly validation_handle_too_long: { readonly max: number };

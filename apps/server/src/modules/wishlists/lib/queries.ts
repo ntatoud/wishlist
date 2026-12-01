@@ -1,12 +1,21 @@
 import { Effect, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
+import { sql } from "kysely";
 
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
 
-const columns = ["id", "name", "currency", "createdAt"] as const;
+// The driver reads a `date` as a Date at local midnight, which another time
+// zone shifts by a day: Postgres prints it as text instead.
+const columns = [
+  "id",
+  "name",
+  "currency",
+  "createdAt",
+  sql<string | null>`to_char(event_date, 'YYYY-MM-DD')`.as("eventDate"),
+] as const;
 
 /** The live (not deleted) Wishlists of `ownerId`. */
 const live = (ownerId: string) =>
@@ -15,15 +24,20 @@ const live = (ownerId: string) =>
     .where("ownerId", "=", ownerId)
     .where("deletedAt", "is", null);
 
+// `YYYY-MM-DD`, `null` to clear it; left out, the column keeps its value.
+const EventDateField = Schema.optionalKey(Schema.NullOr(Schema.String));
+
 const NewRow = Schema.Struct({
   currency: Schema.String,
+  eventDate: EventDateField,
   name: Schema.String,
   ownerId: Schema.String,
 });
 
-/** What a rename or a change of currency writes. */
+/** What a rename, a change of currency or of event date writes. */
 export const WishlistChanges = Schema.Struct({
   currency: Schema.optionalKey(Schema.String),
+  eventDate: EventDateField,
   name: Schema.optionalKey(Schema.String),
 });
 

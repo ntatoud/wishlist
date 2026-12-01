@@ -133,6 +133,7 @@ export interface Wishlists {
   createdAt: Generated<Timestamp>;
   currency: Generated<string>;
   deletedAt: Timestamp | null;
+  eventDate: Timestamp | null;
   id: Generated<string>;
   name: string;
   ownerId: string;

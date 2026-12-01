@@ -38,7 +38,7 @@ describe("a TestDatabase", () => {
     Effect.gen(function* startsEmpty() {
       assert.deepStrictEqual(yield* contents, {
         flags: [],
-        migrations: 7,
+        migrations: 8,
         users: [],
       });
     }).pipe(Effect.provide(TestDatabase))
@@ -65,7 +65,7 @@ describe("a SeededDatabase", () => {
         yield* contents.pipe(Effect.provide(SeededDatabase)),
         {
           flags: [],
-          migrations: 7,
+          migrations: 8,
           users: [
             "admin@wishlist.dev",
             "friend@wishlist.dev",

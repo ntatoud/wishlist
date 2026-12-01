@@ -40,6 +40,11 @@ export class Wishlists extends Context.Service<
       id: string,
       currency: string
     ) => Effect.Effect<Wishlist, NotFound>;
+    readonly setEventDate: (
+      ownerId: string,
+      id: string,
+      eventDate: string | null
+    ) => Effect.Effect<Wishlist, NotFound>;
     readonly delete: (
       ownerId: string,
       id: string
@@ -99,6 +104,10 @@ export class Wishlists extends Context.Service<
         rename: (ownerId, id, name) =>
           update(ownerId, id, { name }).pipe(
             Effect.withSpan("Wishlists.rename")
+          ),
+        setEventDate: (ownerId, id, eventDate) =>
+          update(ownerId, id, { eventDate }).pipe(
+            Effect.withSpan("Wishlists.setEventDate")
           ),
       });
     })

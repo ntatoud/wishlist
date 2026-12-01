@@ -36,6 +36,7 @@ import {
   ChangeCurrency,
   NewWishlist,
   Rename,
+  SetEventDate,
   Wishlist,
   WishlistId,
   WishlistLimitReached,
@@ -108,6 +109,21 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       .annotateMerge(
         OpenApi.annotations({
           description: "Changes the currency of the Wishlist's prices.",
+        })
+      )
+  )
+  .add(
+    HttpApiEndpoint.put("setEventDate", "/wishlists/:id/event-date", {
+      error: notFound,
+      params,
+      payload: SetEventDate,
+      success: Wishlist,
+    })
+      .annotate(RequiredPermission, "wishlists:update")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Sets the event date of the Wishlist, or clears it with null. For information only.",
         })
       )
   )
