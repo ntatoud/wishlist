@@ -18,7 +18,7 @@ import {
 import { ArchivedWish, ArchiveWish } from "#/wishlists/archived-wish.ts";
 import {
   FriendWishlist,
-  FriendWishlists,
+  FriendWishlistList,
   OpenedFriendWishlist,
 } from "#/wishlists/friend-wishlist.ts";
 import { ListedWishlist } from "#/wishlists/listed-wishlist.ts";
@@ -276,7 +276,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
     HttpApiEndpoint.get("friendWishlists", "/friends/:handle/wishlists", {
       error: friendNotFound,
       params: { handle: Schema.String },
-      success: FriendWishlists,
+      success: FriendWishlistList,
     })
       .annotate(RequiredPermission, "friend-wishlists:read")
       .annotateMerge(

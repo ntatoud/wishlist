@@ -1,7 +1,10 @@
 import { Effect, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 
-import { FriendWishlistSummary } from "@wishlist/contracts/wishlists/friend-wishlist";
+import {
+  FriendWishlistHeader,
+  FriendWishlistSummary,
+} from "@wishlist/contracts/wishlists/friend-wishlist";
 import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
@@ -34,11 +37,9 @@ const visibleWishesQuery = (wishlistId: string) =>
     .orderBy("wishes.createdAt", "desc")
     .orderBy("wishes.id", "desc");
 
-const OpenWishlistRow = Schema.Struct({
-  currency: Schema.String,
-  id: Schema.String,
-  name: Schema.String,
-});
+/** The first live Wishlist of `ownerId` in the order of the list: narrow it with a `where`. */
+const firstHeader = (ownerId: string) =>
+  liveWishlistsInOrder(ownerId).select(["id", "name", "currency"]).limit(1);
 
 /**
  * The queries of a Friend's Wishlists: what any Friend of its Owner may read.
@@ -63,20 +64,17 @@ export const makeFriendWishlistQueries = Effect.gen(
         ),
     });
 
-    // The first in the order of the list, or the one with `id`.
-    const liveWishlistOf = SqlSchema.findOneOption({
-      Request: Schema.Struct({
-        id: Schema.NullOr(Schema.String),
-        ownerId: Schema.String,
-      }),
-      Result: OpenWishlistRow,
-      execute: ({ id, ownerId }) => {
-        const first = liveWishlistsInOrder(ownerId)
-          .select(["id", "name", "currency"])
-          .limit(1);
+    const firstLiveWishlistOf = SqlSchema.findOneOption({
+      Request: Schema.String,
+      Result: FriendWishlistHeader,
+      execute: (ownerId) => execute(firstHeader(ownerId)),
+    });
 
-        return execute(id === null ? first : first.where("id", "=", id));
-      },
+    const liveWishlistOf = SqlSchema.findOneOption({
+      Request: Schema.Struct({ id: Schema.String, ownerId: Schema.String }),
+      Result: FriendWishlistHeader,
+      execute: ({ id, ownerId }) =>
+        execute(firstHeader(ownerId).where("id", "=", id)),
     });
 
     // Neither deleted nor archived: an archived Wish has left the Wishlist.
@@ -95,7 +93,9 @@ export const makeFriendWishlistQueries = Effect.gen(
     });
 
     return {
-      liveWishlistOf: (ownerId: string, id: string | null) =>
+      firstLiveWishlistOf: (ownerId: string) =>
+        firstLiveWishlistOf(ownerId).pipe(Effect.orDie),
+      liveWishlistOf: (ownerId: string, id: string) =>
         liveWishlistOf({ id, ownerId }).pipe(Effect.orDie),
       liveWishlistsOf: (ownerId: string) =>
         liveWishlistsOf(ownerId).pipe(Effect.orDie),

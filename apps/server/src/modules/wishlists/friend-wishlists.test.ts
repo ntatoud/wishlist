@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { InviteLink } from "@wishlist/contracts/friends/friend";
 import {
   FriendWishlist,
-  FriendWishlists,
+  FriendWishlistList,
   OpenedFriendWishlist,
 } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { MyReservation } from "@wishlist/contracts/wishlists/reservation";
@@ -23,7 +23,7 @@ import {
 } from "#/modules/testing/index.ts";
 
 const decodeList = Schema.decodeUnknownSync(
-  Schema.toCodecJson(FriendWishlists)
+  Schema.toCodecJson(FriendWishlistList)
 );
 
 const decodeOpened = Schema.decodeUnknownSync(

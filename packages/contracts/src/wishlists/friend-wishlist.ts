@@ -34,16 +34,21 @@ const WishlistOwner = Schema.Struct({
   id: Schema.String,
 });
 
-/** A Friend's Wishlist with its live, non-archived Wishes, newest first. */
-const OpenWishlist = Schema.Struct({
+/** What a Friend sees of each of their Wishlists, open or listed. */
+export const FriendWishlistHeader = Schema.Struct({
   currency: Schema.String,
   id: Schema.String,
   name: Schema.String,
+});
+
+/** A Friend's Wishlist with its live, non-archived Wishes, newest first. */
+const OpenWishlist = Schema.Struct({
+  ...FriendWishlistHeader.fields,
   wishes: Schema.Array(FriendWish),
 });
 
 /**
- * A Friend's first Wishlist in the order of `FriendWishlists`, with its Owner;
+ * A Friend's first Wishlist in the order of `FriendWishlistList`, with its Owner;
  * `wishlist` is `null` while the Friend has no live Wishlist.
  */
 export const FriendWishlist = Schema.Struct({
@@ -62,18 +67,16 @@ export const OpenedFriendWishlist = Schema.Struct({
  * and `isPast` is true once that date is before today (UTC).
  */
 export const FriendWishlistSummary = Schema.Struct({
-  currency: Schema.String,
+  ...FriendWishlistHeader.fields,
   eventDate: Schema.NullOr(Schema.String),
-  id: Schema.String,
   isPast: Schema.Boolean,
-  name: Schema.String,
 });
 
 /**
  * A Friend and their live Wishlists: upcoming dated ones, soonest first; then
  * undated ones, newest first; then past ones, most recent date first.
  */
-export const FriendWishlists = Schema.Struct({
+export const FriendWishlistList = Schema.Struct({
   owner: WishlistOwner,
   wishlists: Schema.Array(FriendWishlistSummary),
 });

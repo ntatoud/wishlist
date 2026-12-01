@@ -4,7 +4,8 @@ import { FriendNotFound } from "@wishlist/contracts/friends/friend";
 import { FriendWish } from "@wishlist/contracts/wishlists/friend-wishlist";
 import type {
   FriendWishlist,
-  FriendWishlists as FriendWishlistsList,
+  FriendWishlistHeader,
+  FriendWishlistList,
   OpenedFriendWishlist,
 } from "@wishlist/contracts/wishlists/friend-wishlist";
 
@@ -62,7 +63,7 @@ export class FriendWishlists extends Context.Service<
     readonly list: (
       userId: string,
       handle: string
-    ) => Effect.Effect<typeof FriendWishlistsList.Type, NotFound>;
+    ) => Effect.Effect<typeof FriendWishlistList.Type, NotFound>;
     readonly open: (
       userId: string,
       handle: string,
@@ -85,15 +86,12 @@ export class FriendWishlists extends Context.Service<
           }))
         );
 
-      // The Wishlist `id`, or the first in the order of the list when null.
+      // The Wishlist with its Wishes as `userId` sees them, or null.
       const withWishes = Effect.fn("FriendWishlists.withWishes")(
         function* withWishes(
           userId: string,
-          ownerId: string,
-          id: string | null
+          wishlist: Option.Option<typeof FriendWishlistHeader.Type>
         ) {
-          const wishlist = yield* queries.liveWishlistOf(ownerId, id);
-
           if (Option.isNone(wishlist)) {
             return null;
           }
@@ -113,7 +111,9 @@ export class FriendWishlists extends Context.Service<
       ) {
         const owner = yield* ownerOf(userId, handle);
 
-        return { owner, wishlist: yield* withWishes(userId, owner.id, null) };
+        const first = yield* queries.firstLiveWishlistOf(owner.id);
+
+        return { owner, wishlist: yield* withWishes(userId, first) };
       });
 
       const list = Effect.fn("FriendWishlists.list")(function* list(
@@ -131,7 +131,11 @@ export class FriendWishlists extends Context.Service<
         id: string
       ) {
         const owner = yield* ownerOf(userId, handle);
-        const wishlist = yield* withWishes(userId, owner.id, id);
+
+        const wishlist = yield* withWishes(
+          userId,
+          yield* queries.liveWishlistOf(owner.id, id)
+        );
 
         if (wishlist === null) {
           return yield* Effect.fail(FriendNotFound.make({}));
