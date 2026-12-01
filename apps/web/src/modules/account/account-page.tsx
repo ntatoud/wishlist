@@ -6,12 +6,13 @@ import { m } from "@wishlist/i18n/messages";
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { SignOutButton } from "#/modules/auth/sign-out-button.tsx";
 import { WithPermission } from "#/modules/auth/with-permission.tsx";
+import { ColorSchemeSwitcher } from "#/modules/preferences/color-scheme-switcher.tsx";
 import { LanguageSwitcher } from "#/modules/preferences/language-switcher.tsx";
 import { InstallAppButton } from "#/modules/pwa/install-app-button.tsx";
 
 /**
- * Who is signed in, the Language, Admin for a User who may list Users (a phone
- * has no avatar menu), Install the app, and Sign out.
+ * Who is signed in, the Language and the Color mode, Admin for a User who may
+ * list Users (a phone has no avatar menu), Install the app, and Sign out.
  */
 export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
   <div className="flex flex-col gap-6">
@@ -39,6 +40,14 @@ export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
         <dt className="text-muted-foreground text-sm">{m.language_label()}</dt>
         <dd>
           <LanguageSwitcher />
+        </dd>
+      </div>
+      <div className="flex flex-col items-start gap-2">
+        <dt className="text-muted-foreground text-sm">
+          {m.color_scheme_label()}
+        </dt>
+        <dd>
+          <ColorSchemeSwitcher />
         </dd>
       </div>
     </dl>

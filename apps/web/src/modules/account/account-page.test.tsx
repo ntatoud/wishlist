@@ -44,8 +44,9 @@ const renderAccountPage = async () => {
 
 describe("the Account page", () => {
   afterEach(async () => {
-    // Other tests run in English, the Language without a cookie.
+    // Other tests run in English and the System scheme, the Preferences without a cookie.
     await cookieStore.delete(cookieName);
+    await cookieStore.delete("color-scheme");
   });
 
   it("shows the Language switcher, on English", async () => {
@@ -79,5 +80,29 @@ describe("the Account page", () => {
     await expect
       .element(page.getByRole("radio", { name: "Français" }))
       .toBeChecked();
+  });
+
+  it("follows the device's Color mode until another is chosen", async () => {
+    await renderAccountPage();
+
+    await expect
+      .element(page.getByRole("radio", { name: "System" }))
+      .toBeChecked();
+    expect(document.documentElement.dataset.colorScheme).toBe("system");
+  });
+
+  it("draws the page dark once Dark is chosen, and keeps it", async () => {
+    await renderAccountPage();
+
+    await page.getByRole("radio", { name: "Dark" }).click();
+
+    await expect
+      .element(page.getByRole("radio", { name: "Dark" }))
+      .toBeChecked();
+    expect(document.documentElement.dataset.colorScheme).toBe("dark");
+    expect(getComputedStyle(document.documentElement).colorScheme).toBe("dark");
+    await expect(cookieStore.get("color-scheme")).resolves.toMatchObject({
+      value: "dark",
+    });
   });
 });
