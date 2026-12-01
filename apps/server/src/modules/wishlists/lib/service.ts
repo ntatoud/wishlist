@@ -1,6 +1,7 @@
-import { Context, Effect, Layer, Option } from "effect";
+import { Context, DateTime, Effect, Layer, Option } from "effect";
 import { SqlClient } from "effect/sql";
 
+import type { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
 import {
   WishlistLimitReached,
   WishlistNotFound,
@@ -18,6 +19,9 @@ type NotFound = typeof WishlistNotFound.Type;
 
 const found = Effect.fromOption(() => WishlistNotFound.make({}));
 
+/** The server's current date in UTC, `YYYY-MM-DD`. */
+const today = DateTime.now.pipe(Effect.map(DateTime.formatIsoDateUtc));
+
 /**
  * The Wishlists of their Owner. Every action takes the Owner's id and touches
  * only their live Wishlists: another User's, or a deleted one, is not found.
@@ -25,6 +29,9 @@ const found = Effect.fromOption(() => WishlistNotFound.make({}));
 export class Wishlists extends Context.Service<
   Wishlists,
   {
+    readonly list: (
+      ownerId: string
+    ) => Effect.Effect<readonly ListedWishlist[]>;
     readonly mine: (ownerId: string) => Effect.Effect<Wishlist | null>;
     readonly create: (
       ownerId: string,
@@ -57,13 +64,23 @@ export class Wishlists extends Context.Service<
       const queries = yield* makeWishlistQueries;
       const sql = yield* SqlClient.SqlClient;
 
+      const firstOf = (ownerId: string) =>
+        today.pipe(
+          Effect.flatMap((on) => queries.firstOf({ ownerId, today: on }))
+        );
+
+      // Until the web moves to the list: the first Wishlist in its order.
       const mine = (ownerId: string) =>
-        queries
-          .liveOf(ownerId)
-          .pipe(
-            Effect.map(Option.getOrNull),
-            Effect.withSpan("Wishlists.mine")
-          );
+        firstOf(ownerId).pipe(
+          Effect.map(Option.getOrNull),
+          Effect.withSpan("Wishlists.mine")
+        );
+
+      const list = (ownerId: string) =>
+        today.pipe(
+          Effect.flatMap((on) => queries.listOf({ ownerId, today: on })),
+          Effect.withSpan("Wishlists.list")
+        );
 
       // One live Wishlist per User in V0: the check, not a unique key, holds
       // it, so V1 lifts it here. A deleted Wishlist does not count.
@@ -73,7 +90,7 @@ export class Wishlists extends Context.Service<
       ) {
         yield* queries.lockOwner(ownerId);
 
-        if (Option.isSome(yield* queries.liveOf(ownerId))) {
+        if (Option.isSome(yield* firstOf(ownerId))) {
           return yield* Effect.fail(WishlistLimitReached.make({}));
         }
 
@@ -100,6 +117,7 @@ export class Wishlists extends Context.Service<
               Effect.asVoid,
               Effect.withSpan("Wishlists.delete")
             ),
+        list,
         mine,
         rename: (ownerId, id, name) =>
           update(ownerId, id, { name }).pipe(

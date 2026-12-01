@@ -2,10 +2,12 @@ import { Effect, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
 
+import { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
+import { inV1Order, isPast } from "#/modules/wishlists/lib/order.ts";
 
 // The driver reads a `date` as a Date at local midnight, which another time
 // zone shifts by a day: Postgres prints it as text instead.
@@ -41,6 +43,9 @@ export const WishlistChanges = Schema.Struct({
   name: Schema.optionalKey(Schema.String),
 });
 
+/** The Owner whose Wishlists to list, on `today`, a `YYYY-MM-DD` date. */
+const OwnerOn = Schema.Struct({ ownerId: Schema.String, today: Schema.String });
+
 const OwnedBy = Schema.Struct({ id: Schema.String, ownerId: Schema.String });
 
 /** An update of the caller's live Wishlist `id`, or of no row. */
@@ -55,12 +60,22 @@ const liveOwned = ({ id, ownerId }: typeof OwnedBy.Type) =>
 const makeWishlistReadQueries = Effect.gen(function* makeWishlistReadQueries() {
   const execute = yield* executor;
 
-  // While one Wishlist per User holds, the oldest is the only one.
-  const liveOf = SqlSchema.findOneOption({
-    Request: Schema.String,
+  const listOf = SqlSchema.findAll({
+    Request: OwnerOn,
+    Result: ListedWishlist,
+    execute: ({ ownerId, today }) =>
+      execute(
+        live(ownerId)
+          .select([...columns, isPast(today)])
+          .$call(inV1Order(today))
+      ),
+  });
+
+  const firstOf = SqlSchema.findOneOption({
+    Request: OwnerOn,
     Result: Wishlist,
-    execute: (ownerId) =>
-      execute(live(ownerId).select(columns).orderBy("createdAt").limit(1)),
+    execute: ({ ownerId, today }) =>
+      execute(live(ownerId).select(columns).$call(inV1Order(today)).limit(1)),
   });
 
   // Holds the Owner's row until the transaction ends, so two creates of one
@@ -78,7 +93,8 @@ const makeWishlistReadQueries = Effect.gen(function* makeWishlistReadQueries() {
   });
 
   return {
-    liveOf: (ownerId: string) => liveOf(ownerId).pipe(Effect.orDie),
+    firstOf: (owner: typeof OwnerOn.Type) => firstOf(owner).pipe(Effect.orDie),
+    listOf: (owner: typeof OwnerOn.Type) => listOf(owner).pipe(Effect.orDie),
     lockOwner: (ownerId: string) => lockOwner(ownerId).pipe(Effect.orDie),
   };
 });

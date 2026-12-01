@@ -17,6 +17,7 @@ import {
 } from "#/http-status.ts";
 import { ArchivedWish, ArchiveWish } from "#/wishlists/archived-wish.ts";
 import { FriendWishlist } from "#/wishlists/friend-wishlist.ts";
+import { ListedWishlist } from "#/wishlists/listed-wishlist.ts";
 import {
   MyReservation,
   OwnWish,
@@ -59,6 +60,18 @@ const wishArchived = WishArchived.pipe(HttpApiSchema.status(HTTP_CONFLICT));
 
 export class WishlistsApi extends HttpApiGroup.make("wishlists")
   .add(
+    HttpApiEndpoint.get("list", "/wishlists", {
+      success: Schema.Array(ListedWishlist),
+    })
+      .annotate(RequiredPermission, "wishlists:read")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "The signed-in User's live Wishlists: upcoming ones, soonest event date first; then undated ones, newest first; then past ones, most recent event date first. A Wishlist is past once its event date is before today in UTC.",
+        })
+      )
+  )
+  .add(
     HttpApiEndpoint.get("mine", "/wishlists/mine", {
       success: Schema.NullOr(Wishlist),
     })
@@ -66,7 +79,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       .annotateMerge(
         OpenApi.annotations({
           description:
-            "The signed-in User's Wishlist, or `null` when they have none.",
+            "The first of the signed-in User's Wishlists in the order of `GET /wishlists`, or `null` when they have none. Kept until the web moves to the list.",
         })
       )
   )
