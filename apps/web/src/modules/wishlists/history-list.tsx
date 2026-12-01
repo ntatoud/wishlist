@@ -59,13 +59,6 @@ export const HistoryList = ({ wishlist }: { readonly wishlist: Wishlist }) => {
   };
 
   return matchListQuery(history, {
-    Error: () => (
-      <RetryAlert
-        isRetrying={history.isFetching}
-        message={m.wishes_history_load_failed()}
-        onRetry={retry}
-      />
-    ),
     Empty: ({ refreshError }) => (
       <>
         <RefreshFailedAlert
@@ -74,6 +67,13 @@ export const HistoryList = ({ wishlist }: { readonly wishlist: Wishlist }) => {
         />
         <NoHistory />
       </>
+    ),
+    Error: () => (
+      <RetryAlert
+        isRetrying={history.isFetching}
+        message={m.wishes_history_load_failed()}
+        onRetry={retry}
+      />
     ),
     Pending: () => <HistoryPending />,
     Success: ({ data, refreshError }) => (

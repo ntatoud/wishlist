@@ -28,10 +28,10 @@ export const WishlistsHandlers = HttpApiBuilder.group(
     return handlers.handleAll({
       addWish: ({ params, payload }) =>
         asUser((id) => wishes.add(id, params.id, payload)),
-      cancelReservation: ({ params }) =>
-        asUser((id) => reservations.cancel(id, params.id)),
       archiveWish: ({ params, payload }) =>
         asUser((id) => wishes.archive(id, params.id, payload.reason)),
+      cancelReservation: ({ params }) =>
+        asUser((id) => reservations.cancel(id, params.id)),
       changeCurrency: ({ params, payload }) =>
         asUser((id) =>
           wishlists.changeCurrency(id, params.id, payload.currency)
@@ -53,9 +53,9 @@ export const WishlistsHandlers = HttpApiBuilder.group(
       mine: () => asUser((id) => wishlists.mine(id)),
       rename: ({ params, payload }) =>
         asUser((id) => wishlists.rename(id, params.id, payload.name)),
-      reserved: () => asUser((id) => reservations.reserved(id)),
       reserveWish: ({ params, payload }) =>
         asUser((id) => reservations.reserve(id, params.id, payload.comment)),
+      reserved: () => asUser((id) => reservations.reserved(id)),
       restoreWish: ({ params }) =>
         asUser((id) => wishes.restore(id, params.id)),
       setEventDate: ({ params, payload }) =>

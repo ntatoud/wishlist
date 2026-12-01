@@ -265,7 +265,7 @@ describe("a Wish, added", () => {
     await page
       .getByRole("textbox", { name: "Image link (optional)" })
       .fill("https://example.com/kite.png");
-    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { exact: true, name: "Add" }).click();
 
     await expect
       .poll(() => sent.find(({ method }) => method === "POST"))
@@ -318,7 +318,7 @@ describe("a Wish, refused when its link is bad", () => {
     await page
       .getByRole("textbox", { name: "Link (optional)" })
       .fill("kite shop");
-    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { exact: true, name: "Add" }).click();
 
     await expect
       .element(page.getByRole("textbox", { name: "Link (optional)" }))

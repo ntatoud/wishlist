@@ -25,6 +25,11 @@ const summary = Effect.gen(function* summary() {
     LEFT JOIN wishes w ON w.wishlist_id = l.id
     GROUP BY u.handle ORDER BY u.handle`;
 
+  const reservations = yield* sql<{ readonly reservation: string }>`
+    SELECT u.handle || ':' || w.title AS reservation FROM reservations r
+    JOIN users u ON u.id = r.user_id
+    JOIN wishes w ON w.id = r.wish_id`;
+
   const flags = yield* sql<{
     readonly name: string;
     readonly enabled: boolean;
@@ -34,13 +39,14 @@ const summary = Effect.gen(function* summary() {
   return {
     flags: flags.map(({ name, enabled }) => `${name}:${enabled}`),
     friends: friends.map(({ pair }) => pair.split("+").toSorted().join("+")),
+    reservations: reservations.map(({ reservation }) => reservation),
     wishlists: wishlists.map(({ handle, wishes }) => `${handle}:${wishes}`),
   };
 }).pipe(Effect.orDie);
 
 describe("pnpm db:seed's data", () => {
   it.effect(
-    "makes User and Friend Friends, each with a Wishlist of Wishes, and runs again without doubling them",
+    "makes User and Friend Friends, each with a Wishlist of Wishes, User reserving one of Friend's, and runs again without doubling them",
     () =>
       Effect.gen(function* seeds() {
         yield* seed;
@@ -49,6 +55,7 @@ describe("pnpm db:seed's data", () => {
         assert.deepStrictEqual(yield* summary, {
           flags: [],
           friends: ["friend+user"],
+          reservations: ["user:Headphones"],
           wishlists: ["friend:2", "user:3"],
         });
       }).pipe(Effect.provide(TestDatabase)),
@@ -64,6 +71,7 @@ describe("pnpm db:seed's data", () => {
         assert.deepStrictEqual(yield* summary, {
           flags: [],
           friends: ["friend+user"],
+          reservations: ["user:Headphones"],
           wishlists: ["friend:2", "user:3"],
         });
       }).pipe(Effect.provide(TestDatabase)),

@@ -19,13 +19,13 @@ const encodedText = ({ message, url }: ShareContent): string =>
  * any text a page passes it.
  */
 const shareUrls = {
-  whatsapp: (content: ShareContent) =>
-    `https://wa.me/?text=${encodedText(content)}`,
   facebook: ({ url }: ShareContent) =>
     `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+  sms: (content: ShareContent) => `sms:?&body=${encodedText(content)}`,
   telegram: ({ message, url }: ShareContent) =>
     `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(message.trim())}`,
-  sms: (content: ShareContent) => `sms:?&body=${encodedText(content)}`,
+  whatsapp: (content: ShareContent) =>
+    `https://wa.me/?text=${encodedText(content)}`,
 } satisfies Record<string, (content: ShareContent) => string>;
 
 /** An app the Invite link can be sent through. */

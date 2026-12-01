@@ -1,8 +1,15 @@
+import { readdirSync } from "node:fs";
+
 import { assert, describe, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { SqlClient } from "effect/sql";
 
 import { SeededDatabase, TestDatabase } from "#/modules/testing/index.ts";
+
+// One file per migration, in the database module.
+const migrationCount = readdirSync(
+  new URL("../database/lib/migrations", import.meta.url)
+).length;
 
 /** What a test may find in the database: its Users, Feature flags and migrations. */
 const contents = Effect.gen(function* contents() {
@@ -38,7 +45,7 @@ describe("a TestDatabase", () => {
     Effect.gen(function* startsEmpty() {
       assert.deepStrictEqual(yield* contents, {
         flags: [],
-        migrations: 8,
+        migrations: migrationCount,
         users: [],
       });
     }).pipe(Effect.provide(TestDatabase))
@@ -65,7 +72,7 @@ describe("a SeededDatabase", () => {
         yield* contents.pipe(Effect.provide(SeededDatabase)),
         {
           flags: [],
-          migrations: 8,
+          migrations: migrationCount,
           users: [
             "admin@wishlist.dev",
             "friend@wishlist.dev",

@@ -2,6 +2,8 @@
   "$schema": "./node_modules/fallow/schema.json",
   // Files no import reaches, run by a script or read by a tool outside production.
   "supportEntry": [
+    // `vpr callers` runs it: the symbols a PR's Callers section lists.
+    "factory/callers.ts",
     // `apps/web/scripts/build-deploy-preview.sh` runs it (ADR 0006).
     "apps/server/src/reset-preview-main.ts",
     // Neon's config, read by `neon` (ADR 0007).
@@ -11,6 +13,8 @@
     // A type only `vp check` reads: it fails when the catalogs differ (ADR 0004).
     "packages/i18n/src/catalog-complete.ts",
   ],
+  // Installed on the machine, not by a package: the code graph's CLI (root AGENTS.md).
+  "ignoreBinaries": ["graphify"],
   "ignoreDependencies": [
     // Loaded by name: oxlint through `selectJsPlugins`, inlang through `project.inlang/settings.json`.
     "oxlint-plugin-react-doctor",

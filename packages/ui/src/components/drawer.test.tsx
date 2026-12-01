@@ -88,7 +88,7 @@ describe("the Drawer, on a short screen", () => {
       await page.getByRole("button", { name: "Open" }).click();
 
       await vi.waitFor(() => {
-        expect(cardBox()).toStrictEqual({ top: 96, bottom: 492 });
+        expect(cardBox()).toStrictEqual({ bottom: 492, top: 96 });
       });
 
       const body = drawerPart("body");
@@ -108,7 +108,7 @@ describe("the Drawer, on a short screen", () => {
       }
 
       await vi.waitFor(() => {
-        expect(cardBox()).toStrictEqual({ top: 12, bottom: 288 });
+        expect(cardBox()).toStrictEqual({ bottom: 288, top: 12 });
       });
     }
   );
@@ -180,5 +180,5 @@ const drawerPart = (slot: "body" | "card"): HTMLElement => {
 const cardBox = () => {
   const box = drawerPart("card").getBoundingClientRect();
 
-  return { top: Math.round(box.top), bottom: Math.round(box.bottom) };
+  return { bottom: Math.round(box.bottom), top: Math.round(box.top) };
 };

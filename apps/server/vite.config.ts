@@ -12,14 +12,14 @@ export default defineConfig({
         command: "kysely-codegen --env-file ../../.env",
         dependsOn: ["db:migrate"],
       },
-      "db:seed": {
-        cache: false,
-        command: "node --env-file-if-exists=../../.env src/seed-main.ts",
-      },
       "db:migrate": {
         cache: false,
         command:
           "node --env-file-if-exists=../../.env src/modules/database/lib/migrate-main.ts",
+      },
+      "db:seed": {
+        cache: false,
+        command: "node --env-file-if-exists=../../.env src/seed-main.ts",
       },
     },
   },

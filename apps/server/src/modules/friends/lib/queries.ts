@@ -152,10 +152,10 @@ const makeFriendReadQueries = Effect.gen(function* makeFriendReadQueries() {
     friendWithHandle: (userId: string, handle: string) =>
       friendWithHandle({ handle, userId }).pipe(Effect.orDie),
     friendsOf: (userId: string) => friendsOf(userId).pipe(Effect.orDie),
-    heldFriendship: (pair: typeof Pair.Type) =>
-      heldFriendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
     friendship: (pair: typeof Pair.Type) =>
       friendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
+    heldFriendship: (pair: typeof Pair.Type) =>
+      heldFriendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
   };
 });
 

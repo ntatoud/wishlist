@@ -68,13 +68,6 @@ export const WishesList = ({
   };
 
   return matchListQuery(wishes, {
-    Error: () => (
-      <RetryAlert
-        isRetrying={wishes.isFetching}
-        message={m.wishes_load_failed()}
-        onRetry={retry}
-      />
-    ),
     Empty: ({ refreshError }) => (
       <>
         <RefreshFailedAlert
@@ -83,6 +76,13 @@ export const WishesList = ({
         />
         <NoWishes onAdd={onAdd} />
       </>
+    ),
+    Error: () => (
+      <RetryAlert
+        isRetrying={wishes.isFetching}
+        message={m.wishes_load_failed()}
+        onRetry={retry}
+      />
     ),
     Pending: () => <WishesPending />,
     Success: ({ data, refreshError }) => (
