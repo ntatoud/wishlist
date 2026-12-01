@@ -12,6 +12,7 @@ import {
   CandyCane,
   LIGHT_CANDY_CANE_COLORS,
 } from "#/modules/easter-egg/christmas/candy-cane.tsx";
+import { StillSnow } from "#/modules/easter-egg/christmas/still-snow.tsx";
 
 /**
  * Where each gift floats, how big and how it leans: the recipe of `Backdrop`
@@ -73,6 +74,8 @@ export const OpenGraphImage = ({
             className="absolute bottom-10 left-36 h-48 w-28 -scale-x-100 -rotate-12"
             colors={LIGHT_CANDY_CANE_COLORS}
           />
+          {/* After the canes: the one at the bottom stands in the snow. */}
+          <StillSnow className="absolute inset-0" />
         </>
       ) : null}
       <Logo
