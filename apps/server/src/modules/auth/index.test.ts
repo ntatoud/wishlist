@@ -849,25 +849,38 @@ const adminOnly = (cookie?: string): Request =>
     headers: cookie === undefined ? {} : { cookie },
   });
 
-describe("an endpoint whose Permission only an Admin holds", () => {
-  // One memo map: the handler and `database` share one PGlite database.
+/**
+ * A handler serving `routes` on `Database`, and a runtime on that same
+ * database (one memo map), both disposed after the block.
+ */
+const withDatabase = (
+  routes: typeof AppLayer,
+  Database: typeof TestDatabase
+) => {
   const memoMap = Layer.makeMemoMapUnsafe();
 
   const { handler, dispose } = lazyWebHandler(() =>
-    HttpRouter.toWebHandler(
-      Layer.mergeAll(AppLayer, AdminOnlyRoutes).pipe(
-        Layer.provide([SeededDatabase, TestEnv])
-      ),
-      { disableLogger: true, memoMap }
-    )
+    HttpRouter.toWebHandler(routes.pipe(Layer.provide([Database, TestEnv])), {
+      disableLogger: true,
+      memoMap,
+    })
   );
 
-  const database = ManagedRuntime.make(SeededDatabase, { memoMap });
+  const database = ManagedRuntime.make(Database, { memoMap });
 
   afterAll(async () => {
     await dispose();
     await database.dispose();
   });
+
+  return { database, handler };
+};
+
+describe("an endpoint whose Permission only an Admin holds", () => {
+  const { database, handler } = withDatabase(
+    Layer.mergeAll(AppLayer, AdminOnlyRoutes),
+    SeededDatabase
+  );
 
   const signedInAs = async (email: string): Promise<string> =>
     cookiesOf(await handler(signIn({ email })));
@@ -924,22 +937,7 @@ describe("an endpoint whose Permission only an Admin holds", () => {
 });
 
 describe("a password a User signs up with", () => {
-  // One memo map: the handler and `database` share one PGlite database.
-  const memoMap = Layer.makeMemoMapUnsafe();
-
-  const { handler, dispose } = lazyWebHandler(() =>
-    HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
-      { disableLogger: true, memoMap }
-    )
-  );
-
-  const database = ManagedRuntime.make(TestDatabase, { memoMap });
-
-  afterAll(async () => {
-    await dispose();
-    await database.dispose();
-  });
+  const { database, handler } = withDatabase(AppLayer, TestDatabase);
 
   // The tests hash at the production cost: they run `AuthLive`, as the host
   // does. OWASP's Argon2id minimum: 19 MiB, 2 passes, 1 lane.

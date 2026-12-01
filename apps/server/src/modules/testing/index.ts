@@ -12,11 +12,9 @@ import type { Templates } from "#/modules/testing/templates.ts";
 export { lazyWebHandler } from "#/web-handler.ts";
 
 /**
- * A fresh database, configured as the server's client: Postgres compiled to
- * WebAssembly, so no server is needed. It loads a copy of the data directory
- * `global-setup.ts` built once for the run, so no suite pays for `initdb`,
- * the migrations or the dev Users' password hashes, and none sees another's
- * rows.
+ * Loads a copy of the PGlite data directory `global-setup.ts` saved once for
+ * the run, so no suite pays for `initdb`, the migrations or the dev Users'
+ * password hashes, and none sees another's rows.
  */
 const fromTemplate = (template: keyof Templates) =>
   Layer.unwrap(
@@ -32,7 +30,10 @@ const fromTemplate = (template: keyof Templates) =>
 /** A fresh database, no migration applied. */
 export const EmptyDatabase = fromTemplate("empty");
 
-/** A fresh database, every migration applied. */
+/**
+ * A fresh database, every migration applied, configured as the server's
+ * client: Postgres compiled to WebAssembly, so no server is needed.
+ */
 export const TestDatabase = fromTemplate("migrated");
 
 /** A fresh database holding the dev Users, as after `pnpm db:seed`. */
