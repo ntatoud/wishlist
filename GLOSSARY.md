@@ -48,7 +48,7 @@ _French_: déconnexion, se déconnecter
 
 ## Admin
 
-The Role of a User who may manage other Users, for instance by listing them. An Admin can do everything any other User can. Being an Admin grants nothing on another User's wishlists: who may see or change a wishlist depends on its owner and who it is shared with. Sign-up never makes an Admin.
+The Role of a User who may manage the app: its Users, for instance by listing them, and its Feature flags. An Admin can do everything any other User can. Being an Admin grants nothing on another User's wishlists: who may see or change a wishlist depends on its owner and who it is shared with. Sign-up never makes an Admin.
 
 _Avoid_: administrator, superuser
 
@@ -129,3 +129,27 @@ The language the app speaks to whoever is using it: English or French. It is cho
 _Avoid_: locale
 
 _French_: langue
+
+## Feature flag
+
+A named switch an Admin turns on or off, for every User at once, that shows or hides one part of the app. While it is off, that part does not exist for anyone.
+
+_Avoid_: toggle, switch, feature toggle, experiment
+
+_French_: fonctionnalité
+
+## Release flag
+
+A Feature flag over a feature still being built or tried out. It lives only until the feature is released to everyone, then it is removed.
+
+_Avoid_: experiment, beta flag
+
+_French_: fonctionnalité bêta
+
+## Operational flag
+
+A Feature flag the app keeps, which an Admin switches whenever the occasion calls for it: a Christmas theme, a maintenance banner, pausing Sign-up.
+
+_Avoid_: seasonal flag, kill switch, setting
+
+_French_: fonctionnalité situationnelle

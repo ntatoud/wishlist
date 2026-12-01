@@ -57,8 +57,8 @@ export const replaceDataOnce = <R>(fill: Effect.Effect<void, never, R>) =>
       }
 
       // Every other table references `users`, but for yielded's pending
-      // sign-ins and reset proofs. Kysely builds no TRUNCATE.
-      yield* sqlClient`TRUNCATE users, auth_pending, auth_proofs, data_replacement CASCADE`;
+      // sign-ins, reset proofs and the Feature flags. Kysely builds no TRUNCATE.
+      yield* sqlClient`TRUNCATE users, auth_pending, auth_proofs, feature_flags, data_replacement CASCADE`;
       yield* execute(untyped.insertInto("data_replacement").defaultValues());
 
       return true;

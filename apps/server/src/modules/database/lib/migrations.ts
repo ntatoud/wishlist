@@ -7,6 +7,7 @@ import { createWishlists } from "#/modules/database/lib/migrations/0003-create-w
 import { createFriendships } from "#/modules/database/lib/migrations/0004-create-friendships.ts";
 import { createWishes } from "#/modules/database/lib/migrations/0005-create-wishes.ts";
 import { createReservations } from "#/modules/database/lib/migrations/0006-create-reservations.ts";
+import { createFeatureFlags } from "#/modules/database/lib/migrations/0007-create-feature-flags.ts";
 
 // Listed by hand, not read from the file system: the server is bundled into the
 // web app, where the migration files do not exist at runtime. A key is
@@ -18,6 +19,7 @@ export const migrations = Migrator.fromRecord({
   "0004_create_friendships": createFriendships,
   "0005_create_wishes": createWishes,
   "0006_create_reservations": createReservations,
+  "0007_create_feature_flags": createFeatureFlags,
 });
 
 const runMigrations = Migrator.make({});

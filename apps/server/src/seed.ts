@@ -5,6 +5,7 @@ import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { seedDevUsers } from "#/modules/auth/index.ts";
 import { db } from "#/modules/database/index.ts";
+import { seedReleaseFlags } from "#/modules/feature-flags/index.ts";
 
 const [devUser, devFriend] = DEV_USERS;
 
@@ -71,13 +72,15 @@ const WISHLISTS: readonly {
 
 /**
  * `pnpm db:seed`, and the data of a Deploy Preview (ADR 0006): the dev Users,
- * User and Friend as Friends, and a Wishlist with Wishes for each of them. A
- * dev User that already has a Wishlist keeps it, so it can run again.
+ * User and Friend as Friends, a Wishlist with Wishes for each of them, and
+ * every Release flag on (ADR 0008). A dev User that already has a Wishlist
+ * keeps it, and a flag already set its state, so it can run again.
  */
 export const seed = Effect.gen(function* seed() {
   const execute = yield* executor;
 
   yield* seedDevUsers;
+  yield* seedReleaseFlags;
 
   const idOf = Effect.fn(function* idOf(email: string) {
     const rows = yield* execute(

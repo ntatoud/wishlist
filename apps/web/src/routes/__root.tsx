@@ -4,6 +4,7 @@ import { m } from "@wishlist/i18n/messages";
 
 import { pageTitle } from "#/modules/app/page-title.ts";
 import { currentUserQueryOptions } from "#/modules/auth/current-user.ts";
+import { featureFlagsQueryOptions } from "#/modules/feature-flags/feature-flags.ts";
 import { openGraphMeta } from "#/modules/open-graph/open-graph-meta.ts";
 import { CATCH_INSTALL_PROMPT } from "#/modules/pwa/install-prompt.ts";
 import { RootDocument } from "#/modules/root/root-document.tsx";
@@ -20,13 +21,19 @@ const REGISTER_SERVICE_WORKER = `navigator.serviceWorker?.register("/sw.js", { u
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   // The current User, or `null`: read on the server for the first page, then
-  // kept in the query cache until a Sign-in or a Sign-up drops it.
-  beforeLoad: async ({ context }) => ({
-    currentUser: await context.queryClient.query({
-      ...currentUserQueryOptions,
-      staleTime: "static",
-    }),
-  }),
+  // kept in the query cache until a Sign-in or a Sign-up drops it. The Feature
+  // flags are read again once stale, on a navigation.
+  beforeLoad: async ({ context }) => {
+    const [currentUser, featureFlags] = await Promise.all([
+      context.queryClient.query({
+        ...currentUserQueryOptions,
+        staleTime: "static",
+      }),
+      context.queryClient.query(featureFlagsQueryOptions),
+    ]);
+
+    return { currentUser, featureFlags };
+  },
   head: () => ({
     links: [
       // With the `language` cookie, so its name is in the User's Language.

@@ -26,6 +26,7 @@ import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as OgImageChar123localeChar125DotpngRouteImport } from './routes/og-image.{$locale}[.]png'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedAdminFeatureFlagsRouteImport } from './routes/_authenticated/admin/feature-flags'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedFriendsIndexRouteImport } from './routes/_authenticated/friends/index'
 import { Route as AuthenticatedFriendsHandleRouteImport } from './routes/_authenticated/friends/$handle'
@@ -114,6 +115,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const AuthenticatedAdminFeatureFlagsRoute =
+  AuthenticatedAdminFeatureFlagsRouteImport.update({
+    id: '/feature-flags',
+    path: '/feature-flags',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -147,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/api/$': typeof ApiSplatRoute
   '/invite/$token': typeof InviteTokenRoute
   '/og-image/{$locale}.png': typeof OgImageChar123localeChar125DotpngRoute
+  '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/friends/$handle': typeof AuthenticatedFriendsHandleRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -166,6 +174,7 @@ export interface FileRoutesByTo {
   '/api/$': typeof ApiSplatRoute
   '/invite/$token': typeof InviteTokenRoute
   '/og-image/{$locale}.png': typeof OgImageChar123localeChar125DotpngRoute
+  '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/friends/$handle': typeof AuthenticatedFriendsHandleRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -189,6 +198,7 @@ export interface FileRoutesById {
   '/invite/$token': typeof InviteTokenRoute
   '/og-image/{$locale}.png': typeof OgImageChar123localeChar125DotpngRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/friends/$handle': typeof AuthenticatedFriendsHandleRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -211,6 +221,7 @@ export interface FileRouteTypes {
     | '/api/$'
     | '/invite/$token'
     | '/og-image/{$locale}.png'
+    | '/admin/feature-flags'
     | '/admin/users'
     | '/friends/$handle'
     | '/admin/'
@@ -230,6 +241,7 @@ export interface FileRouteTypes {
     | '/api/$'
     | '/invite/$token'
     | '/og-image/{$locale}.png'
+    | '/admin/feature-flags'
     | '/admin/users'
     | '/friends/$handle'
     | '/admin'
@@ -252,6 +264,7 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/og-image/{$locale}.png'
     | '/_authenticated/'
+    | '/_authenticated/admin/feature-flags'
     | '/_authenticated/admin/users'
     | '/_authenticated/friends/$handle'
     | '/_authenticated/admin/'
@@ -391,6 +404,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/feature-flags': {
+      id: '/_authenticated/admin/feature-flags'
+      path: '/feature-flags'
+      fullPath: '/admin/feature-flags'
+      preLoaderRoute: typeof AuthenticatedAdminFeatureFlagsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/users': {
       id: '/_authenticated/admin/users'
       path: '/users'
@@ -416,12 +436,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminFeatureFlagsRoute: typeof AuthenticatedAdminFeatureFlagsRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
+    AuthenticatedAdminFeatureFlagsRoute: AuthenticatedAdminFeatureFlagsRoute,
     AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   }

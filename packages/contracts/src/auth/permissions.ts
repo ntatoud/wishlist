@@ -30,7 +30,7 @@ export const DEFAULT_PERMISSIONS = [
 
 /** What each Role adds to the default Permissions. */
 export const ROLE_PERMISSIONS = {
-  admin: ["users:list"],
+  admin: ["users:list", "feature-flags:update"],
 } as const satisfies Record<typeof Role.Type, readonly string[]>;
 
 /** The right to one kind of action on one kind of thing: `resource:action`. */

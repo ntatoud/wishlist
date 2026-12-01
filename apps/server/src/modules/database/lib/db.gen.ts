@@ -80,6 +80,12 @@ export interface AuthSessions {
   subjectId: string;
 }
 
+export interface FeatureFlags {
+  enabled: boolean;
+  name: string;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface Friendships {
   createdAt: Generated<Timestamp>;
   firstUserId: string;
@@ -140,6 +146,7 @@ export interface DB {
   authPending: AuthPending;
   authProofs: AuthProofs;
   authSessions: AuthSessions;
+  featureFlags: FeatureFlags;
   friendships: Friendships;
   reservations: Reservations;
   users: Users;

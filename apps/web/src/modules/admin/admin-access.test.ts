@@ -4,7 +4,6 @@ import {
   ADMIN_AREA,
   isAdminPage,
   mayOpenAdminPage,
-  USERS_PAGE,
 } from "#/modules/admin/admin-access.ts";
 import { hasPermission } from "#/modules/auth/has-permission.ts";
 import { getRouter } from "#/router.tsx";
@@ -49,18 +48,6 @@ describe("the pages of the Admin area", () => {
       );
 
     expect(undeclared).toStrictEqual([]);
-  });
-
-  // The Admin link checks `users:list`, the Permission of Users
-  // (account-menu.tsx, account-page.tsx). A second page, or another Permission
-  // on Users, must change what the link checks (ADR 0003).
-  it("are Users alone, behind users:list, which the Admin link checks", () => {
-    expect(Object.keys(router.routesById).filter(isAdminPage)).toStrictEqual([
-      USERS_PAGE,
-    ]);
-    expect(
-      router.routesById[USERS_PAGE].options.staticData?.requiredPermission
-    ).toBe("users:list");
   });
 });
 

@@ -13,11 +13,10 @@ import {
 } from "@wishlist/ui/menu";
 
 import { useSignOut } from "#/modules/auth/use-sign-out.ts";
-import { WithPermission } from "#/modules/auth/with-permission.tsx";
+import { WithRole } from "#/modules/auth/with-role.tsx";
 
 /**
- * The avatar of the top bar, with Account, Admin for a User who may list
- * Users, and Sign out.
+ * The avatar of the top bar, with Account, Admin for an Admin, and Sign out.
  */
 export const AccountMenu = ({ user }: { readonly user: typeof User.Type }) => {
   const signOut = useSignOut();
@@ -42,12 +41,12 @@ export const AccountMenu = ({ user }: { readonly user: typeof User.Type }) => {
           <UserIcon aria-hidden />
           {m.app_tab_account()}
         </MenuItem>
-        <WithPermission permission="users:list" user={user}>
+        <WithRole role="admin" user={user}>
           <MenuItem render={<Link to="/admin/users" />}>
             <ShieldIcon aria-hidden />
             {m.app_admin()}
           </MenuItem>
-        </WithPermission>
+        </WithRole>
         <MenuSeparator />
         <MenuItem
           destructive
