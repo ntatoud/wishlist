@@ -54,22 +54,29 @@ export class FriendWishlists extends Context.Service<
                 reservationComment,
                 reserverDisplayName,
                 reserverId,
+                updatedSinceReserved,
                 ...wish
-              }) =>
-                FriendWish.make({
+              }) => {
+                const isMine = reserverId === userId;
+
+                return FriendWish.make({
                   ...wish,
                   reservation:
                     reserverId === null || reserverDisplayName === null
                       ? null
                       : {
                           comment: reservationComment,
-                          isMine: reserverId === userId,
+                          isMine,
                           reserver: {
                             displayName: reserverDisplayName,
                             id: reserverId,
                           },
+                          // Only the reserver is told the Wish changed.
+                          updatedSinceReserved:
+                            isMine && updatedSinceReserved === true,
                         },
-                })
+                });
+              }
             ),
           },
         };

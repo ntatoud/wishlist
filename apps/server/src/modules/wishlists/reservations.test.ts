@@ -214,11 +214,13 @@ describe("/api/wishes/:id/reservation", () => {
       comment: "Split with Sam",
       isMine: true,
       reserver: { displayName: "Bob", id: bob.id },
+      updatedSinceReserved: false,
     });
     await expect(seenBy(carol, alice, bike)).resolves.toStrictEqual({
       comment: "Split with Sam",
       isMine: false,
       reserver: { displayName: "Bob", id: bob.id },
+      updatedSinceReserved: false,
     });
   });
 

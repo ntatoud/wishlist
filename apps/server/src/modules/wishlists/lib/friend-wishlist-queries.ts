@@ -45,6 +45,7 @@ export const makeFriendWishlistQueries = Effect.gen(
         reservationComment: Schema.NullOr(Schema.String),
         reserverDisplayName: Schema.NullOr(Schema.String),
         reserverId: Schema.NullOr(Schema.String),
+        updatedSinceReserved: Schema.NullOr(Schema.Boolean),
       }),
       execute: (wishlistId) =>
         execute(
@@ -53,10 +54,15 @@ export const makeFriendWishlistQueries = Effect.gen(
             .leftJoin("reservations", "reservations.wishId", "wishes.id")
             .leftJoin("users", "users.id", "reservations.userId")
             .select(wishColumns.map((column) => `wishes.${column}` as const))
-            .select([
+            .select((eb) => [
               "reservations.comment as reservationComment",
               "users.displayName as reserverDisplayName",
               "users.id as reserverId",
+              eb(
+                "wishes.contentUpdatedAt",
+                ">",
+                eb.ref("reservations.createdAt")
+              ).as("updatedSinceReserved"),
             ])
             .where("wishes.wishlistId", "=", wishlistId)
             .where("wishes.deletedAt", "is", null)

@@ -46,6 +46,8 @@ export const WishlistsHandlers = HttpApiBuilder.group(
         ),
       deleteWish: ({ params }) =>
         CurrentUser.use(({ id: ownerId }) => wishes.delete(ownerId, params.id)),
+      dismissReservation: ({ params }) =>
+        CurrentUser.use(({ id }) => reservations.dismiss(id, params.id)),
       editReservation: ({ params, payload }) =>
         CurrentUser.use(({ id }) =>
           reservations.editComment(id, params.id, payload.comment)
@@ -65,6 +67,7 @@ export const WishlistsHandlers = HttpApiBuilder.group(
         CurrentUser.use(({ id: ownerId }) =>
           wishlists.rename(ownerId, params.id, payload.name)
         ),
+      reserved: () => CurrentUser.use(({ id }) => reservations.reserved(id)),
       reserveWish: ({ params, payload }) =>
         CurrentUser.use(({ id }) =>
           reservations.reserve(id, params.id, payload.comment)
