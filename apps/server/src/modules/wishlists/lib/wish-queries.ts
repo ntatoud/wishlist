@@ -24,7 +24,11 @@ export const wishColumns = [
   "contentUpdatedAt",
 ] as const;
 
-const archivedColumns = [...wishColumns, "archivedAt", "archiveReason"] as const;
+const archivedColumns = [
+  ...wishColumns,
+  "archivedAt",
+  "archiveReason",
+] as const;
 
 const Content = Schema.Struct({
   imageUrl: Schema.NullOr(Schema.String),

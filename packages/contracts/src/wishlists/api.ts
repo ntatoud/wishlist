@@ -8,8 +8,8 @@ import {
 
 import { Authenticated } from "#/auth/authenticated.ts";
 import { RequiredPermission } from "#/auth/permissions.ts";
-import { ArchivedWish, ArchiveWish } from "#/wishlists/archived-wish.ts";
 import { FriendNotFound } from "#/friends/friend.ts";
+import { ArchivedWish, ArchiveWish } from "#/wishlists/archived-wish.ts";
 import { FriendWishlist } from "#/wishlists/friend-wishlist.ts";
 import {
   OwnedWish,
