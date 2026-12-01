@@ -19,14 +19,10 @@ import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
 
 const decodeRename = Schema.decodeSync(Rename);
 
-/** A form to rename the Wishlist, in a dialog, or a sheet on a phone. */
-export const RenameDialog = ({
-  wishlist,
-  controller,
-}: {
-  readonly wishlist: Wishlist;
-  readonly controller: ResponsiveDialogController;
-}) => {
+const useRenameForm = (
+  wishlist: Wishlist,
+  controller: ResponsiveDialogController
+) => {
   const rename = useMutation(
     api.wishlists.rename.mutationOptions({
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
@@ -35,7 +31,7 @@ export const RenameDialog = ({
     })
   );
 
-  const form = useAppForm({
+  return useAppForm({
     ...schemaFormOptions(Rename, { name: wishlist.name }),
     onSubmit: async ({ value }) => {
       await orSubmitFailed(
@@ -48,6 +44,17 @@ export const RenameDialog = ({
       controller.close();
     },
   });
+};
+
+/** A form to rename the Wishlist, in a dialog, or a sheet on a phone. */
+export const RenameDialog = ({
+  wishlist,
+  controller,
+}: {
+  readonly wishlist: Wishlist;
+  readonly controller: ResponsiveDialogController;
+}) => {
+  const form = useRenameForm(wishlist, controller);
 
   return (
     <ResponsiveDialog

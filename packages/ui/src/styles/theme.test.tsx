@@ -45,7 +45,7 @@ const darkBackground = "oklch(0.17 0.03 275)";
 const christmasLightBackground = "oklch(0.98 0.012 85)";
 const christmasDarkBackground = "oklch(0.185 0.03 165)";
 
-describe("the theme", () => {
+describe("the theme, its choice", () => {
   it.each([
     {
       background: lightBackground,
@@ -83,7 +83,9 @@ describe("the theme", () => {
       expect(box.isDarkVariant()).toBe(isDark);
     }
   );
+});
 
+describe("the theme, its system and its parts", () => {
   it.each([
     ["light", lightBackground],
     ["dark", darkBackground],

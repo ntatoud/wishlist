@@ -87,72 +87,70 @@ const book = {
   url: "https://example.com/book",
 } satisfies Body;
 
-describe("/api/wishes/:id/archive and /api/wishlists/:id/history", () => {
-  const { handler, dispose } = lazyWebHandler(() =>
-    HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
-      { disableLogger: true }
-    )
+const { handler, dispose } = lazyWebHandler(() =>
+  HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    { disableLogger: true }
+  )
+);
+
+let users = 0;
+
+// A new User and their Wishlist.
+const owner = async () => {
+  users += 1;
+
+  const signedUp = await handler(
+    signUpRequest({
+      displayName: `Archiver ${users}`,
+      email: `archiver${users}@example.com`,
+      password: "correct horse battery",
+    })
   );
 
-  let users = 0;
+  const session = cookiesOf(signedUp);
 
-  // A new User and their Wishlist.
-  const owner = async () => {
-    users += 1;
+  const created = await handler(
+    request("POST", "/wishlists", session, {
+      currency: "EUR",
+      name: "Birthday",
+    })
+  );
 
-    const signedUp = await handler(
-      signUpRequest({
-        displayName: `Archiver ${users}`,
-        email: `archiver${users}@example.com`,
-        password: "correct horse battery",
-      })
-    );
+  const wishlist = decodeWishlist(await created.json());
 
-    const session = cookiesOf(signedUp);
+  return { session, wishlistId: wishlist.id };
+};
 
-    const created = await handler(
-      request("POST", "/wishlists", session, {
-        currency: "EUR",
-        name: "Birthday",
-      })
-    );
+const addOne = async (session: string, wishlistId: string, body: Body) => {
+  const response = await handler(
+    request("POST", `/wishlists/${wishlistId}/wishes`, session, body)
+  );
 
-    const wishlist = decodeWishlist(await created.json());
+  expect(response.status).toBe(201);
 
-    return { session, wishlistId: wishlist.id };
-  };
+  return decodeWish(await response.json());
+};
 
-  const addOne = async (session: string, wishlistId: string, body: Body) => {
-    const response = await handler(
-      request("POST", `/wishlists/${wishlistId}/wishes`, session, body)
-    );
+const wishesOf = async (session: string, wishlistId: string) => {
+  const response = await handler(
+    request("GET", `/wishlists/${wishlistId}/wishes`, session)
+  );
 
-    expect(response.status).toBe(201);
+  expect(response.status).toBe(200);
 
-    return decodeWish(await response.json());
-  };
+  return decodeWishes(await response.json());
+};
 
-  const wishesOf = async (session: string, wishlistId: string) => {
-    const response = await handler(
-      request("GET", `/wishlists/${wishlistId}/wishes`, session)
-    );
+const historyOf = async (session: string, wishlistId: string) => {
+  const response = await handler(history(session, wishlistId));
 
-    expect(response.status).toBe(200);
+  expect(response.status).toBe(200);
 
-    return decodeWishes(await response.json());
-  };
+  return decodeHistory(await response.json());
+};
 
-  const historyOf = async (session: string, wishlistId: string) => {
-    const response = await handler(history(session, wishlistId));
-
-    expect(response.status).toBe(200);
-
-    return decodeHistory(await response.json());
-  };
-
-  afterAll(dispose);
-
+describe("/api/wishes/:id/archive and /api/wishlists/:id/history", () => {
   it("answers an empty History for a new Wishlist", async () => {
     const { session, wishlistId } = await owner();
 
@@ -194,7 +192,9 @@ describe("/api/wishes/:id/archive and /api/wishlists/:id/history", () => {
       ]);
     }
   );
+});
 
+describe("/api/wishes/:id/archive, an archived Wish", () => {
   it("gives an archived Wish no Reservation field", async () => {
     const { session, wishlistId } = await owner();
     const wish = await addOne(session, wishlistId, book);
@@ -224,7 +224,9 @@ describe("/api/wishes/:id/archive and /api/wishlists/:id/history", () => {
     ).toStrictEqual(expected);
     expect(Object.keys(inHistory ?? {}).toSorted()).toStrictEqual(expected);
   });
+});
 
+describe("/api/wishlists/:id/history, listing", () => {
   it("lists History most recently archived first", async () => {
     const { session, wishlistId } = await owner();
 
@@ -268,7 +270,9 @@ describe("/api/wishes/:id/archive and /api/wishlists/:id/history", () => {
     await expect(wishesOf(session, wishlistId)).resolves.toStrictEqual([wish]);
     await expect(historyOf(session, wishlistId)).resolves.toStrictEqual([]);
   });
+});
 
+describe("/api/wishes/:id/archive, restoring", () => {
   it("restores an archived Wish: it leaves History and is back in the Wishes", async () => {
     const { session, wishlistId } = await owner();
     const wish = await addOne(session, wishlistId, book);
@@ -314,7 +318,9 @@ describe("/api/wishes/:id/archive and /api/wishlists/:id/history", () => {
     const [listed] = await historyOf(session, wishlistId);
     expect(listed?.archiveReason).toBe("Received");
   });
+});
 
+describe("/api/wishes/:id/archive, a deleted Wish and another User", () => {
   it("does not archive or restore a deleted Wish", async () => {
     const { session, wishlistId } = await owner();
     const archived = await addOne(session, wishlistId, book);
@@ -367,6 +373,10 @@ describe("/api/wishes/:id/archive and /api/wishlists/:id/history", () => {
       archived,
     ]);
   });
+});
+
+describe("/api/wishes/:id/archive, malformed ids and no Session", () => {
+  afterAll(dispose);
 
   it("refuses an id that is not a UUID", async () => {
     const { session } = await owner();

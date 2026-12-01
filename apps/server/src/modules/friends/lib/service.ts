@@ -36,6 +36,103 @@ const pairOf = (userId: string, otherId: string) =>
     ? { firstUserId: userId, secondUserId: otherId }
     : { firstUserId: otherId, secondUserId: userId };
 
+type Queries = Effect.Success<typeof makeFriendsQueries>;
+
+// A token of another shape is answered before the query: Postgres
+// refuses some bytes (NUL) outright, which would be a 500.
+const inviterWithToken = (queries: Queries, token: string) =>
+  (INVITE_TOKEN_PATTERN.test(token)
+    ? queries.inviterWithToken(token)
+    : Effect.succeedNone
+  ).pipe(Effect.flatMap(Effect.fromOption(() => InviteNotFound.make({}))));
+
+const inviteLink = Effect.fn("Friends.inviteLink")(function* inviteLink(
+  queries: Queries,
+  userId: string
+) {
+  const token = yield* newToken;
+
+  return InviteLink.make({
+    token: yield* queries.keepOrSetToken(userId, token),
+  });
+});
+
+const regenerateInviteLink = Effect.fn("Friends.regenerateInviteLink")(
+  function* regenerateInviteLink(queries: Queries, userId: string) {
+    const token = yield* newToken;
+
+    return InviteLink.make({
+      token: yield* queries.replaceToken(userId, token),
+    });
+  }
+);
+
+const invite = Effect.fn("Friends.invite")(function* invite(
+  queries: Queries,
+  token: string
+) {
+  return Invite.make({ inviter: yield* inviterWithToken(queries, token) });
+});
+
+const accept = Effect.fn("Friends.accept")(function* accept(
+  queries: Queries,
+  userId: string,
+  token: string
+) {
+  const inviter = yield* inviterWithToken(queries, token);
+
+  if (inviter.id !== userId) {
+    yield* queries.insertFriendship(pairOf(userId, inviter.id));
+  }
+
+  return AcceptedInvite.make({ inviterHandle: inviter.handle });
+});
+
+// Handles are stored lowercase. Any other shape is no User, answered
+// before the query: Postgres refuses some bytes (NUL) outright.
+const friend = Effect.fn("Friends.friend")(function* friend(
+  queries: Queries,
+  userId: string,
+  handle: string
+) {
+  const lowercased = handle.toLowerCase();
+
+  const found = HANDLE_PATTERN.test(lowercased)
+    ? yield* queries.friendWithHandle(userId, lowercased)
+    : Option.none();
+
+  return yield* Effect.fromOption(found, () => FriendNotFound.make({}));
+});
+
+const removal = Effect.fn("Friends.removal")(function* removal(
+  queries: Queries,
+  userId: string,
+  handle: string
+) {
+  const { id } = yield* friend(queries, userId, handle);
+
+  return FriendRemoval.make({
+    reservations: yield* queries.countReservations(userId, id),
+  });
+});
+
+// The Friendship goes first: once it is gone, no new Reservation across
+// it is let through, and the delete that follows takes every one left.
+const remove = Effect.fn("Friends.remove")(function* remove(
+  queries: Queries,
+  userId: string,
+  handle: string
+) {
+  const { id } = yield* friend(queries, userId, handle);
+  const pair = pairOf(userId, id);
+
+  if (!(yield* queries.deleteFriendship(pair))) {
+    return yield* Effect.fail(FriendNotFound.make({}));
+  }
+
+  return yield* queries.deleteReservationsBetween(pair);
+});
+
 /**
  * Friends and Invite links. Accepting a link makes both Users Friends at once:
  * sending it was the inviter's consent. Already Friends is no error, and a
@@ -87,117 +184,27 @@ export class Friends extends Context.Service<
       const queries = yield* makeFriendsQueries;
       const sql = yield* SqlClient.SqlClient;
 
-      // A token of another shape is answered before the query: Postgres
-      // refuses some bytes (NUL) outright, which would be a 500.
-      const inviterWithToken = (token: string) =>
-        (INVITE_TOKEN_PATTERN.test(token)
-          ? queries.inviterWithToken(token)
-          : Effect.succeedNone
-        ).pipe(
-          Effect.flatMap(Effect.fromOption(() => InviteNotFound.make({})))
-        );
-
-      const inviteLink = Effect.fn("Friends.inviteLink")(function* inviteLink(
-        userId: string
-      ) {
-        const token = yield* newToken;
-
-        return InviteLink.make({
-          token: yield* queries.keepOrSetToken(userId, token),
-        });
-      });
-
-      const regenerateInviteLink = Effect.fn("Friends.regenerateInviteLink")(
-        function* regenerateInviteLink(userId: string) {
-          const token = yield* newToken;
-
-          return InviteLink.make({
-            token: yield* queries.replaceToken(userId, token),
-          });
-        }
-      );
-
-      const invite = Effect.fn("Friends.invite")(function* invite(
-        token: string
-      ) {
-        return Invite.make({ inviter: yield* inviterWithToken(token) });
-      });
-
-      const accept = Effect.fn("Friends.accept")(function* accept(
-        userId: string,
-        token: string
-      ) {
-        const inviter = yield* inviterWithToken(token);
-
-        if (inviter.id !== userId) {
-          yield* queries.insertFriendship(pairOf(userId, inviter.id));
-        }
-
-        return AcceptedInvite.make({ inviterHandle: inviter.handle });
-      });
-
-      // Handles are stored lowercase. Any other shape is no User, answered
-      // before the query: Postgres refuses some bytes (NUL) outright.
-      const friend = Effect.fn("Friends.friend")(function* friend(
-        userId: string,
-        handle: string
-      ) {
-        const lowercased = handle.toLowerCase();
-
-        const found = HANDLE_PATTERN.test(lowercased)
-          ? yield* queries.friendWithHandle(userId, lowercased)
-          : Option.none();
-
-        return yield* Effect.fromOption(found, () => FriendNotFound.make({}));
-      });
-
-      const removal = Effect.fn("Friends.removal")(function* removal(
-        userId: string,
-        handle: string
-      ) {
-        const { id } = yield* friend(userId, handle);
-
-        return FriendRemoval.make({
-          reservations: yield* queries.countReservations(userId, id),
-        });
-      });
-
-      // The Friendship goes first: once it is gone, no new Reservation across
-      // it is let through, and the delete that follows takes every one left.
-      const remove = Effect.fn("Friends.remove")(function* remove(
-        userId: string,
-        handle: string
-      ) {
-        const { id } = yield* friend(userId, handle);
-        const pair = pairOf(userId, id);
-
-        if (!(yield* queries.deleteFriendship(pair))) {
-          return yield* Effect.fail(FriendNotFound.make({}));
-        }
-
-        return yield* queries.deleteReservationsBetween(pair);
-      }, inTransaction(sql));
-
       return Friends.of({
-        accept,
+        accept: (userId, token) => accept(queries, userId, token),
         areFriends: (userId, otherId) =>
           queries
             .friendship(pairOf(userId, otherId))
             .pipe(Effect.withSpan("Friends.areFriends")),
-        friend,
+        friend: (userId, handle) => friend(queries, userId, handle),
         // Inside a transaction, a removal of the Friendship waits for it to
         // end, then deletes what it wrote across the Friendship.
         holdFriendship: (userId, otherId) =>
           queries
             .heldFriendship(pairOf(userId, otherId))
             .pipe(Effect.withSpan("Friends.holdFriendship")),
-        invite,
-        inviteLink,
+        invite: (token) => invite(queries, token),
+        inviteLink: (userId) => inviteLink(queries, userId),
         list: (userId) =>
           queries.friendsOf(userId).pipe(Effect.withSpan("Friends.list")),
-        regenerateInviteLink,
-        removal,
-        remove,
+        regenerateInviteLink: (userId) => regenerateInviteLink(queries, userId),
+        removal: (userId, handle) => removal(queries, userId, handle),
+        remove: (userId, handle) =>
+          remove(queries, userId, handle).pipe(inTransaction(sql)),
       });
     })
   );

@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { Option } from "effect";
 
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
@@ -8,6 +7,7 @@ import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
 import { PageHeader } from "#/modules/app/page-header.tsx";
+import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { CreateWishlistCard } from "#/modules/wishlists/create-wishlist-card.tsx";
 import { OwnedWishlist } from "#/modules/wishlists/owned-wishlist.tsx";
 
@@ -45,11 +45,10 @@ export const MyWishlistPage = () => {
     ),
     Success: ({ data, refreshError }) => (
       <div className="flex flex-col gap-6">
-        {Option.isSome(refreshError) && (
-          <p className="text-destructive text-sm" role="alert">
-            {m.wishlists_refresh_failed()}
-          </p>
-        )}
+        <RefreshFailedAlert
+          error={refreshError}
+          message={m.wishlists_refresh_failed()}
+        />
         {data === null ? (
           <>
             <PageHeader title={m.wishlists_page_title()} />

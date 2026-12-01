@@ -1,5 +1,4 @@
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 
 import { DEV_USERS } from "@wishlist/contracts/auth/dev-sign-in";
 import { m } from "@wishlist/i18n/messages";
@@ -7,7 +6,7 @@ import { Button } from "@wishlist/ui/button";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
-import { useForgetCurrentUser } from "#/modules/auth/current-user.ts";
+import { useSwitchUser } from "#/modules/auth/current-user.ts";
 
 /**
  * Whether the sign-in pages offer Dev sign-in: in development, and in a Deploy
@@ -26,8 +25,7 @@ export const DevSignIn = ({
 }: {
   readonly redirect?: string;
 }) => {
-  const navigate = useNavigate();
-  const forgetCurrentUser = useForgetCurrentUser();
+  const switchUser = useSwitchUser();
   const devSignIn = useMutation(api.auth.devSignIn.mutationOptions());
 
   const signInAs = async (email: string) => {
@@ -39,8 +37,7 @@ export const DevSignIn = ({
       return;
     }
 
-    forgetCurrentUser();
-    await navigate({ href: redirect });
+    await switchUser(redirect);
   };
 
   return (

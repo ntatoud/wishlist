@@ -22,7 +22,7 @@ import {
 
 import { api } from "#/lib/api.ts";
 import { letItSnow } from "#/modules/easter-egg/christmas/let-it-snow.ts";
-import { currencyOptions } from "#/modules/wishlists/currency-options.ts";
+import { renderCurrencyField } from "#/modules/wishlists/currency-field.tsx";
 import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
 
 const decodeNewWishlist = Schema.decodeSync(NewWishlist);
@@ -82,17 +82,7 @@ export const CreateWishlistCard = () => {
                 </field.Root>
               )}
             </form.AppField>
-            <form.AppField name="currency">
-              {(field) => (
-                <field.Root>
-                  <field.Label>{m.wishlists_currency_label()}</field.Label>
-                  <field.Combobox
-                    options={currencyOptions()}
-                    placeholder={m.wishlists_currency_search()}
-                  />
-                </field.Root>
-              )}
-            </form.AppField>
+            <form.AppField name="currency">{renderCurrencyField}</form.AppField>
             <form.SubmitButton>{m.wishlists_create_submit()}</form.SubmitButton>
           </form.Root>
         </form.AppForm>

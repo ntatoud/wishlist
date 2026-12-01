@@ -43,159 +43,160 @@ interface User {
   readonly id: string;
 }
 
-describe("removing a Friend", () => {
-  const { handler, dispose } = lazyWebHandler(() =>
-    HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
-      { disableLogger: true }
-    )
+const { handler, dispose } = lazyWebHandler(() =>
+  HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    { disableLogger: true }
+  )
+);
+
+const ok = async (req: Request, status = 200) => {
+  const response = await handler(req);
+
+  expect(response.status).toBe(status);
+
+  return response;
+};
+
+const signUp = async (displayName: string): Promise<User> => {
+  const handle = displayName.toLowerCase();
+
+  const response = await handler(
+    signUpRequest({
+      displayName,
+      email: `${handle}@example.com`,
+      handle,
+      password: "correct horse battery",
+    })
   );
 
-  const ok = async (req: Request, status = 200) => {
-    const response = await handler(req);
+  const { id } = decodeId(await response.json());
 
-    expect(response.status).toBe(status);
+  return { cookie: cookiesOf(response), handle, id };
+};
 
-    return response;
-  };
+const befriend = async (inviter: User, invitee: User) => {
+  const link = await ok(request("GET", "/friends/invite-link", inviter.cookie));
 
-  const signUp = async (displayName: string): Promise<User> => {
-    const handle = displayName.toLowerCase();
+  const { token } = Schema.decodeUnknownSync(InviteLink)(await link.json());
 
-    const response = await handler(
-      signUpRequest({
-        displayName,
-        email: `${handle}@example.com`,
-        handle,
-        password: "correct horse battery",
-      })
-    );
+  await ok(request("POST", `/invites/${token}/accept`, invitee.cookie));
+};
 
-    const { id } = decodeId(await response.json());
+const createWishlist = async (owner: User) => {
+  const created = await ok(
+    request("POST", "/wishlists", owner.cookie, {
+      currency: "EUR",
+      name: "Birthday",
+    }),
+    201
+  );
 
-    return { cookie: cookiesOf(response), handle, id };
-  };
+  return decodeWishlist(await created.json()).id;
+};
 
-  const befriend = async (inviter: User, invitee: User) => {
-    const link = await ok(
-      request("GET", "/friends/invite-link", inviter.cookie)
-    );
+const addWish = async (owner: User, wishlistId: string, title: string) => {
+  const response = await ok(
+    request("POST", `/wishlists/${wishlistId}/wishes`, owner.cookie, {
+      imageUrl: null,
+      note: null,
+      price: null,
+      title,
+      url: null,
+    }),
+    201
+  );
 
-    const { token } = Schema.decodeUnknownSync(InviteLink)(await link.json());
+  return decodeWish(await response.json()).id;
+};
 
-    await ok(request("POST", `/invites/${token}/accept`, invitee.cookie));
-  };
+const reserve = async (user: User, wishId: string) => {
+  await ok(
+    request("POST", `/wishes/${wishId}/reservation`, user.cookie, {
+      comment: null,
+    }),
+    201
+  );
+};
 
-  const createWishlist = async (owner: User) => {
-    const created = await ok(
-      request("POST", "/wishlists", owner.cookie, {
-        currency: "EUR",
-        name: "Birthday",
-      }),
-      201
-    );
+const removal = async (user: User, friend: User) => {
+  const response = await ok(
+    request("GET", `/friends/${friend.handle}/removal`, user.cookie)
+  );
 
-    return decodeWishlist(await created.json()).id;
-  };
+  return decodeRemoval(await response.json());
+};
 
-  const addWish = async (owner: User, wishlistId: string, title: string) => {
-    const response = await ok(
-      request("POST", `/wishlists/${wishlistId}/wishes`, owner.cookie, {
-        imageUrl: null,
-        note: null,
-        price: null,
-        title,
-        url: null,
-      }),
-      201
-    );
+const remove = async (user: User, friend: User) =>
+  await handler(request("DELETE", `/friends/${friend.handle}`, user.cookie));
 
-    return decodeWish(await response.json()).id;
-  };
+const friendIdsOf = async (user: User) => {
+  const response = await ok(request("GET", "/friends", user.cookie));
 
-  const reserve = async (user: User, wishId: string) => {
-    await ok(
-      request("POST", `/wishes/${wishId}/reservation`, user.cookie, {
-        comment: null,
-      }),
-      201
-    );
-  };
+  return decodeFriends(await response.json()).map(({ id }) => id);
+};
 
-  const removal = async (user: User, friend: User) => {
-    const response = await ok(
-      request("GET", `/friends/${friend.handle}/removal`, user.cookie)
-    );
+/** The Reservation of `wishId` as `viewer` sees it on its Owner's Wishlist. */
+const seenBy = async (viewer: User, owner: User, wishId: string) => {
+  const response = await ok(
+    request("GET", `/friends/${owner.handle}/wishlist`, viewer.cookie)
+  );
 
-    return decodeRemoval(await response.json());
-  };
+  const { wishlist } = decodeFriendWishlist(await response.json());
 
-  const remove = async (user: User, friend: User) =>
-    await handler(request("DELETE", `/friends/${friend.handle}`, user.cookie));
+  return wishlist?.wishes.find(({ id }) => id === wishId)?.reservation;
+};
 
-  const friendIdsOf = async (user: User) => {
-    const response = await ok(request("GET", "/friends", user.cookie));
+let alice: User;
+let bob: User;
+let carol: User;
+let dave: User;
 
-    return decodeFriends(await response.json()).map(({ id }) => id);
-  };
+// Bob's Wishes that Alice reserved: one live, one he archives, one he deletes.
+let bike = "";
+let book = "";
+let lamp = "";
 
-  /** The Reservation of `wishId` as `viewer` sees it on its Owner's Wishlist. */
-  const seenBy = async (viewer: User, owner: User, wishId: string) => {
-    const response = await ok(
-      request("GET", `/friends/${owner.handle}/wishlist`, viewer.cookie)
-    );
+// Alice's Wish that Bob reserved.
+let mug = "";
 
-    const { wishlist } = decodeFriendWishlist(await response.json());
+// Bob's Wish that Carol, his other Friend, reserved.
+let kite = "";
 
-    return wishlist?.wishes.find(({ id }) => id === wishId)?.reservation;
-  };
+const setUp = async () => {
+  alice = await signUp("Alice");
+  bob = await signUp("Bob");
+  carol = await signUp("Carol");
+  // Dave is nobody's Friend.
+  dave = await signUp("Dave");
+  await befriend(alice, bob);
+  await befriend(bob, carol);
 
-  let alice: User;
-  let bob: User;
-  let carol: User;
-  let dave: User;
-  // Bob's Wishes that Alice reserved: one live, one he archives, one he deletes.
-  let bike = "";
-  let book = "";
-  let lamp = "";
-  // Alice's Wish that Bob reserved.
-  let mug = "";
-  // Bob's Wish that Carol, his other Friend, reserved.
-  let kite = "";
+  const bobs = await createWishlist(bob);
+  const alices = await createWishlist(alice);
 
-  beforeAll(async () => {
-    alice = await signUp("Alice");
-    bob = await signUp("Bob");
-    carol = await signUp("Carol");
-    // Dave is nobody's Friend.
-    dave = await signUp("Dave");
-    await befriend(alice, bob);
-    await befriend(bob, carol);
+  bike = await addWish(bob, bobs, "A bike");
+  book = await addWish(bob, bobs, "A book");
+  lamp = await addWish(bob, bobs, "A lamp");
+  kite = await addWish(bob, bobs, "A kite");
+  mug = await addWish(alice, alices, "A mug");
 
-    const bobs = await createWishlist(bob);
-    const alices = await createWishlist(alice);
+  await reserve(alice, bike);
+  await reserve(alice, book);
+  await reserve(alice, lamp);
+  await reserve(bob, mug);
+  await reserve(carol, kite);
 
-    bike = await addWish(bob, bobs, "A bike");
-    book = await addWish(bob, bobs, "A book");
-    lamp = await addWish(bob, bobs, "A lamp");
-    kite = await addWish(bob, bobs, "A kite");
-    mug = await addWish(alice, alices, "A mug");
+  await ok(
+    request("POST", `/wishes/${book}/archive`, bob.cookie, {
+      reason: "Received",
+    })
+  );
+  await ok(request("DELETE", `/wishes/${lamp}`, bob.cookie), 204);
+};
 
-    await reserve(alice, bike);
-    await reserve(alice, book);
-    await reserve(alice, lamp);
-    await reserve(bob, mug);
-    await reserve(carol, kite);
-
-    await ok(
-      request("POST", `/wishes/${book}/archive`, bob.cookie, {
-        reason: "Received",
-      })
-    );
-    await ok(request("DELETE", `/wishes/${lamp}`, bob.cookie), 204);
-  });
-
-  afterAll(dispose);
+describe("removing a Friend", () => {
+  beforeAll(setUp);
 
   it("counts only the caller's own Reservations on the Friend's Wishes, archived and deleted ones included", async () => {
     await expect(removal(alice, bob)).resolves.toStrictEqual({
@@ -226,59 +227,63 @@ describe("removing a Friend", () => {
     ).toStrictEqual([404, 404, 404, 404]);
     await expect(friendIdsOf(bob)).resolves.toContain(alice.id);
   });
+});
 
-  describe("once Alice removes Bob", () => {
-    let removedStatus = 0;
+describe("once Alice removes Bob", () => {
+  let removedStatus = 0;
 
-    beforeAll(async () => {
-      ({ status: removedStatus } = await remove(alice, bob));
-    });
+  beforeAll(async () => {
+    ({ status: removedStatus } = await remove(alice, bob));
+  });
 
-    it("answers 204, with no body", () => {
-      expect(removedStatus).toBe(204);
-    });
+  it("answers 204, with no body", () => {
+    expect(removedStatus).toBe(204);
+  });
 
-    it("leaves neither in the other's Friends, nor their Wishlist in reach", async () => {
-      await expect(friendIdsOf(alice)).resolves.not.toContain(bob.id);
-      await expect(friendIdsOf(bob)).resolves.not.toContain(alice.id);
+  it("leaves neither in the other's Friends, nor their Wishlist in reach", async () => {
+    await expect(friendIdsOf(alice)).resolves.not.toContain(bob.id);
+    await expect(friendIdsOf(bob)).resolves.not.toContain(alice.id);
 
-      const wishlist = await handler(
-        request("GET", `/friends/${bob.handle}/wishlist`, alice.cookie)
-      );
+    const wishlist = await handler(
+      request("GET", `/friends/${bob.handle}/wishlist`, alice.cookie)
+    );
 
-      expect(wishlist.status).toBe(404);
-    });
+    expect(wishlist.status).toBe(404);
+  });
 
-    it("answers 404 to removing them again, from either side", async () => {
-      const again = await remove(alice, bob);
-      const back = await remove(bob, alice);
+  it("answers 404 to removing them again, from either side", async () => {
+    const again = await remove(alice, bob);
+    const back = await remove(bob, alice);
 
-      expect([again.status, back.status]).toStrictEqual([404, 404]);
-    });
+    expect([again.status, back.status]).toStrictEqual([404, 404]);
+  });
 
-    it("keeps the Reservations of Bob's other Friends", async () => {
-      await expect(seenBy(carol, bob, kite)).resolves.toMatchObject({
-        reserver: { id: carol.id },
-      });
-    });
-
-    it("brings back no Reservation, either way, when they become Friends again", async () => {
-      await befriend(bob, alice);
-
-      await expect(removal(alice, bob)).resolves.toStrictEqual({
-        reservations: 0,
-      });
-      await expect(removal(bob, alice)).resolves.toStrictEqual({
-        reservations: 0,
-      });
-      await expect(seenBy(alice, bob, bike)).resolves.toBeNull();
-      await expect(seenBy(bob, alice, mug)).resolves.toBeNull();
-
-      await ok(request("DELETE", `/wishes/${book}/archive`, bob.cookie));
-
-      await expect(seenBy(alice, bob, book)).resolves.toBeNull();
+  it("keeps the Reservations of Bob's other Friends", async () => {
+    await expect(seenBy(carol, bob, kite)).resolves.toMatchObject({
+      reserver: { id: carol.id },
     });
   });
+
+  it("brings back no Reservation, either way, when they become Friends again", async () => {
+    await befriend(bob, alice);
+
+    await expect(removal(alice, bob)).resolves.toStrictEqual({
+      reservations: 0,
+    });
+    await expect(removal(bob, alice)).resolves.toStrictEqual({
+      reservations: 0,
+    });
+    await expect(seenBy(alice, bob, bike)).resolves.toBeNull();
+    await expect(seenBy(bob, alice, mug)).resolves.toBeNull();
+
+    await ok(request("DELETE", `/wishes/${book}/archive`, bob.cookie));
+
+    await expect(seenBy(alice, bob, book)).resolves.toBeNull();
+  });
+});
+
+describe("removing a Friend, without a Session", () => {
+  afterAll(dispose);
 
   it.each([
     ["preview removing a Friend", request("GET", "/friends/bob/removal")],

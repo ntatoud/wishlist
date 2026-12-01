@@ -38,19 +38,17 @@ const set = (name: string, enabled: boolean, cookie?: string): Request => {
   });
 };
 
+const { handler, dispose } = lazyWebHandler(() =>
+  HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([SeededDatabase, TestEnv])),
+    { disableLogger: true }
+  )
+);
+
+const signedInAs = async (email: string): Promise<string> =>
+  cookiesOf(await handler(signInRequest({ email })));
+
 describe("/api/feature-flags", () => {
-  const { handler, dispose } = lazyWebHandler(() =>
-    HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([SeededDatabase, TestEnv])),
-      { disableLogger: true }
-    )
-  );
-
-  afterAll(dispose);
-
-  const signedInAs = async (email: string): Promise<string> =>
-    cookiesOf(await handler(signInRequest({ email })));
-
   it("answers every flag off to a visitor before an Admin turns one on", async () => {
     const response = await handler(list());
 
@@ -79,6 +77,10 @@ describe("/api/feature-flags", () => {
       "christmas-theme": false,
     });
   });
+});
+
+describe("/api/feature-flags, set by an Admin or not", () => {
+  afterAll(dispose);
 
   it("answers 400 to a name no flag has", async () => {
     const response = await handler(
@@ -140,7 +142,7 @@ const christmas = (): Request =>
   new Request(`${TEST_APP_URL}/api/test/christmas`);
 
 describe("an endpoint behind a Feature flag", () => {
-  const { handler, dispose } = lazyWebHandler(() =>
+  const flagged = lazyWebHandler(() =>
     HttpRouter.toWebHandler(
       Layer.mergeAll(AppLayer, FlaggedRoutes).pipe(
         Layer.provide([SeededDatabase, TestEnv])
@@ -149,21 +151,21 @@ describe("an endpoint behind a Feature flag", () => {
     )
   );
 
-  afterAll(dispose);
+  afterAll(flagged.dispose);
 
   it("answers 404 FeatureOff while its flag is off, and runs once it is on", async () => {
-    const off = await handler(christmas());
+    const off = await flagged.handler(christmas());
 
     expect(off.status).toBe(404);
     await expect(off.json()).resolves.toStrictEqual({ _tag: "FeatureOff" });
 
     const admin = cookiesOf(
-      await handler(signInRequest({ email: "admin@wishlist.dev" }))
+      await flagged.handler(signInRequest({ email: "admin@wishlist.dev" }))
     );
 
-    await handler(set("christmas-theme", true, admin));
+    await flagged.handler(set("christmas-theme", true, admin));
 
-    const on = await handler(christmas());
+    const on = await flagged.handler(christmas());
 
     expect(on.status).toBe(204);
   });

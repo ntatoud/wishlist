@@ -7,7 +7,7 @@ import { AuthApi } from "@wishlist/contracts/auth/auth";
  * What Sign-up hands to the User row, beside the email: its display name, its
  * Handle, and the id Sign-up picked for it, to find it once registered.
  */
-export const Registration = Schema.Struct({
+const Registration = Schema.Struct({
   displayName: Schema.String,
   handle: Schema.String,
   id: Schema.String,

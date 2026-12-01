@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { Option } from "effect";
 import { BookmarkCheckIcon } from "lucide-react";
 
 import { m } from "@wishlist/i18n/messages";
-import { matchQuery } from "@wishlist/ui-state";
+import { matchListQuery } from "@wishlist/ui-state";
 import {
   Empty,
   EmptyDescription,
@@ -15,6 +14,7 @@ import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
 import { PageHeader } from "#/modules/app/page-header.tsx";
+import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { ReservedGroup } from "#/modules/reserved/reserved-group.tsx";
 
@@ -38,7 +38,16 @@ const ReservedList = () => {
     await reserved.refetch();
   };
 
-  return matchQuery(reserved, {
+  return matchListQuery(reserved, {
+    Empty: ({ refreshError }) => (
+      <>
+        <RefreshFailedAlert
+          error={refreshError}
+          message={m.reserved_refresh_failed()}
+        />
+        <NothingReserved />
+      </>
+    ),
     Error: () => (
       <RetryAlert
         isRetrying={reserved.isFetching}
@@ -58,20 +67,15 @@ const ReservedList = () => {
     ),
     Success: ({ data, refreshError }) => (
       <>
-        {Option.isSome(refreshError) && (
-          <p className="text-destructive text-sm" role="alert">
-            {m.reserved_refresh_failed()}
-          </p>
-        )}
-        {data.length === 0 ? (
-          <NothingReserved />
-        ) : (
-          <div className="flex flex-col gap-6">
-            {data.map((group) => (
-              <ReservedGroup group={group} key={group.owner.id} />
-            ))}
-          </div>
-        )}
+        <RefreshFailedAlert
+          error={refreshError}
+          message={m.reserved_refresh_failed()}
+        />
+        <div className="flex flex-col gap-6">
+          {data.map((group) => (
+            <ReservedGroup group={group} key={group.owner.id} />
+          ))}
+        </div>
       </>
     ),
   });

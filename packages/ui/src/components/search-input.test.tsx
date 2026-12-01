@@ -48,7 +48,7 @@ async function pause(ms: number): Promise<null> {
   return await promise;
 }
 
-describe("the SearchInput", () => {
+describe("the SearchInput, when it searches", () => {
   it("searches once, with the text trimmed, when the typing pauses", async () => {
     expect.hasAssertions();
 
@@ -80,7 +80,9 @@ describe("the SearchInput", () => {
 
     expect(onSearch).toHaveBeenCalledExactlyOnceWith("Ada");
   });
+});
 
+describe("the SearchInput, when it does not search", () => {
   it("searches at once for nothing when the text is cleared", async () => {
     expect.hasAssertions();
 
@@ -115,7 +117,9 @@ describe("the SearchInput", () => {
 
     expect(onSearch).not.toHaveBeenCalled();
   });
+});
 
+describe("the SearchInput, its Clear button", () => {
   it("shows Clear only while there is text", async () => {
     expect.hasAssertions();
 
@@ -154,7 +158,9 @@ describe("the SearchInput", () => {
     await expect.element(searchbox()).toHaveFocus();
     expect(onSearch).toHaveBeenCalledExactlyOnceWith("");
   });
+});
 
+describe("the SearchInput, its value and focus", () => {
   it("shows a new defaultValue and the Clear button that goes with it", async () => {
     expect.hasAssertions();
 
@@ -200,7 +206,9 @@ describe("the SearchInput", () => {
     await expect.element(searchbox()).toHaveFocus();
     expect(ring()).not.toBe(resting);
   });
+});
 
+describe("the SearchInput, for an agent", () => {
   it("lets an agent find, fill, and clear the search", async () => {
     expect.hasAssertions();
 

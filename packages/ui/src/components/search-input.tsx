@@ -37,6 +37,106 @@ function setRef<Value>(ref: Ref<Value> | undefined, value: Value) {
   };
 }
 
+function SearchField({
+  onBlur,
+  onKeyDown,
+  search,
+  ...props
+}: ComponentProps<typeof InputGroupInput> & {
+  search: (text: string) => void;
+}): ReactElement {
+  return (
+    <InputGroupInput
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+
+        if (event.key === "Enter") {
+          search(event.currentTarget.value);
+        }
+      }}
+      // A search still waiting runs when the input is left, so a click that follows (a reset, a link) acts on it.
+      onBlur={(event) => {
+        onBlur?.(event);
+        search(event.currentTarget.value);
+      }}
+      {...props}
+    />
+  );
+}
+
+function useDebouncedSearch({
+  defaultValue,
+  delay,
+  onSearch,
+  ref,
+}: {
+  defaultValue: string;
+  delay: number;
+  onSearch: (search: string) => void;
+  ref: Ref<HTMLInputElement> | undefined;
+}) {
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const searched = useRef(defaultValue.trim());
+
+  function search(text: string): void {
+    clearTimeout(timer.current);
+    const trimmed = text.trim();
+
+    if (trimmed === searched.current) {
+      return;
+    }
+
+    searched.current = trimmed;
+    onSearch(trimmed);
+  }
+
+  function type(text: string): void {
+    clearTimeout(timer.current);
+
+    if (text.trim() === "") {
+      search(text);
+    } else {
+      timer.current = setTimeout(() => {
+        search(text);
+      }, delay);
+    }
+  }
+
+  // A search that is still waiting must not run once the input is gone. The compiler keeps it stable while `ref` is,
+  // so React runs its cleanup on unmount only, not on every render.
+  function attach(node: HTMLInputElement | null) {
+    const detach = setRef(ref, node);
+
+    return () => {
+      clearTimeout(timer.current);
+      detach();
+    };
+  }
+
+  return { attach, search, searched, timer, type };
+}
+
+const ClearSearchButton = ({ label }: { label: string }): ReactElement => (
+  <InputClear
+    render={<InputGroupButton size="icon-xs" className="mr-1" />}
+    aria-label={label}
+  >
+    <XIcon aria-hidden="true" />
+  </InputClear>
+);
+
+type SearchInputProps = Omit<
+  ComponentProps<typeof InputGroupInput>,
+  "type" | "defaultValue" | "value" | "controller" | "ref"
+> & {
+  ref?: Ref<HTMLInputElement>;
+  defaultValue?: string;
+  onSearch: (search: string) => void;
+  delay?: number;
+  size?: ComponentProps<typeof InputGroup>["size"];
+  clearLabel?: string;
+};
+
 /**
  * Calls `onSearch` with the trimmed text once the typing pauses for `delay` ms, at once on Enter, on blur, or when
  * the text is cleared, and never twice in a row with the same text.
@@ -55,19 +155,14 @@ function SearchInput({
   onBlur,
   ref,
   ...props
-}: Omit<
-  ComponentProps<typeof InputGroupInput>,
-  "type" | "defaultValue" | "value" | "controller" | "ref"
-> & {
-  ref?: Ref<HTMLInputElement>;
-  defaultValue?: string;
-  onSearch: (search: string) => void;
-  delay?: number;
-  size?: ComponentProps<typeof InputGroup>["size"];
-  clearLabel?: string;
-}): ReactElement {
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const searched = useRef(defaultValue.trim());
+}: SearchInputProps): ReactElement {
+  const { attach, search, searched, timer, type } = useDebouncedSearch({
+    defaultValue,
+    delay,
+    onSearch,
+    ref,
+  });
+
   const [value, setValue] = useState(defaultValue);
 
   useLayoutEffect(() => {
@@ -78,75 +173,30 @@ function SearchInput({
     clearTimeout(timer.current);
     searched.current = defaultValue.trim();
     setValue(defaultValue);
-  }, [defaultValue]);
-
-  function search(text: string): void {
-    clearTimeout(timer.current);
-    const trimmed = text.trim();
-
-    if (trimmed === searched.current) {
-      return;
-    }
-
-    searched.current = trimmed;
-    onSearch(trimmed);
-  }
-
-  // A search that is still waiting must not run once the input is gone. The compiler keeps it stable while `ref` is,
-  // so React runs its cleanup on unmount only, not on every render.
-  function attach(node: HTMLInputElement | null) {
-    const detach = setRef(ref, node);
-
-    return () => {
-      clearTimeout(timer.current);
-      detach();
-    };
-  }
+  }, [defaultValue, searched, timer]);
 
   return (
     <InputGroup size={size} className={className}>
       <InputGroupAddon>
         <SearchIcon aria-hidden="true" />
       </InputGroupAddon>
-      <InputGroupInput
+      <SearchField
+        search={search}
         ref={attach}
         type="search"
         value={value}
         onValueChange={(text, details) => {
           onValueChange?.(text, details);
           setValue(text);
-          clearTimeout(timer.current);
-
-          if (text.trim() === "") {
-            search(text);
-          } else {
-            timer.current = setTimeout(() => {
-              search(text);
-            }, delay);
-          }
+          type(text);
         }}
-        onKeyDown={(event) => {
-          onKeyDown?.(event);
-
-          if (event.key === "Enter") {
-            search(event.currentTarget.value);
-          }
-        }}
-        // A search still waiting runs when the input is left, so a click that follows (a reset, a link) acts on it.
-        onBlur={(event) => {
-          onBlur?.(event);
-          search(event.currentTarget.value);
-        }}
+        onKeyDown={onKeyDown}
+        onBlur={onBlur}
         // The Clear button replaces the browser's own.
         className="[&::-webkit-search-cancel-button]:appearance-none"
         {...props}
       />
-      <InputClear
-        render={<InputGroupButton size="icon-xs" className="mr-1" />}
-        aria-label={clearLabel}
-      >
-        <XIcon aria-hidden="true" />
-      </InputClear>
+      <ClearSearchButton label={clearLabel} />
     </InputGroup>
   );
 }

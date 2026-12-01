@@ -19,7 +19,9 @@ Read the matching file before changing code in that area; the factory's Review e
 
 ## Verifying
 
-`vp check` and `vp test`. `pnpm exec ultracite fix` fixes lint and format; the Write/Edit hook already runs it.
+`vp check`, `vpr fallow` and `vp test`. `pnpm exec ultracite fix` fixes lint and format; the Write/Edit hook already runs it.
+
+`vpr fallow` fails on unused files, exports, types and dependencies, on any clone group and on a function over the complexity limits (`.fallowrc.jsonc`). Fix the finding: delete the dead code, or extract the shared code. Files no import reaches but a tool runs go in `supportEntry`. A suppression (`// fallow-ignore-next-line <kind> -- <reason>`) needs its reason, and fits only a clone whose shared form would lose its types.
 
 ## Code graph
 

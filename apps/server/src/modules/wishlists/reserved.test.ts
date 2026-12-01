@@ -85,151 +85,145 @@ const wish = (title: string, fields: Partial<Body> = {}) => ({
   ...fields,
 });
 
-describe("/api/reservations", () => {
-  const { handler, dispose } = lazyWebHandler(() =>
-    HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
-      { disableLogger: true }
+const { handler, dispose } = lazyWebHandler(() =>
+  HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    { disableLogger: true }
+  )
+);
+
+const signUp = async (displayName: string): Promise<User> => {
+  const handle = displayName.toLowerCase();
+
+  const response = await handler(
+    signUpRequest({
+      displayName,
+      email: `${handle}@example.com`,
+      handle,
+      password: "correct horse battery",
+    })
+  );
+
+  const { id } = decodeId(await response.json());
+
+  return { cookie: cookiesOf(response), handle, id };
+};
+
+const befriend = async (inviter: User, invitee: User) => {
+  const link = await handler(
+    request("GET", "/friends/invite-link", inviter.cookie)
+  );
+
+  const { token } = Schema.decodeUnknownSync(InviteLink)(await link.json());
+
+  const accepted = await handler(
+    request("POST", `/invites/${token}/accept`, invitee.cookie)
+  );
+
+  expect(accepted.status).toBe(200);
+};
+
+const createWishlist = async (owner: User, name: string) => {
+  const created = await handler(
+    request("POST", "/wishlists", owner.cookie, { currency: "EUR", name })
+  );
+
+  expect(created.status).toBe(201);
+
+  return decodeWishlist(await created.json()).id;
+};
+
+const addWish = async (
+  owner: User,
+  wishlistId: string,
+  title: string,
+  fields: Partial<Body> = {}
+) => {
+  const response = await handler(
+    request(
+      "POST",
+      `/wishlists/${wishlistId}/wishes`,
+      owner.cookie,
+      wish(title, fields)
     )
   );
 
-  const signUp = async (displayName: string): Promise<User> => {
-    const handle = displayName.toLowerCase();
+  expect(response.status).toBe(201);
 
-    const response = await handler(
-      signUpRequest({
-        displayName,
-        email: `${handle}@example.com`,
-        handle,
-        password: "correct horse battery",
-      })
-    );
+  return decodeWish(await response.json()).id;
+};
 
-    const { id } = decodeId(await response.json());
+/** Sends the Owner's write, which must succeed. */
+const write = async (
+  owner: User,
+  method: string,
+  path: string,
+  body?: Body
+) => {
+  const response = await handler(request(method, path, owner.cookie, body));
 
-    return { cookie: cookiesOf(response), handle, id };
-  };
+  expect(response.ok).toBeTruthy();
+};
 
-  const befriend = async (inviter: User, invitee: User) => {
-    const link = await handler(
-      request("GET", "/friends/invite-link", inviter.cookie)
-    );
+const reserve = async (user: User, wishId: string, comment: string | null) => {
+  const response = await handler(
+    request("POST", `/wishes/${wishId}/reservation`, user.cookie, {
+      comment,
+    })
+  );
 
-    const { token } = Schema.decodeUnknownSync(InviteLink)(await link.json());
+  expect(response.status).toBe(201);
+};
 
-    const accepted = await handler(
-      request("POST", `/invites/${token}/accept`, invitee.cookie)
-    );
+const reservedOf = async (user: User) => {
+  const response = await handler(request("GET", "/reservations", user.cookie));
 
-    expect(accepted.status).toBe(200);
-  };
+  expect(response.status).toBe(200);
 
-  const createWishlist = async (owner: User, name: string) => {
-    const created = await handler(
-      request("POST", "/wishlists", owner.cookie, { currency: "EUR", name })
-    );
+  return decodeReserved(await response.json());
+};
 
-    expect(created.status).toBe(201);
+/** The caller's Reservation of `wishId` in Reserved, if any. */
+const entry = async (user: User, wishId: string) => {
+  const groups = await reservedOf(user);
 
-    return decodeWishlist(await created.json()).id;
-  };
+  return groups
+    .flatMap(({ reservations }) => reservations)
+    .find((reservation) => reservation.wishId === wishId);
+};
 
-  const addWish = async (
-    owner: User,
-    wishlistId: string,
-    title: string,
-    fields: Partial<Body> = {}
-  ) => {
-    const response = await handler(
-      request(
-        "POST",
-        `/wishlists/${wishlistId}/wishes`,
-        owner.cookie,
-        wish(title, fields)
-      )
-    );
+const dismiss = async (user: User, wishId: string) =>
+  await handler(request("DELETE", `/reservations/${wishId}`, user.cookie));
 
-    expect(response.status).toBe(201);
+/** My Reservation of `wishId` as `viewer` sees it on its Owner's Wishlist. */
+const seenBy = async (viewer: User, owner: User, wishId: string) => {
+  const response = await handler(
+    request("GET", `/friends/${owner.handle}/wishlist`, viewer.cookie)
+  );
 
-    return decodeWish(await response.json()).id;
-  };
+  expect(response.status).toBe(200);
 
-  /** Sends the Owner's write, which must succeed. */
-  const write = async (
-    owner: User,
-    method: string,
-    path: string,
-    body?: Body
-  ) => {
-    const response = await handler(request(method, path, owner.cookie, body));
+  const { wishlist } = decodeFriendWishlist(await response.json());
 
-    expect(response.ok).toBeTruthy();
-  };
+  return wishlist?.wishes.find(({ id }) => id === wishId)?.reservation;
+};
 
-  const reserve = async (
-    user: User,
-    wishId: string,
-    comment: string | null
-  ) => {
-    const response = await handler(
-      request("POST", `/wishes/${wishId}/reservation`, user.cookie, {
-        comment,
-      })
-    );
+let alice: User;
+let bob: User;
+let carol: User;
+let wishlistId = "";
 
-    expect(response.status).toBe(201);
-  };
+const setUp = async () => {
+  alice = await signUp("Alice");
+  bob = await signUp("Bob");
+  carol = await signUp("Carol");
+  await befriend(alice, bob);
+  await befriend(alice, carol);
+  wishlistId = await createWishlist(alice, "Birthday");
+};
 
-  const reservedOf = async (user: User) => {
-    const response = await handler(
-      request("GET", "/reservations", user.cookie)
-    );
-
-    expect(response.status).toBe(200);
-
-    return decodeReserved(await response.json());
-  };
-
-  /** The caller's Reservation of `wishId` in Reserved, if any. */
-  const entry = async (user: User, wishId: string) => {
-    const groups = await reservedOf(user);
-
-    return groups
-      .flatMap(({ reservations }) => reservations)
-      .find((reservation) => reservation.wishId === wishId);
-  };
-
-  const dismiss = async (user: User, wishId: string) =>
-    await handler(request("DELETE", `/reservations/${wishId}`, user.cookie));
-
-  /** My Reservation of `wishId` as `viewer` sees it on its Owner's Wishlist. */
-  const seenBy = async (viewer: User, owner: User, wishId: string) => {
-    const response = await handler(
-      request("GET", `/friends/${owner.handle}/wishlist`, viewer.cookie)
-    );
-
-    expect(response.status).toBe(200);
-
-    const { wishlist } = decodeFriendWishlist(await response.json());
-
-    return wishlist?.wishes.find(({ id }) => id === wishId)?.reservation;
-  };
-
-  let alice: User;
-  let bob: User;
-  let carol: User;
-  let wishlistId = "";
-
-  beforeAll(async () => {
-    alice = await signUp("Alice");
-    bob = await signUp("Bob");
-    carol = await signUp("Carol");
-    await befriend(alice, bob);
-    await befriend(alice, carol);
-    wishlistId = await createWishlist(alice, "Birthday");
-  });
-
-  afterAll(dispose);
+describe("/api/reservations", () => {
+  beforeAll(setUp);
 
   it("answers an empty list to a User who reserved nothing", async () => {
     const nobody = await signUp("Nobody");
@@ -284,7 +278,9 @@ describe("/api/reservations", () => {
       },
     ]);
   });
+});
 
+describe("/api/reservations, whose Reservations show", () => {
   it("shows nobody else's Reservations", async () => {
     const lamp = await addWish(alice, wishlistId, "A lamp");
     await reserve(bob, lamp, "Secret");
@@ -330,7 +326,9 @@ describe("/api/reservations", () => {
       updatedSinceReserved: false,
     });
   });
+});
 
+describe("/api/reservations, an archived Wish", () => {
   it("shows an archived Wish with its reason, and active again once restored", async () => {
     const tent = await addWish(alice, wishlistId, "A tent");
     await reserve(bob, tent, null);
@@ -389,7 +387,9 @@ describe("/api/reservations", () => {
       [gone, "WishDeleted"],
     ]);
   });
+});
 
+describe("/api/reservations, dismissing", () => {
   it("refuses to dismiss a live Reservation, archived or not, or one that is not mine", async () => {
     const cup = await addWish(alice, wishlistId, "A cup");
     const mug = await addWish(alice, wishlistId, "A mug");
@@ -418,7 +418,9 @@ describe("/api/reservations", () => {
       refusal(await dismiss(bob, UNKNOWN_WISH))
     ).resolves.toStrictEqual(notFound);
   });
+});
 
+describe("/api/reservations, a deleted Wish or Wishlist", () => {
   it("keeps a deleted Wish with its comment until I dismiss it", async () => {
     const vase = await addWish(alice, wishlistId, "A vase");
     await reserve(bob, vase, "Blue");
@@ -460,6 +462,10 @@ describe("/api/reservations", () => {
     expect(dismissed.status).toBe(204);
     await expect(reservedOf(kim)).resolves.toStrictEqual([]);
   });
+});
+
+describe("/api/reservations, without a Session", () => {
+  afterAll(dispose);
 
   it("answers 401 without a Session", async () => {
     const listed = await handler(request("GET", "/reservations", undefined));

@@ -1,5 +1,4 @@
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { Effect, Schema } from "effect";
 
 import { SignInInput, SignInRefused } from "@wishlist/contracts/auth/sign-in";
@@ -11,7 +10,7 @@ import {
 import { m } from "@wishlist/i18n/messages";
 
 import { api } from "#/lib/api.ts";
-import { useForgetCurrentUser } from "#/modules/auth/current-user.ts";
+import { useSwitchUser } from "#/modules/auth/current-user.ts";
 
 const decodeSignIn = Schema.decodeSync(SignInInput);
 
@@ -21,8 +20,7 @@ const emptySignIn: typeof SignInInput.Encoded = { login: "", password: "" };
 const isSignInRefused = Schema.is(SignInRefused);
 
 export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
-  const navigate = useNavigate();
-  const forgetCurrentUser = useForgetCurrentUser();
+  const switchUser = useSwitchUser();
   const signIn = useMutation(api.auth.signIn.mutationOptions());
 
   const form = useAppForm({
@@ -42,15 +40,9 @@ export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
               payload: decodeSignIn(value),
             });
           },
-        }).pipe(
-          Effect.flatMap(() =>
-            Effect.promise(async () => {
-              forgetCurrentUser();
-              await navigate({ href: redirect });
-            })
-          )
-        )
+        })
       );
+      await switchUser(redirect);
     },
   });
 

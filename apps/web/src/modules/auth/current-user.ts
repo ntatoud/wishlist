@@ -1,4 +1,5 @@
 import { queryOptions, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 
@@ -32,12 +33,14 @@ export const currentUserQueryOptions = queryOptions({
 
 /**
  * After a Sign-in, a Sign-up or a Sign-out: drops every query of the User before, the
- * current User included, so the next navigation reads the new one, or none.
+ * current User included, then goes to `href`, which reads the new one, or none.
  */
-export const useForgetCurrentUser = (): (() => void) => {
+export const useSwitchUser = (): ((href: string) => Promise<void>) => {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
-  return () => {
+  return async (href) => {
     queryClient.removeQueries();
+    await navigate({ href });
   };
 };

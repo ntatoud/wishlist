@@ -5,7 +5,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { afterEach, describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, onTestFinished } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
@@ -24,6 +24,12 @@ const ada = {
 
 /** `/account`, in the Language of the cookie. */
 const renderAccountPage = async () => {
+  onTestFinished(async () => {
+    // Other tests run in English and the System scheme, the Preferences without a cookie.
+    await cookieStore.delete(cookieName);
+    await cookieStore.delete("color-scheme");
+  });
+
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: ["/"] }),
     routeTree: createRootRoute({
@@ -42,13 +48,7 @@ const renderAccountPage = async () => {
   );
 };
 
-describe("the Account page", () => {
-  afterEach(async () => {
-    // Other tests run in English and the System scheme, the Preferences without a cookie.
-    await cookieStore.delete(cookieName);
-    await cookieStore.delete("color-scheme");
-  });
-
+describe("the Account page, its Language", () => {
   it("shows the Language switcher, on English", async () => {
     await renderAccountPage();
 
@@ -81,7 +81,9 @@ describe("the Account page", () => {
       .element(page.getByRole("radio", { name: "Français" }))
       .toBeChecked();
   });
+});
 
+describe("the Account page, its Color mode", () => {
   it("follows the device's Color mode until another is chosen", async () => {
     await renderAccountPage();
 

@@ -42,65 +42,65 @@ const post = (path: string, cookie?: string): Request =>
     method: "POST",
   });
 
-describe("/api/friends and /api/invites", () => {
-  const { handler, dispose } = lazyWebHandler(() =>
-    HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
-      { disableLogger: true }
-    )
+const { handler, dispose } = lazyWebHandler(() =>
+  HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    { disableLogger: true }
+  )
+);
+
+/** Signs a new User up, their Handle their name in lowercase; their Session cookie, id and Handle. */
+const signUp = async (displayName: string) => {
+  const handle = displayName.toLowerCase();
+
+  const response = await handler(
+    signUpRequest({
+      displayName,
+      email: `${handle}@example.com`,
+      handle,
+      password: "correct horse battery",
+    })
   );
 
-  /** Signs a new User up, their Handle their name in lowercase; their Session cookie, id and Handle. */
-  const signUp = async (displayName: string) => {
-    const handle = displayName.toLowerCase();
+  const { id } = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }))(
+    await response.json()
+  );
 
-    const response = await handler(
-      signUpRequest({
-        displayName,
-        email: `${handle}@example.com`,
-        handle,
-        password: "correct horse battery",
-      })
-    );
+  return { cookie: cookiesOf(response), handle, id };
+};
 
-    const { id } = Schema.decodeUnknownSync(
-      Schema.Struct({ id: Schema.String })
-    )(await response.json());
+const inviteTokenOf = async (cookie: string): Promise<string> => {
+  const response = await handler(get("/friends/invite-link", cookie));
+  expect(response.status).toBe(200);
 
-    return { cookie: cookiesOf(response), handle, id };
-  };
+  return decodeInviteLink(await response.json()).token;
+};
 
-  const inviteTokenOf = async (cookie: string): Promise<string> => {
-    const response = await handler(get("/friends/invite-link", cookie));
-    expect(response.status).toBe(200);
+const friendsOf = async (cookie: string) => {
+  const response = await handler(get("/friends", cookie));
+  expect(response.status).toBe(200);
 
-    return decodeInviteLink(await response.json()).token;
-  };
+  return decodeFriends(await response.json()).map(({ displayName, id }) => ({
+    displayName,
+    id,
+  }));
+};
 
-  const friendsOf = async (cookie: string) => {
-    const response = await handler(get("/friends", cookie));
-    expect(response.status).toBe(200);
+const accept = async (token: string, cookie?: string) =>
+  await handler(post(`/invites/${token}/accept`, cookie));
 
-    return decodeFriends(await response.json()).map(({ displayName, id }) => ({
-      displayName,
-      id,
-    }));
-  };
+let alice = { cookie: "", handle: "", id: "" };
+let bob = { cookie: "", handle: "", id: "" };
+let carol = { cookie: "", handle: "", id: "" };
 
-  const accept = async (token: string, cookie?: string) =>
-    await handler(post(`/invites/${token}/accept`, cookie));
+const setUp = async () => {
+  alice = await signUp("Alice");
+  bob = await signUp("Bob");
+  carol = await signUp("Carol");
+};
 
-  let alice = { cookie: "", handle: "", id: "" };
-  let bob = { cookie: "", handle: "", id: "" };
-  let carol = { cookie: "", handle: "", id: "" };
-
-  beforeAll(async () => {
-    alice = await signUp("Alice");
-    bob = await signUp("Bob");
-    carol = await signUp("Carol");
-  });
-
-  afterAll(dispose);
+describe("/api/friends and /api/invites", () => {
+  beforeAll(setUp);
 
   it("gives a User one Invite link, 22 base64url characters, the same on every read", async () => {
     const token = await inviteTokenOf(alice.cookie);
@@ -141,7 +141,9 @@ describe("/api/friends and /api/invites", () => {
     expect(read.status).toBe(404);
     expect(accepted.status).toBe(404);
   });
+});
 
+describe("/api/friends and /api/invites, accepting", () => {
   it("makes both Users Friends when one accepts the other's link", async () => {
     const token = await inviteTokenOf(alice.cookie);
 
@@ -177,7 +179,9 @@ describe("/api/friends and /api/invites", () => {
       [stranger, self, nobody, notAHandle].map(({ status }) => status)
     ).toStrictEqual([404, 404, 404, 404]);
   });
+});
 
+describe("/api/friends and /api/invites, accepting twice or one's own", () => {
   it("accepts again without an error when already Friends", async () => {
     const token = await inviteTokenOf(carol.cookie);
     await accept(token, alice.cookie);
@@ -201,47 +205,51 @@ describe("/api/friends and /api/invites", () => {
     });
     await expect(friendsOf(dave.cookie)).resolves.toStrictEqual([]);
   });
+});
 
-  describe("regenerating the Invite link", () => {
-    let erin = { cookie: "", handle: "", id: "" };
-    let old = "";
-    let token = "";
+describe("regenerating the Invite link", () => {
+  let erin = { cookie: "", handle: "", id: "" };
+  let old = "";
+  let token = "";
 
-    beforeAll(async () => {
-      erin = await signUp("Erin");
-      old = await inviteTokenOf(erin.cookie);
-      await accept(old, bob.cookie);
+  beforeAll(async () => {
+    erin = await signUp("Erin");
+    old = await inviteTokenOf(erin.cookie);
+    await accept(old, bob.cookie);
 
-      const regenerated = await handler(
-        post("/friends/invite-link", erin.cookie)
-      );
+    const regenerated = await handler(
+      post("/friends/invite-link", erin.cookie)
+    );
 
-      ({ token } = decodeInviteLink(await regenerated.json()));
-    });
-
-    it("gives a new token, which the User reads from then on", async () => {
-      expect(token).not.toBe(old);
-      expect(token).toMatch(/^[\w-]{22}$/u);
-      await expect(inviteTokenOf(erin.cookie)).resolves.toBe(token);
-    });
-
-    it("kills the old token at once, for reading and accepting", async () => {
-      const deadRead = await handler(get(`/invites/${old}`));
-      const deadAccept = await accept(old, carol.cookie);
-
-      expect(deadRead.status).toBe(404);
-      await expect(deadRead.json()).resolves.toStrictEqual({
-        _tag: "InviteNotFound",
-      });
-      expect(deadAccept.status).toBe(404);
-    });
-
-    it("keeps the Friendships made through the old token", async () => {
-      await expect(friendsOf(erin.cookie)).resolves.toStrictEqual([
-        { displayName: "Bob", id: bob.id },
-      ]);
-    });
+    ({ token } = decodeInviteLink(await regenerated.json()));
   });
+
+  it("gives a new token, which the User reads from then on", async () => {
+    expect(token).not.toBe(old);
+    expect(token).toMatch(/^[\w-]{22}$/u);
+    await expect(inviteTokenOf(erin.cookie)).resolves.toBe(token);
+  });
+
+  it("kills the old token at once, for reading and accepting", async () => {
+    const deadRead = await handler(get(`/invites/${old}`));
+    const deadAccept = await accept(old, carol.cookie);
+
+    expect(deadRead.status).toBe(404);
+    await expect(deadRead.json()).resolves.toStrictEqual({
+      _tag: "InviteNotFound",
+    });
+    expect(deadAccept.status).toBe(404);
+  });
+
+  it("keeps the Friendships made through the old token", async () => {
+    await expect(friendsOf(erin.cookie)).resolves.toStrictEqual([
+      { displayName: "Bob", id: bob.id },
+    ]);
+  });
+});
+
+describe("/api/friends and /api/invites, listing and Sessions", () => {
+  afterAll(dispose);
 
   it("lists a User with no Friends as none", async () => {
     const frank = await signUp("Frank");

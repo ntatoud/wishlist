@@ -20,7 +20,7 @@ vi.setConfig({ testTimeout: 15_000 });
 
 const drawer = () => page.getByRole("dialog", { name: "Share" });
 
-describe("the Drawer", () => {
+describe("the Drawer, its card", () => {
   it("rises from its trigger as a card over the bottom edge, named and described, and closes from its Close part", async () => {
     expect.hasAssertions();
 
@@ -65,7 +65,9 @@ describe("the Drawer", () => {
 
     await expect.element(drawer()).not.toBeInTheDocument();
   });
+});
 
+describe("the Drawer, on a short screen", () => {
   it.each(["pointer", "scroll-snap"] as const)(
     "with the %s driver, fits a long body on a short screen and keeps it clear of the keyboard",
     async (driver) => {
@@ -110,7 +112,9 @@ describe("the Drawer", () => {
       });
     }
   );
+});
 
+describe("the Drawer, its focused field", () => {
   it("brings the label of a focused field into view, not only its control", async () => {
     expect.hasAssertions();
 

@@ -1,16 +1,16 @@
 import { NodeServices } from "@effect/platform-node";
 import { PgClient, PgMigrator } from "@effect/sql-pg";
 import { Effect, Layer, Redacted, Schema } from "effect";
+import type { Config } from "effect";
 import type { SqlClient } from "effect/sql";
 import type { MigrationError } from "effect/sql/Migrator";
 import type { SqlError } from "effect/sql/SqlError";
 
 import { DatabaseEnv } from "#/env.ts";
-import type { EnvValues } from "#/env.ts";
 import { migrations } from "#/modules/database/lib/migrations.ts";
 import { nameTransforms } from "#/modules/database/lib/names.ts";
 
-type DatabaseSettings = EnvValues["database"];
+type DatabaseSettings = Config.Success<typeof DatabaseEnv>;
 
 const POSTGRES_PROTOCOLS = new Set(["postgres:", "postgresql:"]);
 

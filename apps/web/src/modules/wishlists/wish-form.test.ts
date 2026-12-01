@@ -42,7 +42,7 @@ const wish = (price: number | null) =>
     url: "https://example.com/bike",
   });
 
-describe("the Wish form", () => {
+describe("the Wish form, its empty fields", () => {
   it("sends a Wish with only a title, its empty fields as null", () => {
     expect(decodeIn("EUR", filled)).toStrictEqual({
       imageUrl: null,
@@ -62,7 +62,9 @@ describe("the Wish form", () => {
       url: null,
     });
   });
+});
 
+describe("the Wish form, its price", () => {
   it.each([
     ["EUR", "25", 2500],
     ["EUR", "25.5", 2550],
@@ -93,7 +95,9 @@ describe("the Wish form", () => {
       99_999_999
     );
   });
+});
 
+describe("the Wish form, its refused values", () => {
   it.each([
     [
       "a blank title",
@@ -118,7 +122,9 @@ describe("the Wish form", () => {
   ])("refuses %s", (_case, values, message) => {
     expect(refusalIn("EUR", values)).toBe(message);
   });
+});
 
+describe("the Wish form, its starting values", () => {
   it("starts empty to add a Wish", () => {
     expect(wishFormValues(null, "EUR")).toStrictEqual({
       imageUrl: "",

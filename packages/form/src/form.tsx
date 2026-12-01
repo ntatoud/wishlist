@@ -21,6 +21,113 @@ function toFormMessages(error: ValidationError): (Message | undefined)[] {
   return [toMessage(error)];
 }
 
+type FormApi = ReturnType<typeof useFormContext>;
+
+/** The text a screen reader says after a submit, dropped as soon as the values it was about change. */
+function useAnnouncer(form: FormApi) {
+  const values = useSelector(form.store, (state) => state.values);
+  const [announcement, setAnnouncement] = useState({ text: "", values });
+
+  // An edit makes it out of date for good: a reset can bring back the very values it was about.
+  if (announcement.text !== "" && announcement.values !== values) {
+    setAnnouncement({ text: "", values });
+  }
+
+  // Filled a frame after the submit emptied it, so a screen reader sees a change and says the same text again.
+  function announce(messages: readonly (Message | undefined)[]): void {
+    const text = textsOf(messages).join(". ");
+    requestAnimationFrame(() => {
+      setAnnouncement({ text, values: form.state.values });
+    });
+  }
+
+  function clear(): void {
+    setAnnouncement({ text: "", values });
+  }
+
+  return { announce, clear, text: announcement.text };
+}
+
+type Announce = ReturnType<typeof useAnnouncer>["announce"];
+
+// As a server error set on the field itself, which an edit of that field clears (`useFieldControl`).
+// Not through the form's `setErrorMap`: the form clears its own server errors when any field blurs,
+// as the field the submit came from does when the focus moves to the refused one.
+function refuseField(
+  form: FormApi,
+  announce: Announce,
+  element: HTMLFormElement,
+  error: FieldRefusedError
+): void {
+  const fieldInfo: Record<
+    string,
+    { instance: AnyFieldApi | null } | undefined
+  > = form.fieldInfo;
+
+  fieldInfo[error.field]?.instance?.setErrorMap({ onServer: error.message });
+  // A frame later, once the field shows the error it describes itself with.
+  requestAnimationFrame(() => {
+    const control = element.querySelector<HTMLElement>(
+      `[name="${CSS.escape(error.field)}"]`
+    );
+
+    if (control === null || control === document.activeElement) {
+      announce([error]);
+    } else {
+      control.focus();
+    }
+  });
+}
+
+function announceInvalid(
+  form: FormApi,
+  announce: Announce,
+  element: HTMLFormElement
+): void {
+  const invalid = element.querySelector<HTMLElement>('[aria-invalid="true"]');
+
+  if (invalid === null) {
+    announce(form.state.errors.flatMap((issue) => toFormMessages(issue)));
+  } else if (invalid === document.activeElement) {
+    // Enter was pressed in the field. Focusing the focused element says nothing.
+    const fieldMeta: Record<string, { errors: unknown[] } | undefined> =
+      form.state.fieldMeta;
+
+    announce(
+      (fieldMeta[invalid.getAttribute("name") ?? ""]?.errors ?? []).map(
+        (issue) => toMessage(issue)
+      )
+    );
+  } else {
+    invalid.focus();
+  }
+}
+
+async function settle(
+  form: FormApi,
+  announce: Announce,
+  element: HTMLFormElement
+): Promise<void> {
+  try {
+    await form.handleSubmit();
+  } catch (error) {
+    if (error instanceof FieldRefusedError) {
+      refuseField(form, announce, element, error);
+    } else if (error instanceof SubmitFailedError) {
+      form.setErrorMap({ onServer: error.message });
+      announce([error]);
+    } else {
+      reportError(error);
+    }
+
+    return;
+  }
+
+  if (!form.state.isSubmitSuccessful) {
+    announceInvalid(form, announce, element);
+  }
+}
+
 export function Form({
   children,
   className,
@@ -31,6 +138,7 @@ export function Form({
 >): ReactElement {
   const form = useFormContext();
   const ref = useRef<HTMLFormElement>(null);
+  const announcer = useAnnouncer(form);
 
   function requestSubmit(): void {
     ref.current?.requestSubmit();
@@ -49,49 +157,6 @@ export function Form({
     (state): ValidationError[] => state.errors
   ).flatMap((issue) => toFormMessages(issue));
 
-  const values = useSelector(form.store, (state) => state.values);
-  const [announcement, setAnnouncement] = useState({ text: "", values });
-
-  // An edit makes it out of date for good: a reset can bring back the very values it was about.
-  if (announcement.text !== "" && announcement.values !== values) {
-    setAnnouncement({ text: "", values });
-  }
-
-  // Filled a frame after the submit emptied it, so a screen reader sees a change and says the same text again.
-  function announce(messages: readonly (Message | undefined)[]): void {
-    const text = textsOf(messages).join(". ");
-    requestAnimationFrame(() => {
-      setAnnouncement({ text, values: form.state.values });
-    });
-  }
-
-  // As a server error set on the field itself, which an edit of that field clears (`useFieldControl`).
-  // Not through the form's `setErrorMap`: the form clears its own server errors when any field blurs,
-  // as the field the submit came from does when the focus moves to the refused one.
-  function refuseField(
-    element: HTMLFormElement,
-    error: FieldRefusedError
-  ): void {
-    const fieldInfo: Record<
-      string,
-      { instance: AnyFieldApi | null } | undefined
-    > = form.fieldInfo;
-
-    fieldInfo[error.field]?.instance?.setErrorMap({ onServer: error.message });
-    // A frame later, once the field shows the error it describes itself with.
-    requestAnimationFrame(() => {
-      const control = element.querySelector<HTMLElement>(
-        `[name="${CSS.escape(error.field)}"]`
-      );
-
-      if (control === null || control === document.activeElement) {
-        announce([error]);
-      } else {
-        control.focus();
-      }
-    });
-  }
-
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
 
@@ -102,51 +167,12 @@ export function Form({
 
     const element = event.currentTarget;
 
-    function announceInvalid(): void {
-      const invalid = element.querySelector<HTMLElement>(
-        '[aria-invalid="true"]'
-      );
-
-      if (invalid === null) {
-        announce(form.state.errors.flatMap((issue) => toFormMessages(issue)));
-      } else if (invalid === document.activeElement) {
-        // Enter was pressed in the field. Focusing the focused element says nothing.
-        const fieldMeta: Record<string, { errors: unknown[] } | undefined> =
-          form.state.fieldMeta;
-
-        announce(
-          (fieldMeta[invalid.getAttribute("name") ?? ""]?.errors ?? []).map(
-            (issue) => toMessage(issue)
-          )
-        );
-      } else {
-        invalid.focus();
-      }
-    }
-
-    async function settle(): Promise<void> {
-      try {
-        await form.handleSubmit();
-      } catch (error) {
-        if (error instanceof FieldRefusedError) {
-          refuseField(element, error);
-        } else if (error instanceof SubmitFailedError) {
-          form.setErrorMap({ onServer: error.message });
-          announce([error]);
-        } else {
-          reportError(error);
-        }
-
-        return;
-      }
-
-      if (!form.state.isSubmitSuccessful) {
-        announceInvalid();
-      }
-    }
-
-    setAnnouncement({ text: "", values });
-    Effect.runFork(Effect.promise(settle));
+    announcer.clear();
+    Effect.runFork(
+      Effect.promise(async () => {
+        await settle(form, announcer.announce, element);
+      })
+    );
   }
 
   return (
@@ -158,7 +184,7 @@ export function Form({
           <ErrorMessages errors={errors} />
         </ErrorText>
       )}
-      <output className="sr-only">{announcement.text}</output>
+      <output className="sr-only">{announcer.text}</output>
     </form>
   );
 }

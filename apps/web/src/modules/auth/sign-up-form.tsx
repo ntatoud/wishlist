@@ -1,5 +1,4 @@
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { Effect, Schema } from "effect";
 
 import { EmailAlreadyUsed } from "@wishlist/contracts/auth/email-already-used";
@@ -18,7 +17,7 @@ import { m } from "@wishlist/i18n/messages";
 import { Separator } from "@wishlist/ui/separator";
 
 import { api } from "#/lib/api.ts";
-import { useForgetCurrentUser } from "#/modules/auth/current-user.ts";
+import { useSwitchUser } from "#/modules/auth/current-user.ts";
 
 const decodeSignUp = Schema.decodeSync(SignUpInput);
 
@@ -33,12 +32,11 @@ const isEmailAlreadyUsed = Schema.is(EmailAlreadyUsed);
 
 const isHandleAlreadyUsed = Schema.is(HandleAlreadyUsed);
 
-export const SignUpForm = ({ redirect }: { readonly redirect: string }) => {
-  const navigate = useNavigate();
-  const forgetCurrentUser = useForgetCurrentUser();
+const useSignUpForm = (redirect: string) => {
+  const switchUser = useSwitchUser();
   const signUp = useMutation(api.auth.signUp.mutationOptions());
 
-  const form = useAppForm({
+  return useAppForm({
     ...schemaFormOptions(SignUpInput, emptySignUp),
     onSubmit: async ({ value }) => {
       await Effect.runPromise(
@@ -66,17 +64,15 @@ export const SignUpForm = ({ redirect }: { readonly redirect: string }) => {
           },
           try: async () =>
             await signUp.mutateAsync({ payload: decodeSignUp(value) }),
-        }).pipe(
-          Effect.flatMap(() =>
-            Effect.promise(async () => {
-              forgetCurrentUser();
-              await navigate({ href: redirect });
-            })
-          )
-        )
+        })
       );
+      await switchUser(redirect);
     },
   });
+};
+
+export const SignUpForm = ({ redirect }: { readonly redirect: string }) => {
+  const form = useSignUpForm(redirect);
 
   return (
     <form.AppForm>

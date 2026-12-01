@@ -42,105 +42,105 @@ const wish = (title: string) => ({
   url: null,
 });
 
-describe("/api/friends/:handle/wishlist", () => {
-  const { handler, dispose } = lazyWebHandler(() =>
-    HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
-      { disableLogger: true }
-    )
+const { handler, dispose } = lazyWebHandler(() =>
+  HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    { disableLogger: true }
+  )
+);
+
+const signUp = async (displayName: string) => {
+  const handle = displayName.toLowerCase();
+
+  const response = await handler(
+    signUpRequest({
+      displayName,
+      email: `${handle}@example.com`,
+      handle,
+      password: "correct horse battery",
+    })
   );
 
-  const signUp = async (displayName: string) => {
-    const handle = displayName.toLowerCase();
+  const { id } = decodeId(await response.json());
 
-    const response = await handler(
-      signUpRequest({
-        displayName,
-        email: `${handle}@example.com`,
-        handle,
-        password: "correct horse battery",
-      })
-    );
+  return { cookie: cookiesOf(response), handle, id };
+};
 
-    const { id } = decodeId(await response.json());
+const befriend = async (inviter: string, invitee: string) => {
+  const link = await handler(request("GET", "/friends/invite-link", inviter));
+  const { token } = Schema.decodeUnknownSync(InviteLink)(await link.json());
 
-    return { cookie: cookiesOf(response), handle, id };
-  };
+  const accepted = await handler(
+    request("POST", `/invites/${token}/accept`, invitee)
+  );
 
-  const befriend = async (inviter: string, invitee: string) => {
-    const link = await handler(request("GET", "/friends/invite-link", inviter));
-    const { token } = Schema.decodeUnknownSync(InviteLink)(await link.json());
+  expect(accepted.status).toBe(200);
+};
 
-    const accepted = await handler(
-      request("POST", `/invites/${token}/accept`, invitee)
-    );
+const createWishlist = async (cookie: string, name: string) => {
+  const response = await handler(
+    request("POST", "/wishlists", cookie, { currency: "JPY", name })
+  );
 
-    expect(accepted.status).toBe(200);
-  };
+  expect(response.status).toBe(201);
 
-  const createWishlist = async (cookie: string, name: string) => {
-    const response = await handler(
-      request("POST", "/wishlists", cookie, { currency: "JPY", name })
-    );
+  const { id } = decodeWishlist(await response.json());
 
-    expect(response.status).toBe(201);
+  return id;
+};
 
-    const { id } = decodeWishlist(await response.json());
+const addWish = async (cookie: string, wishlistId: string, body: ApiBody) => {
+  const response = await handler(
+    request("POST", `/wishlists/${wishlistId}/wishes`, cookie, body)
+  );
 
-    return id;
-  };
+  expect(response.status).toBe(201);
 
-  const addWish = async (cookie: string, wishlistId: string, body: ApiBody) => {
-    const response = await handler(
-      request("POST", `/wishlists/${wishlistId}/wishes`, cookie, body)
-    );
+  const { id } = decodeWish(await response.json());
 
-    expect(response.status).toBe(201);
+  return id;
+};
 
-    const { id } = decodeWish(await response.json());
+const read = async (cookie: string | undefined, handle: string) =>
+  await handler(request("GET", `/friends/${handle}/wishlist`, cookie));
 
-    return id;
-  };
+const readOk = async (cookie: string, handle: string) => {
+  const response = await read(cookie, handle);
 
-  const read = async (cookie: string | undefined, handle: string) =>
-    await handler(request("GET", `/friends/${handle}/wishlist`, cookie));
+  expect(response.status).toBe(200);
 
-  const readOk = async (cookie: string, handle: string) => {
-    const response = await read(cookie, handle);
+  return decodeFriendWishlist(await response.json());
+};
 
-    expect(response.status).toBe(200);
+/** The status and error tag of a read. */
+const answerTo = async (cookie: string, handle: string) => {
+  const response = await read(cookie, handle);
+  const { _tag: tag } = decodeTagged(await response.json());
 
-    return decodeFriendWishlist(await response.json());
-  };
+  return { status: response.status, tag };
+};
 
-  /** The status and error tag of a read. */
-  const answerTo = async (cookie: string, handle: string) => {
-    const response = await read(cookie, handle);
-    const { _tag: tag } = decodeTagged(await response.json());
+const statusOf = async (method: string, path: string, cookie: string) => {
+  const response = await handler(request(method, path, cookie));
 
-    return { status: response.status, tag };
-  };
+  return response.status;
+};
 
-  const statusOf = async (method: string, path: string, cookie: string) => {
-    const response = await handler(request(method, path, cookie));
+let alice = { cookie: "", handle: "", id: "" };
+let bob = { cookie: "", handle: "", id: "" };
+let carol = { cookie: "", handle: "", id: "" };
+let aliceWishlistId = "";
 
-    return response.status;
-  };
+const setUp = async () => {
+  alice = await signUp("Alice");
+  bob = await signUp("Bob");
+  carol = await signUp("Carol");
+  await befriend(alice.cookie, bob.cookie);
+  aliceWishlistId = await createWishlist(alice.cookie, "Birthday");
+};
 
-  let alice = { cookie: "", handle: "", id: "" };
-  let bob = { cookie: "", handle: "", id: "" };
-  let carol = { cookie: "", handle: "", id: "" };
-  let aliceWishlistId = "";
-
-  beforeAll(async () => {
-    alice = await signUp("Alice");
-    bob = await signUp("Bob");
-    carol = await signUp("Carol");
-    await befriend(alice.cookie, bob.cookie);
-    aliceWishlistId = await createWishlist(alice.cookie, "Birthday");
-  });
-
-  afterAll(dispose);
+describe("/api/friends/:handle/wishlist", () => {
+  beforeAll(setUp);
 
   it("gives a Friend the Owner's name, the Wishlist and its Wishes, newest first, none reserved", async () => {
     const bike = await addWish(alice.cookie, aliceWishlistId, {
@@ -179,7 +179,9 @@ describe("/api/friends/:handle/wishlist", () => {
       url: "https://example.com/bike",
     });
   });
+});
 
+describe("/api/friends/:handle/wishlist, who reads it", () => {
   it("works both ways: the invitee is the inviter's Friend too", async () => {
     const seen = await readOk(alice.cookie, bob.handle);
 
@@ -211,7 +213,9 @@ describe("/api/friends/:handle/wishlist", () => {
     expect(ids).not.toContain(archived);
     expect(ids).not.toContain(deleted);
   });
+});
 
+describe("/api/friends/:handle/wishlist, its Handle and Session", () => {
   it("reads a Handle in any letter case", async () => {
     const seen = await readOk(bob.cookie, "ALICE");
 
@@ -240,6 +244,10 @@ describe("/api/friends/:handle/wishlist", () => {
 
     expect(response.status).toBe(401);
   });
+});
+
+describe("/api/friends/:handle/wishlist, a deleted Wishlist", () => {
+  afterAll(dispose);
 
   it("answers no Wishlist once the Friend's is deleted", async () => {
     const dave = await signUp("Dave");

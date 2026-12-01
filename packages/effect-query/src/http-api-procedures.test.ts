@@ -88,7 +88,7 @@ const emptyRuntime = ManagedRuntime.make(Layer.empty);
 const withClient = (client: Effect.Effect<never>): typeof api =>
   makeHttpApiProcedures(testApi, { client, runtime: emptyRuntime });
 
-describe("makeHttpApiProcedures()", () => {
+describe("makeHttpApiProcedures(), its procedures", () => {
   it("runs queries and mutations through the typed client", async () => {
     expect.hasAssertions();
 
@@ -134,7 +134,9 @@ describe("makeHttpApiProcedures()", () => {
       { type: "mutation" },
     ]);
   });
+});
 
+describe("makeHttpApiProcedures(), its overrides and top-level group", () => {
   it("keeps the caller's overrides", () => {
     expect.hasAssertions();
 
@@ -151,7 +153,9 @@ describe("makeHttpApiProcedures()", () => {
       new QueryClient().query(api.version.queryOptions())
     ).resolves.toBe("1.0.0");
   });
+});
 
+describe("makeHttpApiProcedures(), its failures", () => {
   it("rejects with the endpoint's typed error", async () => {
     expect.hasAssertions();
 
@@ -198,7 +202,9 @@ describe("makeHttpApiProcedures()", () => {
     await expect(pending).rejects.toBeDefined();
     await expect.poll(() => interrupted).toBe(true);
   });
+});
 
+describe("makeHttpApiProcedures(), its keys and invalidation", () => {
   it("invalidates a whole group, or one procedure", async () => {
     expect.hasAssertions();
 

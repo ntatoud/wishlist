@@ -1,6 +1,6 @@
 import type { ESTree, Visitor } from "vite-plus/lint/plugins";
 
-export type Node = ESTree.Node;
+type Node = ESTree.Node;
 
 const isString = (value: unknown): value is string => typeof value === "string";
 

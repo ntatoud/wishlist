@@ -5,7 +5,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
@@ -93,6 +93,9 @@ const serve = (
   const sent: Sent[] = [];
   let reads = 0;
 
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
   vi.stubGlobal(
     "fetch",
     vi.fn<typeof fetch>(async (input, init) => {
@@ -150,11 +153,7 @@ const tapped = (element: Element) => {
   return document.elementFromPoint(left + width / 2, top + height / 2);
 };
 
-describe("reserving a Wish of a Friend's Wishlist", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
+describe("what a Friend's Wishlist offers on a Wish", () => {
   it("offers Reserve on an available Wish, a menu on mine, nothing on another's", async () => {
     serve([[lamp, kite, teapot]], { status: 500 });
 
@@ -193,7 +192,9 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
       .element(card("A teapot").getByText("Updated since you reserved it"))
       .not.toBeInTheDocument();
   });
+});
 
+describe("opening a Wish of a Friend's Wishlist", () => {
   it("opens a Wish's link from a tap anywhere on its card, but on Reserve and my comment", async () => {
     const linked = { url: "https://example.com/item" };
     serve(
@@ -234,7 +235,9 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
       tapped(card("A lamp").getByRole("button", { name: "Reserve" }).element())
     ).toBe(card("A lamp").getByRole("button", { name: "Reserve" }).element());
   });
+});
 
+describe("reserving a Wish of a Friend's Wishlist", () => {
   it("reserves with the comment typed in the dialog", async () => {
     const reservedLamp = {
       ...lamp,
@@ -288,7 +291,9 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
     await expect.element(page.getByText("Reserved.")).toBeVisible();
     expect(sent[0]?.body).toStrictEqual({ comment: null });
   });
+});
 
+describe("reserving a Wish someone reserved first", () => {
   it("reloads the Wishlist with a toast when someone reserved it first", async () => {
     const takenLamp = {
       ...lamp,
@@ -320,7 +325,9 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
       .toHaveTextContent("Already reservedA lampReserved by Bob");
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
   });
+});
 
+describe("editing my Reservation", () => {
   it("edits my comment, starting from the one I wrote", async () => {
     const sent = serve([[kite]], {
       body: { comment: "Red one", wishId: kite.id },
@@ -350,7 +357,9 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
       },
     ]);
   });
+});
 
+describe("cancelling my Reservation", () => {
   it("cancels my Reservation", async () => {
     const sent = serve([[kite], [{ ...kite, reservation: null }]], {
       status: 204,

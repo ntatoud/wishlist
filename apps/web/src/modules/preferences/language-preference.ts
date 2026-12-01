@@ -16,5 +16,3 @@ export const createLanguagePreference = (current: Locale) =>
     storage: createCookieStorage(cookieName),
     values: locales,
   });
-
-export type LanguagePreference = ReturnType<typeof createLanguagePreference>;

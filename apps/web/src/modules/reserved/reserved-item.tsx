@@ -13,9 +13,8 @@ import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import {
-  isStaleRefusal,
   refetchReservations,
-  settleStaleRefusal,
+  useCancelReservation,
 } from "#/modules/friends/friend-wishes.ts";
 import { ReservationDialog } from "#/modules/friends/reservation-dialog.tsx";
 import { whyNotActive } from "#/modules/reserved/reserved-reasons.ts";
@@ -78,21 +77,7 @@ const ActiveItem = ({
 }) => {
   const edit = useResponsiveDialogController();
 
-  const cancel = useMutation(
-    api.wishlists.cancelReservation.mutationOptions({
-      onError: async (error, _variables, _onMutateResult, context) => {
-        if (isStaleRefusal(error)) {
-          await settleStaleRefusal(error, context);
-        } else {
-          toast.error(m.friends_wish_cancel_failed());
-        }
-      },
-      onSuccess: async (_data, _variables, _onMutateResult, context) => {
-        toast.success(m.friends_wish_cancelled_toast());
-        await refetchReservations(context);
-      },
-    })
-  );
+  const cancel = useCancelReservation();
 
   return (
     <li className="flex flex-col gap-1 p-3">

@@ -16,19 +16,15 @@ import {
 import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
-import { currencyOptions } from "#/modules/wishlists/currency-options.ts";
+import { renderCurrencyField } from "#/modules/wishlists/currency-field.tsx";
 import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
 
 const decodeChangeCurrency = Schema.decodeSync(ChangeCurrency);
 
-/** A form to change the currency of the Wishlist, in a dialog, or a sheet on a phone. */
-export const CurrencyDialog = ({
-  wishlist,
-  controller,
-}: {
-  readonly wishlist: Wishlist;
-  readonly controller: ResponsiveDialogController;
-}) => {
+const useCurrencyForm = (
+  wishlist: Wishlist,
+  controller: ResponsiveDialogController
+) => {
   const change = useMutation(
     api.wishlists.changeCurrency.mutationOptions({
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
@@ -37,7 +33,7 @@ export const CurrencyDialog = ({
     })
   );
 
-  const form = useAppForm({
+  return useAppForm({
     ...schemaFormOptions(ChangeCurrency, { currency: wishlist.currency }),
     onSubmit: async ({ value }) => {
       await orSubmitFailed(
@@ -50,6 +46,17 @@ export const CurrencyDialog = ({
       controller.close();
     },
   });
+};
+
+/** A form to change the currency of the Wishlist, in a dialog, or a sheet on a phone. */
+export const CurrencyDialog = ({
+  wishlist,
+  controller,
+}: {
+  readonly wishlist: Wishlist;
+  readonly controller: ResponsiveDialogController;
+}) => {
+  const form = useCurrencyForm(wishlist, controller);
 
   return (
     <ResponsiveDialog
@@ -72,17 +79,7 @@ export const CurrencyDialog = ({
         </ResponsiveDialogHeader>
         <form.AppForm>
           <form.Root className="flex flex-col gap-6">
-            <form.AppField name="currency">
-              {(field) => (
-                <field.Root>
-                  <field.Label>{m.wishlists_currency_label()}</field.Label>
-                  <field.Combobox
-                    options={currencyOptions()}
-                    placeholder={m.wishlists_currency_search()}
-                  />
-                </field.Root>
-              )}
-            </form.AppField>
+            <form.AppField name="currency">{renderCurrencyField}</form.AppField>
             <ResponsiveDialogFooter>
               <form.SubmitButton>
                 {m.wishlists_currency_submit()}

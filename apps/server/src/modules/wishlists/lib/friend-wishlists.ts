@@ -7,6 +7,39 @@ import type { FriendWishlist } from "@wishlist/contracts/wishlists/friend-wishli
 import { Friends } from "#/modules/friends/index.ts";
 import { makeFriendWishlistQueries } from "#/modules/wishlists/lib/friend-wishlist-queries.ts";
 
+type WishRow = Effect.Success<
+  ReturnType<
+    Effect.Success<typeof makeFriendWishlistQueries>["visibleWishesOf"]
+  >
+>[number];
+
+/** The Wish as `userId` sees it: only the reserver is told it changed. */
+const friendWish = (
+  userId: string,
+  {
+    reservationComment,
+    reserverDisplayName,
+    reserverId,
+    updatedSinceReserved,
+    ...wish
+  }: WishRow
+) => {
+  const isMine = reserverId === userId;
+
+  return FriendWish.make({
+    ...wish,
+    reservation:
+      reserverId === null || reserverDisplayName === null
+        ? null
+        : {
+            comment: reservationComment,
+            isMine,
+            reserver: { displayName: reserverDisplayName, id: reserverId },
+            updatedSinceReserved: isMine && updatedSinceReserved === true,
+          },
+  });
+};
+
 /**
  * The Wishlist of a Friend, as the caller sees it: only a Friend reads it, so
  * another User, the Owner included, is not found.
@@ -49,35 +82,7 @@ export class FriendWishlists extends Context.Service<
           owner,
           wishlist: {
             ...wishlist.value,
-            wishes: wishes.map(
-              ({
-                reservationComment,
-                reserverDisplayName,
-                reserverId,
-                updatedSinceReserved,
-                ...wish
-              }) => {
-                const isMine = reserverId === userId;
-
-                return FriendWish.make({
-                  ...wish,
-                  reservation:
-                    reserverId === null || reserverDisplayName === null
-                      ? null
-                      : {
-                          comment: reservationComment,
-                          isMine,
-                          reserver: {
-                            displayName: reserverDisplayName,
-                            id: reserverId,
-                          },
-                          // Only the reserver is told the Wish changed.
-                          updatedSinceReserved:
-                            isMine && updatedSinceReserved === true,
-                        },
-                });
-              }
-            ),
+            wishes: wishes.map((wish) => friendWish(userId, wish)),
           },
         };
       });

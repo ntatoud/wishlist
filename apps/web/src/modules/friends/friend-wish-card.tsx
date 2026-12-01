@@ -1,4 +1,3 @@
-import { useMutation } from "@tanstack/react-query";
 import { EllipsisIcon, PencilIcon, XIcon } from "lucide-react";
 import { useId } from "react";
 
@@ -8,14 +7,8 @@ import { Badge } from "@wishlist/ui/badge";
 import { Button } from "@wishlist/ui/button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@wishlist/ui/menu";
 import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
-import { toast } from "@wishlist/ui/toast";
 
-import { api } from "#/lib/api.ts";
-import {
-  isStaleRefusal,
-  refetchReservations,
-  settleStaleRefusal,
-} from "#/modules/friends/friend-wishes.ts";
+import { useCancelReservation } from "#/modules/friends/friend-wishes.ts";
 import { ReservationDialog } from "#/modules/friends/reservation-dialog.tsx";
 import { UpdatedSinceReserved } from "#/modules/reserved/updated-since-reserved.tsx";
 import { WishCardBody } from "#/modules/wishlists/wish-card-body.tsx";
@@ -25,6 +18,34 @@ const reservedBy = (reservation: NonNullable<FriendWish["reservation"]>) =>
   reservation.isMine
     ? m.friends_wish_reserved_by_you()
     : m.friends_wish_reserved_by({ name: reservation.reserver.displayName });
+
+const CommentTrigger = ({ comment }: { readonly comment: string | null }) => {
+  const commentId = useId();
+
+  return (
+    <MenuTrigger
+      render={
+        <button
+          aria-describedby={comment === null ? undefined : commentId}
+          aria-label={m.friends_wish_reservation_menu()}
+          className="bg-muted hover:bg-muted/70 focus-visible:ring-ring/50 relative z-10 mt-2 flex w-full items-start gap-1 rounded-lg px-2 py-1.5 text-left text-xs outline-none focus-visible:ring-3"
+          type="button"
+        />
+      }
+    >
+      {comment === null ? (
+        <span className="text-muted-foreground min-w-0 flex-1">
+          {m.friends_wish_reservation_menu()}
+        </span>
+      ) : (
+        <span className="min-w-0 flex-1 break-words" id={commentId}>
+          {comment}
+        </span>
+      )}
+      <EllipsisIcon aria-hidden className="text-muted-foreground size-4" />
+    </MenuTrigger>
+  );
+};
 
 /**
  * My own Reservation's comment, the whole box the trigger of a menu to edit
@@ -40,51 +61,16 @@ const MyReservation = ({
   readonly ownerName: string;
   readonly wish: FriendWish;
 }) => {
-  const commentId = useId();
   // The item opens the dialog, rendered outside the menu, through its
   // controller (ui-sdk: "Opening from a Menu Item").
   const edit = useResponsiveDialogController();
 
-  const cancel = useMutation(
-    api.wishlists.cancelReservation.mutationOptions({
-      onError: async (error, _variables, _onMutateResult, context) => {
-        if (isStaleRefusal(error)) {
-          await settleStaleRefusal(error, context);
-        } else {
-          toast.error(m.friends_wish_cancel_failed());
-        }
-      },
-      onSuccess: async (_data, _variables, _onMutateResult, context) => {
-        toast.success(m.friends_wish_cancelled_toast());
-        await refetchReservations(context);
-      },
-    })
-  );
+  const cancel = useCancelReservation();
 
   return (
     <>
       <Menu>
-        <MenuTrigger
-          render={
-            <button
-              aria-describedby={comment === null ? undefined : commentId}
-              aria-label={m.friends_wish_reservation_menu()}
-              className="bg-muted hover:bg-muted/70 focus-visible:ring-ring/50 relative z-10 mt-2 flex w-full items-start gap-1 rounded-lg px-2 py-1.5 text-left text-xs outline-none focus-visible:ring-3"
-              type="button"
-            />
-          }
-        >
-          {comment === null ? (
-            <span className="text-muted-foreground min-w-0 flex-1">
-              {m.friends_wish_reservation_menu()}
-            </span>
-          ) : (
-            <span className="min-w-0 flex-1 break-words" id={commentId}>
-              {comment}
-            </span>
-          )}
-          <EllipsisIcon aria-hidden className="text-muted-foreground size-4" />
-        </MenuTrigger>
+        <CommentTrigger comment={comment} />
         <MenuContent>
           <MenuItem onSelect={async () => await edit.open()}>
             <PencilIcon aria-hidden />

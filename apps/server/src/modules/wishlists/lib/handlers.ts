@@ -9,6 +9,10 @@ import { Reservations } from "#/modules/wishlists/lib/reservations.ts";
 import { Wishlists } from "#/modules/wishlists/lib/service.ts";
 import { Wishes } from "#/modules/wishlists/lib/wishes.ts";
 
+/** Runs `run` as the signed-in User. */
+const asUser = <A, E, R>(run: (id: string) => Effect.Effect<A, E, R>) =>
+  CurrentUser.use(({ id }) => run(id));
+
 export const WishlistsHandlers = HttpApiBuilder.group(
   Api,
   "wishlists",
@@ -23,61 +27,38 @@ export const WishlistsHandlers = HttpApiBuilder.group(
     // Friend's.
     return handlers.handleAll({
       addWish: ({ params, payload }) =>
-        CurrentUser.use(({ id: ownerId }) =>
-          wishes.add(ownerId, params.id, payload)
-        ),
+        asUser((id) => wishes.add(id, params.id, payload)),
       cancelReservation: ({ params }) =>
-        CurrentUser.use(({ id }) => reservations.cancel(id, params.id)),
+        asUser((id) => reservations.cancel(id, params.id)),
       archiveWish: ({ params, payload }) =>
-        CurrentUser.use(({ id: ownerId }) =>
-          wishes.archive(ownerId, params.id, payload.reason)
-        ),
+        asUser((id) => wishes.archive(id, params.id, payload.reason)),
       changeCurrency: ({ params, payload }) =>
-        CurrentUser.use(({ id: ownerId }) =>
-          wishlists.changeCurrency(ownerId, params.id, payload.currency)
+        asUser((id) =>
+          wishlists.changeCurrency(id, params.id, payload.currency)
         ),
-      create: ({ payload }) =>
-        CurrentUser.use(({ id: ownerId }) =>
-          wishlists.create(ownerId, payload)
-        ),
-      delete: ({ params }) =>
-        CurrentUser.use(({ id: ownerId }) =>
-          wishlists.delete(ownerId, params.id)
-        ),
-      deleteWish: ({ params }) =>
-        CurrentUser.use(({ id: ownerId }) => wishes.delete(ownerId, params.id)),
+      create: ({ payload }) => asUser((id) => wishlists.create(id, payload)),
+      delete: ({ params }) => asUser((id) => wishlists.delete(id, params.id)),
+      deleteWish: ({ params }) => asUser((id) => wishes.delete(id, params.id)),
       dismissReservation: ({ params }) =>
-        CurrentUser.use(({ id }) => reservations.dismiss(id, params.id)),
+        asUser((id) => reservations.dismiss(id, params.id)),
       editReservation: ({ params, payload }) =>
-        CurrentUser.use(({ id }) =>
+        asUser((id) =>
           reservations.editComment(id, params.id, payload.comment)
         ),
       editWish: ({ params, payload }) =>
-        CurrentUser.use(({ id: ownerId }) =>
-          wishes.edit(ownerId, params.id, payload)
-        ),
+        asUser((id) => wishes.edit(id, params.id, payload)),
       friendWishlist: ({ params }) =>
-        CurrentUser.use(({ id }) => friendWishlists.read(id, params.handle)),
-      history: ({ params }) =>
-        CurrentUser.use(({ id: ownerId }) =>
-          wishes.archived(ownerId, params.id)
-        ),
-      mine: () => CurrentUser.use(({ id }) => wishlists.mine(id)),
+        asUser((id) => friendWishlists.read(id, params.handle)),
+      history: ({ params }) => asUser((id) => wishes.archived(id, params.id)),
+      mine: () => asUser((id) => wishlists.mine(id)),
       rename: ({ params, payload }) =>
-        CurrentUser.use(({ id: ownerId }) =>
-          wishlists.rename(ownerId, params.id, payload.name)
-        ),
-      reserved: () => CurrentUser.use(({ id }) => reservations.reserved(id)),
+        asUser((id) => wishlists.rename(id, params.id, payload.name)),
+      reserved: () => asUser((id) => reservations.reserved(id)),
       reserveWish: ({ params, payload }) =>
-        CurrentUser.use(({ id }) =>
-          reservations.reserve(id, params.id, payload.comment)
-        ),
+        asUser((id) => reservations.reserve(id, params.id, payload.comment)),
       restoreWish: ({ params }) =>
-        CurrentUser.use(({ id: ownerId }) =>
-          wishes.restore(ownerId, params.id)
-        ),
-      wishes: ({ params }) =>
-        CurrentUser.use(({ id: ownerId }) => wishes.live(ownerId, params.id)),
+        asUser((id) => wishes.restore(id, params.id)),
+      wishes: ({ params }) => asUser((id) => wishes.live(id, params.id)),
     });
   })
 );

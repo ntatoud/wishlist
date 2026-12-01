@@ -52,11 +52,8 @@ const reservationsAcross = (reserverId: string, ownerId: string) =>
     .where("reservations.userId", "=", reserverId)
     .where("wishlists.ownerId", "=", ownerId);
 
-/**
- * The queries of Friends and Invite links. A SqlError, or a row that does not
- * decode, is a defect.
- */
-export const makeFriendsQueries = Effect.gen(function* makeFriendsQueries() {
+/** The queries of Invite links. */
+const makeInviteQueries = Effect.gen(function* makeInviteQueries() {
   const execute = yield* executor;
 
   /** Sets the User's token to what `value` makes of `token`; answers the token kept. */
@@ -94,18 +91,25 @@ export const makeFriendsQueries = Effect.gen(function* makeFriendsQueries() {
       ),
   });
 
-  const insertFriendship = SqlSchema.void({
-    Request: Pair,
-    execute: (pair) =>
-      execute(
-        db
-          .insertInto("friendships")
-          .values(pair)
-          .onConflict((conflict) =>
-            conflict.columns(["firstUserId", "secondUserId"]).doNothing()
-          )
+  return {
+    inviterWithToken: (token: string) =>
+      inviterWithToken(token).pipe(Effect.orDie),
+    keepOrSetToken: (userId: string, token: string) =>
+      keepOrSetToken({ token, userId }).pipe(
+        Effect.map(({ inviteToken }) => inviteToken),
+        Effect.orDie
       ),
-  });
+    replaceToken: (userId: string, token: string) =>
+      replaceToken({ token, userId }).pipe(
+        Effect.map(({ inviteToken }) => inviteToken),
+        Effect.orDie
+      ),
+  };
+});
+
+/** The queries that read Friends and Friendships. */
+const makeFriendReadQueries = Effect.gen(function* makeFriendReadQueries() {
+  const execute = yield* executor;
 
   const friendsOf = SqlSchema.findAll({
     Request: Schema.String,
@@ -144,42 +148,30 @@ export const makeFriendsQueries = Effect.gen(function* makeFriendsQueries() {
     execute: (pair) => execute(friendshipQuery(pair).forShare()),
   });
 
-  const countReservations = SqlSchema.findOne({
-    Request: Schema.Struct({ ownerId: Schema.String, userId: Schema.String }),
-    Result: Schema.Struct({ count: Schema.Int }),
-    execute: ({ ownerId, userId }) =>
-      execute(
-        reservationsAcross(userId, ownerId).select(
-          // `count` is a bigint, which drivers answer as a string.
-          sql<number>`count(*)::int`.as("count")
-        )
-      ),
-  });
+  return {
+    friendWithHandle: (userId: string, handle: string) =>
+      friendWithHandle({ handle, userId }).pipe(Effect.orDie),
+    friendsOf: (userId: string) => friendsOf(userId).pipe(Effect.orDie),
+    heldFriendship: (pair: typeof Pair.Type) =>
+      heldFriendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
+    friendship: (pair: typeof Pair.Type) =>
+      friendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
+  };
+});
 
-  // Both ways: the Reservations of each on the other's Wishes.
-  const deleteReservationsBetween = SqlSchema.void({
+/** The queries of Friendships. */
+const makeFriendshipQueries = Effect.gen(function* makeFriendshipQueries() {
+  const execute = yield* executor;
+
+  const insertFriendship = SqlSchema.void({
     Request: Pair,
-    execute: ({ firstUserId, secondUserId }) =>
+    execute: (pair) =>
       execute(
         db
-          .deleteFrom("reservations")
-          .where((eb) =>
-            eb.or([
-              eb(
-                "wishId",
-                "in",
-                reservationsAcross(firstUserId, secondUserId).select(
-                  "reservations.wishId"
-                )
-              ),
-              eb(
-                "wishId",
-                "in",
-                reservationsAcross(secondUserId, firstUserId).select(
-                  "reservations.wishId"
-                )
-              ),
-            ])
+          .insertInto("friendships")
+          .values(pair)
+          .onConflict((conflict) =>
+            conflict.columns(["firstUserId", "secondUserId"]).doNothing()
           )
       ),
   });
@@ -198,35 +190,79 @@ export const makeFriendsQueries = Effect.gen(function* makeFriendsQueries() {
   });
 
   return {
-    countReservations: (userId: string, ownerId: string) =>
-      countReservations({ ownerId, userId }).pipe(
-        Effect.map(({ count }) => count),
-        Effect.orDie
-      ),
     deleteFriendship: (pair: typeof Pair.Type) =>
       deleteFriendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
-    deleteReservationsBetween: (pair: typeof Pair.Type) =>
-      deleteReservationsBetween(pair).pipe(Effect.orDie),
-    heldFriendship: (pair: typeof Pair.Type) =>
-      heldFriendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
-    friendship: (pair: typeof Pair.Type) =>
-      friendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
-    friendWithHandle: (userId: string, handle: string) =>
-      friendWithHandle({ handle, userId }).pipe(Effect.orDie),
-    friendsOf: (userId: string) => friendsOf(userId).pipe(Effect.orDie),
     insertFriendship: (pair: typeof Pair.Type) =>
       insertFriendship(pair).pipe(Effect.orDie),
-    inviterWithToken: (token: string) =>
-      inviterWithToken(token).pipe(Effect.orDie),
-    keepOrSetToken: (userId: string, token: string) =>
-      keepOrSetToken({ token, userId }).pipe(
-        Effect.map(({ inviteToken }) => inviteToken),
-        Effect.orDie
-      ),
-    replaceToken: (userId: string, token: string) =>
-      replaceToken({ token, userId }).pipe(
-        Effect.map(({ inviteToken }) => inviteToken),
-        Effect.orDie
-      ),
+  };
+});
+
+/** The queries of the Reservations held across a Friendship. */
+const makeFriendReservationQueries = Effect.gen(
+  function* makeFriendReservationQueries() {
+    const execute = yield* executor;
+
+    const countReservations = SqlSchema.findOne({
+      Request: Schema.Struct({ ownerId: Schema.String, userId: Schema.String }),
+      Result: Schema.Struct({ count: Schema.Int }),
+      execute: ({ ownerId, userId }) =>
+        execute(
+          reservationsAcross(userId, ownerId).select(
+            // `count` is a bigint, which drivers answer as a string.
+            sql<number>`count(*)::int`.as("count")
+          )
+        ),
+    });
+
+    // Both ways: the Reservations of each on the other's Wishes.
+    const deleteReservationsBetween = SqlSchema.void({
+      Request: Pair,
+      execute: ({ firstUserId, secondUserId }) =>
+        execute(
+          db
+            .deleteFrom("reservations")
+            .where((eb) =>
+              eb.or([
+                eb(
+                  "wishId",
+                  "in",
+                  reservationsAcross(firstUserId, secondUserId).select(
+                    "reservations.wishId"
+                  )
+                ),
+                eb(
+                  "wishId",
+                  "in",
+                  reservationsAcross(secondUserId, firstUserId).select(
+                    "reservations.wishId"
+                  )
+                ),
+              ])
+            )
+        ),
+    });
+
+    return {
+      countReservations: (userId: string, ownerId: string) =>
+        countReservations({ ownerId, userId }).pipe(
+          Effect.map(({ count }) => count),
+          Effect.orDie
+        ),
+      deleteReservationsBetween: (pair: typeof Pair.Type) =>
+        deleteReservationsBetween(pair).pipe(Effect.orDie),
+    };
+  }
+);
+
+/**
+ * The queries of Friends and Invite links. A SqlError, or a row that does not
+ * decode, is a defect.
+ */
+export const makeFriendsQueries = Effect.gen(function* makeFriendsQueries() {
+  return {
+    ...(yield* makeInviteQueries),
+    ...(yield* makeFriendReadQueries),
+    ...(yield* makeFriendshipQueries),
+    ...(yield* makeFriendReservationQueries),
   };
 });

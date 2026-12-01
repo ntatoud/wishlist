@@ -16,6 +16,59 @@ const Row = Schema.Struct({ enabled: Schema.Boolean, name: FeatureFlag });
 
 type States = typeof FeatureFlagStates.Type;
 
+/** The queries of the `featureFlags` table. */
+const makeFlagQueries = Effect.gen(function* makeFlagQueries() {
+  const execute = yield* executor;
+
+  // Only the rows of flags the code still declares.
+  const rows = SqlSchema.findAll({
+    Request: Schema.Void,
+    Result: Row,
+    execute: () =>
+      execute(
+        db
+          .selectFrom("featureFlags")
+          .select(["name", "enabled"])
+          .where("name", "in", FEATURE_FLAGS)
+      ),
+  });
+
+  const upsert = SqlSchema.void({
+    Request: Row,
+    execute: ({ name, enabled }) =>
+      execute(
+        db
+          .insertInto("featureFlags")
+          .values({ enabled, name })
+          .onConflict((conflict) =>
+            conflict
+              .column("name")
+              .doUpdateSet({ enabled, updatedAt: new Date() })
+          )
+      ),
+  });
+
+  return { rows, upsert };
+});
+
+type FlagQueries = Effect.Success<typeof makeFlagQueries>;
+
+const decodeStates = Schema.decodeUnknownEffect(FeatureFlagStates);
+
+const allStates = ({ rows }: FlagQueries) =>
+  rows(undefined).pipe(
+    Effect.flatMap((found) =>
+      decodeStates({
+        ...ALL_FLAGS_OFF,
+        ...Object.fromEntries(
+          found.map(({ name, enabled }) => [name, enabled])
+        ),
+      })
+    ),
+    Effect.orDie,
+    Effect.withSpan("FeatureFlags.all")
+  );
+
 /**
  * The Feature flags, read from the database on every call, never cached: an
  * Admin's change reaches every server instance at its next request (ADR 0008).
@@ -47,50 +100,8 @@ export class FeatureFlags extends Context.Service<
   static readonly layer = Layer.effect(
     FeatureFlags,
     Effect.gen(function* layer() {
-      const execute = yield* executor;
-
-      // Only the rows of flags the code still declares.
-      const rows = SqlSchema.findAll({
-        Request: Schema.Void,
-        Result: Row,
-        execute: () =>
-          execute(
-            db
-              .selectFrom("featureFlags")
-              .select(["name", "enabled"])
-              .where("name", "in", FEATURE_FLAGS)
-          ),
-      });
-
-      const upsert = SqlSchema.void({
-        Request: Row,
-        execute: ({ name, enabled }) =>
-          execute(
-            db
-              .insertInto("featureFlags")
-              .values({ enabled, name })
-              .onConflict((conflict) =>
-                conflict
-                  .column("name")
-                  .doUpdateSet({ enabled, updatedAt: new Date() })
-              )
-          ),
-      });
-
-      const decodeStates = Schema.decodeUnknownEffect(FeatureFlagStates);
-
-      const all = rows(undefined).pipe(
-        Effect.flatMap((found) =>
-          decodeStates({
-            ...ALL_FLAGS_OFF,
-            ...Object.fromEntries(
-              found.map(({ name, enabled }) => [name, enabled])
-            ),
-          })
-        ),
-        Effect.orDie,
-        Effect.withSpan("FeatureFlags.all")
-      );
+      const queries = yield* makeFlagQueries;
+      const all = allStates(queries);
 
       const isEnabled = (flag: typeof FeatureFlag.Type) =>
         all.pipe(Effect.map((states) => states[flag]));
@@ -105,7 +116,7 @@ export class FeatureFlags extends Context.Service<
             )
           ),
         set: (flag, enabled) =>
-          upsert({ enabled, name: flag }).pipe(
+          queries.upsert({ enabled, name: flag }).pipe(
             Effect.orDie,
             Effect.andThen(all),
             Effect.withSpan("FeatureFlags.set", {

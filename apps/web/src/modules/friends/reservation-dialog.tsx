@@ -44,21 +44,7 @@ const valuesOf = (wish: ReservableWish) => ({
   comment: wish.reservation?.comment ?? "",
 });
 
-/**
- * The comment of a Reservation, in a dialog, or a sheet on a phone: it
- * reserves `wish` while nobody has, and edits the caller's comment otherwise.
- * Refused because the page is out of date, it closes, and the Wishlist is
- * read again.
- */
-export const ReservationDialog = ({
-  controller,
-  ownerName,
-  wish,
-}: {
-  readonly controller: ResponsiveDialogController;
-  readonly ownerName: string;
-  readonly wish: ReservableWish;
-}) => {
+const useReservationMutations = (controller: ResponsiveDialogController) => {
   const onStaleRefusal = async (
     refusal: StaleRefusal,
     context: Parameters<typeof refetchReservations>[0]
@@ -67,6 +53,7 @@ export const ReservationDialog = ({
     await settleStaleRefusal(refusal, context);
   };
 
+  // fallow-ignore-start code-duplication -- one `onError` per mutation: a shared one would type its error, variables and result as unknown
   const reserve = useMutation(
     api.wishlists.reserveWish.mutationOptions({
       onError: async (error, _variables, _onMutateResult, context) => {
@@ -93,8 +80,18 @@ export const ReservationDialog = ({
       },
     })
   );
+  // fallow-ignore-end code-duplication
 
-  const form = useAppForm({
+  return { edit, reserve };
+};
+
+const useReservationForm = (
+  wish: ReservableWish,
+  controller: ResponsiveDialogController
+) => {
+  const { edit, reserve } = useReservationMutations(controller);
+
+  return useAppForm({
     ...schemaFormOptions(ReservationForm, valuesOf(wish)),
     onSubmit: async ({ value }) => {
       const request = { params: { id: wish.id }, payload: decode(value) };
@@ -111,6 +108,24 @@ export const ReservationDialog = ({
       controller.close();
     },
   });
+};
+
+/**
+ * The comment of a Reservation, in a dialog, or a sheet on a phone: it
+ * reserves `wish` while nobody has, and edits the caller's comment otherwise.
+ * Refused because the page is out of date, it closes, and the Wishlist is
+ * read again.
+ */
+export const ReservationDialog = ({
+  controller,
+  ownerName,
+  wish,
+}: {
+  readonly controller: ResponsiveDialogController;
+  readonly ownerName: string;
+  readonly wish: ReservableWish;
+}) => {
+  const form = useReservationForm(wish, controller);
 
   const words =
     wish.reservation === null
