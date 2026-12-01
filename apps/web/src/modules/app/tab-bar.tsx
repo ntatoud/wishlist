@@ -5,15 +5,17 @@ import { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";
 
 /**
  * The tabs of a phone: a translucent track that floats above the page.
- * Between the track and the edges, the page shows and takes taps.
+ * Between the track and the edges, the page shows and takes taps. The track,
+ * not the `<nav>`, takes the view transition's name: a name makes its element
+ * a backdrop root, and the track's blur would see only the empty `<nav>`.
  */
 export const TabBar = () => (
   <nav
     aria-label={m.app_tabs_navigation()}
-    className="pb-safe-4 px-safe-3 view-transition-tab-bar pointer-events-none fixed inset-x-0 bottom-0 z-10 md:hidden"
+    className="pb-safe-4 px-safe-3 pointer-events-none fixed inset-x-0 bottom-0 z-10 md:hidden"
   >
     <SlidingTabs
-      className="bg-background/80 shadow-tab-bar h-tab-bar pointer-events-auto border backdrop-blur-xl backdrop-saturate-150"
+      className="bg-background/80 shadow-tab-bar h-tab-bar view-transition-tab-bar pointer-events-auto border backdrop-blur-xl backdrop-saturate-150"
       tabClassName="flex-col gap-0.5 px-1 text-xs"
       tabs={[...PAGE_TABS, ACCOUNT_TAB]}
     />
