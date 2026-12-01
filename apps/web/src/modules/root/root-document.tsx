@@ -1,12 +1,13 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
-import { HeadContent, Scripts, useRouteContext } from "@tanstack/react-router";
+import { HeadContent, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import type { ReactNode } from "react";
 
 import { getLocale } from "@wishlist/i18n/runtime";
 import { Toaster } from "@wishlist/ui/toast";
 
-import { Snowfall } from "#/modules/easter-egg/christmas/snowfall.tsx";
+import { SnowfallLayer } from "#/modules/easter-egg/christmas/snowfall-layer.tsx";
+import { useChristmasTheme } from "#/modules/easter-egg/christmas/use-christmas-theme.ts";
 import { PreferencesProvider } from "#/modules/preferences/preferences-provider.tsx";
 import { ThemeColor } from "#/modules/pwa/theme-color.tsx";
 import { requestCookie } from "#/modules/root/request-cookie.ts";
@@ -17,16 +18,12 @@ import { requestCookie } from "#/modules/root/request-cookie.ts";
  * `@wishlist/brand/theme.css` colors, and lets it snow.
  */
 export const RootDocument = ({ children }: { children: ReactNode }) => {
-  // Undefined when the root's `beforeLoad` failed: the page renders without.
-  const featureFlags = useRouteContext({
-    from: "__root__",
-    select: (context) => context.featureFlags,
-  });
+  const isChristmas = useChristmasTheme();
 
   return (
     // The Color scheme's script sets `data-color-scheme` on `<html>` before hydration.
     <html
-      data-christmas-theme={featureFlags?.["christmas-theme"] ? "" : undefined}
+      data-christmas-theme={isChristmas ? "" : undefined}
       lang={getLocale()}
       suppressHydrationWarning
     >
@@ -36,11 +33,8 @@ export const RootDocument = ({ children }: { children: ReactNode }) => {
       <body>
         <PreferencesProvider cookie={requestCookie()}>
           <ThemeColor />
-          {featureFlags?.["christmas-theme"] ? (
-            <Snowfall>{children}</Snowfall>
-          ) : (
-            children
-          )}
+          {children}
+          <SnowfallLayer />
           <Toaster />
         </PreferencesProvider>
         <TanStackDevtools

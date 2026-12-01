@@ -21,7 +21,7 @@ import {
 } from "@wishlist/ui/card";
 
 import { api } from "#/lib/api.ts";
-import { letItSnow } from "#/modules/easter-egg/christmas/snowfall.tsx";
+import { letItSnow } from "#/modules/easter-egg/christmas/let-it-snow.ts";
 import { currencyOptions } from "#/modules/wishlists/currency-options.ts";
 import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
 

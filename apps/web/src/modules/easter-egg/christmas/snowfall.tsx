@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import type { ReactNode } from "react";
 
+import { answerLetItSnow } from "#/modules/easter-egg/christmas/let-it-snow.ts";
 import {
   createFlake,
   drawnX,
@@ -141,33 +141,28 @@ const createSnowfall = () => {
   };
 };
 
-/** The snow that falls in front of the page, at a celebration: `Snowfall` gives it its canvas. */
+/** The snow that falls in front of the page, at a celebration: `SnowfallCanvas` gives it its canvas. */
 const burst = createSnowfall();
 
 /** The light snow behind a page a visitor stops on: `SteadySnow` gives it its canvas. */
 const background = createSnowfall();
 
 /**
- * Starts a fall of snow over the page. Nothing without a `Snowfall` on the
- * page, which the Christmas theme's Feature flag puts there: call it freely.
- */
-export const { letItSnow } = burst;
-
-/**
  * Snow over the page, from `letItSnow`: a canvas above everything that lets
  * every tap through, and draws only while snow falls. Not under a reduced
- * motion.
+ * motion. Loaded only with the Christmas theme (`SnowfallLayer`).
  */
-export const Snowfall = ({ children }: { readonly children: ReactNode }) => (
-  <>
-    {children}
+export const SnowfallCanvas = () => {
+  useEffect(() => answerLetItSnow(burst.letItSnow), []);
+
+  return (
     <canvas
       aria-hidden
       className="text-snow pointer-events-none fixed inset-0 z-50 size-full"
       ref={burst.attach}
     />
-  </>
-);
+  );
+};
 
 /**
  * A light snow that goes on while it is on the page, for the pages a visitor

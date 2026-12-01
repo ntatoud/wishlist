@@ -1,7 +1,7 @@
 import { Logo } from "@wishlist/brand/logo";
 import { m } from "@wishlist/i18n/messages";
 
-import { letItSnow } from "#/modules/easter-egg/christmas/snowfall.tsx";
+import { letItSnow } from "#/modules/easter-egg/christmas/let-it-snow.ts";
 import { useChristmasTheme } from "#/modules/easter-egg/christmas/use-christmas-theme.ts";
 
 /** The logo of the top bar: in the Christmas theme, a button that lets it snow. */
