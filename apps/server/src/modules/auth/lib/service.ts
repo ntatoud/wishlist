@@ -14,6 +14,123 @@ import { AppAuth } from "#/modules/auth/lib/auth.ts";
 import { DEV_USER_PASSWORD } from "#/modules/auth/lib/dev-users.ts";
 import { makeUserQueries } from "#/modules/auth/lib/queries.ts";
 
+type Queries = Effect.Success<typeof makeUserQueries>;
+
+type AuthClient = Effect.Success<typeof AppAuth>;
+
+const refuseUsedEmail = (queries: Queries, email: string) =>
+  queries
+    .userWithEmail(email)
+    .pipe(
+      Effect.flatMap((user) =>
+        Option.isSome(user)
+          ? Effect.fail(EmailAlreadyUsed.make({}))
+          : Effect.void
+      )
+    );
+
+const refuseUsedHandle = (queries: Queries, handle: string) =>
+  queries
+    .userWithHandle(handle)
+    .pipe(
+      Effect.flatMap((user) =>
+        Option.isSome(user)
+          ? Effect.fail(HandleAlreadyUsed.make({}))
+          : Effect.void
+      )
+    );
+
+const refuseUsed = (queries: Queries, input: typeof SignUpInput.Type) =>
+  refuseUsedEmail(queries, input.email).pipe(
+    Effect.andThen(refuseUsedHandle(queries, input.handle))
+  );
+
+const signUp = Effect.fn("Users.signUp")(function* signUp(
+  queries: Queries,
+  auth: AuthClient,
+  input: typeof SignUpInput.Type
+) {
+  yield* refuseUsed(queries, input);
+
+  const id = yield* queries.newUserId;
+
+  // A failed registration: the email or the Handle was taken in between
+  // (a unique key refused the User), or it is a defect.
+  yield* auth
+    .register({
+      email: input.email,
+      newPassword: input.password,
+      registration: {
+        displayName: input.displayName,
+        handle: input.handle,
+        id,
+      },
+      requestId: id,
+    })
+    .pipe(
+      Effect.catchCause((cause) =>
+        refuseUsed(queries, input).pipe(Effect.andThen(Effect.die(cause)))
+      )
+    );
+
+  // yielded accepted without creating the User: another one holds the
+  // email.
+  const user = yield* queries
+    .userWithId(id)
+    .pipe(Effect.flatMap(Effect.fromOption(() => EmailAlreadyUsed.make({}))));
+
+  yield* auth
+    .signIn({ email: input.email, password: input.password })
+    .pipe(Effect.orDie);
+
+  return SignedUpUser.make(user);
+});
+
+// A Handle may start with its `@`; an email has its `@` further on.
+const emailOf = (queries: Queries, login: string) =>
+  login.slice(1).includes("@")
+    ? Effect.succeed(login)
+    : queries.userWithHandle(login.replace(/^@/u, "")).pipe(
+        Effect.flatMap(Effect.fromOption(() => SignInRefused.make({}))),
+        Effect.map((user) => user.email)
+      );
+
+const signIn = Effect.fn("Users.signIn")(function* signIn(
+  queries: Queries,
+  auth: AuthClient,
+  input: typeof SignInInput.Type
+) {
+  const email = yield* emailOf(queries, input.login);
+
+  // Any other failure is the server's, not a wrong password.
+  yield* auth
+    .signIn({ email, password: input.password })
+    .pipe(
+      Effect.catch((error) =>
+        error._tag === "PasswordRejected"
+          ? Effect.fail(SignInRefused.make({}))
+          : Effect.die(error)
+      )
+    );
+});
+
+// Refused outside development; a failed sign-in means the User was not
+// seeded, or their password changed.
+const devSignIn = Effect.fn("Users.devSignIn")(function* devSignIn(
+  auth: AuthClient,
+  devTools: boolean,
+  email: string
+) {
+  if (!devTools) {
+    return yield* Effect.fail(DevSignInUnavailable.make({}));
+  }
+
+  return yield* auth.signIn({ email, password: DEV_USER_PASSWORD }).pipe(
+    Effect.asVoid,
+    Effect.mapError(() => DevSignInUnavailable.make({}))
+  );
+});
+
 /**
  * Sign-up. yielded registers without saying whether the email was free: when
  * another User holds it, it accepts and creates nothing. So Sign-up checks the
@@ -57,116 +174,11 @@ export class Users extends Context.Service<
       const auth = yield* AppAuth;
       const devTools = yield* DevTools;
 
-      const refuseUsedEmail = (email: string) =>
-        queries
-          .userWithEmail(email)
-          .pipe(
-            Effect.flatMap((user) =>
-              Option.isSome(user)
-                ? Effect.fail(EmailAlreadyUsed.make({}))
-                : Effect.void
-            )
-          );
-
-      const refuseUsedHandle = (handle: string) =>
-        queries
-          .userWithHandle(handle)
-          .pipe(
-            Effect.flatMap((user) =>
-              Option.isSome(user)
-                ? Effect.fail(HandleAlreadyUsed.make({}))
-                : Effect.void
-            )
-          );
-
-      const refuseUsed = (input: typeof SignUpInput.Type) =>
-        refuseUsedEmail(input.email).pipe(
-          Effect.andThen(refuseUsedHandle(input.handle))
-        );
-
-      const signUp = Effect.fn("Users.signUp")(function* signUp(
-        input: typeof SignUpInput.Type
-      ) {
-        yield* refuseUsed(input);
-
-        const id = yield* queries.newUserId;
-
-        // A failed registration: the email or the Handle was taken in between
-        // (a unique key refused the User), or it is a defect.
-        yield* auth
-          .register({
-            email: input.email,
-            newPassword: input.password,
-            registration: {
-              displayName: input.displayName,
-              handle: input.handle,
-              id,
-            },
-            requestId: id,
-          })
-          .pipe(
-            Effect.catchCause((cause) =>
-              refuseUsed(input).pipe(Effect.andThen(Effect.die(cause)))
-            )
-          );
-
-        // yielded accepted without creating the User: another one holds the
-        // email.
-        const user = yield* queries
-          .userWithId(id)
-          .pipe(
-            Effect.flatMap(Effect.fromOption(() => EmailAlreadyUsed.make({})))
-          );
-
-        yield* auth
-          .signIn({ email: input.email, password: input.password })
-          .pipe(Effect.orDie);
-
-        return SignedUpUser.make(user);
+      return Users.of({
+        devSignIn: (email) => devSignIn(auth, devTools, email),
+        signIn: (input) => signIn(queries, auth, input),
+        signUp: (input) => signUp(queries, auth, input),
       });
-
-      // A Handle may start with its `@`; an email has its `@` further on.
-      const emailOf = (login: string) =>
-        login.slice(1).includes("@")
-          ? Effect.succeed(login)
-          : queries.userWithHandle(login.replace(/^@/u, "")).pipe(
-              Effect.flatMap(Effect.fromOption(() => SignInRefused.make({}))),
-              Effect.map((user) => user.email)
-            );
-
-      const signIn = Effect.fn("Users.signIn")(function* signIn(
-        input: typeof SignInInput.Type
-      ) {
-        const email = yield* emailOf(input.login);
-
-        // Any other failure is the server's, not a wrong password.
-        yield* auth
-          .signIn({ email, password: input.password })
-          .pipe(
-            Effect.catch((error) =>
-              error._tag === "PasswordRejected"
-                ? Effect.fail(SignInRefused.make({}))
-                : Effect.die(error)
-            )
-          );
-      });
-
-      // Refused outside development; a failed sign-in means the User was not
-      // seeded, or their password changed.
-      const devSignIn = Effect.fn("Users.devSignIn")(function* devSignIn(
-        email: string
-      ) {
-        if (!devTools) {
-          return yield* Effect.fail(DevSignInUnavailable.make({}));
-        }
-
-        return yield* auth.signIn({ email, password: DEV_USER_PASSWORD }).pipe(
-          Effect.asVoid,
-          Effect.mapError(() => DevSignInUnavailable.make({}))
-        );
-      });
-
-      return Users.of({ devSignIn, signIn, signUp });
     })
   );
 }

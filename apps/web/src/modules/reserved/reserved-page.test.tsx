@@ -5,7 +5,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
@@ -83,6 +83,9 @@ const serve = (reads: readonly (readonly Group[])[], status: number) => {
   const sent: Sent[] = [];
   let count = 0;
 
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
   vi.stubGlobal(
     "fetch",
     vi.fn<typeof fetch>(async (input, init) => {
@@ -124,11 +127,7 @@ const renderPage = async () => {
 const item = (text: string) =>
   page.getByRole("listitem").filter({ hasText: text });
 
-describe("the Reserved page", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
+describe("the Reserved page, its Reservations", () => {
   it("says nothing is reserved yet", async () => {
     serve([[]], 500);
 
@@ -183,7 +182,9 @@ describe("the Reserved page", () => {
       )
       .toBeVisible();
   });
+});
 
+describe("the Reserved page, left and cancelled Reservations", () => {
   it("shows why an archived Wish left, with no Cancel", async () => {
     serve([[{ owner: ALICE, reservations: [tent] }]], 500);
 

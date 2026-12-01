@@ -7,7 +7,7 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
@@ -63,6 +63,9 @@ const serve = ({
     return path.endsWith("/removal") ? { reservations } : friendWishlist;
   };
 
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
   vi.stubGlobal(
     "fetch",
     vi.fn<typeof fetch>(async (input, init) => {
@@ -126,11 +129,7 @@ const cancelledLines = () =>
     .elements()
     .map(({ textContent }) => textContent);
 
-describe("removing a Friend", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
+describe("removing a Friend, warned by the count", () => {
   it("warns with the count of the User's own Reservations, then removes and leaves the Wishlist", async () => {
     const sent = serve({ reservations: 2 });
     const router = await renderAt(() => <FriendWishlist handle="alice" />);
@@ -163,7 +162,9 @@ describe("removing a Friend", () => {
       { method: "DELETE", path: "/api/friends/alice" },
     ]);
   });
+});
 
+describe("the warning of removing a Friend", () => {
   it.each([
     [0, ["Any reservation Alice made on your wishlist will be cancelled."]],
     [
@@ -184,7 +185,9 @@ describe("removing a Friend", () => {
       await expect.poll(cancelledLines).toStrictEqual(lines);
     }
   );
+});
 
+describe("removing a Friend, cancelled", () => {
   it("removes nothing when the User cancels", async () => {
     const sent = serve({ reservations: 0 });
     await renderAt(() => <FriendWishlist handle="alice" />);
@@ -195,7 +198,9 @@ describe("removing a Friend", () => {
     await expect.element(dialog()).not.toBeInTheDocument();
     expect(sent).toStrictEqual([]);
   });
+});
 
+describe("removing a Friend, reopened or failed", () => {
   it("reads the count again on each opening, never showing the last one", async () => {
     serve({ reservations: 2 });
     await renderAt(() => <FriendWishlist handle="alice" />);

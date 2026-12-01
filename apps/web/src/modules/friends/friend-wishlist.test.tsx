@@ -6,7 +6,7 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { Schema } from "effect";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
@@ -74,6 +74,9 @@ type Answer =
   | { readonly message: string };
 
 const serve = (body: Answer, status = 200) => {
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
   vi.stubGlobal(
     "fetch",
     vi.fn<typeof fetch>(async () => {
@@ -116,11 +119,7 @@ const renderWishlist = async () => {
   );
 };
 
-describe("a Friend's Wishlist", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
+describe("a Friend's Wishlist, its Wishes", () => {
   it("titles the page with the Wishlist's name, whose it is under it", async () => {
     serve(withWishes([headphones]));
 
@@ -167,7 +166,9 @@ describe("a Friend's Wishlist", () => {
       .element(page.getByRole("region", { name: "Already reserved" }))
       .toHaveTextContent("Already reservedNothing is reserved yet.");
   });
+});
 
+describe("a Friend's Wishlist, when there is nothing to show", () => {
   it("says so when the Friend has no Wishlist, with no error", async () => {
     serve({ owner, wishlist: null });
 

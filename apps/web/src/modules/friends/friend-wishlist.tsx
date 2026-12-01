@@ -1,12 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Option, Schema } from "effect";
+import { Schema } from "effect";
+import type { Option } from "effect";
 import { GiftIcon, UserXIcon } from "lucide-react";
 import { useId } from "react";
 import type { ReactNode } from "react";
 
 import { FriendNotFound } from "@wishlist/contracts/friends/friend";
-import type { FriendWish } from "@wishlist/contracts/wishlists/friend-wishlist";
+import type {
+  FriendWishlist as FriendWishlistData,
+  FriendWish,
+} from "@wishlist/contracts/wishlists/friend-wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
 import { buttonVariants } from "@wishlist/ui/button";
@@ -21,6 +25,7 @@ import {
 import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { PageHeader } from "#/modules/app/page-header.tsx";
+import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { FriendMenu } from "#/modules/friends/friend-menu.tsx";
 import { FriendWishCard } from "#/modules/friends/friend-wish-card.tsx";
@@ -150,6 +155,63 @@ const Wishes = ({
   );
 };
 
+// The skeletons are hidden from a screen reader, which hears the status instead.
+const FriendWishlistPending = () => (
+  <>
+    <output className="sr-only">{m.friends_wishlist_loading()}</output>
+    <div aria-hidden="true" className="flex flex-col gap-6">
+      <Skeleton className="h-9 w-56" />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <Skeleton className="h-32 rounded-3xl" />
+        <Skeleton className="h-32 rounded-3xl" />
+      </div>
+    </div>
+  </>
+);
+
+const FriendWishlistLoaded = ({
+  data,
+  onRemoved,
+  refreshError,
+}: {
+  readonly data: typeof FriendWishlistData.Type;
+  readonly onRemoved: () => Promise<void>;
+  readonly refreshError: Option.Option<unknown>;
+}) => {
+  const { owner, wishlist } = data;
+  const name = owner.displayName;
+  const { subtitle, title } = friendWishlistHeading(data);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <RefreshFailedAlert
+        error={refreshError}
+        message={m.friends_wishlist_refresh_failed()}
+      />
+      <div className="flex flex-col gap-1">
+        <PageHeader
+          action={<FriendMenu friend={owner} onRemoved={onRemoved} />}
+          title={title}
+        />
+        <p className="text-muted-foreground text-sm">{subtitle}</p>
+      </div>
+      {wishlist === null ? (
+        <Notice
+          description={m.friends_wishlist_none_description({ name })}
+          icon={<GiftIcon aria-hidden />}
+          title={m.friends_wishlist_none_title()}
+        />
+      ) : (
+        <Wishes
+          currency={wishlist.currency}
+          name={name}
+          wishes={wishlist.wishes}
+        />
+      )}
+    </div>
+  );
+};
+
 /**
  * A Friend's Wishlist, read only: its Owner and name, with a menu to remove
  * them, then its Wishes, still available and already reserved.
@@ -179,53 +241,13 @@ export const FriendWishlist = ({ handle }: { readonly handle: string }) => {
           onRetry={retry}
         />
       ),
-    // The skeletons are hidden from a screen reader, which hears the status instead.
-    Pending: () => (
-      <>
-        <output className="sr-only">{m.friends_wishlist_loading()}</output>
-        <div aria-hidden="true" className="flex flex-col gap-6">
-          <Skeleton className="h-9 w-56" />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <Skeleton className="h-32 rounded-3xl" />
-            <Skeleton className="h-32 rounded-3xl" />
-          </div>
-        </div>
-      </>
+    Pending: () => <FriendWishlistPending />,
+    Success: ({ data, refreshError }) => (
+      <FriendWishlistLoaded
+        data={data}
+        onRemoved={leave}
+        refreshError={refreshError}
+      />
     ),
-    Success: ({ data, refreshError }) => {
-      const { owner, wishlist } = data;
-      const name = owner.displayName;
-      const { subtitle, title } = friendWishlistHeading(data);
-
-      return (
-        <div className="flex flex-col gap-6">
-          {Option.isSome(refreshError) && (
-            <p className="text-destructive text-sm" role="alert">
-              {m.friends_wishlist_refresh_failed()}
-            </p>
-          )}
-          <div className="flex flex-col gap-1">
-            <PageHeader
-              action={<FriendMenu friend={owner} onRemoved={leave} />}
-              title={title}
-            />
-            <p className="text-muted-foreground text-sm">{subtitle}</p>
-          </div>
-          {wishlist === null ? (
-            <Notice
-              description={m.friends_wishlist_none_description({ name })}
-              icon={<GiftIcon aria-hidden />}
-              title={m.friends_wishlist_none_title()}
-            />
-          ) : (
-            <Wishes
-              currency={wishlist.currency}
-              name={name}
-              wishes={wishlist.wishes}
-            />
-          )}
-        </div>
-      );
-    },
   });
 };

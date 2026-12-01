@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
@@ -18,15 +18,20 @@ const offerInstallPrompt = () => {
   return prompt;
 };
 
-describe(InstallAppButton, () => {
-  afterEach(() => {
+/** Renders the button, and resets what the test did to the page afterwards. */
+const renderInstallAppButton = async () => {
+  onTestFinished(() => {
     globalThis.__installPrompt = null;
     vi.restoreAllMocks();
   });
 
+  await render(<InstallAppButton />);
+};
+
+describe("InstallAppButton, in the browser", () => {
   it("opens the browser's install dialog when the browser offers one", async () => {
     const prompt = offerInstallPrompt();
-    await render(<InstallAppButton />);
+    await renderInstallAppButton();
 
     await page.getByRole("button", { name: "Install the app" }).click();
 
@@ -34,7 +39,7 @@ describe(InstallAppButton, () => {
   });
 
   it("shows Chrome's menu when Chrome offers no dialog, as after the app was removed", async () => {
-    await render(<InstallAppButton />);
+    await renderInstallAppButton();
 
     await page.getByRole("button", { name: "Install the app" }).click();
 
@@ -42,12 +47,14 @@ describe(InstallAppButton, () => {
       .element(page.getByText("Cast, save and share", { exact: false }))
       .toBeVisible();
   });
+});
 
+describe("InstallAppButton, beyond Chrome", () => {
   it("shows Safari's steps on an iPhone", async () => {
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
       "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)"
     );
-    await render(<InstallAppButton />);
+    await renderInstallAppButton();
 
     await page.getByRole("button", { name: "Install the app" }).click();
 
@@ -60,7 +67,7 @@ describe(InstallAppButton, () => {
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
     );
-    await render(<InstallAppButton />);
+    await renderInstallAppButton();
 
     await page.getByRole("button", { name: "Install the app" }).click();
 
@@ -75,7 +82,7 @@ describe(InstallAppButton, () => {
     vi.spyOn(globalThis, "matchMedia").mockImplementation((query) =>
       matchMedia(query === "(display-mode: standalone)" ? "all" : query)
     );
-    await render(<InstallAppButton />);
+    await renderInstallAppButton();
 
     await expect
       .element(page.getByRole("button", { name: "Install the app" }))

@@ -40,11 +40,8 @@ const NewUser = Schema.Struct({
 const enabledWithId = (id: string) =>
   db.selectFrom("users").where("id", "=", id).where("enabled", "=", true);
 
-/**
- * The queries of the `users` table. A SqlError, or a row that does not decode,
- * is a defect.
- */
-export const makeUserQueries = Effect.gen(function* makeUserQueries() {
+/** The queries that read the `users` table. */
+const makeUserReadQueries = Effect.gen(function* makeUserReadQueries() {
   const execute = yield* executor;
 
   const userWith = (column: "email" | "handle" | "id") =>
@@ -60,22 +57,6 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
   const userWithEmail = userWith("email");
   const userWithHandle = userWith("handle");
   const userWithId = userWith("id");
-
-  // Postgres makes User ids; Sign-up asks for one before it registers.
-  const newUserId = SqlSchema.findOne({
-    Request: Schema.Void,
-    Result: Schema.Struct({ id: Schema.String }),
-    execute: () => execute(db.selectNoFrom(sql<string>`uuidv7()`.as("id"))),
-  });
-
-  // `insertUser` and `enabledUser` keep their errors: yielded's Provisioning
-  // and SessionClaims log them and answer PasswordUnavailable.
-  const insertUser = SqlSchema.findOne({
-    Request: NewUser,
-    Result: Schema.Struct({ id: Schema.String }),
-    execute: (user) =>
-      execute(db.insertInto("users").values(user).returning("id")),
-  });
 
   const enabledUser = SqlSchema.findOne({
     Request: Schema.String,
@@ -100,6 +81,36 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
       ),
   });
 
+  return {
+    enabledUser,
+    signedInUser: (id: string) => signedInUser(id).pipe(Effect.orDie),
+    userWithEmail: (email: string) => userWithEmail(email).pipe(Effect.orDie),
+    userWithHandle: (handle: string) =>
+      userWithHandle(handle).pipe(Effect.orDie),
+    userWithId: (id: string) => userWithId(id).pipe(Effect.orDie),
+  };
+});
+
+/** The queries that write the `users` table. */
+const makeUserWriteQueries = Effect.gen(function* makeUserWriteQueries() {
+  const execute = yield* executor;
+
+  // Postgres makes User ids; Sign-up asks for one before it registers.
+  const newUserId = SqlSchema.findOne({
+    Request: Schema.Void,
+    Result: Schema.Struct({ id: Schema.String }),
+    execute: () => execute(db.selectNoFrom(sql<string>`uuidv7()`.as("id"))),
+  });
+
+  // `insertUser` and `enabledUser` keep their errors: yielded's Provisioning
+  // and SessionClaims log them and answer PasswordUnavailable.
+  const insertUser = SqlSchema.findOne({
+    Request: NewUser,
+    Result: Schema.Struct({ id: Schema.String }),
+    execute: (user) =>
+      execute(db.insertInto("users").values(user).returning("id")),
+  });
+
   const setRole = SqlSchema.void({
     Request: Schema.Struct({ id: Schema.String, role: Schema.NullOr(Role) }),
     execute: ({ id, role }) =>
@@ -107,7 +118,6 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
   });
 
   return {
-    enabledUser,
     insertUser,
     newUserId: newUserId(undefined).pipe(
       Effect.map(({ id }) => id),
@@ -115,10 +125,16 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
     ),
     setRole: (id: string, role: typeof Role.Type | null) =>
       setRole({ id, role }).pipe(Effect.orDie),
-    signedInUser: (id: string) => signedInUser(id).pipe(Effect.orDie),
-    userWithEmail: (email: string) => userWithEmail(email).pipe(Effect.orDie),
-    userWithHandle: (handle: string) =>
-      userWithHandle(handle).pipe(Effect.orDie),
-    userWithId: (id: string) => userWithId(id).pipe(Effect.orDie),
+  };
+});
+
+/**
+ * The queries of the `users` table. A SqlError, or a row that does not decode,
+ * is a defect.
+ */
+export const makeUserQueries = Effect.gen(function* makeUserQueries() {
+  return {
+    ...(yield* makeUserReadQueries),
+    ...(yield* makeUserWriteQueries),
   };
 });

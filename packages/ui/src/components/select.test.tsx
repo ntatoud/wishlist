@@ -53,7 +53,7 @@ function trigger(): Locator {
   return page.getByRole("combobox", { name: "Role" });
 }
 
-describe("the Select", () => {
+describe("the Select, its list", () => {
   it("opens a list as wide as its trigger in a Field, not as the page", async () => {
     expect.hasAssertions();
 
@@ -108,7 +108,9 @@ describe("the Select", () => {
 
     await checkPattern(listbox.element(), "listbox");
   });
+});
 
+describe("the Select, its value", () => {
   it("shows its placeholder", async () => {
     expect.hasAssertions();
 

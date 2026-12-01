@@ -33,15 +33,12 @@ const makeKey = (
   ];
 };
 
-export type QueryOptionsOf<Success, Failure> = QueryOverrides<
-  Success,
-  Failure
-> & {
+type QueryOptionsOf<Success, Failure> = QueryOverrides<Success, Failure> & {
   readonly queryKey: QueryKeyOf<Success, Failure>;
   readonly queryFn: QueryFunction<Success, QueryKeyOf<Success, Failure>>;
 };
 
-export type OperationType = "query" | "mutation";
+type OperationType = "query" | "mutation";
 
 /** TanStack Query matches keys partially: a shorter path, or no `type` or `input`, matches every entry below it. */
 export type ProcedureKey = readonly [
@@ -50,26 +47,19 @@ export type ProcedureKey = readonly [
 ];
 
 /** The shape of `ManagedRuntime.runPromiseExit`. */
-export type Run<Requirements, ER> = <Success, Failure>(
+type Run<Requirements, ER> = <Success, Failure>(
   effect: Effect.Effect<Success, Failure, Requirements>,
   options?: { readonly signal?: AbortSignal }
 ) => Promise<Exit.Exit<Success, Failure | ER>>;
 
-export type QueryKeyOf<Success, Failure> = DataTag<
-  ProcedureKey,
-  Success,
-  Failure
->;
+type QueryKeyOf<Success, Failure> = DataTag<ProcedureKey, Success, Failure>;
 
-export type QueryOverrides<Success, Failure> = Omit<
+type QueryOverrides<Success, Failure> = Omit<
   UseQueryOptions<Success, Failure, Success, QueryKeyOf<Success, Failure>>,
   "queryKey" | "queryFn"
 >;
 
-export type QueryArgs<Input, Success, Failure> = QueryOverrides<
-  Success,
-  Failure
-> &
+type QueryArgs<Input, Success, Failure> = QueryOverrides<Success, Failure> &
   (undefined extends Input
     ? { readonly input?: Input }
     : { readonly input: Input });
@@ -134,7 +124,7 @@ export const makeProcedure = <Input, Success, Failure, Requirements, ER>(
   };
 };
 
-export interface ProcedureKeyOptions {
+interface ProcedureKeyOptions {
   readonly type?: OperationType;
   readonly input?: unknown;
 }

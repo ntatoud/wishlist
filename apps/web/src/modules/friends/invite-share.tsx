@@ -206,32 +206,72 @@ const TileIcon = ({ children }: { readonly children: ReactNode }) => (
   </span>
 );
 
+const shareNatively = async (text: string) => {
+  await Effect.runPromise(
+    Effect.tryPromise({
+      catch: (error) => ({ closed: isAbort(error) }),
+      try: async () => {
+        await navigator.share({ text });
+      },
+    }).pipe(
+      Effect.catch(({ closed }) =>
+        // The User closed the share sheet: nothing to tell.
+        Effect.sync(() => {
+          if (!closed) {
+            toast.error(m.friends_invite_share_failed());
+          }
+        })
+      )
+    )
+  );
+};
+
+const ShareTargets = ({
+  content,
+}: {
+  readonly content: { readonly message: string; readonly url: string };
+}) => (
+  <section
+    aria-label={m.friends_invite_send_with()}
+    className="flex flex-col gap-3"
+  >
+    <h3 className="text-sm font-medium">{m.friends_invite_send_with()}</h3>
+    {/* One row: on a phone it scrolls sideways, from one edge of the card to the other. */}
+    <div className="-mx-6 flex snap-x scroll-px-6 scrollbar-none gap-2 overflow-x-auto px-6">
+      {shareTargets.map((target) => (
+        <a
+          className={tileClassName}
+          href={shareUrl(target, content)}
+          key={target}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          <TileIcon>{targets[target].icon}</TileIcon>
+          {targets[target].label()}
+        </a>
+      ))}
+      {canShareNatively() ? (
+        <Button
+          className={`${tileClassName} h-auto justify-start border-0 px-0 font-normal hover:bg-transparent dark:hover:bg-transparent`}
+          onClick={async () => {
+            await shareNatively(shareText(content.message, content.url));
+          }}
+          variant="ghost"
+        >
+          <TileIcon>
+            <EllipsisIcon aria-hidden />
+          </TileIcon>
+          {m.friends_invite_send_more()}
+        </Button>
+      ) : null}
+    </div>
+  </section>
+);
+
 const SendWith = ({ url }: { readonly url: string }) => {
   const [message, setMessage] = useState<string>(
     m.friends_invite_message_default
   );
-
-  const content = { message, url };
-
-  const shareNatively = async () => {
-    await Effect.runPromise(
-      Effect.tryPromise({
-        catch: (error) => ({ closed: isAbort(error) }),
-        try: async () => {
-          await navigator.share({ text: shareText(message, url) });
-        },
-      }).pipe(
-        Effect.catch(({ closed }) =>
-          // The User closed the share sheet: nothing to tell.
-          Effect.sync(() => {
-            if (!closed) {
-              toast.error(m.friends_invite_share_failed());
-            }
-          })
-        )
-      )
-    );
-  };
 
   return (
     <>
@@ -244,39 +284,7 @@ const SendWith = ({ url }: { readonly url: string }) => {
           value={message}
         />
       </Field>
-      <section
-        aria-label={m.friends_invite_send_with()}
-        className="flex flex-col gap-3"
-      >
-        <h3 className="text-sm font-medium">{m.friends_invite_send_with()}</h3>
-        {/* One row: on a phone it scrolls sideways, from one edge of the card to the other. */}
-        <div className="-mx-6 flex snap-x scroll-px-6 scrollbar-none gap-2 overflow-x-auto px-6">
-          {shareTargets.map((target) => (
-            <a
-              className={tileClassName}
-              href={shareUrl(target, content)}
-              key={target}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              <TileIcon>{targets[target].icon}</TileIcon>
-              {targets[target].label()}
-            </a>
-          ))}
-          {canShareNatively() ? (
-            <Button
-              className={`${tileClassName} h-auto justify-start border-0 px-0 font-normal hover:bg-transparent dark:hover:bg-transparent`}
-              onClick={shareNatively}
-              variant="ghost"
-            >
-              <TileIcon>
-                <EllipsisIcon aria-hidden />
-              </TileIcon>
-              {m.friends_invite_send_more()}
-            </Button>
-          ) : null}
-        </div>
-      </section>
+      <ShareTargets content={{ message, url }} />
     </>
   );
 };

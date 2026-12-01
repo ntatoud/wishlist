@@ -21,19 +21,11 @@ import {
 } from "#/modules/wishlists/wish-form.ts";
 import { refetchWishes } from "#/modules/wishlists/wishlist-mutations.ts";
 
-/**
- * The form of a Wish, in a dialog, or a sheet on a phone: it adds a Wish to `wishlist` when `wish`
- * is `null`, and edits `wish` otherwise.
- */
-export const WishDialog = ({
-  wishlist,
-  wish,
-  controller,
-}: {
-  readonly wishlist: Wishlist;
-  readonly wish: OwnedWish | null;
-  readonly controller: ResponsiveDialogController;
-}) => {
+const useWishForm = (
+  wishlist: Wishlist,
+  wish: OwnedWish | null,
+  controller: ResponsiveDialogController
+) => {
   const schema = wishFormSchema(wishlist.currency);
   const decode = Schema.decodeSync(schema);
 
@@ -53,7 +45,7 @@ export const WishDialog = ({
     })
   );
 
-  const form = useAppForm({
+  return useAppForm({
     ...schemaFormOptions(schema, wishFormValues(wish, wishlist.currency)),
     onSubmit: async ({ value }) => {
       const payload = decode(value);
@@ -70,6 +62,22 @@ export const WishDialog = ({
       controller.close();
     },
   });
+};
+
+/**
+ * The form of a Wish, in a dialog, or a sheet on a phone: it adds a Wish to `wishlist` when `wish`
+ * is `null`, and edits `wish` otherwise.
+ */
+export const WishDialog = ({
+  wishlist,
+  wish,
+  controller,
+}: {
+  readonly wishlist: Wishlist;
+  readonly wish: OwnedWish | null;
+  readonly controller: ResponsiveDialogController;
+}) => {
+  const form = useWishForm(wishlist, wish, controller);
 
   const words =
     wish === null

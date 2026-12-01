@@ -46,24 +46,11 @@ const mineOf = (reservations: number, name: string): readonly string[] => {
   return [m.friends_remove_warning_mine_many({ count: reservations, name })];
 };
 
-// Mounted only while the dialog is open: the count is read on each opening.
-const RemoveFriendBody = ({
-  controller,
-  friend: { displayName: name, handle },
-  onRemoved,
-}: {
-  readonly controller: AlertDialogController;
-  readonly friend: RemovedFriend;
-  readonly onRemoved?: (() => Promise<void>) | undefined;
-}) => {
-  const removal = useQuery(
-    api.friends.removal.queryOptions({
-      // Dropped once the dialog closes: a reopening never shows an old count.
-      gcTime: 0,
-      input: { params: { handle } },
-    })
-  );
-
+const useRemoveFriend = (
+  controller: AlertDialogController,
+  { displayName: name, handle }: RemovedFriend,
+  onRemoved: (() => Promise<void>) | undefined
+) => {
   // Removed, or already gone: either way they are no longer Friends.
   const settle = async ({ client }: { readonly client: QueryClient }) => {
     controller.close();
@@ -73,7 +60,7 @@ const RemoveFriendBody = ({
     await client.invalidateQueries({ queryKey: api.friends.list.key() });
   };
 
-  const remove = useMutation(
+  return useMutation(
     api.friends.remove.mutationOptions({
       onError: async (error, _variables, _onMutateResult, context) => {
         if (isFriendNotFound(error)) {
@@ -89,6 +76,49 @@ const RemoveFriendBody = ({
       },
     })
   );
+};
+
+const CancelledReservations = ({
+  lines,
+  pending,
+}: {
+  readonly lines: readonly string[];
+  readonly pending: boolean;
+}) => (
+  <ul
+    aria-busy={pending}
+    className="bg-muted/60 text-muted-foreground flex flex-col gap-2 rounded-2xl p-3 text-sm"
+  >
+    {lines.map((line) => (
+      <li className="flex gap-2" key={line}>
+        <BookmarkXIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+        <span>{line}</span>
+      </li>
+    ))}
+  </ul>
+);
+
+// Mounted only while the dialog is open: the count is read on each opening.
+const RemoveFriendBody = ({
+  controller,
+  friend,
+  onRemoved,
+}: {
+  readonly controller: AlertDialogController;
+  readonly friend: RemovedFriend;
+  readonly onRemoved?: (() => Promise<void>) | undefined;
+}) => {
+  const { displayName: name, handle } = friend;
+
+  const removal = useQuery(
+    api.friends.removal.queryOptions({
+      // Dropped once the dialog closes: a reopening never shows an old count.
+      gcTime: 0,
+      input: { params: { handle } },
+    })
+  );
+
+  const remove = useRemoveFriend(controller, friend, onRemoved);
 
   // One line per kind of Reservation cancelled. A count that failed to load
   // still leaves a true, vaguer line.
@@ -111,17 +141,7 @@ const RemoveFriendBody = ({
           {m.friends_remove_warning_friendship()}
         </AlertDialogDescription>
       </AlertDialogHeader>
-      <ul
-        aria-busy={removal.isPending}
-        className="bg-muted/60 text-muted-foreground flex flex-col gap-2 rounded-2xl p-3 text-sm"
-      >
-        {cancelled.map((line) => (
-          <li className="flex gap-2" key={line}>
-            <BookmarkXIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-            <span>{line}</span>
-          </li>
-        ))}
-      </ul>
+      <CancelledReservations lines={cancelled} pending={removal.isPending} />
       <AlertDialogFooter>
         <AlertDialogCancel>{m.common_cancel()}</AlertDialogCancel>
         <Button

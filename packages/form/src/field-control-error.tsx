@@ -8,7 +8,7 @@ import type { Message } from "#/messages.ts";
 import { textSize } from "#/size.ts";
 import type { useFieldControl } from "#/use-field-control.ts";
 
-export type Control = Pick<
+type Control = Pick<
   ReturnType<typeof useFieldControl>,
   "errorId" | "invalid" | "size" | "errors"
 >;

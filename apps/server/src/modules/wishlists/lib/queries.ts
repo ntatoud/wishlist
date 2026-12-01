@@ -37,11 +37,8 @@ const liveOwned = ({ id, ownerId }: typeof OwnedBy.Type) =>
     .where("ownerId", "=", ownerId)
     .where("deletedAt", "is", null);
 
-/**
- * The queries of `wishlists`. Each one sees only live Wishlists (not deleted)
- * of the given Owner. A SqlError, or a row that does not decode, is a defect.
- */
-export const makeWishlistQueries = Effect.gen(function* makeWishlistQueries() {
+/** The queries that read `wishlists` and lock their Owner. */
+const makeWishlistReadQueries = Effect.gen(function* makeWishlistReadQueries() {
   const execute = yield* executor;
 
   // While one Wishlist per User holds, the oldest is the only one.
@@ -66,47 +63,68 @@ export const makeWishlistQueries = Effect.gen(function* makeWishlistQueries() {
       ),
   });
 
-  const insert = SqlSchema.findOne({
-    Request: NewRow,
-    Result: Wishlist,
-    execute: (values) =>
-      execute(db.insertInto("wishlists").values(values).returning(columns)),
-  });
-
-  const update = SqlSchema.findOneOption({
-    Request: Schema.Struct({
-      ...OwnedBy.fields,
-      changes: WishlistChanges,
-    }),
-    Result: Wishlist,
-    execute: ({ id, ownerId, changes }) =>
-      execute(
-        liveOwned({ id, ownerId })
-          .set({ ...changes, updatedAt: new Date() })
-          .returning(columns)
-      ),
-  });
-
-  const softDelete = SqlSchema.findOneOption({
-    Request: OwnedBy,
-    Result: Schema.Struct({ id: Schema.String }),
-    execute: ({ id, ownerId }) =>
-      execute(
-        liveOwned({ id, ownerId })
-          .set({ deletedAt: new Date(), updatedAt: new Date() })
-          .returning("id")
-      ),
-  });
-
   return {
-    insert: (values: typeof NewRow.Type) => insert(values).pipe(Effect.orDie),
     liveOf: (ownerId: string) => liveOf(ownerId).pipe(Effect.orDie),
     lockOwner: (ownerId: string) => lockOwner(ownerId).pipe(Effect.orDie),
-    softDelete: (owned: typeof OwnedBy.Type) =>
-      softDelete(owned).pipe(Effect.orDie),
-    update: (
-      owned: typeof OwnedBy.Type,
-      changes: typeof WishlistChanges.Type
-    ) => update({ ...owned, changes }).pipe(Effect.orDie),
+  };
+});
+
+/** The queries that write `wishlists`. */
+const makeWishlistWriteQueries = Effect.gen(
+  function* makeWishlistWriteQueries() {
+    const execute = yield* executor;
+
+    const insert = SqlSchema.findOne({
+      Request: NewRow,
+      Result: Wishlist,
+      execute: (values) =>
+        execute(db.insertInto("wishlists").values(values).returning(columns)),
+    });
+
+    const update = SqlSchema.findOneOption({
+      Request: Schema.Struct({
+        ...OwnedBy.fields,
+        changes: WishlistChanges,
+      }),
+      Result: Wishlist,
+      execute: ({ id, ownerId, changes }) =>
+        execute(
+          liveOwned({ id, ownerId })
+            .set({ ...changes, updatedAt: new Date() })
+            .returning(columns)
+        ),
+    });
+
+    const softDelete = SqlSchema.findOneOption({
+      Request: OwnedBy,
+      Result: Schema.Struct({ id: Schema.String }),
+      execute: ({ id, ownerId }) =>
+        execute(
+          liveOwned({ id, ownerId })
+            .set({ deletedAt: new Date(), updatedAt: new Date() })
+            .returning("id")
+        ),
+    });
+
+    return {
+      insert: (values: typeof NewRow.Type) => insert(values).pipe(Effect.orDie),
+      softDelete: (owned: typeof OwnedBy.Type) =>
+        softDelete(owned).pipe(Effect.orDie),
+      update: (
+        owned: typeof OwnedBy.Type,
+        changes: typeof WishlistChanges.Type
+      ) => update({ ...owned, changes }).pipe(Effect.orDie),
+    };
+  }
+);
+
+/**
+ * The queries of `wishlists`. Each one sees only live Wishlists (not deleted)
+ * of the given Owner. A SqlError, or a row that does not decode, is a defect.
+ */
+export const makeWishlistQueries = Effect.gen(function* makeWishlistQueries() {
+  return {
+    ...(yield* makeWishlistReadQueries),
+    ...(yield* makeWishlistWriteQueries),
   };
 });

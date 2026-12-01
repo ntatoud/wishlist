@@ -21,7 +21,7 @@ export interface Message {
   readonly params?: MessageParams;
 }
 
-export type IssuesByPath = Readonly<Record<string, readonly Message[]>>;
+type IssuesByPath = Readonly<Record<string, readonly Message[]>>;
 
 /** Schema validators report their issues by path; a function validator reports a string, or nothing. */
 export function isIssuesByPath(error: ValidationError): error is IssuesByPath {

@@ -15,6 +15,38 @@ interface WishContent {
   readonly url: string | null;
 }
 
+const linkClassName =
+  "text-muted-foreground flex min-w-0 items-center gap-1 text-xs";
+
+/** The link domain of a Wish: a link of its own when `linkable`, text otherwise. */
+const WishLink = ({
+  linkable,
+  url,
+}: {
+  readonly linkable: boolean;
+  readonly url: string;
+}) => {
+  const domain = (
+    <>
+      <LinkIcon aria-hidden className="size-3 shrink-0" />
+      <span className="truncate">{linkDomain(url)}</span>
+    </>
+  );
+
+  return linkable ? (
+    <a
+      className={`${linkClassName} hover:text-foreground underline-offset-4 after:absolute after:inset-0 hover:underline`}
+      href={url}
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      {domain}
+    </a>
+  ) : (
+    <span className={linkClassName}>{domain}</span>
+  );
+};
+
 /**
  * The inside of a Wish card: its image, title, note, price and link domain,
  * then `children`. Spans only, so it fits inside the button of a card that
@@ -35,55 +67,30 @@ export const WishCardBody = ({
   readonly linkable: boolean;
   readonly titleId: string;
   readonly wish: WishContent;
-}) => {
-  const domain =
-    wish.url === null ? null : (
-      <>
-        <LinkIcon aria-hidden className="size-3 shrink-0" />
-        <span className="truncate">{linkDomain(wish.url)}</span>
-      </>
-    );
-
-  const linkClassName =
-    "text-muted-foreground flex min-w-0 items-center gap-1 text-xs";
-
-  return (
-    <>
-      <WishImage url={wish.imageUrl} />
-      <span className="flex flex-1 flex-col gap-1 p-3">
-        <span
-          className="line-clamp-2 text-sm leading-snug font-medium break-words"
-          id={titleId}
-        >
-          {wish.title}
+}) => (
+  <>
+    <WishImage url={wish.imageUrl} />
+    <span className="flex flex-1 flex-col gap-1 p-3">
+      <span
+        className="line-clamp-2 text-sm leading-snug font-medium break-words"
+        id={titleId}
+      >
+        {wish.title}
+      </span>
+      {wish.note !== null && (
+        <span className="text-muted-foreground line-clamp-1 text-xs break-words">
+          {wish.note}
         </span>
-        {wish.note !== null && (
-          <span className="text-muted-foreground line-clamp-1 text-xs break-words">
-            {wish.note}
+      )}
+      <span className="mt-auto flex min-w-0 flex-col gap-0.5 pt-2">
+        {wish.price !== null && (
+          <span className="font-heading text-sm font-semibold tabular-nums">
+            {formatPrice(wish.price, currency)}
           </span>
         )}
-        <span className="mt-auto flex min-w-0 flex-col gap-0.5 pt-2">
-          {wish.price !== null && (
-            <span className="font-heading text-sm font-semibold tabular-nums">
-              {formatPrice(wish.price, currency)}
-            </span>
-          )}
-          {wish.url !== null &&
-            (linkable ? (
-              <a
-                className={`${linkClassName} hover:text-foreground underline-offset-4 after:absolute after:inset-0 hover:underline`}
-                href={wish.url}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                {domain}
-              </a>
-            ) : (
-              <span className={linkClassName}>{domain}</span>
-            ))}
-        </span>
-        {children}
+        {wish.url !== null && <WishLink linkable={linkable} url={wish.url} />}
       </span>
-    </>
-  );
-};
+      {children}
+    </span>
+  </>
+);

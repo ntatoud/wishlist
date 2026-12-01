@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Schema } from "effect";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
@@ -64,6 +64,9 @@ interface Sent {
 const serve = (wishes: readonly object[], history: readonly object[] = []) => {
   const sent: Sent[] = [];
 
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
   vi.stubGlobal(
     "fetch",
     vi.fn<typeof fetch>(async (input, init) => {
@@ -104,11 +107,7 @@ const renderSection = async () => {
   );
 };
 
-describe("the Wishes of My Wishlist", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
+describe("the Wishes of My Wishlist, listed", () => {
   it("invites the Owner to add a first Wish when there is none", async () => {
     serve([]);
 
@@ -157,7 +156,9 @@ describe("the Wishes of My Wishlist", () => {
 
     await expect.poll(() => card.element().querySelector("img")).toBeNull();
   });
+});
 
+describe("a Wish card, its actions", () => {
   it("opens the actions of a Wish when its card is tapped", async () => {
     serve([bike]);
 
@@ -197,7 +198,9 @@ describe("the Wishes of My Wishlist", () => {
       .element(page.getByRole("menuitem", { name: "Open link" }))
       .not.toBeInTheDocument();
   });
+});
 
+describe("a Wish, edited and deleted", () => {
   it("edits a Wish from its card, the form starting from the Wish", async () => {
     const sent = serve([bike]);
 
@@ -246,7 +249,9 @@ describe("the Wishes of My Wishlist", () => {
       .poll(() => sent.find(({ method }) => method === "DELETE")?.path)
       .toBe(`/api/wishes/${bike.id}`);
   });
+});
 
+describe("a Wish, added", () => {
   it("adds a Wish from the floating button, its price in minor units", async () => {
     const sent = serve([bike]);
 
@@ -300,7 +305,9 @@ describe("the Wishes of My Wishlist", () => {
       .element(page.getByRole("button", { name: "Add a Wish" }))
       .toHaveTextContent("");
   });
+});
 
+describe("a Wish, refused when its link is bad", () => {
   it("refuses a link that is not a web link, and sends nothing", async () => {
     const sent = serve([]);
 
@@ -319,7 +326,9 @@ describe("the Wishes of My Wishlist", () => {
       );
     expect(sent.some(({ method }) => method === "POST")).toBeFalsy();
   });
+});
 
+describe("the History of My Wishlist", () => {
   it("opens on the Wishes tab, and shows History when its tab is chosen", async () => {
     serve([bike], [archivedBook]);
 
@@ -366,7 +375,9 @@ describe("the Wishes of My Wishlist", () => {
       "A bookNo longer wanted · Nov 29, 2026Restore",
     ]);
   });
+});
 
+describe("a Wish, restored and archived", () => {
   it("restores a Wish from History", async () => {
     const sent = serve([], [archivedBike]);
 

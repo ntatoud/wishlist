@@ -81,17 +81,15 @@ export const devToolsIn = (netlifyContext: string | undefined) =>
 export const DevTools = devToolsIn(globalThis.__NETLIFY_CONTEXT__);
 
 /**
- * Every environment variable the server reads. Nothing else in the server
- * reads the environment: code that needs a value takes it from `Env`, or from
- * the part of it above that it needs.
+ * Every environment variable the server reads, for `assertEnv` to check them
+ * all at startup. Nothing else in the server reads the environment: code that
+ * needs a value takes the part of it above that it needs.
  */
-export const Env = Config.all({
+const Env = Config.all({
   appUrl: AppUrl,
   database: DatabaseEnv,
   devTools: DevTools,
 });
-
-export type EnvValues = Config.Success<typeof Env>;
 
 /**
  * Reads `Env` from `process.env`, so a host fails at startup rather than on the

@@ -61,7 +61,7 @@ function clear(): Locator {
   return page.getByRole("button", { name: "Clear" });
 }
 
-describe("the Combobox", () => {
+describe("the Combobox, its options", () => {
   it("follows the combobox pattern", async () => {
     expect.hasAssertions();
 
@@ -97,7 +97,9 @@ describe("the Combobox", () => {
     await expect.element(page.getByRole("listbox")).toBeVisible();
     expect(page.getByRole("option").elements()).toHaveLength(fruits.length);
   });
+});
 
+describe("the Combobox, its buttons", () => {
   it("swaps Show options for Clear once chosen, which empties the input", async () => {
     expect.hasAssertions();
 

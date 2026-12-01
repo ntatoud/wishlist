@@ -34,7 +34,8 @@ jobs:
         with:
           task-cache: static
 
-      # check (fmt + lint with Effect rules) -> typecheck (tsrs) -> build
+      # check (fmt + lint with Effect rules) -> fallow (dead code, duplication,
+      # complexity) -> typecheck (tsrs) -> build
       - run: vp run static
 
       - name: Save vp run task cache

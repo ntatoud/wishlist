@@ -76,7 +76,7 @@ function menu(): Locator {
   return page.getByRole("menu", { name: "Actions" });
 }
 
-describe("the Menu", () => {
+describe("the Menu, its items", () => {
   it("follows the menu pattern", async () => {
     expect.hasAssertions();
 
@@ -125,7 +125,9 @@ describe("the Menu", () => {
     await trigger().click();
     await expect.element(starred).toBeChecked();
   });
+});
 
+describe("the Menu, its submenu", () => {
   it("opens its submenu with ArrowRight and closes it with ArrowLeft", async () => {
     expect.hasAssertions();
 

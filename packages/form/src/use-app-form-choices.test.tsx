@@ -55,7 +55,9 @@ describe("field.Select", () => {
     await page.getByRole("button", { name: "Save" }).click();
     await expect.poll(() => submitted).toEqual(["blue"]);
   });
+});
 
+describe("field.Select, when it stays quiet or empties", () => {
   it("stays quiet when its list is closed without a choice, before any submit", async () => {
     expect.hasAssertions();
 
@@ -137,7 +139,9 @@ describe("field.Combobox", () => {
     await page.getByRole("button", { name: "Save" }).click();
     await expect.poll(() => submitted).toEqual(["green"]);
   });
+});
 
+describe("field.Combobox, when it is invalid or empties", () => {
   it("is focused and described by its error after a submit that fails", async () => {
     expect.hasAssertions();
 

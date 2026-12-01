@@ -56,13 +56,8 @@ const liveOwned = ({ id, ownerId }: typeof OwnedBy.Type) =>
     .where("deletedAt", "is", null)
     .where("wishlistId", "in", liveWishlistsOf(ownerId));
 
-/**
- * The queries of the Wishes of an Owner. Each one sees only live Wishes (not
- * deleted) on live Wishlists of the given Owner; `liveOf` only those not
- * archived, `archivedOf` only the archived ones. A SqlError, or a row that
- * does not decode, is a defect.
- */
-export const makeWishQueries = Effect.gen(function* makeWishQueries() {
+/** The queries that read the Wishes of an Owner. */
+const makeWishReadQueries = Effect.gen(function* makeWishReadQueries() {
   const execute = yield* executor;
 
   const ownedWishlist = SqlSchema.findOneOption({
@@ -105,6 +100,19 @@ export const makeWishQueries = Effect.gen(function* makeWishQueries() {
       ),
   });
 
+  return {
+    archivedOf: (wishlistId: string) =>
+      archivedOf(wishlistId).pipe(Effect.orDie),
+    liveOf: (wishlistId: string) => liveOf(wishlistId).pipe(Effect.orDie),
+    ownedWishlist: (owned: typeof OwnedBy.Type) =>
+      ownedWishlist(owned).pipe(Effect.orDie),
+  };
+});
+
+/** The queries that write the content of a Wish. */
+const makeWishWriteQueries = Effect.gen(function* makeWishWriteQueries() {
+  const execute = yield* executor;
+
   const insert = SqlSchema.findOne({
     Request: Schema.Struct({ ...Content.fields, wishlistId: Schema.String }),
     Result: OwnedWish,
@@ -129,6 +137,7 @@ export const makeWishQueries = Effect.gen(function* makeWishQueries() {
       ),
   });
 
+  // fallow-ignore-start code-duplication -- the softDelete of queries.ts on another table: a helper generic over both would need a cast
   const softDelete = SqlSchema.findOneOption({
     Request: OwnedBy,
     Result: Schema.Struct({ id: Schema.String }),
@@ -139,6 +148,21 @@ export const makeWishQueries = Effect.gen(function* makeWishQueries() {
           .returning("id")
       ),
   });
+  // fallow-ignore-end code-duplication
+
+  return {
+    insert: (wishlistId: string, content: typeof WishInput.Type) =>
+      insert({ ...content, wishlistId }).pipe(Effect.orDie),
+    softDelete: (owned: typeof OwnedBy.Type) =>
+      softDelete(owned).pipe(Effect.orDie),
+    update: (owned: typeof OwnedBy.Type, content: typeof WishInput.Type) =>
+      update({ ...owned, content }).pipe(Effect.orDie),
+  };
+});
+
+/** The queries that archive and restore a Wish. */
+const makeWishArchiveQueries = Effect.gen(function* makeWishArchiveQueries() {
+  const execute = yield* executor;
 
   const archive = SqlSchema.findOneOption({
     Request: Schema.Struct({ ...OwnedBy.fields, reason: ArchiveReason }),
@@ -171,17 +195,20 @@ export const makeWishQueries = Effect.gen(function* makeWishQueries() {
   return {
     archive: (owned: typeof OwnedBy.Type, reason: typeof ArchiveReason.Type) =>
       archive({ ...owned, reason }).pipe(Effect.orDie),
-    archivedOf: (wishlistId: string) =>
-      archivedOf(wishlistId).pipe(Effect.orDie),
-    insert: (wishlistId: string, content: typeof WishInput.Type) =>
-      insert({ ...content, wishlistId }).pipe(Effect.orDie),
-    liveOf: (wishlistId: string) => liveOf(wishlistId).pipe(Effect.orDie),
-    ownedWishlist: (owned: typeof OwnedBy.Type) =>
-      ownedWishlist(owned).pipe(Effect.orDie),
     restore: (owned: typeof OwnedBy.Type) => restore(owned).pipe(Effect.orDie),
-    softDelete: (owned: typeof OwnedBy.Type) =>
-      softDelete(owned).pipe(Effect.orDie),
-    update: (owned: typeof OwnedBy.Type, content: typeof WishInput.Type) =>
-      update({ ...owned, content }).pipe(Effect.orDie),
+  };
+});
+
+/**
+ * The queries of the Wishes of an Owner. Each one sees only live Wishes (not
+ * deleted) on live Wishlists of the given Owner; `liveOf` only those not
+ * archived, `archivedOf` only the archived ones. A SqlError, or a row that
+ * does not decode, is a defect.
+ */
+export const makeWishQueries = Effect.gen(function* makeWishQueries() {
+  return {
+    ...(yield* makeWishReadQueries),
+    ...(yield* makeWishWriteQueries),
+    ...(yield* makeWishArchiveQueries),
   };
 });

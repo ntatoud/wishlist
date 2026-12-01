@@ -24,6 +24,54 @@ import { DeleteWishDialog } from "#/modules/wishlists/delete-wish-dialog.tsx";
 import { WishCardBody } from "#/modules/wishlists/wish-card-body.tsx";
 import { WishDialog } from "#/modules/wishlists/wish-dialog.tsx";
 
+const WishCardTrigger = ({
+  currency,
+  wish,
+}: {
+  readonly currency: string;
+  readonly wish: OwnedWish;
+}) => {
+  const titleId = useId();
+
+  return (
+    <MenuTrigger
+      render={
+        <button
+          aria-labelledby={titleId}
+          className="bg-card hover:border-foreground/20 focus-visible:ring-ring/30 flex h-full w-full flex-col overflow-hidden rounded-2xl border text-left transition-colors outline-none focus-visible:ring-3"
+          type="button"
+        />
+      }
+    >
+      <WishCardBody
+        currency={currency}
+        linkable={false}
+        titleId={titleId}
+        wish={wish}
+      />
+    </MenuTrigger>
+  );
+};
+
+const OpenLinkItem = ({ url }: { readonly url: string }) => (
+  <>
+    <MenuItem
+      render={
+        <a
+          aria-label={m.wishes_open_link()}
+          href={url}
+          rel="noopener noreferrer"
+          target="_blank"
+        />
+      }
+    >
+      <ExternalLinkIcon aria-hidden />
+      {m.wishes_open_link()}
+    </MenuItem>
+    <MenuSeparator />
+  </>
+);
+
 /** A Wish of My Wishlist as a card: tapping it opens its actions: open its link, edit, archive, delete. */
 export const WishCard = ({
   wishlist,
@@ -34,7 +82,6 @@ export const WishCard = ({
 }) => {
   // Each item opens its dialog, rendered outside the menu, through the
   // dialog's controller (ui-sdk: "Opening from a Menu Item").
-  const titleId = useId();
   const edit = useResponsiveDialogController();
   const archive = useResponsiveDialogController();
   const remove = useAlertDialogController();
@@ -42,41 +89,9 @@ export const WishCard = ({
   return (
     <li>
       <Menu>
-        <MenuTrigger
-          render={
-            <button
-              aria-labelledby={titleId}
-              className="bg-card hover:border-foreground/20 focus-visible:ring-ring/30 flex h-full w-full flex-col overflow-hidden rounded-2xl border text-left transition-colors outline-none focus-visible:ring-3"
-              type="button"
-            />
-          }
-        >
-          <WishCardBody
-            currency={wishlist.currency}
-            linkable={false}
-            titleId={titleId}
-            wish={wish}
-          />
-        </MenuTrigger>
+        <WishCardTrigger currency={wishlist.currency} wish={wish} />
         <MenuContent>
-          {wish.url !== null && (
-            <>
-              <MenuItem
-                render={
-                  <a
-                    aria-label={m.wishes_open_link()}
-                    href={wish.url}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  />
-                }
-              >
-                <ExternalLinkIcon aria-hidden />
-                {m.wishes_open_link()}
-              </MenuItem>
-              <MenuSeparator />
-            </>
-          )}
+          {wish.url !== null && <OpenLinkItem url={wish.url} />}
           <MenuItem onSelect={async () => await edit.open()}>
             <PencilIcon aria-hidden />
             {m.wishes_edit()}

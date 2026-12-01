@@ -239,7 +239,9 @@ describe("field.Text", () => {
       .element(page.getByText("Name is required"))
       .not.toBeInTheDocument();
   });
+});
 
+describe("field.Text, without a field.Root or with a prefix", () => {
   it("works without a field.Root, named by its aria-label", async () => {
     expect.hasAssertions();
 
@@ -466,7 +468,9 @@ describe("form.SubmitButton", () => {
     await expect.element(save).not.toHaveAttribute("aria-disabled");
     await expect.element(save).toHaveStyle({ opacity: "1" });
   });
+});
 
+describe("form.SubmitButton, while the form is invalid", () => {
   it("stays available while the form is invalid, so a submit can say why", async () => {
     expect.hasAssertions();
 
@@ -480,7 +484,7 @@ describe("form.SubmitButton", () => {
   });
 });
 
-describe("form.Root", () => {
+describe("form.Root, its submit and focus", () => {
   it.each([
     ["Command", "Meta"],
     ["Control", "Control"],
@@ -528,7 +532,9 @@ describe("form.Root", () => {
     // The field describes itself on focus: saying it again would repeat it.
     await expect.element(page.getByRole("status")).toHaveTextContent("");
   });
+});
 
+describe("form.Root, a submit that failed", () => {
   it("shows and says why a submit failed, and leaves the focus where it is", async () => {
     expect.hasAssertions();
 
@@ -550,7 +556,9 @@ describe("form.Root", () => {
       .toBeVisible();
     await expect.element(save).toHaveFocus();
   });
+});
 
+describe("form.Root, a refusal of one field", () => {
   it("shows a refusal of one field on that field, focuses it, and clears it on an edit", async () => {
     expect.hasAssertions();
 
@@ -603,7 +611,9 @@ describe("form.Root", () => {
     await expect.element(email).not.toHaveAttribute("aria-invalid", "true");
     expect(shown("This email is already used.")).toStrictEqual([]);
   });
+});
 
+describe("form.Root, a refusal and its edits", () => {
   it("clears a refusal on an edit in a form with listeners of its own", async () => {
     expect.hasAssertions();
 
@@ -648,7 +658,9 @@ describe("form.Root", () => {
       .toHaveTextContent("This name is taken.");
     await expect.element(input).toHaveFocus();
   });
+});
 
+describe("form.Root, an issue of the form itself", () => {
   it("shows an issue of the form itself, and says it at each submit", async () => {
     expect.hasAssertions();
 
@@ -687,7 +699,9 @@ describe("form.Root", () => {
     await expect.element(password).toHaveValue("secret");
     expect(said).toStrictEqual(["Passwords must match", ""]);
   });
+});
 
+describe("form.Root, after the request", () => {
   it("says nothing after a success, even when the form became invalid during the request", async () => {
     expect.hasAssertions();
 
@@ -731,7 +745,9 @@ describe("form.Root", () => {
       .poll(() => page.getByText("Could not save").elements())
       .toEqual([]);
   });
+});
 
+describe("form.Root, a bug in onSubmit", () => {
   it("reports any other error thrown by onSubmit", async () => {
     expect.hasAssertions();
 

@@ -13,7 +13,7 @@ import { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";
  * - `fade`: every other move (from a page under a tab to another tab, a
  *   redirect, the public pages).
  */
-export type NavigationMove = "close" | "fade" | "next" | "open" | "previous";
+type NavigationMove = "close" | "fade" | "next" | "open" | "previous";
 
 /** The tabs' pages in their order in the navigation, Account last. */
 const TAB_PATHS: readonly string[] = [...PAGE_TABS, ACCOUNT_TAB].map(

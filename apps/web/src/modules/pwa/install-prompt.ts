@@ -33,7 +33,7 @@ addEventListener("appinstalled", () => { window.__installPrompt = null; dispatch
  * - `manual`: the browser's menu, if it has an entry for it;
  * - `unknown`: on the server, before the browser can tell.
  */
-export type InstallMethod =
+type InstallMethod =
   | "installed"
   | "prompt"
   | "ios"

@@ -171,7 +171,9 @@ describe("from a desktop width", () => {
       ["Reserved", "/reserved", null],
     ]);
   });
+});
 
+describe("from a desktop width, the avatar menu", () => {
   it("opens Account from the avatar menu", async () => {
     await page.viewport(DESKTOP.width, DESKTOP.height);
     await renderAt("/");

@@ -66,55 +66,53 @@ const changeCurrency = (
 const remove = (cookie: string | undefined, id: string) =>
   request("DELETE", `/wishlists/${id}`, cookie);
 
-describe("/api/wishlists", () => {
-  const { handler, dispose } = lazyWebHandler(() =>
-    HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
-      { disableLogger: true }
-    )
+const { handler, dispose } = lazyWebHandler(() =>
+  HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    { disableLogger: true }
+  )
+);
+
+// Each test signs up a User of its own: a Wishlist is one per User.
+let users = 0;
+
+const signUp = async (): Promise<string> => {
+  users += 1;
+
+  const response = await handler(
+    signUpRequest({
+      displayName: `User ${users}`,
+      email: `user${users}@example.com`,
+      password: "correct horse battery",
+    })
   );
 
-  // Each test signs up a User of its own: a Wishlist is one per User.
-  let users = 0;
+  return cookiesOf(response);
+};
 
-  const signUp = async (): Promise<string> => {
-    users += 1;
+const myWishlist = async (session: string) => {
+  const response = await handler(mine(session));
 
-    const response = await handler(
-      signUpRequest({
-        displayName: `User ${users}`,
-        email: `user${users}@example.com`,
-        password: "correct horse battery",
-      })
-    );
+  return decodeMine(await response.json());
+};
 
-    return cookiesOf(response);
-  };
+const statusOf = async (pending: Request): Promise<number> => {
+  const response = await handler(pending);
 
-  const myWishlist = async (session: string) => {
-    const response = await handler(mine(session));
+  return response.status;
+};
 
-    return decodeMine(await response.json());
-  };
+const createOne = async (session: string) => {
+  const response = await handler(
+    create(session, { currency: "EUR", name: "Birthday" })
+  );
 
-  const statusOf = async (pending: Request): Promise<number> => {
-    const response = await handler(pending);
+  expect(response.status).toBe(201);
 
-    return response.status;
-  };
+  return decodeWishlist(await response.json());
+};
 
-  const createOne = async (session: string) => {
-    const response = await handler(
-      create(session, { currency: "EUR", name: "Birthday" })
-    );
-
-    expect(response.status).toBe(201);
-
-    return decodeWishlist(await response.json());
-  };
-
-  afterAll(dispose);
-
+describe("/api/wishlists", () => {
   it("answers none when the User has no Wishlist, not an error", async () => {
     const session = await signUp();
 
@@ -172,7 +170,9 @@ describe("/api/wishlists", () => {
 
     expect(found?.id).toBe(second.id);
   });
+});
 
+describe("/api/wishlists, changing one", () => {
   it("renames a Wishlist", async () => {
     const session = await signUp();
     const wishlist = await createOne(session);
@@ -198,7 +198,9 @@ describe("/api/wishlists", () => {
     const found = await myWishlist(session);
     expect(found?.currency).toBe("USD");
   });
+});
 
+describe("/api/wishlists, refusing", () => {
   it.each([
     ["an empty name", { currency: "EUR", name: "   " }],
     ["a name over 100 characters", { currency: "EUR", name: "a".repeat(101) }],
@@ -230,7 +232,9 @@ describe("/api/wishlists", () => {
 
     expect(response.status).toBe(400);
   });
+});
 
+describe("/api/wishlists, of another User", () => {
   it("does not give another User's Wishlist to read", async () => {
     const owner = await signUp();
     const other = await signUp();
@@ -266,6 +270,10 @@ describe("/api/wishlists", () => {
     const unchanged = await myWishlist(owner);
     expect(unchanged).toMatchObject({ currency: "EUR", name: "Birthday" });
   });
+});
+
+describe("/api/wishlists, without a Session", () => {
+  afterAll(dispose);
 
   it.each([
     ["read", () => mine()],

@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { Option } from "effect";
 
 import type { UserListItem } from "@wishlist/contracts/users/user-list-item";
 import { m } from "@wishlist/i18n/messages";
@@ -17,6 +16,7 @@ import {
 } from "@wishlist/ui/table";
 
 import { api } from "#/lib/api.ts";
+import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 
 const SKELETON_ROWS = [0, 1, 2] as const;
 
@@ -90,11 +90,10 @@ export const UsersTable = () => {
     ),
     Success: ({ data, refreshError }) => (
       <div className="flex flex-col gap-4">
-        {Option.isSome(refreshError) && (
-          <p className="text-destructive text-sm" role="alert">
-            {m.admin_users_refresh_failed()}
-          </p>
-        )}
+        <RefreshFailedAlert
+          error={refreshError}
+          message={m.admin_users_refresh_failed()}
+        />
         <Rows users={data} />
       </div>
     ),

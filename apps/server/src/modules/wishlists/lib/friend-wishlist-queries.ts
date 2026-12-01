@@ -8,6 +8,26 @@ import { db } from "#/modules/database/index.ts";
 import { updatedSinceReserved } from "#/modules/wishlists/lib/reservation-queries.ts";
 import { wishColumns } from "#/modules/wishlists/lib/wish-queries.ts";
 
+/** The Wishes of `wishlistId` a Friend sees, each with its Reservation. */
+const visibleWishesQuery = (wishlistId: string) =>
+  db
+    .selectFrom("wishes")
+    .leftJoin("reservations", "reservations.wishId", "wishes.id")
+    .leftJoin("users", "users.id", "reservations.userId")
+    .select(wishColumns.map((column) => `wishes.${column}` as const))
+    .select([
+      "reservations.comment as reservationComment",
+      "users.displayName as reserverDisplayName",
+      "users.id as reserverId",
+      updatedSinceReserved,
+    ])
+    .where("wishes.wishlistId", "=", wishlistId)
+    .where("wishes.deletedAt", "is", null)
+    .where("wishes.archivedAt", "is", null)
+    // uuidv7 ids grow with time: they break a tie of `created_at`.
+    .orderBy("wishes.createdAt", "desc")
+    .orderBy("wishes.id", "desc");
+
 /**
  * The queries of a Friend's Wishlist: what any Friend of its Owner may read.
  * A SqlError, or a row that does not decode, is a defect.
@@ -48,26 +68,7 @@ export const makeFriendWishlistQueries = Effect.gen(
         reserverId: Schema.NullOr(Schema.String),
         updatedSinceReserved: Schema.NullOr(Schema.Boolean),
       }),
-      execute: (wishlistId) =>
-        execute(
-          db
-            .selectFrom("wishes")
-            .leftJoin("reservations", "reservations.wishId", "wishes.id")
-            .leftJoin("users", "users.id", "reservations.userId")
-            .select(wishColumns.map((column) => `wishes.${column}` as const))
-            .select([
-              "reservations.comment as reservationComment",
-              "users.displayName as reserverDisplayName",
-              "users.id as reserverId",
-              updatedSinceReserved,
-            ])
-            .where("wishes.wishlistId", "=", wishlistId)
-            .where("wishes.deletedAt", "is", null)
-            .where("wishes.archivedAt", "is", null)
-            // uuidv7 ids grow with time: they break a tie of `created_at`.
-            .orderBy("wishes.createdAt", "desc")
-            .orderBy("wishes.id", "desc")
-        ),
+      execute: (wishlistId) => execute(visibleWishesQuery(wishlistId)),
     });
 
     return {

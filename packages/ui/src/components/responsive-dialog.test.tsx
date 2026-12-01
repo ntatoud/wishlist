@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
@@ -43,6 +43,10 @@ function Example(): ReactElement {
 }
 
 async function openAt(width: number): Promise<void> {
+  onTestFinished(() => {
+    onOpenChange.mockClear();
+  });
+
   await page.viewport(width, 800);
   await render(<Example />);
   await page.getByRole("button", { name: "Rename" }).click();
@@ -50,11 +54,7 @@ async function openAt(width: number): Promise<void> {
 
 const dialog = () => page.getByRole("dialog", { name: "Rename" });
 
-describe("the ResponsiveDialog", () => {
-  afterEach(() => {
-    onOpenChange.mockClear();
-  });
-
+describe("the ResponsiveDialog, when it opens", () => {
   it.each([
     ["a laptop", 1280],
     ["a phone", 390],
@@ -86,7 +86,9 @@ describe("the ResponsiveDialog", () => {
       .element(page.getByRole("heading", { name: "Rename" }))
       .toHaveStyle({ textAlign: "start" });
   });
+});
 
+describe("the ResponsiveDialog, its card and its closing", () => {
   it("is a card floating over the bottom edge of a phone, its title centered, the page dimmed", async () => {
     expect.hasAssertions();
 

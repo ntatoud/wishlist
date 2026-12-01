@@ -15,7 +15,3 @@ export const createColorSchemePreference = (cookie: string | null) =>
     global: true,
     storage: createCookieStorage("color-scheme", { cookie }),
   });
-
-export type ColorSchemePreference = ReturnType<
-  typeof createColorSchemePreference
->;

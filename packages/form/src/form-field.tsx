@@ -78,5 +78,3 @@ export function FormField({
     </FieldLayoutContext>
   );
 }
-
-export type { FieldLayout };

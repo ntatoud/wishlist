@@ -48,75 +48,86 @@ const find = Effect.fn("find")(function* find(id: string) {
   );
 });
 
+const runsOnSqlClient = Effect.gen(function* runsOnSqlClient() {
+  const id = yield* insert("milk");
+
+  assert.deepStrictEqual(yield* find(id), [{ bodyText: "milk", id }]);
+});
+
+const bindsParameter = Effect.gen(function* bindsParameter() {
+  const bodyText = "'); DROP TABLE notes; --";
+  const id = yield* insert(bodyText);
+
+  assert.deepStrictEqual(yield* find(id), [{ bodyText, id }]);
+});
+
+const joinsTransaction = Effect.gen(function* joinsTransaction() {
+  const sql = yield* SqlClient.SqlClient;
+  const id = crypto.randomUUID();
+
+  yield* sql
+    .withTransaction(
+      insert("rolled back", id).pipe(Effect.andThen(Effect.fail("halfway")))
+    )
+    .pipe(Effect.ignore);
+
+  assert.deepStrictEqual(yield* find(id), []);
+});
+
+const typesWriteWithoutReturning = Effect.gen(
+  function* typesWriteWithoutReturning() {
+    const execute = yield* executor;
+
+    const rows = yield* execute(
+      db.deleteFrom("notes").where("id", "=", crypto.randomUUID())
+    );
+
+    expectTypeOf(rows).toEqualTypeOf<readonly never[]>();
+    assert.deepStrictEqual(rows, []);
+  }
+);
+
+const namesConstraint = Effect.gen(function* namesConstraint() {
+  const id = yield* insert("first");
+  const execute = yield* executor;
+
+  const error = yield* execute(
+    db.insertInto("notes").values({ bodyText: "second", id })
+  ).pipe(Effect.flip);
+
+  assert.isTrue(
+    error.reason._tag === "UniqueViolation" &&
+      error.reason.constraint === "notes_pkey"
+  );
+});
+
 // PGlite is Postgres compiled to WebAssembly: it takes a few seconds to start.
 it.layer(Postgres, { timeout: Duration.seconds(30) })(
   "executor",
   (database) => {
     database.effect(
       "runs the query on the SqlClient, camelCase on both sides",
-      () =>
-        Effect.gen(function* runsOnSqlClient() {
-          const id = yield* insert("milk");
-
-          assert.deepStrictEqual(yield* find(id), [{ bodyText: "milk", id }]);
-        })
+      () => runsOnSqlClient
     );
 
-    database.effect("binds a value as a parameter, never as SQL", () =>
-      Effect.gen(function* bindsParameter() {
-        const bodyText = "'); DROP TABLE notes; --";
-        const id = yield* insert(bodyText);
-
-        assert.deepStrictEqual(yield* find(id), [{ bodyText, id }]);
-      })
+    database.effect(
+      "binds a value as a parameter, never as SQL",
+      () => bindsParameter
     );
 
-    database.effect("joins the transaction of its fiber", () =>
-      Effect.gen(function* joinsTransaction() {
-        const sql = yield* SqlClient.SqlClient;
-        const id = crypto.randomUUID();
-
-        yield* sql
-          .withTransaction(
-            insert("rolled back", id).pipe(
-              Effect.andThen(Effect.fail("halfway"))
-            )
-          )
-          .pipe(Effect.ignore);
-
-        assert.deepStrictEqual(yield* find(id), []);
-      })
+    database.effect(
+      "joins the transaction of its fiber",
+      () => joinsTransaction
     );
 
     database.effect(
       "types a write without returning as returning no rows",
-      () =>
-        Effect.gen(function* typesWriteWithoutReturning() {
-          const execute = yield* executor;
-
-          const rows = yield* execute(
-            db.deleteFrom("notes").where("id", "=", crypto.randomUUID())
-          );
-
-          expectTypeOf(rows).toEqualTypeOf<readonly never[]>();
-          assert.deepStrictEqual(rows, []);
-        })
+      () => typesWriteWithoutReturning
     );
 
-    database.effect("fails with the SqlError of the client", () =>
-      Effect.gen(function* namesConstraint() {
-        const id = yield* insert("first");
-        const execute = yield* executor;
-
-        const error = yield* execute(
-          db.insertInto("notes").values({ bodyText: "second", id })
-        ).pipe(Effect.flip);
-
-        assert.isTrue(
-          error.reason._tag === "UniqueViolation" &&
-            error.reason.constraint === "notes_pkey"
-        );
-      })
+    database.effect(
+      "fails with the SqlError of the client",
+      () => namesConstraint
     );
   }
 );
