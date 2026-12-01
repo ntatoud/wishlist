@@ -15,6 +15,7 @@ import { siFacebook, siTelegram, siWhatsapp } from "simple-icons";
 import type { SimpleIcon } from "simple-icons";
 
 import { m } from "@wishlist/i18n/messages";
+import { getLocale } from "@wishlist/i18n/runtime";
 import { matchQuery } from "@wishlist/ui-state";
 import {
   AlertDialog,
@@ -47,10 +48,14 @@ import {
   shareUrl,
 } from "#/modules/friends/share-targets.ts";
 import type { ShareTarget } from "#/modules/friends/share-targets.ts";
+import { withLinkLanguage } from "#/modules/preferences/link-language.ts";
 
-/** The full URL of an Invite link, on this app's origin. */
+/** The full URL of an Invite link, on this app's origin, in the User's Language. */
 const inviteUrl = (token: string): string =>
-  new URL(`/invite/${token}`, globalThis.location.origin).href;
+  withLinkLanguage(
+    new URL(`/invite/${token}`, globalThis.location.origin),
+    getLocale()
+  ).href;
 
 /** Asks before the old link stops working, then regenerates it. */
 const RegenerateDialog = ({
