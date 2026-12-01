@@ -6,7 +6,7 @@ import { getLocale } from "@wishlist/i18n/runtime";
  * `@wishlist/brand/theme.css`, in sRGB): the browser paints them before any
  * CSS loads, on the splash screen and in the title bar.
  */
-export const BACKGROUND_COLOR = { dark: "#0a0a0a", light: "#ffffff" } as const;
+export const BACKGROUND_COLOR = { dark: "#0c0e1c", light: "#fbfaf6" } as const;
 
 /**
  * The web app manifest, in the Language of the request. An installed app on

@@ -1,0 +1,68 @@
+import { Link, useMatchRoute } from "@tanstack/react-router";
+import { cn } from "cn";
+import type { CSSProperties } from "react";
+
+import type { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";
+
+type Tab = (typeof PAGE_TABS)[number] | typeof ACCOUNT_TAB;
+
+/**
+ * Tabs drawn as a SegmentedControl: a track whose filled indicator slides to
+ * the current tab. Links, not that control: each tab is a page. The track has
+ * a padding and a gap of 1 and tabs of one width, which `tab-bar-indicator`
+ * places the indicator by.
+ */
+export const SlidingTabs = ({
+  tabs,
+  className,
+  tabClassName,
+}: {
+  readonly tabs: readonly Tab[];
+  readonly className?: string;
+  readonly tabClassName?: string;
+}) => {
+  const matchRoute = useMatchRoute();
+
+  const current = tabs.findIndex(
+    (tab) => matchRoute({ fuzzy: !tab.exact, to: tab.to }) !== false
+  );
+
+  // Custom properties, the one inline style the lint allows.
+  const position: CSSProperties &
+    Record<"--tab-count" | "--tab-index", number> = {
+    "--tab-count": tabs.length,
+    "--tab-index": current,
+  };
+
+  return (
+    <div
+      className={cn(
+        "relative isolate grid auto-cols-fr grid-flow-col gap-1 rounded-full p-1",
+        className
+      )}
+      style={position}
+    >
+      {current === -1 ? null : (
+        <span
+          aria-hidden
+          className="bg-primary tab-bar-indicator absolute inset-y-1 left-1 -z-10 rounded-full shadow-sm motion-reduce:transition-none"
+        />
+      )}
+      {tabs.map((tab) => (
+        <Link
+          activeOptions={{ exact: tab.exact }}
+          className={cn(
+            "text-muted-foreground hover:text-foreground aria-[current=page]:text-primary-foreground focus-visible:ring-ring/50 flex min-w-0 items-center justify-center rounded-full font-medium transition-colors duration-200 outline-none focus-visible:ring-3",
+            tabClassName
+          )}
+          key={tab.to}
+          to={tab.to}
+        >
+          <tab.icon aria-hidden className="size-5 shrink-0" />
+          {/* A long label, in some language, ends in an ellipsis rather than overflowing its tab. */}
+          <span className="max-w-full truncate">{tab.label()}</span>
+        </Link>
+      ))}
+    </div>
+  );
+};

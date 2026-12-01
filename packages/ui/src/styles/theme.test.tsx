@@ -40,8 +40,8 @@ async function setup(
   };
 }
 
-const lightBackground = "oklch(1 0 0)";
-const darkBackground = "oklch(0.145 0 0)";
+const lightBackground = "oklch(0.985 0.006 95)";
+const darkBackground = "oklch(0.17 0.03 275)";
 
 describe("the theme", () => {
   it.each([
