@@ -12,28 +12,60 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Each job runs on a runner of its own, and `Ready` gathers them (ADR 0008).
+# Only pushes to main save the task cache: a pull request's entry could serve no
+# other pull request, and would evict main's. A failed task is never cached, so
+# a failed run still saves the rest.
 jobs:
-  ready:
-    name: Ready
+  static:
+    name: Static
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      # Full history so `origin/main` exists: `vp run test` only runs the tests
-      # affected by the changes since it.
+      - uses: actions/checkout@v7.0.1
+
+      - uses: ./.github/actions/setup
+        id: setup
+        with:
+          task-cache: static
+
+      # check (fmt + lint with Effect rules) -> typecheck (tsrs) -> build
+      - run: vp run static
+
+      - name: Save vp run task cache
+        if: github.event_name == 'push' && !cancelled()
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: node_modules/.vite/task-cache
+          key: ${{ steps.setup.outputs.task-cache-key }}
+
+  # Vitest browser mode runs one file at a time (one page has the focus), so
+  # the files of each package are split over runners with `--shard`. Each shard
+  # takes its share of every package: a file runs in exactly one shard.
+  browser-tests:
+    name: Browser tests (${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      SHARD: ${{ matrix.shard }}/3
+    steps:
+      # Full history so `origin/main` exists: a pull request only runs the
+      # tests affected by the changes since it.
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
 
-      # Installs Vite+, Node.js and pnpm, then runs `vp install` (which runs the
-      # root `prepare` script that applies the Effect patches).
-      - uses: voidzero-dev/setup-vp@v1.22.0
+      - uses: ./.github/actions/setup
+        id: setup
         with:
-          node-version: "24"
-          cache: true
+          task-cache: browser-${{ matrix.shard }}of3
 
-      # The browser tests of packages/ui and packages/form (Vitest browser mode,
-      # Playwright provider) need Chromium's headless shell. Cache it per
-      # installed Playwright version.
+      # Vitest's Playwright provider needs Chromium's headless shell. Cache it
+      # per installed Playwright version.
       - name: Read Playwright version
         id: playwright
         run: echo "version=$(cd packages/ui && vp exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
@@ -69,32 +101,69 @@ jobs:
             echo "Every library of $shell is present: no apt install."
           fi
 
-      # `vp run`'s task cache, restored after install (which can rewrite
-      # node_modules). Every run restores the newest entry saved by `main`; a
-      # task whose inputs changed misses, as its fingerprint hashes them. Leave
-      # inputs out of the key: GitHub would then skip a useful restore.
-      - name: Restore vp run task cache
-        id: task-cache
-        uses: actions/cache/restore@v6.1.0
-        with:
-          path: node_modules/.vite/task-cache
-          key: vp-task-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            vp-task-${{ runner.os }}-${{ runner.arch }}-
+      # A package with browser tests goes in both filters: here, and in the
+      # exclusions of Node tests. Each test script passes `--passWithNoTests`,
+      # as a shard may get no file of a package.
+      - name: Run the tests affected since origin/main
+        if: github.event_name == 'pull_request'
+        run: vp run --no-cache --parallel --filter @wishlist/ui --filter @wishlist/form --filter web test --changed origin/main --shard="$SHARD"
 
-      # check (fmt + lint with Effect rules) -> typecheck (tsrs) -> test -> build
-      - run: vp run ready
+      - name: Run every test
+        if: github.event_name == 'push'
+        run: vp run --parallel --filter @wishlist/ui --filter @wishlist/form --filter web test --shard="$SHARD"
 
-      # On main there is nothing changed since origin/main, so run every test.
-      - if: github.event_name == 'push'
-        run: vp run test:all
-
-      # Only pushes to main save the task cache (ADR 0008): a pull request's
-      # entry could serve no other pull request, and would evict main's. A
-      # failed task is never cached, so a failed run still saves the rest.
       - name: Save vp run task cache
         if: github.event_name == 'push' && !cancelled()
         uses: actions/cache/save@v6.1.0
         with:
           path: node_modules/.vite/task-cache
-          key: ${{ steps.task-cache.outputs.cache-primary-key }}
+          key: ${{ steps.setup.outputs.task-cache-key }}
+
+  # The tests of every other package, in Node: apps/server and the packages
+  # without browser tests.
+  node-tests:
+    name: Node tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup
+        id: setup
+        with:
+          task-cache: node
+
+      # Quote each filter: the shell would expand `./apps/*` to paths.
+      - name: Run the tests affected since origin/main
+        if: github.event_name == 'pull_request'
+        run: vp run --no-cache --parallel --filter './apps/*' --filter './packages/*' --filter '!@wishlist/ui' --filter '!@wishlist/form' --filter '!web' test --changed origin/main
+
+      - name: Run every test
+        if: github.event_name == 'push'
+        run: vp run --parallel --filter './apps/*' --filter './packages/*' --filter '!@wishlist/ui' --filter '!@wishlist/form' --filter '!web' test
+
+      - name: Save vp run task cache
+        if: github.event_name == 'push' && !cancelled()
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: node_modules/.vite/task-cache
+          key: ${{ steps.setup.outputs.task-cache-key }}
+
+  # The check branch protection requires. Add every new job to `needs`, or a
+  # failure in it goes unseen. Runs even when a job it needs fails or the run
+  # is cancelled, and passes only when each of them passed.
+  ready:
+    name: Ready
+    if: always()
+    needs: [static, browser-tests, node-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check every job passed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$NEEDS" | jq -e 'all(.[]; .result == "success")' > /dev/null

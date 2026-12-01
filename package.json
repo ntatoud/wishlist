@@ -16,7 +16,8 @@
     "test": "vp run --no-cache -r --parallel test --changed origin/main",
     "test:all": "vp run -r --parallel test",
     "typecheck": "vp run -r typecheck",
-    "ready": "effect-tsgo vp check && vp run -r typecheck && vp run test && vp run -r build",
+    "static": "effect-tsgo vp check && vp run -r typecheck && vp run -r build",
+    "ready": "vp run static && vp run test",
     "fix": "ultracite fix"
   },
   "devDependencies": {
