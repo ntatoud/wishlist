@@ -70,6 +70,11 @@ export class Wishes extends Context.Service<
           .pipe(Effect.flatMap(wishlistFound));
 
       return Wishes.of({
+        add: (ownerId, wishlistId, input) =>
+          ownedWishlist(ownerId, wishlistId).pipe(
+            Effect.flatMap(() => queries.insert(wishlistId, input)),
+            Effect.withSpan("Wishes.add")
+          ),
         archive: (ownerId, id, reason) =>
           queries
             .archive({ id, ownerId }, reason)
@@ -78,11 +83,6 @@ export class Wishes extends Context.Service<
           ownedWishlist(ownerId, wishlistId).pipe(
             Effect.flatMap(() => queries.archivedOf(wishlistId)),
             Effect.withSpan("Wishes.archived")
-          ),
-        add: (ownerId, wishlistId, input) =>
-          ownedWishlist(ownerId, wishlistId).pipe(
-            Effect.flatMap(() => queries.insert(wishlistId, input)),
-            Effect.withSpan("Wishes.add")
           ),
         delete: (ownerId, id) =>
           queries
@@ -96,15 +96,15 @@ export class Wishes extends Context.Service<
           queries
             .update({ id, ownerId }, input)
             .pipe(Effect.flatMap(wishFound), Effect.withSpan("Wishes.edit")),
-        restore: (ownerId, id) =>
-          queries
-            .restore({ id, ownerId })
-            .pipe(Effect.flatMap(wishFound), Effect.withSpan("Wishes.restore")),
         live: (ownerId, wishlistId) =>
           ownedWishlist(ownerId, wishlistId).pipe(
             Effect.flatMap(() => queries.liveOf(wishlistId)),
             Effect.withSpan("Wishes.live")
           ),
+        restore: (ownerId, id) =>
+          queries
+            .restore({ id, ownerId })
+            .pipe(Effect.flatMap(wishFound), Effect.withSpan("Wishes.restore")),
       });
     })
   );

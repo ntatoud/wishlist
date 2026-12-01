@@ -17,26 +17,6 @@ export default defineConfig({
     "@wishlist/oxlint-plugin",
   ],
   options: { typeAware: true, typeCheck: true },
-  rules: {
-    // A false positive on Effect's documented API: it fires on the class
-    // factories `Schema.TaggedError<Self>()(...)` and `Data.taggedEnum`'s
-    // constructors, which are calls, not throws (as mattpocock/cookout does).
-    "unicorn/throw-new-error": "off",
-    // Ultracite turns it off; a named constant says what a number means and
-    // where else it lives. -1, 0, 1 and 2 read as themselves.
-    "no-magic-numbers": [
-      "error",
-      {
-        ignore: [-1, 0, 1, 2],
-        ignoreArrayIndexes: true,
-        ignoreDefaultValues: true,
-        ignoreEnums: true,
-        ignoreNumericLiteralTypes: true,
-        ignoreReadonlyClassProperties: true,
-        ignoreTypeIndexes: true,
-      },
-    ],
-  },
   overrides: [
     {
       // Workspace code imports through its `#/` subpath import (package.json
@@ -85,10 +65,38 @@ export default defineConfig({
       rules: { "no-magic-numbers": "off" },
     },
     {
+      // TanStack infers a route's types in the order of its options, which
+      // react-doctor's tanstack-start-route-property-order checks instead.
+      files: ["apps/web/src/routes/**"],
+      rules: { "sort-keys": "off" },
+    },
+    {
       // A server module of src/modules is used through its index.ts only.
       files: ["apps/server/src/**"],
       rules: { "wishlist/module-boundaries": "error" },
     },
   ],
+  rules: {
+    // Ultracite turns it off; a named constant says what a number means and
+    // where else it lives. -1, 0, 1 and 2 read as themselves.
+    "no-magic-numbers": [
+      "error",
+      {
+        ignore: [-1, 0, 1, 2],
+        ignoreArrayIndexes: true,
+        ignoreDefaultValues: true,
+        ignoreEnums: true,
+        ignoreNumericLiteralTypes: true,
+        ignoreReadonlyClassProperties: true,
+        ignoreTypeIndexes: true,
+      },
+    ],
+    // Object keys go in alphabetical order, as the Review used to ask by hand.
+    "sort-keys": "error",
+    // A false positive on Effect's documented API: it fires on the class
+    // factories `Schema.TaggedError<Self>()(...)` and `Data.taggedEnum`'s
+    // constructors, which are calls, not throws (as mattpocock/cookout does).
+    "unicorn/throw-new-error": "off",
+  },
   settings: jsPluginSettings,
 });

@@ -25,6 +25,9 @@ interface SeedWish {
   readonly note: string | null;
 }
 
+/** The Wish of Friend's Wishlist that User reserves, so Reserved is not empty. */
+const RESERVED_TITLE = "Headphones";
+
 /** The Wishlist each of these dev Users gets, by email. Prices in cents. */
 const WISHLISTS: readonly {
   readonly email: string;
@@ -72,9 +75,10 @@ const WISHLISTS: readonly {
 
 /**
  * `pnpm db:seed`, and the data of a Deploy Preview (ADR 0006): the dev Users,
- * User and Friend as Friends, a Wishlist with Wishes for each of them, and
- * every Release flag on (ADR 0008). A dev User that already has a Wishlist
- * keeps it, and a flag already set its state, so it can run again.
+ * User and Friend as Friends, a Wishlist with Wishes for each of them, one of
+ * Friend's Wishes reserved by User, and every Release flag on (ADR 0008). A dev
+ * User that already has a Wishlist keeps it, a reserved Wish its Reservation,
+ * and a flag already set its state, so it can run again.
  */
 export const seed = Effect.gen(function* seed() {
   const execute = yield* executor;
@@ -132,4 +136,23 @@ export const seed = Effect.gen(function* seed() {
         .values(wishes.map((wish) => ({ ...wish, wishlistId: wishlist.id })))
     );
   }
+
+  const reserved = yield* first(
+    yield* execute(
+      db
+        .selectFrom("wishes")
+        .innerJoin("wishlists", "wishlists.id", "wishes.wishlistId")
+        .select("wishes.id")
+        .where("wishlists.ownerId", "=", friendId)
+        .where("wishes.title", "=", RESERVED_TITLE)
+    ),
+    `Wish ${RESERVED_TITLE}`
+  );
+
+  yield* execute(
+    db
+      .insertInto("reservations")
+      .values({ userId, wishId: reserved.id })
+      .onConflict((conflict) => conflict.column("wishId").doNothing())
+  );
 }).pipe(Effect.orDie);

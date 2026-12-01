@@ -55,4 +55,4 @@ Concrete evidence that the change works, as a before and after:
 
 ### Callers
 
-One line for every exported symbol that existed before the PR and whose signature or body it changes, with the callers graphify `affected` names for it at the PR's head (run `graphify update .` first). Group test callers as `<n> tests in <file>`. With no such symbol, the section reads `None: no existing export changes.` The Review runs `affected` on the same symbols and fails a PR that leaves one out.
+One line for every symbol `vpr callers` prints (the exported symbols that existed before the PR and whose signature or body it changes), with the callers graphify `affected` names for it at the PR's head. Group test callers as `<n> tests in <file>`. With no such symbol, the section reads `None: no existing export changes.` The Review runs `affected` on the same symbols and fails a PR that leaves one out.
