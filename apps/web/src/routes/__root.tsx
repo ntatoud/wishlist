@@ -4,6 +4,7 @@ import { m } from "@wishlist/i18n/messages";
 
 import { pageTitle } from "#/modules/app/page-title.ts";
 import { currentUserQueryOptions } from "#/modules/auth/current-user.ts";
+import { openGraphMeta } from "#/modules/open-graph/open-graph-meta.ts";
 import { CATCH_INSTALL_PROMPT } from "#/modules/pwa/install-prompt.ts";
 import { RootDocument } from "#/modules/root/root-document.tsx";
 import type { RouterContext } from "#/router.tsx";
@@ -48,6 +49,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         name: "apple-mobile-web-app-status-bar-style",
       },
       { title: pageTitle() },
+      ...openGraphMeta(),
     ],
     scripts: [
       { children: CATCH_INSTALL_PROMPT },

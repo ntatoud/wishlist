@@ -14,6 +14,8 @@
     "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/nunito": "catalog:",
     "@netlify/database": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/react-devtools": "0.10.15",
@@ -35,7 +37,8 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "simple-icons": "catalog:",
-    "tailwindcss": "catalog:"
+    "tailwindcss": "catalog:",
+    "takumi-js": "catalog:"
   },
   "devDependencies": {
     "@effect/tsgo": "catalog:",

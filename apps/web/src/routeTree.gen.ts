@@ -23,6 +23,7 @@ import { Route as PublicSignInRouteImport } from './routes/_public/sign-in'
 import { Route as PublicSignUpRouteImport } from './routes/_public/sign-up'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
+import { Route as OgImageChar123localeChar125DotpngRouteImport } from './routes/og-image.{$locale}[.]png'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedFriendsIndexRouteImport } from './routes/_authenticated/friends/index'
@@ -96,6 +97,12 @@ const InviteTokenRoute = InviteTokenRouteImport.update({
   path: '/invite/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OgImageChar123localeChar125DotpngRoute =
+  OgImageChar123localeChar125DotpngRouteImport.update({
+    id: '/og-image/{$locale}.png',
+    path: '/og-image/{$locale}.png',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -132,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof PublicSignUpRoute
   '/api/$': typeof ApiSplatRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/og-image/{$locale}.png': typeof OgImageChar123localeChar125DotpngRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/friends/$handle': typeof AuthenticatedFriendsHandleRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -149,6 +157,7 @@ export interface FileRoutesByTo {
   '/sign-up': typeof PublicSignUpRoute
   '/api/$': typeof ApiSplatRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/og-image/{$locale}.png': typeof OgImageChar123localeChar125DotpngRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/friends/$handle': typeof AuthenticatedFriendsHandleRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -169,6 +178,7 @@ export interface FileRoutesById {
   '/_public/sign-up': typeof PublicSignUpRoute
   '/api/$': typeof ApiSplatRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/og-image/{$locale}.png': typeof OgImageChar123localeChar125DotpngRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/friends/$handle': typeof AuthenticatedFriendsHandleRoute
@@ -190,6 +200,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/api/$'
     | '/invite/$token'
+    | '/og-image/{$locale}.png'
     | '/admin/users'
     | '/friends/$handle'
     | '/admin/'
@@ -207,6 +218,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/api/$'
     | '/invite/$token'
+    | '/og-image/{$locale}.png'
     | '/admin/users'
     | '/friends/$handle'
     | '/admin'
@@ -226,6 +238,7 @@ export interface FileRouteTypes {
     | '/_public/sign-up'
     | '/api/$'
     | '/invite/$token'
+    | '/og-image/{$locale}.png'
     | '/_authenticated/'
     | '/_authenticated/admin/users'
     | '/_authenticated/friends/$handle'
@@ -241,6 +254,7 @@ export interface RootRouteChildren {
   SwDotjsRoute: typeof SwDotjsRoute
   ApiSplatRoute: typeof ApiSplatRoute
   InviteTokenRoute: typeof InviteTokenRoute
+  OgImageChar123localeChar125DotpngRoute: typeof OgImageChar123localeChar125DotpngRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -343,6 +357,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InviteTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/og-image/{$locale}.png': {
+      id: '/og-image/{$locale}.png'
+      path: '/og-image/{$locale}.png'
+      fullPath: '/og-image/{$locale}.png'
+      preLoaderRoute: typeof OgImageChar123localeChar125DotpngRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/'
@@ -435,6 +456,8 @@ const rootRouteChildren: RootRouteChildren = {
   SwDotjsRoute: SwDotjsRoute,
   ApiSplatRoute: ApiSplatRoute,
   InviteTokenRoute: InviteTokenRoute,
+  OgImageChar123localeChar125DotpngRoute:
+    OgImageChar123localeChar125DotpngRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

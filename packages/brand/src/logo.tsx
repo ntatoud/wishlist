@@ -13,15 +13,16 @@ export const GiftMark = ({
 }): ReactElement => {
   const zId = useId();
 
-  // The viewBox starts 3.6 units higher than the drawing, so the box sits
-  // 0.1em below the baseline and the letters stand a little higher.
+  // The viewBox starts 3.6 units higher than the drawing and holds all of it,
+  // so a renderer that clips an SVG to its box (the Open Graph image's) keeps
+  // it whole. Moved 0.1em down, the box sits below the baseline and the
+  // letters stand a little higher.
   return (
     <svg
-      className={className}
+      className={`relative top-[0.1em] ${className ?? ""}`}
       aria-hidden
-      height="1em"
-      overflow="visible"
-      viewBox="16 10.4 32 36"
+      height="1.1em"
+      viewBox="16 10.4 32 39.6"
       width="0.89em"
     >
       <defs>
@@ -39,8 +40,10 @@ export const GiftMark = ({
           />
         </mask>
       </defs>
+      {/* `currentColor` for a renderer that draws the SVG without the page's CSS; the class wins in a browser. */}
       <rect
         className="fill-logo-box"
+        fill="currentColor"
         height="26"
         mask={`url(#${zId})`}
         rx="4"
@@ -48,7 +51,11 @@ export const GiftMark = ({
         x="16"
         y="24"
       />
-      <g className="fill-logo-bow" transform="translate(32 24)">
+      <g
+        className="fill-logo-bow"
+        fill="currentColor"
+        transform="translate(32 24)"
+      >
         <path d="M0 0C-5.5 0-11-3-9.8-7.2C-8.6-11.2-2.5-9.5 0 0Z" />
         <path d="M0 0C5.5 0 11-3 9.8-7.2C8.6-11.2 2.5-9.5 0 0Z" />
         <circle r="3.2" />

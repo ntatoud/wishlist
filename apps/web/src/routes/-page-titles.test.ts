@@ -14,6 +14,11 @@ vi.mock(import("@wishlist/server/handler"), () => ({
   handler: vi.fn<() => never>(),
 }));
 
+// Its tags read the request, which a test without Start has none of.
+vi.mock(import("#/modules/open-graph/open-graph-meta.ts"), () => ({
+  openGraphMeta: () => [],
+}));
+
 const router = getRouter();
 const routes: readonly AnyRoute[] = Object.values(router.routesById);
 
