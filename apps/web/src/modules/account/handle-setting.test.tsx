@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { Schema } from "effect";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
-import { page } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { AccountPage } from "#/modules/account/account-page.tsx";
@@ -121,13 +121,13 @@ describe("the Account page, its Handle", () => {
     expect(sent).toStrictEqual([{ handle: "ada_king" }]);
   });
 
-  it("closes on Cancel without sending anything", async () => {
+  it("closes on Escape without sending anything", async () => {
     const sent = serveHandle();
     await renderAccountPage();
 
     const field = await openHandleForm();
     await field.fill("ada_king");
-    await page.getByRole("button", { name: "Cancel" }).click();
+    await userEvent.keyboard("{Escape}");
 
     await expect.element(field).not.toBeInTheDocument();
     await expect.element(page.getByText("@ada")).toBeVisible();
