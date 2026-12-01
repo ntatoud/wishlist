@@ -83,3 +83,32 @@ body,
     display: none;
   }
 }
+
+/*
+ * The motion of the public and dead-end pages, each behind `motion-safe:`.
+ * `translate` and `rotate` are their own properties, so they add to the
+ * element's transform instead of replacing it.
+ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+@keyframes float {
+  50% {
+    translate: 0 -0.75rem;
+    rotate: 6deg;
+  }
+}
+
+/* Content comes up into place once, as the page opens. */
+@utility animate-rise {
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* A gift that bobs in place. */
+@utility animate-float {
+  animation: float 7s ease-in-out infinite;
+}

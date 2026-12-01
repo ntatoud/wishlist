@@ -13,7 +13,6 @@
   "auth_password_label": "Password",
   "auth_display_name_label": "Display name",
   "auth_sign_in_title": "Sign in",
-  "auth_sign_in_description": "Sign in to your wishlists.",
   "auth_sign_in_submit": "Sign in",
   "auth_sign_in_refused": "Email, handle or password is incorrect.",
   "auth_sign_in_failed": "Could not sign you in. Try again.",

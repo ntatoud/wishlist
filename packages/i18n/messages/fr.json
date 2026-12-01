@@ -13,7 +13,6 @@
   "auth_password_label": "Mot de passe",
   "auth_display_name_label": "Nom affiché",
   "auth_sign_in_title": "Connexion",
-  "auth_sign_in_description": "Connectez-vous à vos listes d'envies.",
   "auth_sign_in_submit": "Se connecter",
   "auth_sign_in_refused": "E-mail, identifiant ou mot de passe incorrect.",
   "auth_sign_in_failed": "Impossible de vous connecter. Réessayez.",

@@ -1,16 +1,20 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { GiftMark } from "@wishlist/brand/logo";
+import { buttonVariants } from "@wishlist/ui/button";
 import {
   Empty,
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
-  EmptyMedia,
   EmptyTitle,
 } from "@wishlist/ui/empty";
 
-/** A page that leads nowhere: what happened, and a link home, centred in the height it is given. */
+/**
+ * A page that leads nowhere: the gift of the logo with `icon` pinned on it,
+ * what happened, and a link home, centred in the height it is given.
+ */
 export const DeadEnd = ({
   back,
   className,
@@ -25,14 +29,22 @@ export const DeadEnd = ({
   readonly title: string;
 }) => (
   <div className="flex flex-1 flex-col justify-center">
-    <Empty className={["flex-none", className].join(" ")}>
-      <EmptyHeader>
-        <EmptyMedia variant="icon">{icon}</EmptyMedia>
-        <EmptyTitle>{title}</EmptyTitle>
-        <EmptyDescription>{description}</EmptyDescription>
+    <Empty
+      className={`motion-safe:animate-rise flex-none gap-6 ${className ?? ""}`}
+    >
+      <EmptyHeader className="gap-3">
+        <div className="relative isolate mb-4">
+          <div className="bg-logo-bow/20 absolute inset-0 -z-10 scale-150 rounded-full blur-2xl" />
+          <GiftMark className="motion-safe:animate-float text-8xl" />
+          <span className="bg-background text-foreground ring-border absolute -right-3 -bottom-2 flex size-10 items-center justify-center rounded-full shadow-md ring-1 *:size-5">
+            {icon}
+          </span>
+        </div>
+        <EmptyTitle className="text-2xl font-semibold">{title}</EmptyTitle>
+        <EmptyDescription className="text-base">{description}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Link className="text-sm underline underline-offset-4" to="/">
+        <Link className={buttonVariants()} to="/">
           {back}
         </Link>
       </EmptyContent>
