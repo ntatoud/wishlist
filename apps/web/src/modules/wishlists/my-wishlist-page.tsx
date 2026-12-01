@@ -9,8 +9,7 @@ import { Skeleton } from "@wishlist/ui/skeleton";
 import { api } from "#/lib/api.ts";
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { CreateWishlistCard } from "#/modules/wishlists/create-wishlist-card.tsx";
-import { OwnedWishlistHeader } from "#/modules/wishlists/owned-wishlist-header.tsx";
-import { WishesSection } from "#/modules/wishlists/wishes-section.tsx";
+import { OwnedWishlist } from "#/modules/wishlists/owned-wishlist.tsx";
 
 /** My Wishlist: the User's Wishlist and its Wishes, or the card to create it. */
 export const MyWishlistPage = () => {
@@ -57,10 +56,7 @@ export const MyWishlistPage = () => {
             <CreateWishlistCard />
           </>
         ) : (
-          <>
-            <OwnedWishlistHeader wishlist={data} />
-            <WishesSection wishlist={data} />
-          </>
+          <OwnedWishlist wishlist={data} />
         )}
       </div>
     ),

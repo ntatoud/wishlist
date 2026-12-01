@@ -6,7 +6,7 @@ import { render } from "vitest-browser-react";
 
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 
-import { WishesSection } from "#/modules/wishlists/wishes-section.tsx";
+import { OwnedWishlist } from "#/modules/wishlists/owned-wishlist.tsx";
 
 vi.setConfig({ testTimeout: 15_000 });
 
@@ -99,7 +99,7 @@ const serve = (wishes: readonly object[], history: readonly object[] = []) => {
 const renderSection = async () => {
   await render(
     <QueryClientProvider client={new QueryClient()}>
-      <WishesSection wishlist={wishlist} />
+      <OwnedWishlist wishlist={wishlist} />
     </QueryClientProvider>
   );
 };
@@ -274,6 +274,31 @@ describe("the Wishes of My Wishlist", () => {
         method: "POST",
         path: `/api/wishlists/${wishlist.id}/wishes`,
       });
+  });
+
+  it("adds a Wish from a labelled button in the header on a wide screen", async () => {
+    serve([bike]);
+    await page.viewport(1280, 800);
+
+    await renderSection();
+    const add = page.getByRole("button", { name: "Add a Wish" });
+
+    await expect.element(add).toHaveTextContent("Add a Wish");
+    await add.click();
+    await expect
+      .element(page.getByRole("textbox", { name: "Title" }))
+      .toBeVisible();
+  });
+
+  it("keeps the floating button, without a label, on a phone", async () => {
+    serve([bike]);
+    await page.viewport(390, 800);
+
+    await renderSection();
+
+    await expect
+      .element(page.getByRole("button", { name: "Add a Wish" }))
+      .toHaveTextContent("");
   });
 
   it("refuses a link that is not a web link, and sends nothing", async () => {
