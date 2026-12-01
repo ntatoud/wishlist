@@ -44,7 +44,8 @@ export const Handle = Schema.String.pipe(
 );
 
 /**
- * Sign-up refused: a User already has this Handle, in any letter case. A
- * plain tagged struct on the wire, not an error class.
+ * Sign-up or a change of Handle refused: a User already has this Handle, in
+ * any letter case, or it is reserved. A plain tagged struct on the wire, not
+ * an error class.
  */
 export const HandleAlreadyUsed = Schema.TaggedStruct("HandleAlreadyUsed", {});

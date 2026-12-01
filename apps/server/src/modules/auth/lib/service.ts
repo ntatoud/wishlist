@@ -89,6 +89,29 @@ const signUp = Effect.fn("Users.signUp")(function* signUp(
   return SignedUpUser.make(user);
 });
 
+const changeHandle = Effect.fn("Users.changeHandle")(function* changeHandle(
+  queries: Queries,
+  id: string,
+  handle: string
+) {
+  if (isReservedHandle(handle)) {
+    return yield* Effect.fail(HandleAlreadyUsed.make({}));
+  }
+
+  // A failed update: another User holds the Handle, or took it in between
+  // (the unique key refused it), or it is a defect. The caller's own Handle
+  // updates to itself.
+  return yield* queries
+    .setHandle(id, handle)
+    .pipe(
+      Effect.catchCause((cause) =>
+        refuseUsedHandle(queries, handle).pipe(
+          Effect.andThen(Effect.die(cause))
+        )
+      )
+    );
+});
+
 // A Handle may start with its `@`; an email has its `@` further on.
 const emailOf = (queries: Queries, login: string) =>
   login.slice(1).includes("@")
@@ -151,6 +174,9 @@ const devSignIn = Effect.fn("Users.devSignIn")(function* devSignIn(
  *
  * A User changes their own display name; the Session's claims keep the old
  * one, which nothing reads: `Authenticated` reads the User from the database.
+ *
+ * A User changes their own Handle under Sign-up's rules; the old one is free
+ * at once, and nothing keeps it. A reserved Handle is refused as a used one.
  */
 export class Users extends Context.Service<
   Users,
@@ -176,6 +202,10 @@ export class Users extends Context.Service<
       id: string,
       displayName: string
     ) => Effect.Effect<typeof User.Type>;
+    readonly changeHandle: (
+      id: string,
+      handle: string
+    ) => Effect.Effect<typeof User.Type, typeof HandleAlreadyUsed.Type>;
   }
 >()("@wishlist/server/auth/Users") {
   static readonly layer = Layer.effect(
@@ -190,6 +220,7 @@ export class Users extends Context.Service<
           queries
             .setDisplayName(id, displayName)
             .pipe(Effect.withSpan("Users.changeDisplayName")),
+        changeHandle: (id, handle) => changeHandle(queries, id, handle),
         devSignIn: (email) => devSignIn(auth, devTools, email),
         signIn: (input) => signIn(queries, auth, input),
         signUp: (input) => signUp(queries, auth, input),

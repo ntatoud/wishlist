@@ -19,6 +19,7 @@ import {
   HTTP_NOT_FOUND,
   HTTP_UNAUTHORIZED,
 } from "#/http-status.ts";
+import { ChangeHandle } from "#/users/change-handle.ts";
 import { HandleAlreadyUsed } from "#/users/handle.ts";
 
 export class AppAuthApi extends HttpApiGroup.make("auth")
@@ -83,6 +84,21 @@ export class AppAuthApi extends HttpApiGroup.make("auth")
           "Signs in as a User of `pnpm db:seed`, by email, and sets the Session cookie. Development only: 404 when the server is not in development or no seeded User has that email.",
       })
     )
+  )
+  .add(
+    HttpApiEndpoint.put("changeHandle", "/auth/me/handle", {
+      error: HandleAlreadyUsed.pipe(HttpApiSchema.status(HTTP_CONFLICT)),
+      payload: ChangeHandle,
+      success: User,
+    })
+      .annotate(RequiredPermission, "me:update")
+      .middleware(Authenticated)
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Changes the signed-in User's Handle, under Sign-up's rules, and answers the User. The old Handle is free for anyone at once. 400 when the Handle breaks the rules; 409 HandleAlreadyUsed when another User holds it, in any letter case, or it is reserved; 401 without a Session.",
+        })
+      )
   )
   .annotateMerge(
     OpenApi.annotations({

@@ -131,6 +131,21 @@ const makeUserWriteQueries = Effect.gen(function* makeUserWriteQueries() {
       ),
   });
 
+  // Answers the User as `Authenticated` reads them, Role included. Keeps its
+  // SqlError: another User taking the Handle first trips `users_handle_key`.
+  const setHandle = SqlSchema.findOne({
+    Request: Schema.Struct({ handle: Schema.String, id: Schema.String }),
+    Result: SignedInUserRow,
+    execute: ({ handle, id }) =>
+      execute(
+        db
+          .updateTable("users")
+          .set({ handle })
+          .where("id", "=", id)
+          .returning(["id", "displayName", "email", "handle", "role"])
+      ),
+  });
+
   return {
     insertUser,
     newUserId: newUserId(undefined).pipe(
@@ -139,6 +154,7 @@ const makeUserWriteQueries = Effect.gen(function* makeUserWriteQueries() {
     ),
     setDisplayName: (id: string, displayName: string) =>
       setDisplayName({ displayName, id }).pipe(Effect.orDie),
+    setHandle: (id: string, handle: string) => setHandle({ handle, id }),
     setRole: (id: string, role: typeof Role.Type | null) =>
       setRole({ id, role }).pipe(Effect.orDie),
   };
