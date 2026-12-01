@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { Logo } from "@wishlist/brand/logo";
 import type { User } from "@wishlist/contracts/auth/current-user";
 import { m } from "@wishlist/i18n/messages";
 
@@ -23,9 +24,7 @@ export const AppLayout = ({
   <div className="flex min-h-dvh flex-col">
     <header className="bg-background pt-safe sticky top-0 z-10 hidden border-b md:block">
       <div className="px-safe-6 mx-auto flex h-14 max-w-3xl items-center gap-6">
-        <span className="font-heading font-semibold tracking-tight">
-          {m.common_app_name()}
-        </span>
+        <Logo className="text-2xl" label={m.common_app_name()} />
         <nav
           aria-label={m.app_main_navigation()}
           className="flex h-full flex-1 items-stretch gap-1"

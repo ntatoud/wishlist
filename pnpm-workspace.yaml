@@ -48,6 +48,7 @@ catalog:
   "@netlify/database": 2.0.4
   qrcode.react: 4.2.0
   simple-icons: 16.39.0
+  "@fontsource-variable/nunito": 5.3.0
 
 overrides:
   vite@*: "catalog:"

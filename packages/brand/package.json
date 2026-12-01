@@ -5,9 +5,23 @@
   "license": "FSL-1.1-MIT",
   "type": "module",
   "exports": {
-    "./theme.css": "./src/theme.css"
+    "./theme.css": "./src/theme.css",
+    "./logo": "./src/logo.tsx",
+    "./logo.svg": "./src/logo.svg",
+    "./wordmark.svg": "./src/wordmark.svg"
+  },
+  "scripts": {
+    "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "5.3.0"
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource-variable/nunito": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/tsgo": "catalog:",
+    "@types/react": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
   }
 }
