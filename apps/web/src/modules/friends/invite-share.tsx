@@ -130,14 +130,16 @@ const LinkRow = ({
   };
 
   return (
-    <div className="bg-muted flex items-center gap-1 rounded-full py-1 pr-1 pl-3">
-      <span className="mr-1 flex-1 truncate font-mono text-xs">{url}</span>
+    <div className="bg-muted flex items-center gap-1 rounded-full p-1">
+      {/* The whole link copies it, not only its icon. */}
       <Button
         aria-label={m.friends_invite_copy()}
+        className="min-w-0 flex-1 justify-between rounded-full pl-2 font-normal"
         onClick={copy}
-        size="icon-sm"
-        variant="outline"
+        size="sm"
+        variant="ghost"
       >
+        <span className="truncate font-mono text-xs">{url}</span>
         <CopyIcon aria-hidden />
       </Button>
       <Button
