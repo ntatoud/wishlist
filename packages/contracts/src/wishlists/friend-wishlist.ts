@@ -5,11 +5,14 @@ import { OwnedWish } from "#/wishlists/wish.ts";
 /**
  * Who reserved a Wish, their comment, and whether the caller made it. Only a
  * Friend of the Owner ever receives one, never the Owner.
+ * `updatedSinceReserved` is set on the caller's own Reservation once the
+ * Owner changed the Wish's content after it; always false on another's.
  */
 export const FriendReservation = Schema.Struct({
   comment: Schema.NullOr(Schema.String),
   isMine: Schema.Boolean,
   reserver: Schema.Struct({ displayName: Schema.String, id: Schema.String }),
+  updatedSinceReserved: Schema.Boolean,
 });
 
 /**

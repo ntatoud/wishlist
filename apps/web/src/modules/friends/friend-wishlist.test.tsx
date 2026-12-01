@@ -48,6 +48,7 @@ const teapot = {
       displayName: "Bob",
       id: "0196f0c4-0000-7000-8000-0000000000b0",
     },
+    updatedSinceReserved: false,
   },
   title: "Teapot",
   url: null,
@@ -60,6 +61,7 @@ const novel = {
     comment: null,
     isMine: true,
     reserver: { displayName: "Me", id: "0196f0c4-0000-7000-8000-0000000000e0" },
+    updatedSinceReserved: false,
   },
   title: "A novel",
 };

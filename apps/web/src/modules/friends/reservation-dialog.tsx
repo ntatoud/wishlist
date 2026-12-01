@@ -24,7 +24,7 @@ import { toast } from "@wishlist/ui/toast";
 import { api } from "#/lib/api.ts";
 import {
   isStaleRefusal,
-  refetchFriendWishlists,
+  refetchReservations,
   settleStaleRefusal,
 } from "#/modules/friends/friend-wishes.ts";
 import type { StaleRefusal } from "#/modules/friends/friend-wishes.ts";
@@ -35,7 +35,12 @@ const ReservationForm = Schema.Struct({
 
 const decode = Schema.decodeSync(ReservationForm);
 
-const valuesOf = (wish: FriendWish) => ({
+/** What the dialog needs of a Wish: a Friend's, or one of my Reservations. */
+type ReservableWish = Pick<FriendWish, "id" | "title"> & {
+  readonly reservation: { readonly comment: string | null } | null;
+};
+
+const valuesOf = (wish: ReservableWish) => ({
   comment: wish.reservation?.comment ?? "",
 });
 
@@ -52,11 +57,11 @@ export const ReservationDialog = ({
 }: {
   readonly controller: ResponsiveDialogController;
   readonly ownerName: string;
-  readonly wish: FriendWish;
+  readonly wish: ReservableWish;
 }) => {
   const onStaleRefusal = async (
     refusal: StaleRefusal,
-    context: Parameters<typeof refetchFriendWishlists>[0]
+    context: Parameters<typeof refetchReservations>[0]
   ) => {
     controller.close();
     await settleStaleRefusal(refusal, context);
@@ -71,7 +76,7 @@ export const ReservationDialog = ({
       },
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
         toast.success(m.friends_wish_reserved_toast());
-        await refetchFriendWishlists(context);
+        await refetchReservations(context);
       },
     })
   );
@@ -84,7 +89,7 @@ export const ReservationDialog = ({
         }
       },
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
-        await refetchFriendWishlists(context);
+        await refetchReservations(context);
       },
     })
   );

@@ -1,6 +1,8 @@
 import { Effect, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
+import { sql } from "kysely";
 
+import { ArchiveReason } from "@wishlist/contracts/wishlists/archived-wish";
 import { MyReservation } from "@wishlist/contracts/wishlists/reservation";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
@@ -12,6 +14,16 @@ const Written = Schema.Struct({
   ...ByUser.fields,
   comment: Schema.NullOr(Schema.String),
 });
+
+/**
+ * "Updated since you reserved it": the Owner changed the Wish's content after
+ * the Reservation was made. Null without a Reservation. The one place the
+ * rule lives, for Reserved and a Friend's Wishlist alike.
+ */
+export const updatedSinceReserved =
+  sql<boolean>`wishes.content_updated_at > reservations.created_at`.as(
+    "updatedSinceReserved"
+  );
 
 /**
  * The queries of Reservations. A SqlError, or a row that does not decode, is
@@ -88,10 +100,94 @@ export const makeReservationQueries = Effect.gen(
         ),
     });
 
+    // Every Reservation of the User, whatever became of its Wish: the Wish
+    // and its Wishlist as they are, deleted or archived ones included.
+    const reservedBy = SqlSchema.findAll({
+      Request: Schema.String,
+      Result: Schema.Struct({
+        archiveReason: Schema.NullOr(ArchiveReason),
+        comment: Schema.NullOr(Schema.String),
+        currency: Schema.String,
+        note: Schema.NullOr(Schema.String),
+        ownerDisplayName: Schema.String,
+        ownerHandle: Schema.String,
+        ownerId: Schema.String,
+        price: Schema.NullOr(Schema.Finite),
+        title: Schema.String,
+        updatedSinceReserved: Schema.Boolean,
+        url: Schema.NullOr(Schema.String),
+        wishDeleted: Schema.Boolean,
+        wishId: Schema.String,
+        wishlistDeleted: Schema.Boolean,
+        wishlistName: Schema.String,
+      }),
+      execute: (userId) =>
+        execute(
+          db
+            .selectFrom("reservations")
+            .innerJoin("wishes", "wishes.id", "reservations.wishId")
+            .innerJoin("wishlists", "wishlists.id", "wishes.wishlistId")
+            .innerJoin("users", "users.id", "wishlists.ownerId")
+            .select((eb) => [
+              "wishes.archiveReason",
+              "reservations.comment",
+              "wishlists.currency",
+              "wishes.note",
+              "users.displayName as ownerDisplayName",
+              "users.handle as ownerHandle",
+              "users.id as ownerId",
+              "wishes.price",
+              "wishes.title",
+              updatedSinceReserved,
+              "wishes.url",
+              eb("wishes.deletedAt", "is not", null).as("wishDeleted"),
+              "wishes.id as wishId",
+              eb("wishlists.deletedAt", "is not", null).as("wishlistDeleted"),
+              "wishlists.name as wishlistName",
+            ])
+            .where("reservations.userId", "=", userId)
+            .orderBy("users.displayName")
+            .orderBy("users.id")
+            // Active first, then archived, then deleted.
+            .orderBy(
+              sql`case when wishes.deleted_at is not null or wishlists.deleted_at is not null then 2 when wishes.archived_at is not null then 1 else 0 end`
+            )
+            .orderBy("reservations.createdAt", "desc")
+            .orderBy("wishes.id", "desc")
+        ),
+    });
+
+    // The User's Reservation of a Wish, and whether the Wish or its Wishlist
+    // is deleted.
+    const reservationOf = SqlSchema.findOneOption({
+      Request: ByUser,
+      Result: Schema.Struct({ gone: Schema.Boolean }),
+      execute: ({ userId, wishId }) =>
+        execute(
+          db
+            .selectFrom("reservations")
+            .innerJoin("wishes", "wishes.id", "reservations.wishId")
+            .innerJoin("wishlists", "wishlists.id", "wishes.wishlistId")
+            .select((eb) =>
+              eb
+                .or([
+                  eb("wishes.deletedAt", "is not", null),
+                  eb("wishlists.deletedAt", "is not", null),
+                ])
+                .as("gone")
+            )
+            .where("reservations.wishId", "=", wishId)
+            .where("reservations.userId", "=", userId)
+        ),
+    });
+
     return {
       insert: (values: typeof Written.Type) =>
         insert(values).pipe(Effect.orDie),
       liveWish: (wishId: string) => liveWish(wishId).pipe(Effect.orDie),
+      reservationOf: (byUser: typeof ByUser.Type) =>
+        reservationOf(byUser).pipe(Effect.orDie),
+      reservedBy: (userId: string) => reservedBy(userId).pipe(Effect.orDie),
       remove: (byUser: typeof ByUser.Type) => remove(byUser).pipe(Effect.orDie),
       updateComment: (values: typeof Written.Type) =>
         updateComment(values).pipe(Effect.orDie),

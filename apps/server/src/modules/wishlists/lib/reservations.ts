@@ -8,6 +8,11 @@ import {
   WishArchived,
 } from "@wishlist/contracts/wishlists/reservation";
 import type { MyReservation } from "@wishlist/contracts/wishlists/reservation";
+import { ReservationStillLive } from "@wishlist/contracts/wishlists/reserved";
+import type {
+  ReservedGroup,
+  ReservedWishState,
+} from "@wishlist/contracts/wishlists/reserved";
 import { WishNotFound } from "@wishlist/contracts/wishlists/wish";
 
 import { inTransaction } from "#/modules/database/index.ts";
@@ -15,6 +20,73 @@ import { Friends } from "#/modules/friends/index.ts";
 import { makeReservationQueries } from "#/modules/wishlists/lib/reservation-queries.ts";
 
 type Reservation = typeof MyReservation.Type;
+
+type State = typeof ReservedWishState.Type;
+
+type ReservedRow = Effect.Success<
+  ReturnType<Effect.Success<typeof makeReservationQueries>["reservedBy"]>
+>[number];
+
+/** Where a reserved Wish stands; a deleted Wish wins over its deleted Wishlist. */
+const stateOf = ({
+  archiveReason,
+  wishDeleted,
+  wishlistDeleted,
+  wishlistName,
+}: ReservedRow): State => {
+  if (wishDeleted) {
+    return { _tag: "WishDeleted" };
+  }
+
+  if (wishlistDeleted) {
+    return { _tag: "WishlistDeleted", wishlistName };
+  }
+
+  return archiveReason === null
+    ? { _tag: "Active" }
+    : { _tag: "Archived", reason: archiveReason };
+};
+
+/**
+ * The rows of a User's Reservations, in their order, as groups: one per
+ * Owner.
+ */
+const groupByOwner = (
+  rows: readonly ReservedRow[]
+): (typeof ReservedGroup.Type)[] => {
+  const groups = new Map<string, typeof ReservedGroup.Type>();
+
+  for (const row of rows) {
+    const group = groups.get(row.ownerId) ?? {
+      owner: {
+        displayName: row.ownerDisplayName,
+        handle: row.ownerHandle,
+        id: row.ownerId,
+      },
+      reservations: [],
+    };
+
+    groups.set(row.ownerId, {
+      ...group,
+      reservations: [
+        ...group.reservations,
+        {
+          comment: row.comment,
+          currency: row.currency,
+          note: row.note,
+          price: row.price,
+          state: stateOf(row),
+          title: row.title,
+          updatedSinceReserved: row.updatedSinceReserved,
+          url: row.url,
+          wishId: row.wishId,
+        },
+      ],
+    });
+  }
+
+  return [...groups.values()];
+};
 
 /** The comment as kept: trimmed by the contract, and empty is none. */
 const kept = (comment: string | null) =>
@@ -46,6 +118,16 @@ export class Reservations extends Context.Service<
     ) => Effect.Effect<
       Reservation,
       typeof WishNotFound.Type | typeof ReservationNotFound.Type
+    >;
+    readonly reserved: (
+      userId: string
+    ) => Effect.Effect<readonly (typeof ReservedGroup.Type)[]>;
+    readonly dismiss: (
+      userId: string,
+      wishId: string
+    ) => Effect.Effect<
+      void,
+      typeof ReservationNotFound.Type | typeof ReservationStillLive.Type
     >;
     readonly cancel: (
       userId: string,
@@ -167,7 +249,40 @@ export class Reservations extends Context.Service<
           );
       });
 
-      return Reservations.of({ cancel, editComment, reserve });
+      const reserved = Effect.fn("Reservations.reserved")(function* reserved(
+        userId: string
+      ) {
+        return groupByOwner(yield* queries.reservedBy(userId));
+      });
+
+      // Only the trace of a deleted Wish or Wishlist is dismissed: a live
+      // Reservation is cancelled, and an archived one waits for a restore.
+      const dismiss = Effect.fn("Reservations.dismiss")(function* dismiss(
+        userId: string,
+        wishId: string
+      ) {
+        const reservation = yield* queries
+          .reservationOf({ userId, wishId })
+          .pipe(
+            Effect.flatMap(
+              Effect.fromOption(() => ReservationNotFound.make({}))
+            )
+          );
+
+        if (!reservation.gone) {
+          return yield* Effect.fail(ReservationStillLive.make({}));
+        }
+
+        return yield* queries.remove({ userId, wishId }).pipe(Effect.asVoid);
+      });
+
+      return Reservations.of({
+        cancel,
+        dismiss,
+        editComment,
+        reserve,
+        reserved,
+      });
     })
   ).pipe(Layer.provide(Friends.layer));
 }

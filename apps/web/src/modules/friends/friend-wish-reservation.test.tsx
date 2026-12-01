@@ -36,14 +36,24 @@ const lamp = {
 const kite = {
   ...lamp,
   id: "0196f0c4-0000-7000-8000-000000000b02",
-  reservation: { comment: "Blue one", isMine: true, reserver: ME },
+  reservation: {
+    comment: "Blue one",
+    isMine: true,
+    reserver: ME,
+    updatedSinceReserved: false,
+  },
   title: "A kite",
 };
 
 const teapot = {
   ...lamp,
   id: "0196f0c4-0000-7000-8000-000000000b03",
-  reservation: { comment: null, isMine: false, reserver: BOB },
+  reservation: {
+    comment: null,
+    isMine: false,
+    reserver: BOB,
+    updatedSinceReserved: false,
+  },
   title: "A teapot",
 };
 
@@ -167,6 +177,23 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
       .not.toBeInTheDocument();
   });
 
+  it("tells me, and only me, that the Owner changed a Wish I reserved", async () => {
+    const changed = {
+      reservation: { ...kite.reservation, updatedSinceReserved: true },
+    };
+
+    serve([[{ ...kite, ...changed }, teapot]], { status: 500 });
+
+    await renderWishlist();
+
+    await expect
+      .element(card("A kite").getByText("Updated since you reserved it"))
+      .toBeVisible();
+    await expect
+      .element(card("A teapot").getByText("Updated since you reserved it"))
+      .not.toBeInTheDocument();
+  });
+
   it("opens a Wish's link from a tap anywhere on its card, but on Reserve and my comment", async () => {
     const linked = { url: "https://example.com/item" };
     serve(
@@ -211,7 +238,12 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
   it("reserves with the comment typed in the dialog", async () => {
     const reservedLamp = {
       ...lamp,
-      reservation: { comment: "With Sam", isMine: true, reserver: ME },
+      reservation: {
+        comment: "With Sam",
+        isMine: true,
+        reserver: ME,
+        updatedSinceReserved: false,
+      },
     };
 
     const sent = serve([[lamp], [reservedLamp]], {
@@ -260,7 +292,12 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
   it("reloads the Wishlist with a toast when someone reserved it first", async () => {
     const takenLamp = {
       ...lamp,
-      reservation: { comment: null, isMine: false, reserver: BOB },
+      reservation: {
+        comment: null,
+        isMine: false,
+        reserver: BOB,
+        updatedSinceReserved: false,
+      },
     };
 
     serve([[lamp], [takenLamp]], {

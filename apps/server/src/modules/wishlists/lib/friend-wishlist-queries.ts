@@ -5,6 +5,7 @@ import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
+import { updatedSinceReserved } from "#/modules/wishlists/lib/reservation-queries.ts";
 import { wishColumns } from "#/modules/wishlists/lib/wish-queries.ts";
 
 /**
@@ -45,6 +46,7 @@ export const makeFriendWishlistQueries = Effect.gen(
         reservationComment: Schema.NullOr(Schema.String),
         reserverDisplayName: Schema.NullOr(Schema.String),
         reserverId: Schema.NullOr(Schema.String),
+        updatedSinceReserved: Schema.NullOr(Schema.Boolean),
       }),
       execute: (wishlistId) =>
         execute(
@@ -57,6 +59,7 @@ export const makeFriendWishlistQueries = Effect.gen(
               "reservations.comment as reservationComment",
               "users.displayName as reserverDisplayName",
               "users.id as reserverId",
+              updatedSinceReserved,
             ])
             .where("wishes.wishlistId", "=", wishlistId)
             .where("wishes.deletedAt", "is", null)

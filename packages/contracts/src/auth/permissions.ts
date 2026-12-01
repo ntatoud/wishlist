@@ -22,6 +22,7 @@ export const DEFAULT_PERMISSIONS = [
   "wishes:update",
   "wishes:delete",
   "wishes:archive",
+  "reservations:read",
   "reservations:create",
   "reservations:update",
   "reservations:delete",

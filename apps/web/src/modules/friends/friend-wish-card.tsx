@@ -13,10 +13,11 @@ import { toast } from "@wishlist/ui/toast";
 import { api } from "#/lib/api.ts";
 import {
   isStaleRefusal,
-  refetchFriendWishlists,
+  refetchReservations,
   settleStaleRefusal,
 } from "#/modules/friends/friend-wishes.ts";
 import { ReservationDialog } from "#/modules/friends/reservation-dialog.tsx";
+import { UpdatedSinceReserved } from "#/modules/reserved/updated-since-reserved.tsx";
 import { WishCardBody } from "#/modules/wishlists/wish-card-body.tsx";
 
 /** Who reserved the Wish, the caller named "you". */
@@ -55,7 +56,7 @@ const MyReservation = ({
       },
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
         toast.success(m.friends_wish_cancelled_toast());
-        await refetchFriendWishlists(context);
+        await refetchReservations(context);
       },
     })
   );
@@ -132,11 +133,18 @@ const ReservationComment = ({
 }) => {
   if (reservation.isMine) {
     return (
-      <MyReservation
-        comment={reservation.comment}
-        ownerName={ownerName}
-        wish={wish}
-      />
+      <>
+        {reservation.updatedSinceReserved && (
+          <span className="mt-2">
+            <UpdatedSinceReserved />
+          </span>
+        )}
+        <MyReservation
+          comment={reservation.comment}
+          ownerName={ownerName}
+          wish={wish}
+        />
+      </>
     );
   }
 

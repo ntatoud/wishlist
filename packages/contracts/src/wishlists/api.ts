@@ -19,6 +19,7 @@ import {
   WishAlreadyReserved,
   WishArchived,
 } from "#/wishlists/reservation.ts";
+import { ReservedGroup, ReservationStillLive } from "#/wishlists/reserved.ts";
 import {
   OwnedWish,
   WishId,
@@ -271,6 +272,34 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
         OpenApi.annotations({
           description:
             "Cancels the caller's Reservation of a Friend's Wish. 404 when the caller did not reserve it; 409 once the Wish is archived.",
+        })
+      )
+  )
+  .add(
+    HttpApiEndpoint.get("reserved", "/reservations", {
+      success: Schema.Array(ReservedGroup),
+    })
+      .annotate(RequiredPermission, "reservations:read")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "The caller's Reservations, grouped by the Owner of their Wish, by Owner name: active, archived with the reason, or left on a deleted Wish or Wishlist. Active ones come first, then archived, then deleted; newest first within each.",
+        })
+      )
+  )
+  .add(
+    HttpApiEndpoint.delete("dismissReservation", "/reservations/:id", {
+      error: [
+        reservationNotFound,
+        ReservationStillLive.pipe(HttpApiSchema.status(409)),
+      ],
+      params: wishParams,
+    })
+      .annotate(RequiredPermission, "reservations:delete")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Dismisses the caller's Reservation of a deleted Wish, or of a Wish on a deleted Wishlist, by the Wish's id: the Reservation is deleted. 404 when the caller has no Reservation of it; 409 while the Wish is still on its Wishlist, archived or not.",
         })
       )
   )
