@@ -3,6 +3,7 @@ import { HttpApi, OpenApi } from "effect/http-api";
 
 import { AppAuthApi } from "#/auth/api.ts";
 import { AuthApi, SESSION_GROUP } from "#/auth/auth.ts";
+import { CirclesApi } from "#/circles/api.ts";
 import { FeatureFlagsApi } from "#/feature-flags/api.ts";
 import { FriendsApi } from "#/friends/api.ts";
 import { SystemApi } from "#/system/api.ts";
@@ -18,6 +19,7 @@ export class Api extends HttpApi.make("wishlist")
   .add(AppAuthApi)
   .add(UsersApi)
   .add(FriendsApi)
+  .add(CirclesApi)
   .add(FeatureFlagsApi)
   .prefix("/api")
   // After the prefix: yielded checks its routes against the contract, whose
