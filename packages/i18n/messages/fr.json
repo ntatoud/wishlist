@@ -160,6 +160,7 @@
   "account_install_description": "Ouvrez Zenvie depuis votre écran d'accueil, comme n'importe quelle application.",
   "account_display_name_edit": "Modifier",
   "account_display_name_edit_label": "Modifier votre nom affiché",
+  "account_display_name_title": "Changer votre nom affiché",
   "account_display_name_save": "Enregistrer",
   "account_display_name_failed": "Impossible de changer votre nom affiché. Réessayez.",
   "reserved_title": "Réservées",
