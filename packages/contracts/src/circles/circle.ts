@@ -1,6 +1,6 @@
-import { Schema, SchemaTransformation } from "effect";
+import { Schema } from "effect";
 
-import { validationMessage } from "#/validation-message.ts";
+import { nameOf } from "#/name.ts";
 
 export const CIRCLE_NAME_MAX_LENGTH = 50;
 
@@ -11,22 +11,11 @@ export const MAX_CIRCLES = 20;
  * The name of a Circle: trimmed, 1 to 50 characters. Unique among its Owner's
  * Circles in any letter case, which the server checks.
  */
-export const CircleName = Schema.String.pipe(
-  Schema.decode(SchemaTransformation.trim())
-).check(
-  Schema.isNonEmpty(validationMessage("validation_circle_name_required")),
-  Schema.isMaxLength(
-    CIRCLE_NAME_MAX_LENGTH,
-    validationMessage("validation_circle_name_too_long", {
-      max: CIRCLE_NAME_MAX_LENGTH,
-    })
-  ),
-  // Postgres refuses a NUL in `text`: refused here, it answers 400, not 500.
-  Schema.makeFilter(
-    (value: string) => !value.includes("\u0000"),
-    validationMessage("validation_circle_name_forbidden_character")
-  )
-);
+export const CircleName = nameOf(CIRCLE_NAME_MAX_LENGTH, {
+  forbiddenCharacter: "validation_circle_name_forbidden_character",
+  required: "validation_circle_name_required",
+  tooLong: "validation_circle_name_too_long",
+});
 
 /**
  * One of the caller's Circles, with how many Friends it holds. Only its Owner

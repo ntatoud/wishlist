@@ -24,6 +24,10 @@ const notFound = CircleNotFound.pipe(HttpApiSchema.status(HTTP_NOT_FOUND));
 
 const nameTaken = CircleNameTaken.pipe(HttpApiSchema.status(HTTP_CONFLICT));
 
+const limitReached = CircleLimitReached.pipe(
+  HttpApiSchema.status(HTTP_CONFLICT)
+);
+
 export class CirclesApi extends HttpApiGroup.make("circles")
   .add(
     HttpApiEndpoint.get("list", "/circles", {
@@ -39,10 +43,7 @@ export class CirclesApi extends HttpApiGroup.make("circles")
   )
   .add(
     HttpApiEndpoint.post("create", "/circles", {
-      error: [
-        nameTaken,
-        CircleLimitReached.pipe(HttpApiSchema.status(HTTP_CONFLICT)),
-      ],
+      error: [nameTaken, limitReached],
       payload: CircleInput,
       success: Circle.pipe(HttpApiSchema.status(HTTP_CREATED)),
     })
