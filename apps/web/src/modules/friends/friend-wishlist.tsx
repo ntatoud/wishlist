@@ -85,7 +85,7 @@ const WishesSection = ({
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <h2 className="font-heading text-lg font-semibold" id={headingId}>
+      <h2 className="font-heading text-base font-semibold" id={headingId}>
         {title}
       </h2>
       {wishes.length === 0 ? (
@@ -123,7 +123,7 @@ const Wishes = ({
   const { available, reserved } = splitByReservation(wishes);
 
   return (
-    <>
+    <div className="flex flex-col gap-8">
       <WishesSection
         currency={currency}
         empty={m.friends_wishlist_available_none()}
@@ -136,7 +136,7 @@ const Wishes = ({
         title={m.friends_wishlist_reserved()}
         wishes={reserved}
       />
-    </>
+    </div>
   );
 };
 
@@ -190,7 +190,7 @@ export const FriendWishlist = ({ handle }: { readonly handle: string }) => {
           )}
           <div className="flex flex-col gap-1">
             <PageHeader title={title} />
-            <p className="text-muted-foreground">{subtitle}</p>
+            <p className="text-muted-foreground text-sm">{subtitle}</p>
           </div>
           {wishlist === null ? (
             <Notice

@@ -62,7 +62,7 @@ export const WishCardBody = ({
         )}
         <span className="mt-auto flex min-w-0 flex-col gap-0.5 pt-2">
           {wish.price !== null && (
-            <span className="font-heading font-semibold tabular-nums">
+            <span className="font-heading text-sm font-semibold tabular-nums">
               {formatPrice(wish.price, currency)}
             </span>
           )}
