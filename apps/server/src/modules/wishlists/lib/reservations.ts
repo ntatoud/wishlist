@@ -32,14 +32,13 @@ const stateOf = ({
   archiveReason,
   wishDeleted,
   wishlistDeleted,
-  wishlistName,
 }: ReservedRow): State => {
   if (wishDeleted) {
     return { _tag: "WishDeleted" };
   }
 
   if (wishlistDeleted) {
-    return { _tag: "WishlistDeleted", wishlistName };
+    return { _tag: "WishlistDeleted" };
   }
 
   return archiveReason === null
@@ -80,6 +79,7 @@ const groupByOwner = (
           updatedSinceReserved: row.updatedSinceReserved,
           url: row.url,
           wishId: row.wishId,
+          wishlistName: row.wishlistName,
         },
       ],
     });

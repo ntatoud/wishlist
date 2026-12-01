@@ -26,7 +26,7 @@ const archived: Readonly<
  * at render time.
  */
 export const whyNotActive = (
-  { state, title }: typeof ReservedWish.Type,
+  { state, title, wishlistName }: typeof ReservedWish.Type,
   { displayName: name }: Owner
 ): string | null => {
   switch (state._tag) {
@@ -45,7 +45,7 @@ export const whyNotActive = (
     case "WishlistDeleted": {
       return m.reserved_wishlist_deleted({
         name,
-        wishlist: state.wishlistName,
+        wishlist: wishlistName,
       });
     }
 

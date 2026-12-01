@@ -10,12 +10,13 @@ export const ReservedWishState = Schema.Union([
   Schema.TaggedStruct("Active", {}),
   Schema.TaggedStruct("Archived", { reason: ArchiveReason }),
   Schema.TaggedStruct("WishDeleted", {}),
-  Schema.TaggedStruct("WishlistDeleted", { wishlistName: Schema.String }),
+  Schema.TaggedStruct("WishlistDeleted", {}),
 ]);
 
 /**
  * One of the caller's Reservations, as its author sees it in Reserved: the
- * Wish, the comment, and where the Wish stands. `updatedSinceReserved` is set
+ * Wish, the name of its Wishlist (kept once the Wishlist is deleted), the
+ * comment, and where the Wish stands. `updatedSinceReserved` is set
  * once the Owner changed the Wish's content after the Reservation.
  */
 export const ReservedWish = Schema.Struct({
@@ -28,6 +29,7 @@ export const ReservedWish = Schema.Struct({
   updatedSinceReserved: Schema.Boolean,
   url: Schema.NullOr(Schema.String),
   wishId: Schema.String,
+  wishlistName: Schema.String,
 });
 
 /** The caller's Reservations on the Wishes of one Owner, newest first. */

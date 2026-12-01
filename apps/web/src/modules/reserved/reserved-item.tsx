@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { MessageSquareIcon, PencilIcon, XIcon } from "lucide-react";
+import { ListIcon, MessageSquareIcon, PencilIcon, XIcon } from "lucide-react";
 
 import type {
   ReservedGroup,
@@ -49,6 +49,16 @@ const Heading = ({ reservation }: { readonly reservation: Reservation }) => (
   </div>
 );
 
+/** The Wishlist the Wish is on. */
+const WishlistName = ({ name }: { readonly name: string }) => (
+  <p className="text-muted-foreground flex items-start gap-1 text-xs break-words">
+    <ListIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
+    <span className="min-w-0">
+      {m.reserved_on_wishlist({ wishlist: name })}
+    </span>
+  </p>
+);
+
 /** The Owner's note, my comment, and whether the Wish changed since. */
 const Details = ({ reservation }: { readonly reservation: Reservation }) => (
   <>
@@ -82,6 +92,7 @@ const ActiveItem = ({
   return (
     <li className="flex flex-col gap-1 p-3">
       <Heading reservation={reservation} />
+      <WishlistName name={reservation.wishlistName} />
       <Details reservation={reservation} />
       <div className="mt-1 flex flex-wrap gap-2">
         <Button
@@ -128,6 +139,7 @@ const ArchivedItem = ({
 }) => (
   <li className="flex flex-col gap-1 p-3">
     <Heading reservation={reservation} />
+    <WishlistName name={reservation.wishlistName} />
     <p className="text-sm">{reason}</p>
     <Details reservation={reservation} />
   </li>
@@ -158,8 +170,11 @@ const DeletedItem = ({
     <li className="bg-muted/40 text-muted-foreground flex items-center gap-3 p-3">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="text-sm break-words">{reason}</p>
-        {reservation.state._tag === "WishlistDeleted" && (
+        {/* The reason of a deleted Wishlist already names it. */}
+        {reservation.state._tag === "WishlistDeleted" ? (
           <p className="text-xs break-words">{reservation.title}</p>
+        ) : (
+          <WishlistName name={reservation.wishlistName} />
         )}
       </div>
       <Button

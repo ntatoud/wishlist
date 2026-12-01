@@ -166,6 +166,7 @@
   "reserved_refresh_failed": "Could not refresh your Reservations.",
   "reserved_group_wishlist": "{name}'s Wishlist",
   "reserved_updated": "Updated since you reserved it",
+  "reserved_on_wishlist": "On the Wishlist {wishlist}",
   "reserved_archived_received": "{name} has received it",
   "reserved_archived_already_have": "{name} already has it",
   "reserved_archived_no_longer_wanted": "{name} no longer wants it",

@@ -275,8 +275,12 @@ describe("/api/reservations", () => {
         updatedSinceReserved: false,
         url: "https://example.com/kite",
         wishId: kite,
+        wishlistName: "Hana's list",
       },
     ]);
+    expect(
+      groups[0]?.reservations.map(({ wishlistName }) => wishlistName)
+    ).toStrictEqual(["Gus's list", "Gus's list"]);
   });
 });
 
@@ -338,6 +342,7 @@ describe("/api/reservations, an archived Wish", () => {
 
     await expect(entry(bob, tent)).resolves.toMatchObject({
       state: { _tag: "Archived", reason: "AlreadyHave" },
+      wishlistName: "Birthday",
     });
 
     await write(alice, "DELETE", `/wishes/${tent}/archive`);
@@ -430,6 +435,7 @@ describe("/api/reservations, a deleted Wish or Wishlist", () => {
       comment: "Blue",
       state: { _tag: "WishDeleted" },
       title: "A vase",
+      wishlistName: "Birthday",
     });
 
     const dismissed = await dismiss(bob, vase);
@@ -453,8 +459,9 @@ describe("/api/reservations, a deleted Wish or Wishlist", () => {
     await write(lou, "DELETE", `/wishlists/${list}`);
 
     await expect(entry(kim, scarf)).resolves.toMatchObject({
-      state: { _tag: "WishlistDeleted", wishlistName: "Christmas" },
+      state: { _tag: "WishlistDeleted" },
       title: "A scarf",
+      wishlistName: "Christmas",
     });
 
     const dismissed = await dismiss(kim, scarf);
