@@ -118,7 +118,9 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   // Without portless (`vp dev apps/web`), the port APP_URL of .env.example
   // expects. portless passes its own with --port, which wins.
-  server: { port: 3000, strictPort: true },
+  // Not under Vitest: its browser server inherits strictPort, and would fail
+  // instead of moving on when the tests of another package hold its port.
+  server: { port: 3000, strictPort: process.env.VITEST === undefined },
   test: {
     projects: [
       // Plain modules run in Node.

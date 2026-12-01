@@ -13,8 +13,8 @@
     "db:seed": "vp run @wishlist/server#db:seed",
     "db:gen": "vp run @wishlist/server#db:gen",
     "build": "vp run -r build",
-    "test": "vp run -r test --changed origin/main",
-    "test:all": "vp run -r test",
+    "test": "vp run -r --parallel test --changed origin/main",
+    "test:all": "vp run -r --parallel test",
     "typecheck": "vp run -r typecheck",
     "ready": "effect-tsgo vp check && vp run -r typecheck && vp run test && vp run -r build",
     "fix": "ultracite fix"
