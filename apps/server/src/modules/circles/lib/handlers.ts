@@ -6,10 +6,6 @@ import { CurrentUser } from "@wishlist/contracts/auth/current-user";
 
 import { Circles } from "#/modules/circles/lib/service.ts";
 
-/** Runs `run` as the signed-in User, the Owner of the Circles it touches. */
-const asOwner = <A, E, R>(run: (id: string) => Effect.Effect<A, E, R>) =>
-  CurrentUser.use(({ id }) => run(id));
-
 export const CirclesHandlers = HttpApiBuilder.group(
   Api,
   "circles",
@@ -18,11 +14,14 @@ export const CirclesHandlers = HttpApiBuilder.group(
 
     return handlers.handleAll({
       create: ({ payload }) =>
-        asOwner((id) => circles.create(id, payload.name)),
-      delete: ({ params }) => asOwner((id) => circles.delete(id, params.id)),
-      list: () => asOwner((id) => circles.list(id)),
+        CurrentUser.use(({ id }) => circles.create(id, payload.name)),
+      delete: ({ params }) =>
+        CurrentUser.use(({ id }) => circles.delete(id, params.id)),
+      list: () => CurrentUser.use(({ id }) => circles.list(id)),
       rename: ({ params, payload }) =>
-        asOwner((id) => circles.rename(id, params.id, payload.name)),
+        CurrentUser.use(({ id }) =>
+          circles.rename(id, params.id, payload.name)
+        ),
     });
   })
 );
