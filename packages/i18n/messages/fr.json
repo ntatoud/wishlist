@@ -229,5 +229,11 @@
   "common_handle": "@{handle}",
   "friends_wishlist_not_found_title": "Aucun·e ami·e ici",
   "friends_wishlist_not_found_description": "Personne n'a cet identifiant, ou vous n'êtes pas encore ami·es.",
-  "friends_wishlist_not_found_back": "Retour aux ami·es"
+  "friends_wishlist_not_found_back": "Retour aux ami·es",
+  "pwa_install": "Installer l'application",
+  "pwa_install_steps_ios": "Dans Safari, touchez le bouton Partager, puis Sur l'écran d'accueil.",
+  "pwa_install_steps_manual": "Ouvrez le menu de votre navigateur, puis choisissez Installer l'application ou Ajouter à l'écran d'accueil. Si aucun des deux n'y figure, ouvrez Wishlist dans Chrome, Edge ou Safari.",
+  "pwa_install_steps_chrome": "Cliquez sur l'icône d'installation à droite de la barre d'adresse, ou ouvrez le menu ⋮ de Chrome, puis Caster, enregistrer et partager, puis Installer Wishlist. Si aucun des deux n'y figure, rechargez la page.",
+  "pwa_install_steps_edge": "Cliquez sur l'icône d'installation à droite de la barre d'adresse, ou ouvrez le menu ⋯ d'Edge, puis Applications, puis Installer Wishlist. Si aucun des deux n'y figure, rechargez la page.",
+  "pwa_install_steps_safari": "Dans la barre des menus de Safari, choisissez Fichier, puis Ajouter au Dock."
 }

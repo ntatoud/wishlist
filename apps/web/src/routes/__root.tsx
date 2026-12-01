@@ -4,6 +4,7 @@ import { m } from "@wishlist/i18n/messages";
 
 import { pageTitle } from "#/modules/app/page-title.ts";
 import { currentUserQueryOptions } from "#/modules/auth/current-user.ts";
+import { CATCH_INSTALL_PROMPT } from "#/modules/pwa/install-prompt.ts";
 import { RootDocument } from "#/modules/root/root-document.tsx";
 import type { RouterContext } from "#/router.tsx";
 
@@ -48,9 +49,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       },
       { title: pageTitle() },
     ],
-    scripts: import.meta.env.PROD
-      ? [{ children: REGISTER_SERVICE_WORKER }]
-      : [],
+    scripts: [
+      { children: CATCH_INSTALL_PROMPT },
+      ...(import.meta.env.PROD ? [{ children: REGISTER_SERVICE_WORKER }] : []),
+    ],
   }),
   shellComponent: RootDocument,
 });

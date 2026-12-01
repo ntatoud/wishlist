@@ -7,10 +7,11 @@ import { PageHeader } from "#/modules/app/page-header.tsx";
 import { SignOutButton } from "#/modules/auth/sign-out-button.tsx";
 import { WithPermission } from "#/modules/auth/with-permission.tsx";
 import { LanguageSwitcher } from "#/modules/preferences/language-switcher.tsx";
+import { InstallAppButton } from "#/modules/pwa/install-app-button.tsx";
 
 /**
  * Who is signed in, the Language, Admin for a User who may list Users (a phone
- * has no avatar menu), and Sign out.
+ * has no avatar menu), Install the app, and Sign out.
  */
 export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
   <div className="flex flex-col gap-6">
@@ -46,7 +47,8 @@ export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
         {m.app_admin()}
       </Link>
     </WithPermission>
-    <div>
+    <div className="flex flex-col items-start gap-2">
+      <InstallAppButton />
       <SignOutButton />
     </div>
   </div>
