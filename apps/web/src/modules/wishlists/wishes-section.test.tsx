@@ -13,6 +13,7 @@ vi.setConfig({ testTimeout: 15_000 });
 const wishlist = Schema.decodeUnknownSync(Wishlist)({
   createdAt: new Date(),
   currency: "EUR",
+  eventDate: null,
   id: "0196f0c4-0000-7000-8000-00000000000a",
   name: "Birthday",
 });

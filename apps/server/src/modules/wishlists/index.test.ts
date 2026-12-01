@@ -24,7 +24,8 @@ const decodeMine = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.NullOr(Wishlist))
 );
 
-type Body = Readonly<Record<string, string>>;
+// What a client may send, valid or not.
+type Body = Readonly<Record<string, string | null>>;
 
 const request = (
   method: string,
@@ -49,10 +50,8 @@ const request = (
 
 const mine = (cookie?: string) => request("GET", "/wishlists/mine", cookie);
 
-const create = (
-  cookie: string | undefined,
-  body: { readonly name: string; readonly currency: string }
-) => request("POST", "/wishlists", cookie, body);
+const create = (cookie: string | undefined, body: Body) =>
+  request("POST", "/wishlists", cookie, body);
 
 const rename = (cookie: string | undefined, id: string, name: string) =>
   request("PUT", `/wishlists/${id}/name`, cookie, { name });
@@ -62,6 +61,12 @@ const changeCurrency = (
   id: string,
   currency: string
 ) => request("PUT", `/wishlists/${id}/currency`, cookie, { currency });
+
+const setEventDate = (
+  cookie: string | undefined,
+  id: string,
+  eventDate: string | null
+) => request("PUT", `/wishlists/${id}/event-date`, cookie, { eventDate });
 
 const remove = (cookie: string | undefined, id: string) =>
   request("DELETE", `/wishlists/${id}`, cookie);
@@ -200,6 +205,110 @@ describe("/api/wishlists, changing one", () => {
   });
 });
 
+describe("/api/wishlists, its event date", () => {
+  it("creates a Wishlist with no event date", async () => {
+    const session = await signUp();
+
+    const created = await createOne(session);
+
+    expect(created.eventDate).toBeNull();
+    const found = await myWishlist(session);
+    expect(found?.eventDate).toBeNull();
+  });
+
+  it("creates a Wishlist with an event date, and answers it as mine", async () => {
+    const session = await signUp();
+
+    const response = await handler(
+      create(session, {
+        currency: "EUR",
+        eventDate: "2026-12-25",
+        name: "Christmas",
+      })
+    );
+
+    expect(response.status).toBe(201);
+    const created = decodeWishlist(await response.json());
+    expect(created.eventDate).toBe("2026-12-25");
+    const found = await myWishlist(session);
+    expect(found?.eventDate).toBe("2026-12-25");
+  });
+
+  it("sets an event date", async () => {
+    const session = await signUp();
+    const wishlist = await createOne(session);
+
+    const response = await handler(
+      setEventDate(session, wishlist.id, "2027-02-28")
+    );
+
+    expect(response.status).toBe(200);
+    expect(decodeWishlist(await response.json()).eventDate).toBe("2027-02-28");
+    await expect(myWishlist(session)).resolves.toMatchObject({
+      eventDate: "2027-02-28",
+    });
+  });
+
+  it("clears an event date", async () => {
+    const session = await signUp();
+    const wishlist = await createOne(session);
+    await handler(setEventDate(session, wishlist.id, "2027-02-28"));
+
+    const response = await handler(setEventDate(session, wishlist.id, null));
+
+    expect(response.status).toBe(200);
+    expect(decodeWishlist(await response.json()).eventDate).toBeNull();
+    await expect(myWishlist(session)).resolves.toMatchObject({
+      eventDate: null,
+    });
+  });
+
+  it("keeps a Wishlist whose event date has passed, as it was", async () => {
+    const session = await signUp();
+    const wishlist = await createOne(session);
+
+    await handler(setEventDate(session, wishlist.id, "2001-01-01"));
+
+    await expect(myWishlist(session)).resolves.toMatchObject({
+      eventDate: "2001-01-01",
+      id: wishlist.id,
+    });
+  });
+
+  const malformed = [
+    ["a date and time", "2026-12-25T10:00:00Z"],
+    ["a day past the month's end", "2026-02-30"],
+    ["the year 0", "0000-01-01"],
+    ["a day first", "25/12/2026"],
+    ["an empty string", ""],
+  ] as const;
+
+  it.each(malformed)("refuses %s on create", async (_case, eventDate) => {
+    const session = await signUp();
+
+    const response = await handler(
+      create(session, { currency: "EUR", eventDate, name: "Birthday" })
+    );
+
+    expect(response.status).toBe(400);
+    await expect(myWishlist(session)).resolves.toBeNull();
+  });
+
+  it.each(malformed)("refuses %s on set", async (_case, eventDate) => {
+    const session = await signUp();
+    const wishlist = await createOne(session);
+
+    const response = await handler(
+      setEventDate(session, wishlist.id, eventDate)
+    );
+
+    expect(response.status).toBe(400);
+    await expect(myWishlist(session)).resolves.toMatchObject({
+      eventDate: null,
+    });
+  });
+});
+
 describe("/api/wishlists, refusing", () => {
   it.each([
     ["an empty name", { currency: "EUR", name: "   " }],
@@ -251,6 +360,7 @@ describe("/api/wishlists, of another User", () => {
     const responses = await Promise.all([
       handler(rename(other, wishlist.id, "Mine now")),
       handler(changeCurrency(other, wishlist.id, "USD")),
+      handler(setEventDate(other, wishlist.id, "2026-12-25")),
       handler(remove(other, wishlist.id)),
     ]);
 
@@ -259,16 +369,21 @@ describe("/api/wishlists, of another User", () => {
     );
 
     expect(responses.map(({ status }) => status)).toStrictEqual([
-      404, 404, 404,
+      404, 404, 404, 404,
     ]);
     expect(bodies).toStrictEqual([
+      { _tag: "WishlistNotFound" },
       { _tag: "WishlistNotFound" },
       { _tag: "WishlistNotFound" },
       { _tag: "WishlistNotFound" },
     ]);
 
     const unchanged = await myWishlist(owner);
-    expect(unchanged).toMatchObject({ currency: "EUR", name: "Birthday" });
+    expect(unchanged).toMatchObject({
+      currency: "EUR",
+      eventDate: null,
+      name: "Birthday",
+    });
   });
 });
 
@@ -289,6 +404,15 @@ describe("/api/wishlists, without a Session", () => {
           undefined,
           "0190a0a0-0000-7000-8000-000000000000",
           "USD"
+        ),
+    ],
+    [
+      "set the event date of",
+      () =>
+        setEventDate(
+          undefined,
+          "0190a0a0-0000-7000-8000-000000000000",
+          "2026-12-25"
         ),
     ],
     ["delete", () => remove(undefined, "0190a0a0-0000-7000-8000-000000000000")],

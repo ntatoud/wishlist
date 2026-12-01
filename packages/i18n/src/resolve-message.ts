@@ -20,6 +20,7 @@ const validationWording: ValidationWording = {
   validation_display_name_required: m.validation_display_name_required,
   validation_display_name_too_long: m.validation_display_name_too_long,
   validation_email_invalid: m.validation_email_invalid,
+  validation_event_date_invalid: m.validation_event_date_invalid,
   validation_email_required: m.validation_email_required,
   validation_email_too_long: m.validation_email_too_long,
   validation_handle_invalid: m.validation_handle_invalid,

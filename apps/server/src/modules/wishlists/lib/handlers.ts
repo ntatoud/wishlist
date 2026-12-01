@@ -54,6 +54,10 @@ export const WishlistsHandlers = HttpApiBuilder.group(
       rename: ({ params, payload }) =>
         asUser((id) => wishlists.rename(id, params.id, payload.name)),
       reserved: () => asUser((id) => reservations.reserved(id)),
+      setEventDate: ({ params, payload }) =>
+        asUser((id) =>
+          wishlists.setEventDate(id, params.id, payload.eventDate)
+        ),
       reserveWish: ({ params, payload }) =>
         asUser((id) => reservations.reserve(id, params.id, payload.comment)),
       restoreWish: ({ params }) =>
