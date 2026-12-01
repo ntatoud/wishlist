@@ -1,13 +1,24 @@
 import type { ParsedLocation } from "@tanstack/react-router";
 
+import { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";
+
 /**
  * How a navigation moves, named as a view transition type that
- * `src/styles.css` animates. `push` opens a page under the current one (a
- * Friend's Wishlist from Friends), `pop` goes back up to it; every other move
- * (a tab, a redirect, the public pages) is a `fade`. The tabs are top-level
- * pages side by side, `/` among them: only a page under a tab slides.
+ * `src/styles.css` animates.
+ *
+ * - `next` and `previous`: from one tab's page to another's, the way their
+ *   tabs sit in the navigation, so the page moves like the tab bar reads.
+ * - `open`: a page under the current one (a Friend's Wishlist from Friends)
+ *   rises over it, like a sheet; `close` drops it back.
+ * - `fade`: every other move (from a page under a tab to another tab, a
+ *   redirect, the public pages).
  */
-export type NavigationMove = "fade" | "pop" | "push";
+export type NavigationMove = "close" | "fade" | "next" | "open" | "previous";
+
+/** The tabs' pages in their order in the navigation, Account last. */
+const TAB_PATHS: readonly string[] = [...PAGE_TABS, ACCOUNT_TAB].map(
+  (tab) => tab.to
+);
 
 const isUnder = (pathname: string, parent: string) =>
   parent !== "/" && pathname.startsWith(`${parent}/`);
@@ -24,12 +35,19 @@ export const navigationMove = (
     return undefined;
   }
 
+  const fromTab = TAB_PATHS.indexOf(from.pathname);
+  const toTab = TAB_PATHS.indexOf(to.pathname);
+
+  if (fromTab !== -1 && toTab !== -1) {
+    return toTab > fromTab ? "next" : "previous";
+  }
+
   if (isUnder(to.pathname, from.pathname)) {
-    return "push";
+    return "open";
   }
 
   if (isUnder(from.pathname, to.pathname)) {
-    return "pop";
+    return "close";
   }
 
   return "fade";

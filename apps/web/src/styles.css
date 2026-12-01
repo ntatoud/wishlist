@@ -156,36 +156,36 @@ body,
   }
 }
 
-@keyframes page-slide-from {
+@keyframes page-move-from {
   from {
-    translate: var(--page-from) 0;
+    translate: var(--page-from);
   }
 }
 
-@keyframes page-slide-to {
+@keyframes page-move-to {
   to {
-    translate: var(--page-to) 0;
+    translate: var(--page-to);
   }
 }
 
 @keyframes page-shift-in {
   from {
     opacity: 0;
-    translate: var(--page-from) 0;
+    translate: var(--page-from);
   }
 }
 
 @keyframes page-shift-out {
   to {
     opacity: 0;
-    translate: var(--page-to) 0;
+    translate: var(--page-to);
   }
 }
 
 /*
  * A browser without view transition types crossfades every navigation; with
- * them, a fade, and the slides of a reduced motion. The old page leaves faster
- * than the new one arrives, so the two barely overlap.
+ * them, a fade, and every move under a reduced motion. The old page leaves
+ * faster than the new one arrives, so the two barely overlap.
  */
 ::view-transition-old(root) {
   animation: page-fade-out 0.1s var(--ease-out) both;
@@ -197,12 +197,13 @@ body,
 
 @media (prefers-reduced-motion: no-preference) {
   /*
-   * On a phone, the page under slides in over the current one, which shifts
-   * back a quarter; going back reverses it. Both stay opaque: the default
-   * blending, made for a crossfade, would brighten where they overlap.
+   * On a phone, a tab's page slides in from the side of its tab, pushing the
+   * other out; a page under it rises from the bottom and drops back down.
+   * Both pages stay opaque: the default blending, made for a crossfade, would
+   * brighten where they overlap.
    */
   @media (width < 48rem) {
-    :active-view-transition-type(push, pop) {
+    :active-view-transition-type(next, previous, open, close) {
       &::view-transition-old(root),
       &::view-transition-new(root) {
         animation-duration: 0.35s;
@@ -211,28 +212,51 @@ body,
       }
     }
 
-    :active-view-transition-type(push) {
+    :active-view-transition-type(next) {
       &::view-transition-old(root) {
-        --page-to: -25%;
-        animation-name: page-slide-to;
+        --page-to: -100% 0;
+        animation-name: page-move-to;
       }
 
       &::view-transition-new(root) {
-        --page-from: 100%;
-        animation-name: page-slide-from;
+        --page-from: 100% 0;
+        animation-name: page-move-from;
       }
     }
 
-    :active-view-transition-type(pop) {
+    :active-view-transition-type(previous) {
       &::view-transition-old(root) {
-        --page-to: 100%;
-        z-index: 1;
-        animation-name: page-slide-to;
+        --page-to: 100% 0;
+        animation-name: page-move-to;
       }
 
       &::view-transition-new(root) {
-        --page-from: -25%;
-        animation-name: page-slide-from;
+        --page-from: -100% 0;
+        animation-name: page-move-from;
+      }
+    }
+
+    /* The page below stays put while the sheet moves over it. */
+    :active-view-transition-type(open) {
+      &::view-transition-old(root) {
+        animation-name: none;
+      }
+
+      &::view-transition-new(root) {
+        --page-from: 0 100%;
+        animation-name: page-move-from;
+      }
+    }
+
+    :active-view-transition-type(close) {
+      &::view-transition-old(root) {
+        --page-to: 0 100%;
+        z-index: 1;
+        animation-name: page-move-to;
+      }
+
+      &::view-transition-new(root) {
+        animation-name: none;
       }
     }
   }
@@ -242,27 +266,53 @@ body,
    * window would be too far, so it shifts a little along the same axis.
    */
   @media (width >= 48rem) {
-    :active-view-transition-type(push) {
+    :active-view-transition-type(next, previous, open, close) {
       &::view-transition-old(root) {
-        --page-to: -2rem;
         animation-name: page-shift-out;
       }
 
       &::view-transition-new(root) {
-        --page-from: 2rem;
         animation-name: page-shift-in;
       }
     }
 
-    :active-view-transition-type(pop) {
+    :active-view-transition-type(next) {
       &::view-transition-old(root) {
-        --page-to: 2rem;
-        animation-name: page-shift-out;
+        --page-to: -2rem 0;
       }
 
       &::view-transition-new(root) {
-        --page-from: -2rem;
-        animation-name: page-shift-in;
+        --page-from: 2rem 0;
+      }
+    }
+
+    :active-view-transition-type(previous) {
+      &::view-transition-old(root) {
+        --page-to: 2rem 0;
+      }
+
+      &::view-transition-new(root) {
+        --page-from: -2rem 0;
+      }
+    }
+
+    :active-view-transition-type(open) {
+      &::view-transition-old(root) {
+        --page-to: 0 -1rem;
+      }
+
+      &::view-transition-new(root) {
+        --page-from: 0 2rem;
+      }
+    }
+
+    :active-view-transition-type(close) {
+      &::view-transition-old(root) {
+        --page-to: 0 2rem;
+      }
+
+      &::view-transition-new(root) {
+        --page-from: 0 -1rem;
       }
     }
   }
