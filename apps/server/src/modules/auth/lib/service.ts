@@ -13,6 +13,7 @@ import { DevTools } from "#/env.ts";
 import { AppAuth } from "#/modules/auth/lib/auth.ts";
 import { DEV_USER_PASSWORD } from "#/modules/auth/lib/dev-users.ts";
 import { makeUserQueries } from "#/modules/auth/lib/queries.ts";
+import { isReservedHandle } from "#/modules/auth/lib/reserved-handles.ts";
 
 type Queries = Effect.Success<typeof makeUserQueries>;
 
@@ -29,12 +30,13 @@ const refuseUsedEmail = (queries: Queries, email: string) =>
       )
     );
 
+// A reserved Handle is refused as a used one, so it is not told apart.
 const refuseUsedHandle = (queries: Queries, handle: string) =>
   queries
     .userWithHandle(handle)
     .pipe(
       Effect.flatMap((user) =>
-        Option.isSome(user)
+        isReservedHandle(handle) || Option.isSome(user)
           ? Effect.fail(HandleAlreadyUsed.make({}))
           : Effect.void
       )
@@ -136,7 +138,8 @@ const devSignIn = Effect.fn("Users.devSignIn")(function* devSignIn(
  * another User holds it, it accepts and creates nothing. So Sign-up checks the
  * email and the Handle first, and after registering looks for the User it
  * asked for, by the id it handed to the registration; the unique email and
- * Handle are the backstop of a race.
+ * Handle are the backstop of a race. A reserved Handle is refused as a used
+ * one.
  *
  * Sign-in takes an email or a Handle: yielded signs in by email alone, so a
  * Handle is first read as its User's email. Every refusal is the same
