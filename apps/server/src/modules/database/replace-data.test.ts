@@ -1,15 +1,9 @@
-import { PgliteClient } from "@effect/sql-pglite";
 import { assert, describe, it } from "@effect/vitest";
-import { Duration, Effect, Layer } from "effect";
+import { Duration, Effect } from "effect";
 import { SqlClient } from "effect/sql";
 
-import {
-  migrate,
-  nameTransforms,
-  replaceDataOnce,
-} from "#/modules/database/index.ts";
-
-const Pglite = PgliteClient.layer(nameTransforms).pipe(Layer.orDie);
+import { migrate, replaceDataOnce } from "#/modules/database/index.ts";
+import { EmptyDatabase } from "#/modules/testing/index.ts";
 
 const timeout = Duration.toMillis(Duration.seconds(30));
 
@@ -62,7 +56,7 @@ describe("replacing a preview's data", () => {
         assert.deepStrictEqual(yield* handles, ["seeded"]);
         assert.strictEqual(yield* count("wishlists"), 1);
         assert.strictEqual(yield* count("auth_pending"), 1);
-      }).pipe(Effect.provide(Pglite)),
+      }).pipe(Effect.provide(EmptyDatabase)),
     timeout
   );
 
@@ -77,7 +71,7 @@ describe("replacing a preview's data", () => {
         assert.isFalse(yield* replaceDataOnce(insertUser("again")));
 
         assert.deepStrictEqual(yield* handles, ["seeded", "tester"]);
-      }).pipe(Effect.provide(Pglite)),
+      }).pipe(Effect.provide(EmptyDatabase)),
     timeout
   );
 
@@ -94,7 +88,7 @@ describe("replacing a preview's data", () => {
         assert.isTrue(failed._tag === "Failure");
         assert.isTrue(yield* replaceDataOnce(insertUser("seeded")));
         assert.deepStrictEqual(yield* handles, ["seeded"]);
-      }).pipe(Effect.provide(Pglite)),
+      }).pipe(Effect.provide(EmptyDatabase)),
     timeout
   );
 });
