@@ -181,6 +181,7 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
     const changed = {
       reservation: { ...kite.reservation, updatedSinceReserved: true },
     };
+
     serve([[{ ...kite, ...changed }, teapot]], { status: 500 });
 
     await renderWishlist();
