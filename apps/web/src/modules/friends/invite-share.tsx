@@ -345,7 +345,7 @@ export const InviteShare = ({
         {m.friends_share()}
       </Button>
       <ResponsiveDialog controller={sharing}>
-        <ResponsiveDialogContent>
+        <ResponsiveDialogContent size="tall">
           <ResponsiveDialogHeader>
             <ResponsiveDialogTitle>
               {m.friends_invite_title()}

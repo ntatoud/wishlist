@@ -62,9 +62,13 @@ interface PartProps {
   children?: ReactNode;
 }
 
-function ResponsiveDialogContent(props: PartProps): ReactElement {
+/** `size` reaches the drawer only: a dialog on a laptop has room. */
+function ResponsiveDialogContent({
+  size,
+  ...props
+}: PartProps & { size?: "default" | "tall" | undefined }): ReactElement {
   return use(AsDrawer) ? (
-    <DrawerContent {...props} />
+    <DrawerContent size={size} {...props} />
   ) : (
     <DialogContent {...props} />
   );
