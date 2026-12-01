@@ -119,6 +119,13 @@ const openRemoval = async () => {
 
 const dialog = () => page.getByRole("alertdialog");
 
+/** The lines of the warning, one per kind of Reservation cancelled. */
+const cancelledLines = () =>
+  dialog()
+    .getByRole("listitem")
+    .elements()
+    .map(({ textContent }) => textContent);
+
 describe("removing a Friend", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -135,11 +142,15 @@ describe("removing a Friend", () => {
       .toHaveTextContent("Remove Alice from your Friends?");
     await expect
       .element(
-        dialog().getByText(
-          "You will no longer see each other's Wishlists. Your 2 Reservations on Alice's Wishlist will be cancelled, along with any Alice made on yours."
-        )
+        dialog().getByText("You will no longer see each other's Wishlists.")
       )
       .toBeVisible();
+    await expect
+      .poll(cancelledLines)
+      .toStrictEqual([
+        "Your 2 Reservations on Alice's Wishlist will be cancelled.",
+        "Any Reservation Alice made on your Wishlist will be cancelled.",
+      ]);
 
     await dialog().getByRole("button", { name: "Remove" }).click();
 
@@ -154,22 +165,25 @@ describe("removing a Friend", () => {
   });
 
   it.each([
-    [
-      0,
-      "You will no longer see each other's Wishlists. Any Reservation Alice made on yours will be cancelled.",
-    ],
+    [0, ["Any Reservation Alice made on your Wishlist will be cancelled."]],
     [
       1,
-      "You will no longer see each other's Wishlists. Your Reservation on Alice's Wishlist will be cancelled, along with any Alice made on yours.",
+      [
+        "Your Reservation on Alice's Wishlist will be cancelled.",
+        "Any Reservation Alice made on your Wishlist will be cancelled.",
+      ],
     ],
-  ])("words the warning for %i Reservation", async (reservations, warning) => {
-    serve({ reservations });
-    await renderAt(() => <FriendWishlist handle="alice" />);
+  ])(
+    "lists what is cancelled for %i Reservation",
+    async (reservations, lines) => {
+      serve({ reservations });
+      await renderAt(() => <FriendWishlist handle="alice" />);
 
-    await openRemoval();
+      await openRemoval();
 
-    await expect.element(dialog().getByText(warning)).toBeVisible();
-  });
+      await expect.poll(cancelledLines).toStrictEqual(lines);
+    }
+  );
 
   it("removes nothing when the User cancels", async () => {
     const sent = serve({ reservations: 0 });
@@ -183,26 +197,26 @@ describe("removing a Friend", () => {
   });
 
   it("reads the count again on each opening, never showing the last one", async () => {
-    serve({ reservations: 0 });
+    serve({ reservations: 2 });
     await renderAt(() => <FriendWishlist handle="alice" />);
 
     await openRemoval();
     await expect
-      .element(dialog().getByText(/Any Reservation Alice made/u))
+      .element(dialog().getByText(/Your 2 Reservations/u))
       .toBeVisible();
     await dialog().getByRole("button", { name: "Cancel" }).click();
     await expect.element(dialog()).not.toBeInTheDocument();
 
-    serve({ reservations: 2 });
+    serve({ reservations: 0 });
     await openRemoval();
 
     // Right after it opens, before the count comes back.
-    expect(document.body.textContent).not.toContain(
-      "Any Reservation Alice made"
-    );
+    expect(document.body.textContent).not.toContain("Your 2 Reservations");
     await expect
-      .element(dialog().getByText(/Your 2 Reservations/u))
-      .toBeVisible();
+      .poll(cancelledLines)
+      .toStrictEqual([
+        "Any Reservation Alice made on your Wishlist will be cancelled.",
+      ]);
   });
 
   it("stays open with an error when the removal fails", async () => {

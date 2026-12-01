@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import { Schema } from "effect";
+import { BookmarkXIcon } from "lucide-react";
 
 import { FriendNotFound } from "@wishlist/contracts/friends/friend";
 import { m } from "@wishlist/i18n/messages";
@@ -30,19 +31,19 @@ export interface RemovedFriend {
 }
 
 /**
- * What removing the Friend cancels. Only the caller's own Reservations are
- * counted: theirs on the caller's Wishes are never told apart.
+ * The caller's own Reservations that removing the Friend cancels: none, one
+ * or a count. Theirs on the caller's Wishes are never counted.
  */
-const warningOf = (reservations: number, name: string) => {
+const mineOf = (reservations: number, name: string): readonly string[] => {
   if (reservations === 0) {
-    return m.friends_remove_warning_none({ name });
+    return [];
   }
 
   if (reservations === 1) {
-    return m.friends_remove_warning_one({ name });
+    return [m.friends_remove_warning_mine_one({ name })];
   }
 
-  return m.friends_remove_warning_many({ count: reservations, name });
+  return [m.friends_remove_warning_mine_many({ count: reservations, name })];
 };
 
 // Mounted only while the dialog is open: the count is read on each opening.
@@ -89,21 +90,36 @@ const RemoveFriendBody = ({
     })
   );
 
-  // A count that failed to load still leaves a true, vaguer warning.
-  const warning = matchQuery(removal, {
-    Error: () => m.friends_remove_warning(),
-    Pending: () => m.friends_remove_loading(),
-    Success: ({ data }) => warningOf(data.reservations, name),
+  // One line per kind of Reservation cancelled. A count that failed to load
+  // still leaves a true, vaguer line.
+  const cancelled = matchQuery(removal, {
+    Error: () => [m.friends_remove_warning()],
+    Pending: () => [m.friends_remove_loading()],
+    Success: ({ data }) => [
+      ...mineOf(data.reservations, name),
+      m.friends_remove_warning_theirs({ name }),
+    ],
   });
 
   return (
     <>
       <AlertDialogHeader>
         <AlertDialogTitle>{m.friends_remove_title({ name })}</AlertDialogTitle>
-        <AlertDialogDescription aria-busy={removal.isPending}>
-          {warning}
+        <AlertDialogDescription>
+          {m.friends_remove_warning_friendship()}
         </AlertDialogDescription>
       </AlertDialogHeader>
+      <ul
+        aria-busy={removal.isPending}
+        className="bg-muted/60 text-muted-foreground flex flex-col gap-2 rounded-2xl p-3 text-sm"
+      >
+        {cancelled.map((line) => (
+          <li className="flex gap-2" key={line}>
+            <BookmarkXIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <span>{line}</span>
+          </li>
+        ))}
+      </ul>
       <AlertDialogFooter>
         <AlertDialogCancel>{m.common_cancel()}</AlertDialogCancel>
         <Button
