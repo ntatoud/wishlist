@@ -74,3 +74,12 @@ body,
     var(--tab-bar-height) + var(--safe-bottom) + var(--spacing) * 4
   );
 }
+
+/* A row that scrolls sideways by touch or trackpad, without a bar under it. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

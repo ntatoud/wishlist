@@ -25,7 +25,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@wishlist/ui/alert-dialog";
-import { AnchorButton } from "@wishlist/ui/anchor-button";
 import { Button } from "@wishlist/ui/button";
 import { Field, FieldLabel } from "@wishlist/ui/field";
 import {
@@ -190,6 +189,16 @@ const isAbort = Schema.is(
 const canShareNatively = (): boolean =>
   typeof navigator !== "undefined" && "share" in navigator;
 
+/** A round icon with its app's name under it, as in a phone's share sheet. */
+const tileClassName =
+  "group focus-visible:ring-ring/50 flex w-18 shrink-0 snap-start flex-col items-center gap-2 rounded-2xl py-1 text-center text-xs outline-none focus-visible:ring-3";
+
+const TileIcon = ({ children }: { readonly children: ReactNode }) => (
+  <span className="bg-muted group-hover:bg-accent flex size-14 items-center justify-center rounded-full transition-colors *:size-6">
+    {children}
+  </span>
+);
+
 const SendWith = ({ url }: { readonly url: string }) => {
   const [message, setMessage] = useState<string>(
     m.friends_invite_message_default
@@ -233,29 +242,29 @@ const SendWith = ({ url }: { readonly url: string }) => {
         className="flex flex-col gap-3"
       >
         <h3 className="text-sm font-medium">{m.friends_invite_send_with()}</h3>
-        <div className="grid grid-cols-2 gap-2">
+        {/* One row: on a phone it scrolls sideways, from one edge of the card to the other. */}
+        <div className="-mx-6 flex snap-x scroll-px-6 scrollbar-none gap-2 overflow-x-auto px-6">
           {shareTargets.map((target) => (
-            <AnchorButton
+            <a
+              className={tileClassName}
               href={shareUrl(target, content)}
               key={target}
               rel="noopener noreferrer"
               target="_blank"
-              variant="outline"
             >
-              {/* The button centres one child: its icon and words keep their gap together. */}
-              <span className="flex items-center gap-2">
-                {targets[target].icon}
-                {targets[target].label()}
-              </span>
-            </AnchorButton>
+              <TileIcon>{targets[target].icon}</TileIcon>
+              {targets[target].label()}
+            </a>
           ))}
           {canShareNatively() ? (
             <Button
-              className="col-span-full"
+              className={`${tileClassName} h-auto justify-start border-0 px-0 font-normal hover:bg-transparent dark:hover:bg-transparent`}
               onClick={shareNatively}
-              variant="outline"
+              variant="ghost"
             >
-              <EllipsisIcon aria-hidden />
+              <TileIcon>
+                <EllipsisIcon aria-hidden />
+              </TileIcon>
               {m.friends_invite_send_more()}
             </Button>
           ) : null}

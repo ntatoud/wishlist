@@ -48,7 +48,7 @@
   "friends_invite_send_whatsapp": "WhatsApp",
   "friends_invite_send_facebook": "Facebook",
   "friends_invite_send_telegram": "Telegram",
-  "friends_invite_send_sms": "Text message",
+  "friends_invite_send_sms": "SMS",
   "friends_invite_send_more": "More",
   "friends_invite_share_failed": "Could not open the share sheet. Copy the link instead.",
   "friends_empty_title": "No Friends yet",
