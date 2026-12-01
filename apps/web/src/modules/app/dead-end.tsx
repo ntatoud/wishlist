@@ -10,7 +10,7 @@ import {
   EmptyTitle,
 } from "@wishlist/ui/empty";
 
-/** A page that leads nowhere: what happened, and a link home. */
+/** A page that leads nowhere: what happened, and a link home, centred in the height it is given. */
 export const DeadEnd = ({
   back,
   className,
@@ -24,8 +24,8 @@ export const DeadEnd = ({
   readonly icon: ReactNode;
   readonly title: string;
 }) => (
-  <div className="flex flex-col">
-    <Empty className={className}>
+  <div className="flex flex-1 flex-col justify-center">
+    <Empty className={["flex-none", className].join(" ")}>
       <EmptyHeader>
         <EmptyMedia variant="icon">{icon}</EmptyMedia>
         <EmptyTitle>{title}</EmptyTitle>
