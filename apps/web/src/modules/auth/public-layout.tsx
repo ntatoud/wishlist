@@ -1,19 +1,34 @@
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { Logo } from "@wishlist/brand/logo";
+import { m } from "@wishlist/i18n/messages";
+
+import { Backdrop } from "#/modules/app/backdrop.tsx";
 import { LanguageSwitcher } from "#/modules/preferences/language-switcher.tsx";
 
-/** A narrow column, centred, for the forms of the `_public` pages, under the Language switcher. */
+/**
+ * The pages with no app around them (Sign-in, Sign-up, an Invite link): the
+ * logo and the Language switcher above a column, centred, that is a card from
+ * `sm`, over the `Backdrop`.
+ */
 export const PublicLayout = ({
   children,
 }: {
   readonly children: ReactNode;
 }) => (
-  <div className="flex min-h-dvh flex-col">
-    <header className="flex justify-end p-4">
+  <div className="relative isolate flex min-h-dvh flex-col">
+    <Backdrop />
+    <header className="pt-safe-4 px-safe-4 flex items-center justify-between gap-4">
+      <Link className="rounded-md" to="/">
+        <Logo className="text-2xl" label={m.common_app_name()} />
+      </Link>
       <LanguageSwitcher />
     </header>
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-8">
-      {children}
+    <main className="px-safe-4 pb-safe-8 flex flex-1 flex-col justify-center pt-8">
+      <div className="sm:bg-card/80 motion-safe:animate-rise mx-auto flex w-full max-w-sm flex-col gap-6 sm:max-w-md sm:rounded-3xl sm:border sm:p-8 sm:shadow-xl sm:backdrop-blur-md">
+        {children}
+      </div>
     </main>
   </div>
 );

@@ -2,6 +2,62 @@ import { useId } from "react";
 import type { ReactElement } from "react";
 
 /**
+ * The gift alone, 1em tall, as the logo draws it in place of the Z: the box
+ * takes `--logo-box`, the bow `--logo-bow`, and the Z is cut out of the box.
+ * Decorative: it hides from screen readers.
+ */
+export const GiftMark = ({
+  className,
+}: {
+  readonly className?: string | undefined;
+}): ReactElement => {
+  const zId = useId();
+
+  // The viewBox starts 3.6 units higher than the drawing, so the box sits
+  // 0.1em below the baseline and the letters stand a little higher.
+  return (
+    <svg
+      className={className}
+      aria-hidden
+      height="1em"
+      overflow="visible"
+      viewBox="16 10.4 32 36"
+      width="0.89em"
+    >
+      <defs>
+        <mask height="64" id={zId} maskUnits="userSpaceOnUse" width="64">
+          {/* A mask reads luminance, not a color of the theme: white keeps the box, black cuts the Z. */}
+          {/* oxlint-disable-next-line shadcn/no-raw-colors */}
+          <rect fill="white" height="26" rx="4" width="32" x="16" y="24" />
+          <path
+            d="M10 30.5H42L22 43.5H54"
+            fill="none"
+            // oxlint-disable-next-line shadcn/no-raw-colors
+            stroke="black"
+            strokeLinejoin="round"
+            strokeWidth="5"
+          />
+        </mask>
+      </defs>
+      <rect
+        className="fill-logo-box"
+        height="26"
+        mask={`url(#${zId})`}
+        rx="4"
+        width="32"
+        x="16"
+        y="24"
+      />
+      <g className="fill-logo-bow" transform="translate(32 24)">
+        <path d="M0 0C-5.5 0-11-3-9.8-7.2C-8.6-11.2-2.5-9.5 0 0Z" />
+        <path d="M0 0C5.5 0 11-3 9.8-7.2C8.6-11.2 2.5-9.5 0 0Z" />
+        <circle r="3.2" />
+      </g>
+    </svg>
+  );
+};
+
+/**
  * The name, with the gift standing in for its Z: the box is as tall as a
  * capital, the bow above it. The Z is cut out of the box, so the
  * page shows through it. The gift takes the `--logo-box` and `--logo-bow` colors of
@@ -15,55 +71,14 @@ export const Logo = ({
   /** The app's name, from the message catalog, which screen readers say. */
   readonly label: string;
   readonly className?: string | undefined;
-}): ReactElement => {
-  const zId = useId();
-
-  return (
-    <span
-      aria-label={label}
-      className={`font-logo inline-flex items-baseline gap-px font-extrabold tracking-tight ${className ?? ""}`}
-      role="img"
-    >
-      {/* The viewBox starts 3.6 units higher than the drawing, so the box sits 0.1em below the baseline and the letters stand a little higher. */}
-      <svg
-        aria-hidden
-        height="1em"
-        overflow="visible"
-        viewBox="16 10.4 32 36"
-        width="0.89em"
-      >
-        <defs>
-          <mask height="64" id={zId} maskUnits="userSpaceOnUse" width="64">
-            {/* A mask reads luminance, not a color of the theme: white keeps the box, black cuts the Z. */}
-            {/* oxlint-disable-next-line shadcn/no-raw-colors */}
-            <rect fill="white" height="26" rx="4" width="32" x="16" y="24" />
-            <path
-              d="M10 30.5H42L22 43.5H54"
-              fill="none"
-              // oxlint-disable-next-line shadcn/no-raw-colors
-              stroke="black"
-              strokeLinejoin="round"
-              strokeWidth="5"
-            />
-          </mask>
-        </defs>
-        <rect
-          className="fill-logo-box"
-          height="26"
-          mask={`url(#${zId})`}
-          rx="4"
-          width="32"
-          x="16"
-          y="24"
-        />
-        <g className="fill-logo-bow" transform="translate(32 24)">
-          <path d="M0 0C-5.5 0-11-3-9.8-7.2C-8.6-11.2-2.5-9.5 0 0Z" />
-          <path d="M0 0C5.5 0 11-3 9.8-7.2C8.6-11.2 2.5-9.5 0 0Z" />
-          <circle r="3.2" />
-        </g>
-      </svg>
-      {/* The rest of the brand's name, drawn as letters: not a message. */}
-      <span aria-hidden>envie</span>
-    </span>
-  );
-};
+}): ReactElement => (
+  <span
+    aria-label={label}
+    className={`font-logo inline-flex items-baseline gap-px font-extrabold tracking-tight ${className ?? ""}`}
+    role="img"
+  >
+    <GiftMark />
+    {/* The rest of the brand's name, drawn as letters: not a message. */}
+    <span aria-hidden>envie</span>
+  </span>
+);

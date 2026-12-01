@@ -10,7 +10,7 @@ export const ForbiddenPage = () => (
     back={m.auth_forbidden_back()}
     className="border"
     description={m.auth_forbidden_description()}
-    icon={<ShieldXIcon />}
+    icon={<ShieldXIcon aria-hidden />}
     title={m.auth_forbidden_title()}
   />
 );
