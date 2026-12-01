@@ -14,7 +14,7 @@ export function SettingsCard({
     <div
       className={cn(
         "bg-card ring-foreground/5 dark:ring-foreground/10 @container divide-y overflow-hidden rounded-4xl shadow-md ring-1",
-        "*:data-[slot=field]:grid *:data-[slot=field]:gap-x-8 *:data-[slot=field]:gap-y-3 *:data-[slot=field]:px-5 *:data-[slot=field]:py-4",
+        "*:data-[slot=field]:grid *:data-[slot=field]:gap-x-8 *:data-[slot=field]:gap-y-2 *:data-[slot=field]:px-5 *:data-[slot=field]:py-4",
         "@xl:*:data-[slot=field]:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] @xl:*:data-[slot=field]:items-center",
         className
       )}

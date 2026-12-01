@@ -16,11 +16,11 @@ export const ReservedGroup = ({
   const headingId = useId();
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-2">
+    <section aria-labelledby={headingId} className="flex flex-col gap-3">
       <h2 className="font-heading text-base font-semibold" id={headingId}>
         <Link
           aria-label={m.reserved_group_wishlist({ name: owner.displayName })}
-          className="hover:text-primary inline-flex items-center gap-1"
+          className="hover:text-primary focus-visible:ring-ring/50 hit-area relative inline-flex items-center gap-1 rounded-md transition-colors outline-none focus-visible:ring-3"
           params={{ handle: owner.handle }}
           to="/friends/$handle"
         >

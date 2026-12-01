@@ -52,7 +52,7 @@ export const SlidingTabs = ({
         <Link
           activeOptions={{ exact: tab.exact }}
           className={cn(
-            "text-muted-foreground hover:text-foreground aria-[current=page]:text-primary-foreground focus-visible:ring-ring/50 flex min-w-0 items-center justify-center rounded-full font-medium transition-colors duration-200 outline-none focus-visible:ring-3",
+            "text-muted-foreground hover:text-foreground aria-[current=page]:text-primary-foreground focus-visible:ring-ring/50 hit-area relative flex min-w-0 items-center justify-center rounded-full font-medium transition-colors duration-200 outline-none focus-visible:ring-3",
             tabClassName
           )}
           key={tab.to}

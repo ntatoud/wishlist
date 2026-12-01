@@ -132,11 +132,7 @@ body,
  * Page transitions: `src/modules/app/view-transition.ts` names the move.
  * Navigating blocks input until the transition ends, so it stays short.
  */
-:root {
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  /* iOS's push curve: fast off the mark, long settle. */
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-}
+/* Their curves, `--ease-out` and `--ease-drawer`, are the theme's (`@wishlist/ui/globals.css`). */
 
 /* The top bar and the tabs stay put and switch at once, as in a native app. */
 @utility view-transition-top-bar {

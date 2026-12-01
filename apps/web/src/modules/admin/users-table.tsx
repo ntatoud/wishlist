@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import type { UserListItem } from "@wishlist/contracts/users/user-list-item";
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
-import { Button } from "@wishlist/ui/button";
 import { Skeleton } from "@wishlist/ui/skeleton";
 import {
   Table,
@@ -17,6 +16,7 @@ import {
 
 import { api } from "#/lib/api.ts";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
+import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 
 const SKELETON_ROWS = [0, 1, 2] as const;
 
@@ -25,7 +25,7 @@ const Rows = ({
 }: {
   readonly users: readonly (typeof UserListItem.Type)[];
 }) => (
-  <TableContainer className="rounded-xl border">
+  <TableContainer className="bg-card rounded-2xl border">
     <Table>
       <TableHeader>
         <TableRow>
@@ -60,26 +60,21 @@ export const UsersTable = () => {
 
   return matchQuery(users, {
     Error: () => (
-      <p
-        className="text-destructive flex items-center gap-2 text-sm"
-        role="alert"
-      >
-        <span>{m.admin_users_load_failed()}</span>
-        <Button
-          disabled={users.isFetching}
-          onClick={retry}
-          size="sm"
-          variant="link"
-        >
-          {m.common_try_again()}
-        </Button>
-      </p>
+      <RetryAlert
+        isRetrying={users.isFetching}
+        message={m.admin_users_load_failed()}
+        onRetry={retry}
+      />
     ),
     // The skeletons are hidden from a screen reader, which hears the status instead.
     Pending: () => (
       <>
         <output className="sr-only">{m.admin_users_loading()}</output>
-        <ul aria-hidden="true" className="divide-y rounded-xl border">
+        <ul
+          aria-hidden="true"
+          className="bg-card divide-y overflow-hidden rounded-2xl border"
+        >
+          <li className="h-12" />
           {SKELETON_ROWS.map((row) => (
             <li className="flex h-12 items-center px-4" key={row}>
               <Skeleton className="h-4 w-1/2" />

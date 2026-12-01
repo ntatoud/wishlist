@@ -74,7 +74,7 @@ _French_: rôle
 
 A named list of Wishes that one User owns. A User can own several Wishlists. It may carry an event date, for information only: once the date has passed the Wishlist is past, and stays as it was until its Owner deletes it.
 
-_French_: liste d'envies
+_French_: wishlist (feminine: une wishlist)
 
 ## Owner
 

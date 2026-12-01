@@ -39,7 +39,7 @@ function TabsList({
       )}
       {...props}
     >
-      <TabsIndicator className="bg-background dark:border-input dark:bg-input/30 absolute top-(--active-tab-top) left-(--active-tab-left) -z-10 h-(--active-tab-height) w-(--active-tab-width) rounded-full shadow-sm transition-[top,left,width,height] duration-200 ease-out data-[activation-direction=none]:transition-none motion-reduce:transition-none dark:border" />
+      <TabsIndicator className="bg-background dark:border-input dark:bg-input absolute top-(--active-tab-top) left-(--active-tab-left) -z-10 h-(--active-tab-height) w-(--active-tab-width) rounded-full shadow-sm transition-[top,left,width,height] duration-200 ease-out data-[activation-direction=none]:transition-none motion-reduce:transition-none dark:border" />
       {children}
     </TabsListPrimitive>
   );
@@ -54,7 +54,7 @@ function TabsTab({
   return (
     <TabsTabPrimitive
       className={cn(
-        "text-foreground/60 dark:text-muted-foreground hover:text-foreground dark:hover:text-foreground focus-visible:border-ring focus-visible:ring-ring/50 data-selected:text-foreground inline-flex h-7 flex-1 items-center justify-center gap-2 rounded-full border border-transparent px-3 py-1 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "text-foreground/60 dark:text-muted-foreground hover:text-foreground dark:hover:text-foreground focus-visible:border-ring focus-visible:ring-ring/30 data-selected:text-foreground hit-area relative inline-flex h-7 flex-1 items-center justify-center gap-2 rounded-full border border-transparent px-3 py-1 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

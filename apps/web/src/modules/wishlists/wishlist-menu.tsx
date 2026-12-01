@@ -3,6 +3,7 @@ import { CoinsIcon, EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { useAlertDialogController } from "@wishlist/ui/alert-dialog";
+import { buttonVariants } from "@wishlist/ui/button";
 import {
   Menu,
   MenuContent,
@@ -15,6 +16,9 @@ import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 import { CurrencyDialog } from "#/modules/wishlists/currency-dialog.tsx";
 import { DeleteDialog } from "#/modules/wishlists/delete-dialog.tsx";
 import { RenameDialog } from "#/modules/wishlists/rename-dialog.tsx";
+
+// From the edge of the 36px icon button to its 16px dots: the menu ends level with the dots, not the padding.
+const DOTS_INSET = 10;
 
 /** Rename, change the currency of, and delete the Wishlist. */
 export const WishlistMenu = ({ wishlist }: { readonly wishlist: Wishlist }) => {
@@ -31,14 +35,20 @@ export const WishlistMenu = ({ wishlist }: { readonly wishlist: Wishlist }) => {
           render={
             <button
               aria-label={m.wishlists_menu()}
-              className="hover:bg-muted rounded-full p-2"
+              // On a phone the menu ends the header row: its dots, not the button's padding, line up with the
+              // page's edge, and so does the menu. From `md`, Add a Wish comes after it.
+              className={buttonVariants({
+                className: "-mr-2.5 md:mr-0",
+                size: "icon",
+                variant: "ghost",
+              })}
               type="button"
             />
           }
         >
           <EllipsisIcon aria-hidden />
         </MenuTrigger>
-        <MenuContent>
+        <MenuContent align="end" alignOffset={DOTS_INSET}>
           <MenuItem onSelect={async () => await rename.open()}>
             <PencilIcon aria-hidden />
             {m.wishlists_rename()}

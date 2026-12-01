@@ -4,6 +4,7 @@ import { LogOutIcon, ShieldIcon, UserIcon } from "lucide-react";
 import type { User } from "@wishlist/contracts/auth/current-user";
 import { m } from "@wishlist/i18n/messages";
 import { Avatar, AvatarFallback } from "@wishlist/ui/avatar";
+import { buttonVariants } from "@wishlist/ui/button";
 import {
   Menu,
   MenuContent,
@@ -14,6 +15,9 @@ import {
 
 import { useSignOut } from "#/modules/auth/use-sign-out.ts";
 import { WithRole } from "#/modules/auth/with-role.tsx";
+
+// From the edge of the 40px button to its 32px avatar: the menu ends level with the avatar.
+const AVATAR_INSET = 4;
 
 /**
  * The avatar of the top bar, with Account, Admin for an Admin, and Sign out.
@@ -27,7 +31,12 @@ export const AccountMenu = ({ user }: { readonly user: typeof User.Type }) => {
         render={
           <button
             aria-label={m.app_account_menu()}
-            className="rounded-full"
+            // Pulled out by the padding around the avatar, so the avatar lines up with the page's right edge.
+            className={buttonVariants({
+              className: "-mr-1",
+              size: "icon-lg",
+              variant: "ghost",
+            })}
             type="button"
           />
         }
@@ -36,7 +45,7 @@ export const AccountMenu = ({ user }: { readonly user: typeof User.Type }) => {
           <AvatarFallback>{user.displayName.slice(0, 1)}</AvatarFallback>
         </Avatar>
       </MenuTrigger>
-      <MenuContent>
+      <MenuContent align="end" alignOffset={AVATAR_INSET}>
         <MenuItem render={<Link to="/account" />}>
           <UserIcon aria-hidden />
           {m.app_tab_account()}

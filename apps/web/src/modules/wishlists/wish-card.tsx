@@ -38,7 +38,7 @@ const WishCardTrigger = ({
       render={
         <button
           aria-labelledby={titleId}
-          className="bg-card hover:border-foreground/20 focus-visible:ring-ring/30 flex h-full w-full flex-col overflow-hidden rounded-2xl border text-left transition-colors outline-none focus-visible:ring-3"
+          className="bg-card hover:border-foreground/20 focus-visible:border-ring focus-visible:ring-ring/30 flex h-full w-full flex-col overflow-hidden rounded-2xl border text-left transition duration-150 ease-out outline-none focus-visible:ring-3 active:scale-98"
           type="button"
         />
       }

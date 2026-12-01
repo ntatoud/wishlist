@@ -117,7 +117,7 @@ const renderAt = async (component: () => React.ReactNode) => {
 
 const openRemoval = async () => {
   await page.getByRole("button", { name: "Actions for Alice" }).click();
-  await page.getByRole("menuitem", { name: "Remove friend" }).click();
+  await page.getByRole("menuitem", { name: "Remove Friend" }).click();
 };
 
 const dialog = () => page.getByRole("alertdialog");
@@ -138,23 +138,23 @@ describe("removing a Friend, warned by the count", () => {
 
     await expect
       .element(dialog().getByRole("heading"))
-      .toHaveTextContent("Remove Alice from your friends?");
+      .toHaveTextContent("Remove Alice from your Friends?");
     await expect
       .element(
-        dialog().getByText("You will no longer see each other's wishlists.")
+        dialog().getByText("You will no longer see each other's Wishlists.")
       )
       .toBeVisible();
     await expect
       .poll(cancelledLines)
       .toStrictEqual([
-        "Your 2 reservations on Alice's wishlist will be cancelled.",
-        "Any reservation Alice made on your wishlist will be cancelled.",
+        "Your 2 Reservations on Alice's Wishlist will be cancelled.",
+        "Any Reservation Alice made on your Wishlist will be cancelled.",
       ]);
 
     await dialog().getByRole("button", { name: "Remove" }).click();
 
     await expect
-      .element(page.getByText("Alice is no longer your friend."))
+      .element(page.getByText("Alice is no longer your Friend."))
       .toBeVisible();
     await expect.element(page.getByText("Friends page")).toBeVisible();
     expect(router.state.location.pathname).toBe("/friends");
@@ -166,12 +166,12 @@ describe("removing a Friend, warned by the count", () => {
 
 describe("the warning of removing a Friend", () => {
   it.each([
-    [0, ["Any reservation Alice made on your wishlist will be cancelled."]],
+    [0, ["Any Reservation Alice made on your Wishlist will be cancelled."]],
     [
       1,
       [
-        "Your reservation on Alice's wishlist will be cancelled.",
-        "Any reservation Alice made on your wishlist will be cancelled.",
+        "Your Reservation on Alice's Wishlist will be cancelled.",
+        "Any Reservation Alice made on your Wishlist will be cancelled.",
       ],
     ],
   ])(
@@ -207,7 +207,7 @@ describe("removing a Friend, reopened or failed", () => {
 
     await openRemoval();
     await expect
-      .element(dialog().getByText(/Your 2 reservations/u))
+      .element(dialog().getByText(/Your 2 Reservations/u))
       .toBeVisible();
     await dialog().getByRole("button", { name: "Cancel" }).click();
     await expect.element(dialog()).not.toBeInTheDocument();
@@ -220,7 +220,7 @@ describe("removing a Friend, reopened or failed", () => {
     await expect
       .poll(cancelledLines)
       .toStrictEqual([
-        "Any reservation Alice made on your wishlist will be cancelled.",
+        "Any Reservation Alice made on your Wishlist will be cancelled.",
       ]);
   });
 
@@ -248,7 +248,7 @@ describe("removing a Friend, reopened or failed", () => {
     await dialog().getByRole("button", { name: "Remove" }).click();
 
     await expect
-      .element(page.getByText("Alice is no longer your friend."))
+      .element(page.getByText("Alice is no longer your Friend."))
       .toBeVisible();
     expect(router.state.location.pathname).toBe("/");
     expect(sent).toStrictEqual([

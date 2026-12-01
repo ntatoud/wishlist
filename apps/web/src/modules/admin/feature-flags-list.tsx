@@ -12,7 +12,6 @@ import type {
 } from "@wishlist/contracts/feature-flags/feature-flag";
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
-import { Button } from "@wishlist/ui/button";
 import {
   SettingsCard,
   SettingsRowControl,
@@ -24,6 +23,7 @@ import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
+import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { featureFlagsQueryOptions } from "#/modules/feature-flags/feature-flags.ts";
 
 /** What an Admin reads of each flag; a new flag fails to compile without. */
@@ -94,7 +94,7 @@ const FlagRow = ({
   return (
     <div data-slot="field">
       <SettingsRowText>
-        <p className="font-medium">{texts.label()}</p>
+        <p className="text-sm font-medium">{texts.label()}</p>
         <p className="text-muted-foreground text-sm" id={descriptionId}>
           {texts.description()}
         </p>
@@ -132,7 +132,7 @@ const FlagSection = ({
   >
     <div className="flex flex-col gap-1">
       <h2
-        className="text-lg font-semibold"
+        className="font-heading text-base font-semibold"
         id={`feature-flags-${section.kind}`}
       >
         {section.title()}
@@ -197,20 +197,11 @@ export const FeatureFlagsList = () => {
 
   return matchQuery(flags, {
     Error: () => (
-      <p
-        className="text-destructive flex items-center gap-2 text-sm"
-        role="alert"
-      >
-        <span>{m.admin_feature_flags_load_failed()}</span>
-        <Button
-          disabled={flags.isFetching}
-          onClick={retry}
-          size="sm"
-          variant="link"
-        >
-          {m.common_try_again()}
-        </Button>
-      </p>
+      <RetryAlert
+        isRetrying={flags.isFetching}
+        message={m.admin_feature_flags_load_failed()}
+        onRetry={retry}
+      />
     ),
     // The skeletons are hidden from a screen reader, which hears the status instead.
     Pending: () => (

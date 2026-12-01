@@ -15,7 +15,7 @@ export const AccountSection = ({
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <h2 className="font-heading px-1 text-lg font-semibold" id={headingId}>
+      <h2 className="font-heading text-base font-semibold" id={headingId}>
         {title}
       </h2>
       <SettingsCard>{children}</SettingsCard>

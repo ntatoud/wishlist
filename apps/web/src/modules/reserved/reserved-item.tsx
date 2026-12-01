@@ -26,14 +26,14 @@ type Reservation = typeof ReservedWish.Type;
 
 /** The title of the Wish, a link when it has one, and its price. */
 const Heading = ({ reservation }: { readonly reservation: Reservation }) => (
-  <div className="flex items-baseline gap-2">
+  <div className="flex items-baseline gap-2 text-sm">
     {reservation.url === null ? (
       <span className="min-w-0 flex-1 font-medium break-words">
         {reservation.title}
       </span>
     ) : (
       <a
-        className="min-w-0 flex-1 font-medium break-words underline-offset-4 hover:underline"
+        className="focus-visible:ring-ring/50 min-w-0 flex-1 rounded-sm font-medium break-words underline-offset-4 transition-colors outline-none hover:underline focus-visible:ring-3"
         href={reservation.url}
         rel="noopener noreferrer"
         target="_blank"
@@ -42,7 +42,7 @@ const Heading = ({ reservation }: { readonly reservation: Reservation }) => (
       </a>
     )}
     {reservation.price !== null && (
-      <span className="text-muted-foreground text-sm tabular-nums">
+      <span className="text-muted-foreground tabular-nums">
         {formatPrice(reservation.price, reservation.currency)}
       </span>
     )}
