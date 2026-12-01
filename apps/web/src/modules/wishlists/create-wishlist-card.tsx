@@ -21,6 +21,7 @@ import {
 } from "@wishlist/ui/card";
 
 import { api } from "#/lib/api.ts";
+import { letItSnow } from "#/modules/easter-egg/christmas/snowfall.tsx";
 import { currencyOptions } from "#/modules/wishlists/currency-options.ts";
 import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
 
@@ -38,6 +39,8 @@ export const CreateWishlistCard = () => {
   const create = useMutation(
     api.wishlists.create.mutationOptions({
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
+        // A new Wishlist is a little celebration: it snows in the Christmas theme.
+        letItSnow();
         await refetchMine(context);
       },
     })

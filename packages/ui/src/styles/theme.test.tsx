@@ -42,6 +42,8 @@ async function setup(
 
 const lightBackground = "oklch(0.985 0.006 95)";
 const darkBackground = "oklch(0.17 0.03 275)";
+const christmasLightBackground = "oklch(0.98 0.012 85)";
+const christmasDarkBackground = "oklch(0.185 0.03 165)";
 
 describe("the theme", () => {
   it.each([
@@ -109,5 +111,42 @@ describe("the theme", () => {
     expect(
       getComputedStyle(page.getByTestId("part").element()).backgroundColor
     ).toBe(darkBackground);
+  });
+
+  it.each([
+    ["light", christmasLightBackground],
+    ["dark", christmasDarkBackground],
+  ] as const)(
+    "dresses for Christmas in %s while its Feature flag marks the page",
+    async (choice, background) => {
+      expect.hasAssertions();
+      onTestFinished(() => {
+        delete document.documentElement.dataset["christmasTheme"];
+      });
+      document.documentElement.dataset["christmasTheme"] = "";
+      const box = await setup(choice, "light");
+
+      expect(box.background()).toBe(background);
+    }
+  );
+
+  it("dresses a part of the page with its own scheme for Christmas too", async () => {
+    expect.hasAssertions();
+    onTestFinished(() => {
+      delete document.documentElement.dataset["christmasTheme"];
+    });
+    document.documentElement.dataset["christmasTheme"] = "";
+    await setup("light", "light");
+    await render(
+      <div data-color-scheme="dark">
+        <div data-testid="part" className="bg-background">
+          Part
+        </div>
+      </div>
+    );
+
+    expect(
+      getComputedStyle(page.getByTestId("part").element()).backgroundColor
+    ).toBe(christmasDarkBackground);
   });
 });

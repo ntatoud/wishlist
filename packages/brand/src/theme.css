@@ -56,10 +56,40 @@
 }
 
 /* The Christmas theme, while its Feature flag is on (`data-christmas-theme` on `<html>`):
-   a red box and a green bow. After the block above, and on each element with its own
-   scheme too, which declares the gift's colors again. */
+   a cranberry red for what acts, pine green and gold beside it, on a warm cream, or on a
+   deep pine in dark; the gift is red with a green bow. After the block above, and on each
+   element with its own scheme too, which declares every color again. The icons
+   (`icon-christmas.svg`) and the title bar (`theme-color.tsx`) follow with their own values. */
 [data-christmas-theme],
 [data-christmas-theme] [data-color-scheme] {
-  --logo-box: light-dark(oklch(0.577 0.215 27.3), oklch(0.65 0.2 25));
+  --background: light-dark(oklch(0.98 0.012 85), oklch(0.185 0.03 165));
+  --foreground: light-dark(oklch(0.24 0.045 160), oklch(0.97 0.012 85));
+  --card: light-dark(oklch(1 0 0), oklch(0.225 0.035 165));
+  --popover: light-dark(oklch(1 0 0), oklch(0.245 0.04 165));
+  --primary: light-dark(oklch(0.52 0.2 22), oklch(0.62 0.2 25));
+  --primary-foreground: light-dark(oklch(0.99 0.008 85), oklch(0.15 0.04 20));
+  --secondary: light-dark(oklch(0.945 0.03 155), oklch(0.3 0.06 155));
+  --secondary-foreground: light-dark(
+    oklch(0.36 0.09 155),
+    oklch(0.93 0.04 150)
+  );
+  --muted: light-dark(oklch(0.955 0.012 85), oklch(0.26 0.03 165));
+  --muted-foreground: light-dark(oklch(0.5 0.035 160), oklch(0.76 0.03 150));
+  --accent: light-dark(oklch(0.945 0.06 88), oklch(0.31 0.05 75));
+  --accent-foreground: light-dark(oklch(0.34 0.07 70), oklch(0.93 0.09 88));
+  --border: light-dark(oklch(0.9 0.02 120), oklch(1 0 0 / 10%));
+  --input: light-dark(oklch(0.87 0.025 120), oklch(1 0 0 / 15%));
+  --ring: light-dark(oklch(0.65 0.17 22), oklch(0.6 0.15 22));
+  --chart-1: oklch(0.52 0.2 22);
+  --chart-2: oklch(0.52 0.14 150);
+  --chart-3: oklch(0.85 0.13 90);
+  --chart-4: oklch(0.62 0.2 25);
+  --chart-5: oklch(0.35 0.07 160);
+  --shade: light-dark(oklch(0.24 0.045 160 / 0.08), oklch(0 0 0 / 0.6));
+  --logo-box: var(--primary);
   --logo-bow: light-dark(oklch(0.52 0.14 150), oklch(0.72 0.16 150));
+  /* Only the Christmas theme draws these: the white of a candy cane, and the snow, a pale
+     blue that shows on the cream page. */
+  --candy: light-dark(oklch(1 0 0), oklch(0.97 0.012 85));
+  --snow: light-dark(oklch(0.87 0.035 235), oklch(0.97 0.01 235));
 }

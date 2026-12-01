@@ -30,6 +30,7 @@ import { Route as AuthenticatedAdminFeatureFlagsRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedFriendsIndexRouteImport } from './routes/_authenticated/friends/index'
 import { Route as AuthenticatedFriendsHandleRouteImport } from './routes/_authenticated/friends/$handle'
+import { Route as OgImageChristmasChar123localeChar125DotpngRouteImport } from './routes/og-image.christmas.{$locale}[.]png'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -138,6 +139,12 @@ const AuthenticatedFriendsHandleRoute =
     path: '/friends/$handle',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const OgImageChristmasChar123localeChar125DotpngRoute =
+  OgImageChristmasChar123localeChar125DotpngRouteImport.update({
+    id: '/og-image/christmas/{$locale}.png',
+    path: '/og-image/christmas/{$locale}.png',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -157,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/friends/$handle': typeof AuthenticatedFriendsHandleRoute
+  '/og-image/christmas/{$locale}.png': typeof OgImageChristmasChar123localeChar125DotpngRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/friends/': typeof AuthenticatedFriendsIndexRoute
 }
@@ -177,6 +185,7 @@ export interface FileRoutesByTo {
   '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/friends/$handle': typeof AuthenticatedFriendsHandleRoute
+  '/og-image/christmas/{$locale}.png': typeof OgImageChristmasChar123localeChar125DotpngRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/friends': typeof AuthenticatedFriendsIndexRoute
 }
@@ -201,6 +210,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/friends/$handle': typeof AuthenticatedFriendsHandleRoute
+  '/og-image/christmas/{$locale}.png': typeof OgImageChristmasChar123localeChar125DotpngRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/friends/': typeof AuthenticatedFriendsIndexRoute
 }
@@ -224,6 +234,7 @@ export interface FileRouteTypes {
     | '/admin/feature-flags'
     | '/admin/users'
     | '/friends/$handle'
+    | '/og-image/christmas/{$locale}.png'
     | '/admin/'
     | '/friends/'
   fileRoutesByTo: FileRoutesByTo
@@ -244,6 +255,7 @@ export interface FileRouteTypes {
     | '/admin/feature-flags'
     | '/admin/users'
     | '/friends/$handle'
+    | '/og-image/christmas/{$locale}.png'
     | '/admin'
     | '/friends'
   id:
@@ -267,6 +279,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/feature-flags'
     | '/_authenticated/admin/users'
     | '/_authenticated/friends/$handle'
+    | '/og-image/christmas/{$locale}.png'
     | '/_authenticated/admin/'
     | '/_authenticated/friends/'
   fileRoutesById: FileRoutesById
@@ -281,6 +294,7 @@ export interface RootRouteChildren {
   ApiSplatRoute: typeof ApiSplatRoute
   InviteTokenRoute: typeof InviteTokenRoute
   OgImageChar123localeChar125DotpngRoute: typeof OgImageChar123localeChar125DotpngRoute
+  OgImageChristmasChar123localeChar125DotpngRoute: typeof OgImageChristmasChar123localeChar125DotpngRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -432,6 +446,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFriendsHandleRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/og-image/christmas/{$locale}.png': {
+      id: '/og-image/christmas/{$locale}.png'
+      path: '/og-image/christmas/{$locale}.png'
+      fullPath: '/og-image/christmas/{$locale}.png'
+      preLoaderRoute: typeof OgImageChristmasChar123localeChar125DotpngRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -501,6 +522,8 @@ const rootRouteChildren: RootRouteChildren = {
   InviteTokenRoute: InviteTokenRoute,
   OgImageChar123localeChar125DotpngRoute:
     OgImageChar123localeChar125DotpngRoute,
+  OgImageChristmasChar123localeChar125DotpngRoute:
+    OgImageChristmasChar123localeChar125DotpngRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

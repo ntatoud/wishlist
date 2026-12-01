@@ -40,9 +40,16 @@ const PAGES = [
 /** The layout around a page per tab, opened on `path`. */
 const renderAt = async (
   path: string,
-  { user = ada }: { readonly user?: typeof ada | typeof grace } = {}
+  {
+    user = ada,
+    christmas = false,
+  }: {
+    readonly user?: typeof ada | typeof grace;
+    readonly christmas?: boolean;
+  } = {}
 ) => {
   const rootRoute = createRootRoute({
+    beforeLoad: () => ({ featureFlags: { "christmas-theme": christmas } }),
     component: () => (
       <AppLayout user={user}>
         <Outlet />
@@ -210,6 +217,29 @@ describe("from a desktop width", () => {
       .toBeVisible();
     await expect
       .element(page.getByRole("menuitem", { name: "Admin" }))
+      .not.toBeInTheDocument();
+  });
+});
+
+describe("in the Christmas theme", () => {
+  it("lets it snow from the logo of the top bar", async () => {
+    await page.viewport(DESKTOP.width, DESKTOP.height);
+    await renderAt("/", { christmas: true });
+
+    await expect
+      .element(page.getByRole("button", { name: "Let it snow" }))
+      .toBeVisible();
+  });
+
+  it("keeps the logo a picture without it", async () => {
+    await page.viewport(DESKTOP.width, DESKTOP.height);
+    await renderAt("/");
+
+    await expect
+      .element(page.getByRole("img", { name: "Zenvie" }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Let it snow" }))
       .not.toBeInTheDocument();
   });
 });

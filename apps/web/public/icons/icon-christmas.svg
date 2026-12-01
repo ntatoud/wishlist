@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The icon of the Christmas theme: the gift of icon.svg, red and green,
+       on a snowy tile. The Z is cut out of the box in the background's color. -->
+  <style>
+    .background { fill: #c2152f; }
+    .box { fill: #f9f5ec; }
+    .ribbon { stroke: #c2152f; }
+    .bow { fill: #0a7e3a; }
+    .snow { fill: #ffffff; }
+    .snow-shade { fill: #dfe7ef; }
+  </style>
+  <defs>
+    <clipPath id="box">
+      <rect x="16" y="24" width="32" height="26" rx="4"/>
+    </clipPath>
+    <clipPath id="tile">
+      <rect width="64" height="64" rx="14"/>
+    </clipPath>
+  </defs>
+  <rect class="background" width="64" height="64" rx="14"/>
+  <g class="snow">
+    <circle cx="6.5" cy="9.5" r="1.4" opacity="0.9"/>
+    <circle cx="14" cy="17" r="0.7" opacity="0.7"/>
+    <circle cx="21.5" cy="6" r="1" opacity="0.85"/>
+    <circle cx="44" cy="11.5" r="0.6" opacity="0.7"/>
+    <circle cx="51.5" cy="5.5" r="1.2" opacity="0.9"/>
+    <circle cx="58" cy="22.5" r="0.8" opacity="0.75"/>
+    <circle cx="9.5" cy="34" r="1.1" opacity="0.85"/>
+    <circle cx="4.5" cy="44" r="0.6" opacity="0.7"/>
+    <circle cx="55" cy="38.5" r="1.5" opacity="0.9"/>
+    <circle cx="60" cy="47" r="0.7" opacity="0.7"/>
+  </g>
+  <g clip-path="url(#tile)">
+    <path class="snow-shade" d="M0 54.5C7 52 15 54 23 53.5S41 52 49 53.5 59 54 64 52.5V64H0Z"/>
+    <path class="snow" d="M0 56C7 53.5 15 55.5 23 55S41 53.5 49 55 59 55.5 64 54V64H0Z"/>
+  </g>
+  <g transform="translate(0 -1.5)">
+    <rect class="box" x="16" y="24" width="32" height="26" rx="4"/>
+    <path class="ribbon" clip-path="url(#box)" d="M10 30.5H42L22 43.5H54" fill="none" stroke-width="5" stroke-linejoin="round"/>
+    <g class="bow" transform="translate(32 24)">
+      <path d="M0 0C-5.5 0-11-3-9.8-7.2C-8.6-11.2-2.5-9.5 0 0Z"/>
+      <path d="M0 0C5.5 0 11-3 9.8-7.2C8.6-11.2 2.5-9.5 0 0Z"/>
+      <circle r="3.2"/>
+    </g>
+    <!-- Snow settled on the top of the bow's loops and its knot. -->
+    <g class="snow" transform="translate(32 24)">
+      <path d="M-9.9-7C-10.2-9.4-8.4-10.6-6.6-10.3S-4.4-9.2-4.2-7.7C-5-8.4-6.2-9.1-7.6-9.2S-9.3-8.6-9.9-7Z"/>
+      <path d="M9.9-7C10.2-9.4 8.4-10.6 6.6-10.3S4.4-9.2 4.2-7.7C5-8.4 6.2-9.1 7.6-9.2S9.3-8.6 9.9-7Z"/>
+      <path d="M-2.6-1.9C-2.2-4.4 2.2-4.4 2.6-1.9 1.6-2.9-1.6-2.9-2.6-1.9Z"/>
+    </g>
+  </g>
+</svg>

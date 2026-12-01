@@ -15,6 +15,13 @@ interface GiftColors {
 // oxlint-disable-next-line shadcn/no-raw-colors
 export const LIGHT_GIFT_COLORS: GiftColors = { bow: "#f3ba25", box: "#213bdb" };
 
+/** The gift of the Christmas theme in light, as `LIGHT_GIFT_COLORS`: a red box and a green bow. */
+// oxlint-disable-next-line shadcn/no-raw-colors
+export const CHRISTMAS_LIGHT_GIFT_COLORS: GiftColors = {
+  bow: "#0a7e3a",
+  box: "#c2152f",
+};
+
 /**
  * The gift alone, 1em tall, as the logo draws it in place of the Z: the box
  * takes `--logo-box`, the bow `--logo-bow`, and the Z is cut out of the box.
