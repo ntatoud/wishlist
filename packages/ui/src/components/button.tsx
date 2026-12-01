@@ -4,7 +4,7 @@ import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import type { ComponentProps, ReactElement } from "react";
 
-const buttonVariants = cva(
+const buttonVariantsUnmerged = cva(
   "group/button focus-visible:border-ring focus-visible:ring-ring/30 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 inline-flex shrink-0 items-center justify-center rounded-4xl border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-invalid:ring-3 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     defaultVariants: {
@@ -42,6 +42,14 @@ const buttonVariants = cva(
   }
 );
 
+/**
+ * The classes of a button, merged: a variant's `border-border` has to win over the base's `border-transparent`, also
+ * on an element that is not a `Button`, such as a router `Link`.
+ */
+const buttonVariants = (
+  props?: Parameters<typeof buttonVariantsUnmerged>[0]
+): string => cn(buttonVariantsUnmerged(props));
+
 function Button({
   className,
   variant = "default",
@@ -53,7 +61,7 @@ function Button({
   }): ReactElement {
   return (
     <ButtonPrimitive
-      className={cn(buttonVariants({ className, size, variant }))}
+      className={buttonVariants({ className, size, variant })}
       {...props}
     />
   );
