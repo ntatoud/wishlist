@@ -62,7 +62,7 @@ const MyReservationMenu = ({
           render={
             <Button
               aria-label={m.friends_wish_reservation_menu()}
-              className="-my-0.5 -mr-1"
+              className="relative z-10 -my-0.5 -mr-1"
               size="icon-xs"
               variant="ghost"
             />
@@ -128,7 +128,7 @@ const ReserveButton = ({
   const dialog = useResponsiveDialogController();
 
   return (
-    <div className="px-3 pb-3">
+    <div className="relative z-10 px-3 pb-3">
       <Button
         className="w-full"
         onClick={async () => {
@@ -167,7 +167,7 @@ export const FriendWishCard = ({
     <li>
       <article
         aria-labelledby={titleId}
-        className="bg-card flex h-full flex-col overflow-hidden rounded-2xl border"
+        className="bg-card relative flex h-full flex-col overflow-hidden rounded-2xl border"
       >
         <WishCardBody
           currency={currency}

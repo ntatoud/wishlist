@@ -154,6 +154,54 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
       .not.toBeInTheDocument();
   });
 
+  it("opens a Wish's link from a tap anywhere on its card, but on its actions", async () => {
+    const linked = { url: "https://example.com/item" };
+    serve(
+      [
+        [
+          { ...lamp, ...linked },
+          { ...kite, ...linked },
+          { ...teapot, ...linked },
+        ],
+      ],
+      { status: 500 }
+    );
+
+    await renderWishlist();
+
+    await expect
+      .element(card("A teapot").getByText("Reserved by Bob"))
+      .toBeVisible();
+
+    /** What a tap at the middle of `element` lands on. */
+    const tapped = (element: Element) => {
+      const { height, left, top, width } = element.getBoundingClientRect();
+
+      return document.elementFromPoint(left + width / 2, top + height / 2);
+    };
+
+    const linkOf = (title: string) => card(title).getByRole("link").element();
+
+    expect(tapped(card("A teapot").getByText("A teapot").element())).toBe(
+      linkOf("A teapot")
+    );
+    expect(
+      tapped(card("A teapot").getByText("Reserved by Bob").element())
+    ).toBe(linkOf("A teapot"));
+    expect(
+      tapped(
+        card("A kite")
+          .getByRole("button", { name: "Your Reservation" })
+          .element()
+      )
+    ).toBe(
+      card("A kite").getByRole("button", { name: "Your Reservation" }).element()
+    );
+    expect(
+      tapped(card("A lamp").getByRole("button", { name: "Reserve" }).element())
+    ).toBe(card("A lamp").getByRole("button", { name: "Reserve" }).element());
+  });
+
   it("reserves with the comment typed in the dialog", async () => {
     const reservedLamp = {
       ...lamp,
