@@ -31,6 +31,7 @@
     "@wishlist/server": "workspace:*",
     "@wishlist/ui": "workspace:*",
     "@wishlist/ui-state": "workspace:*",
+    "cn": "catalog:",
     "effect": "catalog:",
     "lucide-react": "catalog:",
     "qrcode.react": "catalog:",

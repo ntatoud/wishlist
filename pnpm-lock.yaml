@@ -249,6 +249,9 @@ catalogs:
     '@yielded/auth-persistence':
       specifier: 0.1.0-beta.49
       version: 0.1.0-beta.49
+    cn:
+      specifier: 0.5.2
+      version: 0.5.2
     effect:
       specifier: 4.1.7
       version: 4.1.7
@@ -459,6 +462,9 @@ importers:
       '@wishlist/ui-state':
         specifier: workspace:*
         version: link:../../packages/ui-state
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
       effect:
         specifier: 'catalog:'
         version: 4.1.7

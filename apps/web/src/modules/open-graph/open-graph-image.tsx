@@ -1,3 +1,5 @@
+import { cn } from "cn";
+
 import { GiftMark, Logo } from "@wishlist/brand/logo";
 import { m } from "@wishlist/i18n/messages";
 
@@ -29,7 +31,7 @@ export const OpenGraphImage = () => (
     <div className="bg-primary-foreground absolute -top-40 -left-40 size-96 rounded-full opacity-10 blur-3xl" />
     <div className="bg-primary-foreground absolute -right-40 -bottom-40 size-96 rounded-full opacity-5 blur-3xl" />
     {GIFTS.map((gift) => (
-      <div className={`absolute flex opacity-10 ${gift}`} key={gift}>
+      <div className={cn("absolute flex opacity-10", gift)} key={gift}>
         <GiftMark />
       </div>
     ))}
