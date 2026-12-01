@@ -25,11 +25,14 @@ export const PublicLayout = ({
 }) => (
   <div className="relative isolate flex min-h-dvh flex-col">
     <Backdrop />
-    <header className="pt-safe-4 px-safe-4 flex items-center justify-between gap-4">
-      <Link className="rounded-md" to="/">
-        <Logo className="text-2xl" label={m.common_app_name()} />
-      </Link>
-      <LanguageSwitcher />
+    {/* As wide as the app's top bar (`AppLayout`), so the logo stays put on signing in. */}
+    <header className="pt-safe">
+      <div className="px-safe-4 md:px-safe-6 mx-auto flex h-14 max-w-3xl items-center justify-between gap-4">
+        <Link className="rounded-md" to="/">
+          <Logo className="text-2xl" label={m.common_app_name()} />
+        </Link>
+        <LanguageSwitcher />
+      </div>
     </header>
     <main className="px-safe-4 pb-safe-8 flex flex-1 flex-col justify-center pt-8">
       <div
