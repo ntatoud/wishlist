@@ -309,6 +309,80 @@ describe("/api/auth/sign-up, the Handle", () => {
   });
 });
 
+const RESERVED_HANDLES = [
+  "admin",
+  "administrator",
+  "zenvie",
+  "support",
+  "help",
+  "official",
+  "team",
+  "system",
+  "root",
+  "moderator",
+];
+
+describe("/api/auth/sign-up, a reserved Handle", () => {
+  // Before the list below signs anyone up, so no User holds `admin` yet.
+  it("refuses a reserved Handle in any letter case, with spaces around it", async () => {
+    const response = await signUpHandler(
+      signUp({
+        displayName: "Shouting",
+        email: "shouting@example.com",
+        handle: "  ADMIN ",
+        password: PASSWORD,
+      })
+    );
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toMatchObject({
+      _tag: "HandleAlreadyUsed",
+    });
+  });
+
+  it.each(RESERVED_HANDLES)(
+    "refuses %s as a Handle already used",
+    async (handle) => {
+      const email = `reserved.${handle}@example.com`;
+
+      const response = await signUpHandler(
+        signUp({ displayName: "Reserved", email, handle, password: PASSWORD })
+      );
+
+      expect(response.status).toBe(409);
+      await expect(response.json()).resolves.toMatchObject({
+        _tag: "HandleAlreadyUsed",
+      });
+      expect(response.headers.getSetCookie()).toStrictEqual([]);
+
+      // No User was created: the email is still free.
+      const retry = await signUpHandler(
+        signUp({
+          displayName: "Reserved",
+          email,
+          handle: `not_${handle}`.slice(0, 20),
+          password: PASSWORD,
+        })
+      );
+
+      expect(retry.status).toBe(201);
+    }
+  );
+
+  it("accepts a Handle near a reserved one", async () => {
+    const response = await signUpHandler(
+      signUp({
+        displayName: "Admins",
+        email: "admins@example.com",
+        handle: "admins",
+        password: PASSWORD,
+      })
+    );
+
+    expect(response.status).toBe(201);
+  });
+});
+
 describe("/api/auth/sign-up, a Handle racing", () => {
   afterAll(disposeSignUp);
 
