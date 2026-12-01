@@ -9,14 +9,14 @@ import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 
 import { AppLayer } from "#/app.ts";
 import {
-  browserHeaders,
+  apiRequest as request,
   cookiesOf,
   lazyWebHandler,
   signUpRequest,
-  TEST_APP_URL,
   TestDatabase,
   TestEnv,
 } from "#/modules/testing/index.ts";
+import type { ApiBody } from "#/modules/testing/index.ts";
 
 const decodeFriendWishlist = Schema.decodeUnknownSync(
   Schema.toCodecJson(FriendWishlist)
@@ -33,29 +33,6 @@ const decodeTagged = Schema.decodeUnknownSync(
 const decodeId = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }));
 
 const NO_HANDLE = "nobody_here";
-
-type Body = Readonly<Record<string, string | number | null>>;
-
-const request = (
-  method: string,
-  path: string,
-  cookie: string | undefined,
-  body?: Body
-): Request => {
-  const headers = new Headers(browserHeaders);
-
-  if (cookie !== undefined) {
-    headers.set("cookie", cookie);
-  }
-
-  const init: RequestInit = { headers, method };
-
-  if (body !== undefined) {
-    init.body = JSON.stringify(body);
-  }
-
-  return new Request(`${TEST_APP_URL}/api${path}`, init);
-};
 
 const wish = (title: string) => ({
   imageUrl: null,
@@ -113,7 +90,7 @@ describe("/api/friends/:handle/wishlist", () => {
     return id;
   };
 
-  const addWish = async (cookie: string, wishlistId: string, body: Body) => {
+  const addWish = async (cookie: string, wishlistId: string, body: ApiBody) => {
     const response = await handler(
       request("POST", `/wishlists/${wishlistId}/wishes`, cookie, body)
     );

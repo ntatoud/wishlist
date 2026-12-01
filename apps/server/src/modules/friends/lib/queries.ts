@@ -41,6 +41,18 @@ const friendsQuery = (userId: string) =>
     ]);
 
 /**
+ * The Reservations `reserverId` holds on Wishes of `ownerId`'s Wishlists,
+ * deleted and archived ones included.
+ */
+const reservationsAcross = (reserverId: string, ownerId: string) =>
+  db
+    .selectFrom("reservations")
+    .innerJoin("wishes", "wishes.id", "reservations.wishId")
+    .innerJoin("wishlists", "wishlists.id", "wishes.wishlistId")
+    .where("reservations.userId", "=", reserverId)
+    .where("wishlists.ownerId", "=", ownerId);
+
+/**
  * The queries of Friends and Invite links. A SqlError, or a row that does not
  * decode, is a defect.
  */
@@ -111,20 +123,92 @@ export const makeFriendsQueries = Effect.gen(function* makeFriendsQueries() {
       execute(friendsQuery(userId).where("users.handle", "=", handle)),
   });
 
+  const friendshipQuery = ({ firstUserId, secondUserId }: typeof Pair.Type) =>
+    db
+      .selectFrom("friendships")
+      .select("firstUserId")
+      .where("firstUserId", "=", firstUserId)
+      .where("secondUserId", "=", secondUserId);
+
   const friendship = SqlSchema.findOneOption({
+    Request: Pair,
+    Result: Schema.Struct({ firstUserId: Schema.String }),
+    execute: (pair) => execute(friendshipQuery(pair)),
+  });
+
+  // `for share`: a removal of the Friendship waits until the transaction
+  // that read it ends.
+  const heldFriendship = SqlSchema.findOneOption({
+    Request: Pair,
+    Result: Schema.Struct({ firstUserId: Schema.String }),
+    execute: (pair) => execute(friendshipQuery(pair).forShare()),
+  });
+
+  const countReservations = SqlSchema.findOne({
+    Request: Schema.Struct({ ownerId: Schema.String, userId: Schema.String }),
+    Result: Schema.Struct({ count: Schema.Int }),
+    execute: ({ ownerId, userId }) =>
+      execute(
+        reservationsAcross(userId, ownerId).select(
+          // `count` is a bigint, which drivers answer as a string.
+          sql<number>`count(*)::int`.as("count")
+        )
+      ),
+  });
+
+  // Both ways: the Reservations of each on the other's Wishes.
+  const deleteReservationsBetween = SqlSchema.void({
+    Request: Pair,
+    execute: ({ firstUserId, secondUserId }) =>
+      execute(
+        db
+          .deleteFrom("reservations")
+          .where((eb) =>
+            eb.or([
+              eb(
+                "wishId",
+                "in",
+                reservationsAcross(firstUserId, secondUserId).select(
+                  "reservations.wishId"
+                )
+              ),
+              eb(
+                "wishId",
+                "in",
+                reservationsAcross(secondUserId, firstUserId).select(
+                  "reservations.wishId"
+                )
+              ),
+            ])
+          )
+      ),
+  });
+
+  const deleteFriendship = SqlSchema.findOneOption({
     Request: Pair,
     Result: Schema.Struct({ firstUserId: Schema.String }),
     execute: ({ firstUserId, secondUserId }) =>
       execute(
         db
-          .selectFrom("friendships")
-          .select("firstUserId")
+          .deleteFrom("friendships")
           .where("firstUserId", "=", firstUserId)
           .where("secondUserId", "=", secondUserId)
+          .returning("firstUserId")
       ),
   });
 
   return {
+    countReservations: (userId: string, ownerId: string) =>
+      countReservations({ ownerId, userId }).pipe(
+        Effect.map(({ count }) => count),
+        Effect.orDie
+      ),
+    deleteFriendship: (pair: typeof Pair.Type) =>
+      deleteFriendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
+    deleteReservationsBetween: (pair: typeof Pair.Type) =>
+      deleteReservationsBetween(pair).pipe(Effect.orDie),
+    heldFriendship: (pair: typeof Pair.Type) =>
+      heldFriendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
     friendship: (pair: typeof Pair.Type) =>
       friendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
     friendWithHandle: (userId: string, handle: string) =>
