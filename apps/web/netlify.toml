@@ -1,7 +1,7 @@
 # Netlify deploys apps/web: set the site's Package directory to `apps/web` and
 # leave its Base directory empty, so Netlify installs the workspace at the
 # repository root and runs the build there. Paths below are relative to it.
-# Setup: README.md "Deploy"; why: docs/adr/0005.
+# Why: docs/adr/0005.
 [build]
 command = "pnpm --dir apps/web exec vp build"
 publish = "apps/web/dist/client"

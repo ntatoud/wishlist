@@ -52,13 +52,7 @@ Tests run on PGlite (Postgres in WebAssembly), so they need no server.
 
 ## Deploy
 
-Netlify, on Netlify Database (Neon), with a database branch per Deploy Preview (ADR 0005). Every push to `main` deploys production; every pull request gets a Deploy Preview.
-
-Setting up the site, once:
-
-1. Netlify > Add new project > Import from GitHub > this repository. Netlify detects the monorepo: pick `apps/web`, so the Package directory is `apps/web` and the Base directory stays empty. Leave the build settings to `apps/web/netlify.toml`.
-2. Data & Storage > Database > create the database (the `@netlify/database` dependency of `apps/web` also provisions it on the first deploy).
-3. Deploy. No variable is needed: `NETLIFY_DB_URL` and the deploy's URL stand in for `DATABASE_URL` and `APP_URL`. Set `APP_URL` for the production context only, if ever: once set for every context, previews would reject their own sign-ins.
+Netlify, on Netlify Database (ADR 0005).
 
 ## Lint and format
 
