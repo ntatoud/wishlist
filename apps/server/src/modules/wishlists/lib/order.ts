@@ -3,10 +3,10 @@ import type { Kysely, SelectQueryBuilder } from "kysely";
 
 import type { db } from "#/modules/database/index.ts";
 
-type Database = typeof db extends Kysely<infer Tables> ? Tables : never;
+type Tables = typeof db extends Kysely<infer Schema> ? Schema : never;
 
 /** A query of `wishlists`, whatever it selects. */
-type WishlistsQuery<Row> = SelectQueryBuilder<Database, "wishlists", Row>;
+type WishlistsQuery<Row> = SelectQueryBuilder<Tables, "wishlists", Row>;
 
 const eventDate = sql.ref("wishlists.eventDate");
 
