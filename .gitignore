@@ -35,3 +35,6 @@ dist-ssr
 
 # Local code graph, rebuilt per worktree (graphify)
 graphify-out
+
+# Netlify build output and local site link
+.netlify

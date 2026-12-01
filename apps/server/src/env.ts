@@ -2,18 +2,45 @@ import { Config, Effect, Exit, Schema } from "effect";
 
 const PositiveInt = Schema.Int.check(Schema.isGreaterThan(0));
 
+declare global {
+  /**
+   * The URL of the Netlify deploy this bundle was built for, baked in by its
+   * build (apps/web/vite.config.ts): a Netlify function sees no
+   * DEPLOY_PRIME_URL, so a Deploy Preview could not otherwise tell its own
+   * origin. Undefined in any other build, under Vitest and under plain Node.
+   */
+  var __NETLIFY_DEPLOY_URL__: string | undefined;
+}
+
+const netlifyDeployUrl = globalThis.__NETLIFY_DEPLOY_URL__;
+
 /**
  * The origin the browser reaches the app on. yielded checks the Origin of auth
  * requests against it, and its cookies are Secure unless it is loopback HTTP.
+ * On Netlify, APP_URL may stay unset: the deploy's own URL stands in.
  */
-export const AppUrl = Config.URL("APP_URL");
+export const AppUrl =
+  netlifyDeployUrl === undefined
+    ? Config.URL("APP_URL")
+    : Config.URL("APP_URL").pipe(Config.withDefault(new URL(netlifyDeployUrl)));
 
-/** The Postgres the server stores its data in. */
+/**
+ * The Postgres the server stores its data in. On Netlify, NETLIFY_DB_URL (set
+ * by Netlify Database) stands in for an unset DATABASE_URL: it points each
+ * Deploy Preview at its own branch of the production database.
+ */
 export const DatabaseEnv = Config.all({
   maxConnections: Config.schema(PositiveInt, "DATABASE_MAX_CONNECTIONS").pipe(
     Config.withDefault(10)
   ),
-  url: Config.Redacted("DATABASE_URL"),
+  url: Config.Redacted("DATABASE_URL").pipe(
+    // Without either, the error still names DATABASE_URL.
+    Config.orElse((missing) =>
+      Config.Redacted("NETLIFY_DB_URL").pipe(
+        Config.orElse(() => Config.fail(missing.cause))
+      )
+    )
+  ),
 });
 
 /**

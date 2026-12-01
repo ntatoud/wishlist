@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
+import netlify from "@netlify/vite-plugin-tanstack-start";
 import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -42,7 +43,24 @@ const loadApiOnStart = (): Plugin => ({
   name: "wishlist:load-api-on-start",
 });
 
+// A build on Netlify (which sets NETLIFY) emits the Netlify function that
+// serves the app, and bakes in the URL of the deploy it builds: its function
+// sees no DEPLOY_PRIME_URL at runtime, and the server needs its own origin
+// (apps/server/src/env.ts). Production takes the site's main URL.
+const onNetlify = process.env.NETLIFY === "true";
+
+const netlifyDeployUrl =
+  process.env.CONTEXT === "production"
+    ? process.env.URL
+    : process.env.DEPLOY_PRIME_URL;
+
 export default defineConfig({
+  define:
+    onNetlify && netlifyDeployUrl !== undefined
+      ? {
+          "globalThis.__NETLIFY_DEPLOY_URL__": JSON.stringify(netlifyDeployUrl),
+        }
+      : {},
   lint,
   plugins: [
     // Console piping echoes a server error to the browser and back without
@@ -64,6 +82,9 @@ export default defineConfig({
       router: { routeFileIgnorePattern: String.raw`\.test\.tsx?$` },
     }),
     viteReact({ compiler: true }),
+    // Only there: in `vp dev` its Netlify emulation would serve requests and
+    // set variables of its own.
+    onNetlify ? netlify() : null,
   ],
   resolve: { tsconfigPaths: true },
   // Without portless (`vp dev apps/web`), the port APP_URL of .env.example

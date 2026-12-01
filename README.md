@@ -50,6 +50,10 @@ The server runs pending migrations when it handles its first request. To add a t
 
 Tests run on PGlite (Postgres in WebAssembly), so they need no server.
 
+## Deploy
+
+Netlify, on Netlify Database (ADR 0005).
+
 ## Lint and format
 
 Rules come from [Ultracite](https://ultracite.ai) (Oxlint + Oxfmt) and live outside `vite.config.ts`:
