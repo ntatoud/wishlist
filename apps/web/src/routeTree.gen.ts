@@ -15,6 +15,7 @@ import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]
 import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as SwDotjsRouteImport } from './routes/sw[.]js'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedSplatRouteImport } from './routes/_authenticated/$'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedReservedRouteImport } from './routes/_authenticated/reserved'
@@ -53,6 +54,11 @@ const SwDotjsRoute = SwDotjsRouteImport.update({
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSplatRoute = AuthenticatedSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/offline': typeof OfflineRoute
   '/sw.js': typeof SwDotjsRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/$': typeof AuthenticatedSplatRoute
   '/account': typeof AuthenticatedAccountRoute
   '/reserved': typeof AuthenticatedReservedRoute
   '/sign-in': typeof PublicSignInRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/offline': typeof OfflineRoute
   '/sw.js': typeof SwDotjsRoute
+  '/$': typeof AuthenticatedSplatRoute
   '/account': typeof AuthenticatedAccountRoute
   '/reserved': typeof AuthenticatedReservedRoute
   '/sign-in': typeof PublicSignInRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/offline': typeof OfflineRoute
   '/sw.js': typeof SwDotjsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/_authenticated/$': typeof AuthenticatedSplatRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/reserved': typeof AuthenticatedReservedRoute
   '/_public/sign-in': typeof PublicSignInRoute
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/offline'
     | '/sw.js'
     | '/admin'
+    | '/$'
     | '/account'
     | '/reserved'
     | '/sign-in'
@@ -190,6 +200,7 @@ export interface FileRouteTypes {
     | '/manifest.webmanifest'
     | '/offline'
     | '/sw.js'
+    | '/$'
     | '/account'
     | '/reserved'
     | '/sign-in'
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/offline'
     | '/sw.js'
     | '/_authenticated/admin'
+    | '/_authenticated/$'
     | '/_authenticated/account'
     | '/_authenticated/reserved'
     | '/_public/sign-in'
@@ -273,6 +285,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/$': {
+      id: '/_authenticated/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof AuthenticatedSplatRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/account': {
@@ -373,6 +392,7 @@ const AuthenticatedAdminRouteRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
+  AuthenticatedSplatRoute: typeof AuthenticatedSplatRoute
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedReservedRoute: typeof AuthenticatedReservedRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
@@ -382,6 +402,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
+  AuthenticatedSplatRoute: AuthenticatedSplatRoute,
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedReservedRoute: AuthenticatedReservedRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
