@@ -1,11 +1,17 @@
 import { Context, Effect, Layer, Option } from "effect";
 
-import type { FriendNotFound } from "@wishlist/contracts/friends/friend";
+import { FriendNotFound } from "@wishlist/contracts/friends/friend";
 import { FriendWish } from "@wishlist/contracts/wishlists/friend-wishlist";
-import type { FriendWishlist } from "@wishlist/contracts/wishlists/friend-wishlist";
+import type {
+  FriendWishlist,
+  FriendWishlists as FriendWishlistsList,
+  OpenedFriendWishlist,
+} from "@wishlist/contracts/wishlists/friend-wishlist";
 
 import { Friends } from "#/modules/friends/index.ts";
 import { makeFriendWishlistQueries } from "#/modules/wishlists/lib/friend-wishlist-queries.ts";
+
+type NotFound = typeof FriendNotFound.Type;
 
 type WishRow = Effect.Success<
   ReturnType<
@@ -41,8 +47,10 @@ const friendWish = (
 };
 
 /**
- * The Wishlist of a Friend, as the caller sees it: only a Friend reads it, so
- * another User, the Owner included, is not found.
+ * A Friend's Wishlists, as the caller sees them: only a Friend reads them, so
+ * another User, the Owner included, is not found. So is a Wishlist that is
+ * deleted, unknown or another Owner's, with the same error: the caller cannot
+ * tell these cases apart.
  */
 export class FriendWishlists extends Context.Service<
   FriendWishlists,
@@ -50,7 +58,16 @@ export class FriendWishlists extends Context.Service<
     readonly read: (
       userId: string,
       handle: string
-    ) => Effect.Effect<typeof FriendWishlist.Type, typeof FriendNotFound.Type>;
+    ) => Effect.Effect<typeof FriendWishlist.Type, NotFound>;
+    readonly list: (
+      userId: string,
+      handle: string
+    ) => Effect.Effect<typeof FriendWishlistsList.Type, NotFound>;
+    readonly open: (
+      userId: string,
+      handle: string,
+      id: string
+    ) => Effect.Effect<typeof OpenedFriendWishlist.Type, NotFound>;
   }
 >()("@wishlist/server/wishlists/FriendWishlists") {
   static readonly layer = Layer.effect(
@@ -59,35 +76,71 @@ export class FriendWishlists extends Context.Service<
       const queries = yield* makeFriendWishlistQueries;
       const friends = yield* Friends;
 
+      const ownerOf = (userId: string, handle: string) =>
+        friends.friend(userId, handle).pipe(
+          Effect.map(({ displayName, handle: ownerHandle, id }) => ({
+            displayName,
+            handle: ownerHandle,
+            id,
+          }))
+        );
+
+      // The Wishlist `id`, or the first in the order of the list when null.
+      const withWishes = Effect.fn("FriendWishlists.withWishes")(
+        function* withWishes(
+          userId: string,
+          ownerId: string,
+          id: string | null
+        ) {
+          const wishlist = yield* queries.liveWishlistOf(ownerId, id);
+
+          if (Option.isNone(wishlist)) {
+            return null;
+          }
+
+          const wishes = yield* queries.visibleWishesOf(wishlist.value.id);
+
+          return {
+            ...wishlist.value,
+            wishes: wishes.map((wish) => friendWish(userId, wish)),
+          };
+        }
+      );
+
       const read = Effect.fn("FriendWishlists.read")(function* read(
         userId: string,
         handle: string
       ) {
-        const {
-          displayName,
-          handle: ownerHandle,
-          id: ownerId,
-        } = yield* friends.friend(userId, handle);
+        const owner = yield* ownerOf(userId, handle);
 
-        const owner = { displayName, handle: ownerHandle, id: ownerId };
-        const wishlist = yield* queries.liveWishlistOf(ownerId);
-
-        if (Option.isNone(wishlist)) {
-          return { owner, wishlist: null };
-        }
-
-        const wishes = yield* queries.visibleWishesOf(wishlist.value.id);
-
-        return {
-          owner,
-          wishlist: {
-            ...wishlist.value,
-            wishes: wishes.map((wish) => friendWish(userId, wish)),
-          },
-        };
+        return { owner, wishlist: yield* withWishes(userId, owner.id, null) };
       });
 
-      return FriendWishlists.of({ read });
+      const list = Effect.fn("FriendWishlists.list")(function* list(
+        userId: string,
+        handle: string
+      ) {
+        const owner = yield* ownerOf(userId, handle);
+
+        return { owner, wishlists: yield* queries.liveWishlistsOf(owner.id) };
+      });
+
+      const open = Effect.fn("FriendWishlists.open")(function* open(
+        userId: string,
+        handle: string,
+        id: string
+      ) {
+        const owner = yield* ownerOf(userId, handle);
+        const wishlist = yield* withWishes(userId, owner.id, id);
+
+        if (wishlist === null) {
+          return yield* Effect.fail(FriendNotFound.make({}));
+        }
+
+        return { owner, wishlist };
+      });
+
+      return FriendWishlists.of({ list, open, read });
     })
   ).pipe(Layer.provide(Friends.layer));
 }

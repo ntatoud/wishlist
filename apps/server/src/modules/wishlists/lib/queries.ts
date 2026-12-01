@@ -11,12 +11,16 @@ import { inV1Order, isPast } from "#/modules/wishlists/lib/order.ts";
 
 // The driver reads a `date` as a Date at local midnight, which another time
 // zone shifts by a day: Postgres prints it as text instead.
+export const eventDateColumn = sql<
+  string | null
+>`to_char(event_date, 'YYYY-MM-DD')`.as("eventDate");
+
 const columns = [
   "id",
   "name",
   "currency",
   "createdAt",
-  sql<string | null>`to_char(event_date, 'YYYY-MM-DD')`.as("eventDate"),
+  eventDateColumn,
 ] as const;
 
 /** The live (not deleted) Wishlists of `ownerId`. */
