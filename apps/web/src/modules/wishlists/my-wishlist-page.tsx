@@ -2,12 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
-import { Button } from "@wishlist/ui/button";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
+import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { CreateWishlistCard } from "#/modules/wishlists/create-wishlist-card.tsx";
 import { OwnedWishlist } from "#/modules/wishlists/owned-wishlist.tsx";
 
@@ -21,20 +21,11 @@ export const MyWishlistPage = () => {
 
   return matchQuery(mine, {
     Error: () => (
-      <p
-        className="text-destructive flex items-center gap-2 text-sm"
-        role="alert"
-      >
-        <span>{m.wishlists_load_failed()}</span>
-        <Button
-          disabled={mine.isFetching}
-          onClick={retry}
-          size="sm"
-          variant="link"
-        >
-          {m.common_try_again()}
-        </Button>
-      </p>
+      <RetryAlert
+        isRetrying={mine.isFetching}
+        message={m.wishlists_load_failed()}
+        onRetry={retry}
+      />
     ),
     // The skeleton is hidden from a screen reader, which hears the status instead.
     Pending: () => (

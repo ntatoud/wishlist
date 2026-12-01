@@ -22,6 +22,38 @@
 /* Every package that renders with this theme, this one included. */
 @source "../../../*/src/**/*.{ts,tsx}";
 
+/* The curves of every motion, emitted even where no utility uses them, for the CSS that reads them as variables.
+   `ease-out` replaces Tailwind's, too soft to feel like a response: what appears starts fast and settles. */
+@theme static {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* iOS's push curve: fast off the mark, long settle. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* What `transition-colors` and the other bare transitions use. */
+  --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* The least a control takes taps on, larger than it may look: a pointer needs 40px, a finger 44px. */
+:root {
+  --hit-size: 2.5rem;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --hit-size: 2.75rem;
+  }
+}
+
+/* Takes taps on `--hit-size` around a smaller control's center, never less than the control. On a positioned element:
+   `100%` is the box inside its border, so the border counts toward the size. */
+@utility hit-area {
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: min(0px, calc((100% - var(--hit-size)) / 2));
+    inset-inline: min(0px, calc((100% - var(--hit-size)) / 2));
+  }
+}
+
 @theme inline {
   --font-heading: var(--font-logo);
   --color-chart-5: var(--chart-5);
@@ -116,6 +148,17 @@
     html {
       scrollbar-width: none;
     }
+  }
+  ::selection {
+    background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+  html {
+    scrollbar-color: color-mix(
+        in oklab,
+        var(--muted-foreground) 45%,
+        transparent
+      )
+      transparent;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {

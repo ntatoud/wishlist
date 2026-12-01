@@ -34,6 +34,7 @@ import {
   friendWishlistQuery,
   splitByReservation,
 } from "#/modules/friends/friend-wishes.ts";
+import { WishCardsSkeleton } from "#/modules/wishlists/wish-cards-skeleton.tsx";
 
 const isFriendNotFound = Schema.is(FriendNotFound);
 
@@ -160,10 +161,13 @@ const FriendWishlistPending = () => (
   <>
     <output className="sr-only">{m.friends_wishlist_loading()}</output>
     <div aria-hidden="true" className="flex flex-col gap-6">
-      <Skeleton className="h-9 w-56" />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Skeleton className="h-32 rounded-3xl" />
-        <Skeleton className="h-32 rounded-3xl" />
+      <div className="flex flex-col gap-1">
+        <Skeleton className="h-9 w-56" />
+        <Skeleton className="h-5 w-40 rounded-full" />
+      </div>
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-6 w-32 rounded-full" />
+        <WishCardsSkeleton withAction />
       </div>
     </div>
   </>
@@ -188,13 +192,11 @@ const FriendWishlistLoaded = ({
         error={refreshError}
         message={m.friends_wishlist_refresh_failed()}
       />
-      <div className="flex flex-col gap-1">
-        <PageHeader
-          action={<FriendMenu friend={owner} onRemoved={onRemoved} />}
-          title={title}
-        />
-        <p className="text-muted-foreground text-sm">{subtitle}</p>
-      </div>
+      <PageHeader
+        action={<FriendMenu edge friend={owner} onRemoved={onRemoved} />}
+        description={subtitle}
+        title={title}
+      />
       {wishlist === null ? (
         <Notice
           description={m.friends_wishlist_none_description({ name })}

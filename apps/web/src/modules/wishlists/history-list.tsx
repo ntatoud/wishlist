@@ -4,7 +4,6 @@ import { ArchiveIcon } from "lucide-react";
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { matchListQuery } from "@wishlist/ui-state";
-import { Button } from "@wishlist/ui/button";
 import {
   Empty,
   EmptyDescription,
@@ -16,22 +15,8 @@ import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
+import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { HistoryItem } from "#/modules/wishlists/history-item.tsx";
-
-const HistoryLoadFailed = ({
-  onRetry,
-  retrying,
-}: {
-  readonly onRetry: () => Promise<void>;
-  readonly retrying: boolean;
-}) => (
-  <p className="text-destructive flex items-center gap-2 text-sm" role="alert">
-    <span>{m.wishes_history_load_failed()}</span>
-    <Button disabled={retrying} onClick={onRetry} size="sm" variant="link">
-      {m.common_try_again()}
-    </Button>
-  </p>
-);
 
 // The skeletons are hidden from a screen reader, which hears the status instead.
 const HistoryPending = () => (
@@ -75,7 +60,11 @@ export const HistoryList = ({ wishlist }: { readonly wishlist: Wishlist }) => {
 
   return matchListQuery(history, {
     Error: () => (
-      <HistoryLoadFailed onRetry={retry} retrying={history.isFetching} />
+      <RetryAlert
+        isRetrying={history.isFetching}
+        message={m.wishes_history_load_failed()}
+        onRetry={retry}
+      />
     ),
     Empty: ({ refreshError }) => (
       <>

@@ -20,7 +20,7 @@ export const AccountSetting = ({
 }) => (
   <div data-slot="field">
     <SettingsRowText>
-      <p className="font-medium">{label}</p>
+      <p className="text-sm font-medium">{label}</p>
       {description === undefined ? null : (
         <p className="text-muted-foreground text-sm">{description}</p>
       )}

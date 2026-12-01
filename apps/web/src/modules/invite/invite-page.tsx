@@ -112,13 +112,13 @@ export const InvitePage = () => {
           <AvatarFallback>{inviter.displayName.slice(0, 1)}</AvatarFallback>
         </Avatar>
         <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          <h1 className="font-heading text-2xl font-semibold tracking-tight text-balance">
             {m.invite_title({ name: inviter.displayName })}
           </h1>
           <p className="text-muted-foreground text-sm">
             {m.common_handle({ handle: inviter.handle })}
           </p>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-sm text-pretty">
             {m.invite_description()}
           </p>
         </div>

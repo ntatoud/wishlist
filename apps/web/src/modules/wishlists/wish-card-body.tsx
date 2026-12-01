@@ -35,7 +35,7 @@ const WishLink = ({
 
   return linkable ? (
     <a
-      className={`${linkClassName} hover:text-foreground underline-offset-4 after:absolute after:inset-0 hover:underline`}
+      className={`${linkClassName} hover:text-foreground underline-offset-4 outline-none after:absolute after:inset-0 hover:underline`}
       href={url}
       rel="noopener noreferrer"
       target="_blank"
@@ -82,14 +82,16 @@ export const WishCardBody = ({
           {wish.note}
         </span>
       )}
-      <span className="mt-auto flex min-w-0 flex-col gap-0.5 pt-2">
-        {wish.price !== null && (
-          <span className="font-heading text-sm font-semibold tabular-nums">
-            {formatPrice(wish.price, currency)}
-          </span>
-        )}
-        {wish.url !== null && <WishLink linkable={linkable} url={wish.url} />}
-      </span>
+      {(wish.price !== null || wish.url !== null) && (
+        <span className="mt-auto flex min-w-0 flex-col gap-0.5 pt-2">
+          {wish.price !== null && (
+            <span className="font-heading text-sm font-semibold tabular-nums">
+              {formatPrice(wish.price, currency)}
+            </span>
+          )}
+          {wish.url !== null && <WishLink linkable={linkable} url={wish.url} />}
+        </span>
+      )}
       {children}
     </span>
   </>

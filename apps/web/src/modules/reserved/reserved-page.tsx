@@ -18,6 +18,8 @@ import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { ReservedGroup } from "#/modules/reserved/reserved-group.tsx";
 
+const SKELETON_ROWS = [0, 1] as const;
+
 const NothingReserved = () => (
   <Empty>
     <EmptyHeader>
@@ -59,9 +61,19 @@ const ReservedList = () => {
     Pending: () => (
       <>
         <output className="sr-only">{m.reserved_loading()}</output>
-        <div aria-hidden="true" className="flex flex-col gap-2">
-          <Skeleton className="h-5 w-24" />
-          <Skeleton className="h-32 rounded-2xl" />
+        <div aria-hidden="true" className="flex flex-col gap-3">
+          <Skeleton className="h-6 w-24 rounded-full" />
+          <ul className="bg-card divide-y overflow-hidden rounded-2xl border">
+            {SKELETON_ROWS.map((row) => (
+              <li
+                className="flex h-20 flex-col justify-center gap-2 p-3"
+                key={row}
+              >
+                <Skeleton className="h-4 w-2/3 rounded-full" />
+                <Skeleton className="h-3 w-1/3 rounded-full" />
+              </li>
+            ))}
+          </ul>
         </div>
       </>
     ),

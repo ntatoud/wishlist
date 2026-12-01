@@ -28,7 +28,7 @@ const CommentTrigger = ({ comment }: { readonly comment: string | null }) => {
         <button
           aria-describedby={comment === null ? undefined : commentId}
           aria-label={m.friends_wish_reservation_menu()}
-          className="bg-muted hover:bg-muted/70 focus-visible:ring-ring/50 relative z-10 mt-2 flex w-full items-start gap-1 rounded-lg px-2 py-1.5 text-left text-xs outline-none focus-visible:ring-3"
+          className="bg-muted hover:bg-muted/70 active:bg-muted/50 focus-visible:ring-ring/50 hit-area relative z-10 mt-2 flex w-full items-start gap-1 rounded-lg px-2 py-1.5 text-left text-xs transition-colors outline-none focus-visible:ring-3"
           type="button"
         />
       }
@@ -100,8 +100,8 @@ const ReservationBadge = ({
   readonly reservation: NonNullable<FriendWish["reservation"]>;
 }) => (
   <Badge
-    className="pointer-events-none absolute top-2 left-2 max-w-[calc(100%-1rem)] shadow-sm"
-    variant={reservation.isMine ? "default" : "secondary"}
+    className="not-data-[variant=default]:bg-card pointer-events-none absolute top-2 left-2 max-w-[calc(100%-1rem)] shadow-sm"
+    variant={reservation.isMine ? "default" : "outline"}
   >
     <span className="truncate">{reservedBy(reservation)}</span>
   </Badge>
@@ -161,6 +161,7 @@ const ReserveButton = ({
           await dialog.open();
         }}
         size="sm"
+        variant="secondary"
       >
         {m.friends_wish_reserve()}
       </Button>
@@ -193,7 +194,7 @@ export const FriendWishCard = ({
     <li>
       <article
         aria-labelledby={titleId}
-        className="bg-card relative flex h-full flex-col overflow-hidden rounded-2xl border"
+        className="bg-card has-[a:hover]:border-foreground/20 has-[a:focus-visible]:border-ring has-[a:focus-visible]:ring-ring/30 relative flex h-full flex-col overflow-hidden rounded-2xl border transition duration-150 ease-out has-[a:active]:scale-98 has-[a:focus-visible]:ring-3"
       >
         <WishCardBody
           currency={currency}

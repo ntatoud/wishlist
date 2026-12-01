@@ -89,7 +89,7 @@ function DrawerContent({
         >
           <div
             aria-hidden
-            className="bg-muted mx-auto h-1.5 w-12 shrink-0 rounded-full"
+            className="bg-input mx-auto h-1.5 w-12 shrink-0 rounded-full"
           />
           {/* Scrolls, so that the drawer can bring a focused field into view. */}
           <div

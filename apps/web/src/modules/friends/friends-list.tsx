@@ -42,11 +42,14 @@ const NoFriends = () => (
 );
 
 const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => (
-  <ul className="divide-y overflow-hidden rounded-xl border">
+  <ul className="bg-card divide-y overflow-hidden rounded-2xl border">
     {friends.map((friend) => (
-      <li className="flex items-center gap-1 pr-2" key={friend.id}>
+      <li
+        className="has-[a:hover]:bg-muted/60 has-[a:active]:bg-muted flex items-center gap-1 pr-2 transition-colors"
+        key={friend.id}
+      >
         <Link
-          className="group hover:bg-muted/60 active:bg-muted focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset"
+          className="group focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 outline-none focus-visible:ring-3 focus-visible:ring-inset"
           params={{ handle: friend.handle }}
           to="/friends/$handle"
         >
@@ -111,7 +114,10 @@ export const FriendsList = () => {
     Pending: () => (
       <>
         <output className="sr-only">{m.friends_loading()}</output>
-        <ul aria-hidden="true" className="divide-y rounded-xl border">
+        <ul
+          aria-hidden="true"
+          className="bg-card divide-y overflow-hidden rounded-2xl border"
+        >
           {SKELETON_ROWS.map((row) => (
             <li className="flex h-16 items-center gap-3 px-3" key={row}>
               <Skeleton className="size-8 rounded-full" />

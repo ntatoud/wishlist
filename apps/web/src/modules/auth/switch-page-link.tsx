@@ -16,7 +16,7 @@ export const SwitchPageLink = ({
   <p className="text-muted-foreground text-sm">
     {prompt}{" "}
     <Link
-      className="text-foreground underline underline-offset-4"
+      className="text-foreground hover:text-primary underline underline-offset-4 transition-colors"
       search={{ redirect }}
       to={to}
     >
