@@ -10,6 +10,9 @@ import type { RouterContext } from "#/router.tsx";
 
 import appCss from "#/styles.css?url";
 
+// Not in development: the worker would serve Vite's modules from its cache.
+const REGISTER_SERVICE_WORKER = `navigator.serviceWorker?.register("/sw.js", { updateViaCache: "none" });`;
+
 export const Route = createRootRouteWithContext<RouterContext>()({
   // The current User, or `null`: read on the server for the first page, then
   // kept in the query cache until a Sign-in or a Sign-up drops it.
@@ -20,12 +23,29 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     }),
   }),
   head: ({ matches }) => ({
-    links: [{ href: appCss, rel: "stylesheet" }],
+    links: [
+      { href: appCss, rel: "stylesheet" },
+      // With the `language` cookie, so its name is in the User's Language.
+      {
+        crossOrigin: "use-credentials",
+        href: "/manifest.webmanifest",
+        rel: "manifest",
+      },
+      { href: "/icons/icon.svg", rel: "icon", type: "image/svg+xml" },
+      { href: "/apple-touch-icon.png", rel: "apple-touch-icon" },
+    ],
     meta: [
       { charSet: "utf-8" },
       {
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
         name: "viewport",
+      },
+      { content: m.app_description(), name: "description" },
+      // iOS reads the status bar of an installed app from here only; the page
+      // already pads under it (`viewport-fit=cover`).
+      {
+        content: "black-translucent",
+        name: "apple-mobile-web-app-status-bar-style",
       },
       {
         title: rendersNotFoundPage(matches)
@@ -33,6 +53,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
           : pageTitle(),
       },
     ],
+    scripts: import.meta.env.PROD
+      ? [{ children: REGISTER_SERVICE_WORKER }]
+      : [],
   }),
   shellComponent: RootDocument,
 });
