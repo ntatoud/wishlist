@@ -274,7 +274,6 @@ describe("/api/reservations", () => {
       {
         comment: "With Sam",
         currency: "EUR",
-        imageUrl: null,
         note: "Red",
         price: 1999,
         state: { _tag: "Active" },

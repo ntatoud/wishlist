@@ -30,10 +30,8 @@ const BOB = {
 const lamp = {
   comment: "With Sam",
   currency: "EUR",
-  imageUrl: null,
   note: null,
   price: 1999,
-  reservedAt: "2026-11-30T10:00:00.000Z",
   state: { _tag: "Active" },
   title: "A lamp",
   updatedSinceReserved: true,

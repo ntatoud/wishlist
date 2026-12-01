@@ -21,10 +21,8 @@ export const ReservedWishState = Schema.Union([
 export const ReservedWish = Schema.Struct({
   comment: Schema.NullOr(Schema.String),
   currency: Schema.String,
-  imageUrl: Schema.NullOr(Schema.String),
   note: Schema.NullOr(Schema.String),
   price: Schema.NullOr(Schema.Finite),
-  reservedAt: Schema.DateTimeUtcFromDate,
   state: ReservedWishState,
   title: Schema.String,
   updatedSinceReserved: Schema.Boolean,

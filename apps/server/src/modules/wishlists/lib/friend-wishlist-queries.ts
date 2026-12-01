@@ -5,6 +5,7 @@ import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
+import { updatedSinceReserved } from "#/modules/wishlists/lib/reservation-queries.ts";
 import { wishColumns } from "#/modules/wishlists/lib/wish-queries.ts";
 
 /**
@@ -54,15 +55,11 @@ export const makeFriendWishlistQueries = Effect.gen(
             .leftJoin("reservations", "reservations.wishId", "wishes.id")
             .leftJoin("users", "users.id", "reservations.userId")
             .select(wishColumns.map((column) => `wishes.${column}` as const))
-            .select((eb) => [
+            .select([
               "reservations.comment as reservationComment",
               "users.displayName as reserverDisplayName",
               "users.id as reserverId",
-              eb(
-                "wishes.contentUpdatedAt",
-                ">",
-                eb.ref("reservations.createdAt")
-              ).as("updatedSinceReserved"),
+              updatedSinceReserved,
             ])
             .where("wishes.wishlistId", "=", wishlistId)
             .where("wishes.deletedAt", "is", null)

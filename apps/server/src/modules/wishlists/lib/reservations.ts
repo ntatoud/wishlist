@@ -71,10 +71,8 @@ const groupByOwner = (
         {
           comment: row.comment,
           currency: row.currency,
-          imageUrl: row.imageUrl,
           note: row.note,
           price: row.price,
-          reservedAt: row.reservedAt,
           state: stateOf(row),
           title: row.title,
           updatedSinceReserved: row.updatedSinceReserved,

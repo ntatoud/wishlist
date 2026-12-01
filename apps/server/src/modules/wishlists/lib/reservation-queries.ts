@@ -16,6 +16,16 @@ const Written = Schema.Struct({
 });
 
 /**
+ * "Updated since you reserved it": the Owner changed the Wish's content after
+ * the Reservation was made. Null without a Reservation. The one place the
+ * rule lives, for Reserved and a Friend's Wishlist alike.
+ */
+export const updatedSinceReserved =
+  sql<boolean>`wishes.content_updated_at > reservations.created_at`.as(
+    "updatedSinceReserved"
+  );
+
+/**
  * The queries of Reservations. A SqlError, or a row that does not decode, is
  * a defect.
  */
@@ -98,13 +108,11 @@ export const makeReservationQueries = Effect.gen(
         archiveReason: Schema.NullOr(ArchiveReason),
         comment: Schema.NullOr(Schema.String),
         currency: Schema.String,
-        imageUrl: Schema.NullOr(Schema.String),
         note: Schema.NullOr(Schema.String),
         ownerDisplayName: Schema.String,
         ownerHandle: Schema.String,
         ownerId: Schema.String,
         price: Schema.NullOr(Schema.Finite),
-        reservedAt: Schema.DateTimeUtcFromDate,
         title: Schema.String,
         updatedSinceReserved: Schema.Boolean,
         url: Schema.NullOr(Schema.String),
@@ -124,19 +132,13 @@ export const makeReservationQueries = Effect.gen(
               "wishes.archiveReason",
               "reservations.comment",
               "wishlists.currency",
-              "wishes.imageUrl",
               "wishes.note",
               "users.displayName as ownerDisplayName",
               "users.handle as ownerHandle",
               "users.id as ownerId",
               "wishes.price",
-              "reservations.createdAt as reservedAt",
               "wishes.title",
-              eb(
-                "wishes.contentUpdatedAt",
-                ">",
-                eb.ref("reservations.createdAt")
-              ).as("updatedSinceReserved"),
+              updatedSinceReserved,
               "wishes.url",
               eb("wishes.deletedAt", "is not", null).as("wishDeleted"),
               "wishes.id as wishId",
