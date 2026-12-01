@@ -24,9 +24,12 @@ const live = (ownerId: string) =>
     .where("ownerId", "=", ownerId)
     .where("deletedAt", "is", null);
 
+// `YYYY-MM-DD`, `null` to clear it; left out, the column keeps its value.
+const EventDateField = Schema.optionalKey(Schema.NullOr(Schema.String));
+
 const NewRow = Schema.Struct({
   currency: Schema.String,
-  eventDate: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  eventDate: EventDateField,
   name: Schema.String,
   ownerId: Schema.String,
 });
@@ -34,7 +37,7 @@ const NewRow = Schema.Struct({
 /** What a rename, a change of currency or of event date writes. */
 export const WishlistChanges = Schema.Struct({
   currency: Schema.optionalKey(Schema.String),
-  eventDate: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  eventDate: EventDateField,
   name: Schema.optionalKey(Schema.String),
 });
 
