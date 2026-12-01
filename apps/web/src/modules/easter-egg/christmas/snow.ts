@@ -10,9 +10,36 @@ export interface Flake {
   readonly phase: number;
 }
 
+/** A fall adds at least this many flakes, and at most `MAX_FLAKES`. */
+const MIN_FLAKES = 60;
+const MAX_FLAKES = 160;
+
+/** Between the bounds, a fall adds a flake per this many CSS pixels of width. */
+const PX_PER_FLAKE = 6;
+
+/** A flake's radius, in px, from `MIN_RADIUS_PX` to `MIN_RADIUS_PX + RADIUS_RANGE_PX`. */
+const MIN_RADIUS_PX = 1.5;
+const RADIUS_RANGE_PX = 3;
+
+/** A flake's speed, in px/s: a base, more per px of radius, and some at random. */
+const BASE_SPEED_PX_PER_S = 40;
+const SPEED_PER_RADIUS_PX = 20;
+const SPEED_RANGE_PX_PER_S = 30;
+
+/** How far a flake sways, in px, from `MIN_SWAY_PX` to `MIN_SWAY_PX + SWAY_RANGE_PX`. */
+const MIN_SWAY_PX = 8;
+const SWAY_RANGE_PX = 16;
+
+/** A steady snow adds at least this many flakes a second, and one more per `PX_PER_STEADY_FLAKE` of width. */
+const MIN_STEADY_FLAKES_PER_S = 6;
+const PX_PER_STEADY_FLAKE = 60;
+
+/** A flake's sway turns one radian per this many px of fall. */
+const SWAY_PERIOD_PX = 60;
+
 /** How many flakes a fall adds, for a screen of `width` CSS pixels. */
 export const flakeCount = (width: number): number =>
-  Math.round(Math.min(160, Math.max(60, width / 6)));
+  Math.round(Math.min(MAX_FLAKES, Math.max(MIN_FLAKES, width / PX_PER_FLAKE)));
 
 /**
  * A flake above the top of a `width`-wide screen, so it falls in from out of
@@ -26,21 +53,25 @@ export const createFlake = (
     random = Math.random,
   }: { readonly above?: number; readonly random?: () => number } = {}
 ): Flake => {
-  const radius = 1.5 + random() * 3;
+  const radius = MIN_RADIUS_PX + random() * RADIUS_RANGE_PX;
 
   return {
     phase: random() * Math.PI * 2,
     radius,
     // Bigger flakes, nearer, fall faster.
-    speed: 40 + radius * 20 + random() * 30,
-    sway: 8 + random() * 16,
+    speed:
+      BASE_SPEED_PX_PER_S +
+      radius * SPEED_PER_RADIUS_PX +
+      random() * SPEED_RANGE_PX_PER_S,
+    sway: MIN_SWAY_PX + random() * SWAY_RANGE_PX,
     x: random() * width,
     y: -radius - random() * above,
   };
 };
 
 /** How many flakes a second a steady snow adds, for a screen of `width` CSS pixels: a light fall. */
-export const steadyRate = (width: number): number => Math.max(6, width / 60);
+export const steadyRate = (width: number): number =>
+  Math.max(MIN_STEADY_FLAKES_PER_S, width / PX_PER_STEADY_FLAKE);
 
 /** Each flake `seconds` later; a flake past the bottom of a `height`-tall screen is gone. */
 export const fall = (
@@ -56,4 +87,4 @@ export const fall = (
 
 /** Where a flake is drawn across, its sway added: it drifts as it falls. */
 export const drawnX = (flake: Flake): number =>
-  flake.x + Math.sin(flake.phase + flake.y / 60) * flake.sway;
+  flake.x + Math.sin(flake.phase + flake.y / SWAY_PERIOD_PX) * flake.sway;

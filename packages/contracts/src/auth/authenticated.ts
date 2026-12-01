@@ -2,6 +2,7 @@ import { Schema } from "effect";
 import { HttpApiMiddleware, HttpApiSchema } from "effect/http-api";
 
 import type { CurrentUser } from "#/auth/current-user.ts";
+import { HTTP_FORBIDDEN, HTTP_UNAUTHORIZED } from "#/http-status.ts";
 
 /**
  * The request has no Session, or one that is no longer valid. A plain tagged
@@ -25,7 +26,7 @@ export class Authenticated extends HttpApiMiddleware.Service<
   { provides: CurrentUser }
 >()("@wishlist/contracts/auth/Authenticated", {
   error: [
-    SignedOut.pipe(HttpApiSchema.status(401)),
-    Forbidden.pipe(HttpApiSchema.status(403)),
+    SignedOut.pipe(HttpApiSchema.status(HTTP_UNAUTHORIZED)),
+    Forbidden.pipe(HttpApiSchema.status(HTTP_FORBIDDEN)),
   ],
 }) {}

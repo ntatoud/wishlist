@@ -9,6 +9,7 @@ const CANDY = "#fffdf8";
 const WIDTH = 1200;
 const HEIGHT = 630;
 
+// oxlint-disable no-magic-numbers -- coordinates drawn at random: a name per flake would say nothing
 /**
  * Flakes scattered unevenly, a few big and many small, clear of the logo and
  * the tagline (x 300 to 900, y 160 to 480): `[x, y, radius, opacity]`, drawn
@@ -80,6 +81,7 @@ const FLAKES = [
   [1137, 10, 7, 0.7],
   [438, 86, 5.7, 0.8],
 ] as const;
+// oxlint-enable no-magic-numbers
 
 /** The top of the snow lying along the bottom, across the image's width. */
 const BANK =

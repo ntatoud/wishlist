@@ -10,6 +10,15 @@ import {
 } from "#/modules/easter-egg/christmas/snow.ts";
 import type { Flake } from "#/modules/easter-egg/christmas/snow.ts";
 
+const MS_PER_S = 1000;
+
+/** The longest step, in seconds, one frame moves the flakes by. */
+const MAX_FRAME_S = 0.1;
+
+/** A flake's opacity: this much, and more by its radius, a full 1 more per `RADIUS_PER_OPACITY_PX`. */
+const MIN_FLAKE_OPACITY = 0.5;
+const RADIUS_PER_OPACITY_PX = 9;
+
 const reducedMotion = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -57,8 +66,8 @@ const createSnowfall = () => {
 
     fit(canvas);
     const { innerHeight: height, innerWidth: width } = window;
-    // At most a tenth of a second at once: a tab in the background stops the frames.
-    const seconds = Math.min(0.1, (now - previous) / 1000);
+    // A tab in the background stops the frames, so a frame never covers more.
+    const seconds = Math.min(MAX_FRAME_S, (now - previous) / MS_PER_S);
     flakes = fall(flakes, seconds, height);
 
     if (steady > 0) {
@@ -78,7 +87,8 @@ const createSnowfall = () => {
     context.fillStyle = getComputedStyle(canvas).color;
 
     for (const flake of flakes) {
-      context.globalAlpha = 0.5 + flake.radius / 9;
+      context.globalAlpha =
+        MIN_FLAKE_OPACITY + flake.radius / RADIUS_PER_OPACITY_PX;
       context.beginPath();
       context.arc(drawnX(flake), flake.y, flake.radius, 0, Math.PI * 2);
       context.fill();

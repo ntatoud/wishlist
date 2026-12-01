@@ -12,17 +12,23 @@ import { EmailAlreadyUsed } from "#/auth/email-already-used.ts";
 import { RequiredPermission } from "#/auth/permissions.ts";
 import { SignInInput, SignInRefused } from "#/auth/sign-in.ts";
 import { SignedUpUser, SignUpInput } from "#/auth/sign-up.ts";
+import {
+  HTTP_CONFLICT,
+  HTTP_CREATED,
+  HTTP_NOT_FOUND,
+  HTTP_UNAUTHORIZED,
+} from "#/http-status.ts";
 import { HandleAlreadyUsed } from "#/users/handle.ts";
 
 export class AppAuthApi extends HttpApiGroup.make("auth")
   .add(
     HttpApiEndpoint.post("signUp", "/auth/sign-up", {
       error: [
-        EmailAlreadyUsed.pipe(HttpApiSchema.status(409)),
-        HandleAlreadyUsed.pipe(HttpApiSchema.status(409)),
+        EmailAlreadyUsed.pipe(HttpApiSchema.status(HTTP_CONFLICT)),
+        HandleAlreadyUsed.pipe(HttpApiSchema.status(HTTP_CONFLICT)),
       ],
       payload: SignUpInput,
-      success: SignedUpUser.pipe(HttpApiSchema.status(201)),
+      success: SignedUpUser.pipe(HttpApiSchema.status(HTTP_CREATED)),
     }).annotateMerge(
       OpenApi.annotations({
         description:
@@ -32,7 +38,7 @@ export class AppAuthApi extends HttpApiGroup.make("auth")
   )
   .add(
     HttpApiEndpoint.post("signIn", "/auth/sign-in", {
-      error: SignInRefused.pipe(HttpApiSchema.status(401)),
+      error: SignInRefused.pipe(HttpApiSchema.status(HTTP_UNAUTHORIZED)),
       payload: SignInInput,
     }).annotateMerge(
       OpenApi.annotations({
@@ -54,7 +60,7 @@ export class AppAuthApi extends HttpApiGroup.make("auth")
   )
   .add(
     HttpApiEndpoint.post("devSignIn", "/auth/dev-sign-in", {
-      error: DevSignInUnavailable.pipe(HttpApiSchema.status(404)),
+      error: DevSignInUnavailable.pipe(HttpApiSchema.status(HTTP_NOT_FOUND)),
       payload: DevSignInInput,
     }).annotateMerge(
       OpenApi.annotations({

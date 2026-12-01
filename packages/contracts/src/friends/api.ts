@@ -17,6 +17,7 @@ import {
   InviteLink,
   InviteNotFound,
 } from "#/friends/friend.ts";
+import { HTTP_NOT_FOUND } from "#/http-status.ts";
 
 const TokenParams = { token: Schema.String };
 
@@ -36,7 +37,7 @@ export class FriendsApi extends HttpApiGroup.make("friends")
   )
   .add(
     HttpApiEndpoint.get("friend", "/friends/:handle", {
-      error: FriendNotFound.pipe(HttpApiSchema.status(404)),
+      error: FriendNotFound.pipe(HttpApiSchema.status(HTTP_NOT_FOUND)),
       params: { handle: Schema.String },
       success: Friend,
     })
@@ -51,7 +52,7 @@ export class FriendsApi extends HttpApiGroup.make("friends")
   )
   .add(
     HttpApiEndpoint.get("removal", "/friends/:handle/removal", {
-      error: FriendNotFound.pipe(HttpApiSchema.status(404)),
+      error: FriendNotFound.pipe(HttpApiSchema.status(HTTP_NOT_FOUND)),
       params: { handle: Schema.String },
       success: FriendRemoval,
     })
@@ -66,7 +67,7 @@ export class FriendsApi extends HttpApiGroup.make("friends")
   )
   .add(
     HttpApiEndpoint.delete("remove", "/friends/:handle", {
-      error: FriendNotFound.pipe(HttpApiSchema.status(404)),
+      error: FriendNotFound.pipe(HttpApiSchema.status(HTTP_NOT_FOUND)),
       params: { handle: Schema.String },
     })
       .annotate(RequiredPermission, "friends:remove")
@@ -106,7 +107,7 @@ export class FriendsApi extends HttpApiGroup.make("friends")
   )
   .add(
     HttpApiEndpoint.get("invite", "/invites/:token", {
-      error: InviteNotFound.pipe(HttpApiSchema.status(404)),
+      error: InviteNotFound.pipe(HttpApiSchema.status(HTTP_NOT_FOUND)),
       params: TokenParams,
       success: Invite,
     }).annotateMerge(
@@ -118,7 +119,7 @@ export class FriendsApi extends HttpApiGroup.make("friends")
   )
   .add(
     HttpApiEndpoint.post("accept", "/invites/:token/accept", {
-      error: InviteNotFound.pipe(HttpApiSchema.status(404)),
+      error: InviteNotFound.pipe(HttpApiSchema.status(HTTP_NOT_FOUND)),
       params: TokenParams,
       success: AcceptedInvite,
     })

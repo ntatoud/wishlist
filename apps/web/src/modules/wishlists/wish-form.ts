@@ -9,7 +9,10 @@ import {
 } from "@wishlist/contracts/wishlists/wish";
 import type { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import { optionalText } from "@wishlist/form";
-import { currencyFractionDigits } from "@wishlist/i18n/format";
+import {
+  currencyFractionDigits,
+  minorUnitsPerMajor,
+} from "@wishlist/i18n/format";
 
 // Spaces are dropped, so "1 234,50" reads as written in French.
 const withoutSpaces = SchemaTransformation.transform<string, string>({
@@ -20,7 +23,7 @@ const withoutSpaces = SchemaTransformation.transform<string, string>({
 /** A price as the Owner types it in `currency`, with a dot or a comma, read as minor units. */
 const PriceText = (currency: string) => {
   const digits = currencyFractionDigits(currency);
-  const scale = 10 ** digits;
+  const scale = minorUnitsPerMajor(currency);
 
   const pattern =
     digits === 0
