@@ -2,9 +2,15 @@ import { existsSync } from "node:fs";
 
 import { describe, expect, it } from "vite-plus/test";
 
-import { webAppManifest } from "#/modules/pwa/web-app-manifest.ts";
+import {
+  BACKGROUND_COLOR,
+  webAppManifest,
+} from "#/modules/pwa/web-app-manifest.ts";
 
-const manifest = webAppManifest();
+const requestWith = (headers: Record<string, string> = {}) =>
+  new Request("https://zenvie.test/manifest.webmanifest", { headers });
+
+const manifest = webAppManifest(requestWith());
 
 describe(webAppManifest, () => {
   it("lists only icons that public/ serves", () => {
@@ -25,4 +31,35 @@ describe(webAppManifest, () => {
       expect.objectContaining({ purpose: "maskable" })
     );
   });
+
+  it.each([
+    ["Dark", { cookie: "color-scheme=dark" }, BACKGROUND_COLOR.dark],
+    [
+      "Light, on a dark device",
+      {
+        cookie: "color-scheme=light",
+        "sec-ch-prefers-color-scheme": "dark",
+      },
+      BACKGROUND_COLOR.light,
+    ],
+    [
+      "System, on a dark device",
+      { "sec-ch-prefers-color-scheme": "dark" },
+      BACKGROUND_COLOR.dark,
+    ],
+    [
+      "System, on a light device",
+      { "sec-ch-prefers-color-scheme": "light" },
+      BACKGROUND_COLOR.light,
+    ],
+    ["System, on an unknown device", {}, BACKGROUND_COLOR.light],
+  ])(
+    "paints the installed app's bars in the colors of %s",
+    (_, headers, color) => {
+      expect(webAppManifest(requestWith(headers))).toMatchObject({
+        background_color: color,
+        theme_color: color,
+      });
+    }
+  );
 });
