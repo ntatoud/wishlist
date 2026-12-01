@@ -9,7 +9,43 @@ import {
 } from "@ui-sdk/react/drawer";
 import { cn } from "cn";
 import { useState } from "react";
-import type { ComponentProps, ReactElement, ReactNode } from "react";
+import type {
+  ComponentProps,
+  FocusEvent,
+  ReactElement,
+  ReactNode,
+} from "react";
+
+/** Room left above a field and its label when the drawer brings it into view, as ui-sdk leaves around the control. */
+const revealMargin = 16;
+
+/**
+ * Scrolls the label of a newly focused field into view. ui-sdk then reveals only the control, and finds it already
+ * in view; it runs after this, as a listener on the content while this one captures.
+ */
+function revealLabel(event: FocusEvent<HTMLDivElement>): void {
+  const body = event.currentTarget;
+
+  const field =
+    event.target instanceof Element
+      ? event.target.closest("[data-slot=field]")
+      : null;
+
+  if (!field || !body.contains(field)) {
+    return;
+  }
+
+  const visibleTop = Math.max(
+    body.getBoundingClientRect().top,
+    body.ownerDocument.defaultView?.visualViewport?.offsetTop ?? 0
+  );
+
+  const delta = field.getBoundingClientRect().top - revealMargin - visibleTop;
+
+  if (delta < 0) {
+    body.scrollBy({ top: delta });
+  }
+}
 
 /** A card that rises from the bottom of the screen; `Sheet` is the full-height panel from a side. */
 function DrawerContent({
@@ -26,25 +62,35 @@ function DrawerContent({
   return (
     <>
       <DrawerBackdropPrimitive className="fixed inset-0 size-full bg-black/30 supports-backdrop-filter:backdrop-blur-sm" />
-      {/* Floats above the bottom edge, clear of the home indicator of an iPhone, which `viewport-fit=cover` puts
-          under it. Its viewport ends at the on-screen keyboard, so `100%` is the height left above it; the body
-          scrolls, which lets the drawer bring a focused field into view. */}
+      {/* On a touch screen ui-sdk places the content with `position: absolute` in a viewport 120px taller than the
+          screen: a margin there moves nothing and `100%` reaches under the bottom edge. So the content is a clear
+          frame whose padding keeps the card off the bottom edge (the home indicator of an iPhone, or the on-screen
+          keyboard), and its height follows the part of the screen you can see. */}
       <DrawerContentPrimitive
         className={cn(
-          "bg-popover text-popover-foreground ring-foreground/5 dark:ring-foreground/10 mx-2 mb-[max(0.5rem,env(safe-area-inset-bottom))] flex max-h-[calc(100%-6rem)] w-[calc(100%-1rem)] flex-col gap-3 overflow-hidden rounded-4xl pt-3 text-sm shadow-xl ring-1 outline-none in-data-keyboard:mb-3 in-data-keyboard:max-h-[calc(100%-1.5rem)]",
-          className
+          "flex max-h-[calc(var(--visual-viewport-height,100dvh)-6rem)] w-full flex-col px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] outline-none in-data-keyboard:max-h-[calc(var(--visual-viewport-height)-0.75rem)] in-data-keyboard:pb-3"
         )}
         {...props}
       >
         <div
-          aria-hidden
-          className="bg-muted mx-auto h-1.5 w-12 shrink-0 rounded-full"
-        />
-        <div
-          data-slot="drawer-body"
-          className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-3 pb-6"
+          data-slot="drawer-card"
+          className={cn(
+            "bg-popover text-popover-foreground ring-foreground/5 dark:ring-foreground/10 flex min-h-0 flex-1 flex-col gap-3 overflow-hidden rounded-4xl pt-3 text-sm shadow-xl ring-1",
+            className
+          )}
         >
-          {children}
+          <div
+            aria-hidden
+            className="bg-muted mx-auto h-1.5 w-12 shrink-0 rounded-full"
+          />
+          {/* Scrolls, so that the drawer can bring a focused field into view. */}
+          <div
+            data-slot="drawer-body"
+            className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-3 pb-6"
+            onFocusCapture={revealLabel}
+          >
+            {children}
+          </div>
         </div>
       </DrawerContentPrimitive>
     </>
