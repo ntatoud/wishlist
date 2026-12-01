@@ -47,92 +47,6 @@ function revealLabel(event: FocusEvent<HTMLDivElement>): void {
   }
 }
 
-/**
- * Pads the content by how far its bottom ends up under the part of the screen you can see while the on-screen
- * keyboard is up. ui-sdk ends its viewport where it estimates the keyboard starts, and on some phones (Chrome on a
- * Pixel) that estimate falls short: the card then sat under the keyboard. The bottom of the content stays where
- * ui-sdk puts it whatever the padding, so the measure does not feed back into itself.
- */
-function padOverKeyboard(
-  content: HTMLDivElement | null
-): (() => void) | undefined {
-  const view = content?.ownerDocument.defaultView;
-  const visual = view?.visualViewport;
-
-  const viewport = content?.closest<HTMLElement>("[data-slot=drawer-viewport]");
-
-  if (!content || !view || !visual || !viewport) {
-    return undefined;
-  }
-
-  let frame = 0;
-
-  const measure = (): void => {
-    if (!Object.hasOwn(viewport.dataset, "keyboard")) {
-      content.style.removeProperty("--keyboard-shortfall");
-
-      return;
-    }
-
-    const visibleBottom = visual.offsetTop + visual.height;
-
-    const shortfall = Math.max(
-      0,
-      Math.round(content.getBoundingClientRect().bottom - visibleBottom)
-    );
-
-    // Only on a change: the content's own style is watched.
-    if (
-      content.style.getPropertyValue("--keyboard-shortfall") !==
-      `${shortfall}px`
-    ) {
-      content.style.setProperty("--keyboard-shortfall", `${shortfall}px`);
-    }
-  };
-
-  // A frame later, once ui-sdk has placed the content again from its own resize observer, and after the slides it
-  // plays as the keyboard moves or the content resizes, which shift the content on their way.
-  const measureAtRest = (): void => {
-    view.cancelAnimationFrame(frame);
-    frame = view.requestAnimationFrame(() => {
-      frame = view.requestAnimationFrame(() => {
-        const slides: Promise<Animation>[] = [];
-
-        for (const animation of [
-          ...viewport.getAnimations(),
-          ...content.getAnimations(),
-        ]) {
-          // Not the ones that follow a scroll on a touch screen, which never finish.
-          if (animation.timeline instanceof DocumentTimeline) {
-            slides.push(animation.finished);
-          }
-        }
-
-        void Promise.allSettled(slides).then(measure);
-      });
-    });
-  };
-
-  // ui-sdk marks its viewport with `data-keyboard` and `--keyboard-inset` as the keyboard moves, and places the
-  // content with its `top` on a touch screen.
-  const marks = new MutationObserver(measureAtRest);
-  const resizes = new ResizeObserver(measureAtRest);
-
-  marks.observe(viewport, { attributeFilter: ["data-keyboard", "style"] });
-  marks.observe(content, { attributeFilter: ["style"] });
-  resizes.observe(viewport);
-  visual.addEventListener("resize", measureAtRest);
-  visual.addEventListener("scroll", measureAtRest);
-
-  return () => {
-    view.cancelAnimationFrame(frame);
-    marks.disconnect();
-    resizes.disconnect();
-    visual.removeEventListener("resize", measureAtRest);
-    visual.removeEventListener("scroll", measureAtRest);
-  };
-}
-
 /** A card that rises from the bottom of the screen; `Sheet` is the full-height panel from a side. */
 function DrawerContent({
   className,
@@ -154,9 +68,8 @@ function DrawerContent({
           keyboard), and its height follows the part of the screen you can see. */}
       <DrawerContentPrimitive
         className={cn(
-          "flex max-h-[calc(var(--visual-viewport-height,100dvh)-6rem)] w-full flex-col px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] outline-none in-data-keyboard:max-h-[calc(var(--visual-viewport-height)-0.75rem)] in-data-keyboard:pb-[calc(0.75rem+var(--keyboard-shortfall,0px))]"
+          "flex max-h-[calc(var(--visual-viewport-height,100dvh)-6rem)] w-full flex-col px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] outline-none in-data-keyboard:max-h-[calc(var(--visual-viewport-height)-0.75rem)] in-data-keyboard:pb-3"
         )}
-        ref={padOverKeyboard}
         {...props}
       >
         <div

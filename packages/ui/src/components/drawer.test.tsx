@@ -67,7 +67,7 @@ describe("the Drawer", () => {
   });
 
   it.each(["pointer", "scroll-snap"] as const)(
-    "with the %s driver, fits a long body on a short screen and keeps it 12px above the keyboard",
+    "with the %s driver, fits a long body on a short screen and keeps it clear of the keyboard",
     async (driver) => {
       expect.hasAssertions();
 
@@ -107,14 +107,6 @@ describe("the Drawer", () => {
 
       await vi.waitFor(() => {
         expect(cardBox()).toStrictEqual({ top: 12, bottom: 288 });
-      });
-
-      // ui-sdk falls 20px short of the keyboard, as on Chrome on a Pixel: the card still stands 12px above it.
-      viewport?.style.setProperty("--keyboard-inset", "-20px");
-      viewport?.style.setProperty("--visual-viewport-height", "500px");
-
-      await vi.waitFor(() => {
-        expect(cardBox()).toStrictEqual({ top: 32, bottom: 488 });
       });
     }
   );
