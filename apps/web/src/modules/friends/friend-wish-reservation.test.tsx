@@ -47,7 +47,13 @@ const teapot = {
   title: "A teapot",
 };
 
-type Wish = typeof lamp | typeof kite | typeof teapot;
+type Wish = Omit<typeof lamp, "reservation" | "url"> & {
+  readonly reservation:
+    | (typeof kite)["reservation"]
+    | (typeof teapot)["reservation"]
+    | null;
+  readonly url: string | null;
+};
 
 const wishlistOf = (wishes: readonly Wish[]) => ({
   owner: { displayName: "Alice", handle: HANDLE, id: "0196f0c4-a11c" },
@@ -127,6 +133,13 @@ const renderWishlist = async () => {
 
 const card = (title: string) => page.getByRole("article", { name: title });
 
+/** What a tap at the middle of `element` lands on. */
+const tapped = (element: Element) => {
+  const { height, left, top, width } = element.getBoundingClientRect();
+
+  return document.elementFromPoint(left + width / 2, top + height / 2);
+};
+
 describe("reserving a Wish of a Friend's Wishlist", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -172,13 +185,6 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
     await expect
       .element(card("A teapot").getByText("Reserved by Bob"))
       .toBeVisible();
-
-    /** What a tap at the middle of `element` lands on. */
-    const tapped = (element: Element) => {
-      const { height, left, top, width } = element.getBoundingClientRect();
-
-      return document.elementFromPoint(left + width / 2, top + height / 2);
-    };
 
     const linkOf = (title: string) => card(title).getByRole("link").element();
 
