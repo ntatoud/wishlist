@@ -67,26 +67,24 @@ export const refetchFriendWishlists = async ({
   });
 };
 
-const isStale = Schema.is(
-  Schema.Union([
-    WishAlreadyReserved,
-    WishArchived,
-    WishNotFound,
-    ReservationNotFound,
-  ])
-);
-
 /**
- * Whether a Reservation was refused because the page is out of date: someone
- * reserved the Wish first, or it left the Wishlist. The page then reads the
- * Wishlist again, with a toast saying why.
+ * A Reservation refused because the page is out of date: someone reserved
+ * the Wish first, or it left the Wishlist. The page then reads the Wishlist
+ * again, with a toast saying why.
  */
-export const staleRefusalMessage = (error: unknown): string | null => {
-  if (!isStale(error)) {
-    return null;
-  }
+const StaleRefusalSchema = Schema.Union([
+  WishAlreadyReserved,
+  WishArchived,
+  WishNotFound,
+  ReservationNotFound,
+]);
 
-  return error._tag === "WishAlreadyReserved"
+export const isStaleRefusal = Schema.is(StaleRefusalSchema);
+
+export type StaleRefusal = typeof StaleRefusalSchema.Type;
+
+/** What the toast of a stale refusal says. */
+export const staleRefusalMessage = ({ _tag: tag }: StaleRefusal): string =>
+  tag === "WishAlreadyReserved"
     ? m.friends_wish_already_reserved_toast()
     : m.friends_wish_gone_toast();
-};

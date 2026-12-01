@@ -64,6 +64,13 @@ const request = (
   return new Request(`${TEST_APP_URL}/api${path}`, init);
 };
 
+/** The status and error tag of an answer. */
+const refusal = async (response: Response) => {
+  const { _tag: tag } = decodeTagged(await response.json());
+
+  return { status: response.status, tag };
+};
+
 const wish = (title: string) => ({
   imageUrl: null,
   note: null,
@@ -144,11 +151,12 @@ describe("/api/wishes/:id/reservation", () => {
     comment: string | null = null
   ) => await reservation("POST", user, wishId, comment);
 
-  /** The status and error tag of an answer. */
-  const refusal = async (response: Response) => {
-    const { _tag: tag } = decodeTagged(await response.json());
+  const archive = async (wishId: string, reason: string) => {
+    const response = await handler(
+      request("POST", `/wishes/${wishId}/archive`, alice.cookie, { reason })
+    );
 
-    return { status: response.status, tag };
+    expect(response.status).toBe(200);
   };
 
   /** The Reservation of `wishId` as `viewer` sees it on its Owner's Wishlist. */
@@ -240,7 +248,10 @@ describe("/api/wishes/:id/reservation", () => {
       reserve(bob, lamp),
       reserve(carol, lamp),
     ]);
-    const statuses = answers.map(({ status }) => status).toSorted();
+
+    const statuses = answers
+      .map(({ status }) => status)
+      .toSorted((a, b) => a - b);
 
     expect(statuses).toStrictEqual([201, 409]);
 
@@ -304,15 +315,7 @@ describe("/api/wishes/:id/reservation", () => {
     const ball = await addWish(alice.cookie, wishlistId, "A ball");
     await reserve(bob, ball);
 
-    for (const id of [kite, ball]) {
-      const archived = await handler(
-        request("POST", `/wishes/${id}/archive`, alice.cookie, {
-          reason: "Received",
-        })
-      );
-
-      expect(archived.status).toBe(200);
-    }
+    await Promise.all([archive(kite, "Received"), archive(ball, "Received")]);
 
     const archivedWish = { status: 409, tag: "WishArchived" };
 
@@ -324,7 +327,7 @@ describe("/api/wishes/:id/reservation", () => {
     ).resolves.toStrictEqual(archivedWish);
   });
 
-  it("lets only the author edit their comment", async () => {
+  it("lets the author edit their comment, and clear it", async () => {
     const hat = await addWish(alice.cookie, wishlistId, "A hat");
     await reserve(bob, hat, "Red");
 
@@ -339,18 +342,26 @@ describe("/api/wishes/:id/reservation", () => {
       comment: "Blue",
     });
 
-    await expect(
-      refusal(await reservation("PUT", carol, hat, "Mine now"))
-    ).resolves.toStrictEqual({ status: 404, tag: "ReservationNotFound" });
-    await expect(
-      refusal(await reservation("PUT", alice, hat, "Peek"))
-    ).resolves.toStrictEqual({ status: 404, tag: "WishNotFound" });
-
     const cleared = await reservation("PUT", bob, hat, "");
 
     await expect(cleared.json()).resolves.toStrictEqual({
       comment: null,
       wishId: hat,
+    });
+  });
+
+  it("refuses an edit of the comment by anyone but the author", async () => {
+    const cap = await addWish(alice.cookie, wishlistId, "A cap");
+    await reserve(bob, cap, "Red");
+
+    await expect(
+      refusal(await reservation("PUT", carol, cap, "Mine now"))
+    ).resolves.toStrictEqual({ status: 404, tag: "ReservationNotFound" });
+    await expect(
+      refusal(await reservation("PUT", alice, cap, "Peek"))
+    ).resolves.toStrictEqual({ status: 404, tag: "WishNotFound" });
+    await expect(seenBy(carol, alice, cap)).resolves.toMatchObject({
+      comment: "Red",
     });
   });
 
@@ -388,54 +399,50 @@ describe("/api/wishes/:id/reservation", () => {
   it("leaves every answer the Owner gets unchanged by a Reservation", async () => {
     const scarf = await addWish(alice.cookie, wishlistId, "A scarf");
     const gloves = await addWish(alice.cookie, wishlistId, "Gloves");
+    await archive(gloves, "AlreadyHave");
 
-    const archiving = await handler(
-      request("POST", `/wishes/${gloves}/archive`, alice.cookie, {
-        reason: "AlreadyHave",
-      })
-    );
+    const ownerReads = async () =>
+      await Promise.all(
+        [
+          "/wishlists/mine",
+          `/wishlists/${wishlistId}/wishes`,
+          `/wishlists/${wishlistId}/history`,
+        ].map(async (path) => {
+          const response = await handler(request("GET", path, alice.cookie));
 
-    expect(archiving.status).toBe(200);
-
-    const ownerReads = async () => {
-      const bodies = [];
-
-      for (const path of [
-        "/wishlists/mine",
-        `/wishlists/${wishlistId}/wishes`,
-        `/wishlists/${wishlistId}/history`,
-      ]) {
-        const response = await handler(request("GET", path, alice.cookie));
-
-        bodies.push(await response.text());
-      }
-
-      return bodies;
-    };
+          return await response.text();
+        })
+      );
 
     const before = await ownerReads();
+    const reserved = await reserve(bob, scarf, "Secret");
 
-    expect((await reserve(bob, scarf, "Secret")).status).toBe(201);
-    expect((await reserve(carol, gloves)).status).toBe(409);
-
+    expect(reserved.status).toBe(201);
     await expect(ownerReads()).resolves.toStrictEqual(before);
+  });
 
-    // The Owner's writes answer the Wish alone, with no trace of it.
-    const writes = [
-      request("PUT", `/wishes/${scarf}`, alice.cookie, wish("A wool scarf")),
-      request("POST", `/wishes/${scarf}/archive`, alice.cookie, {
-        reason: "Received",
-      }),
-      request("DELETE", `/wishes/${scarf}/archive`, alice.cookie),
-    ];
+  it("answers the Owner's writes of a reserved Wish with no trace of its Reservation", async () => {
+    const socks = await addWish(alice.cookie, wishlistId, "Socks");
+    await reserve(bob, socks, "Secret");
 
-    for (const write of writes) {
-      const response = await handler(write);
+    /** The body of the Owner's write, which must succeed. */
+    const write = async (method: string, path: string, body?: Body) => {
+      const response = await handler(request(method, path, alice.cookie, body));
 
       expect(response.status).toBe(200);
 
-      const body = await response.text();
+      return await response.text();
+    };
 
+    const edited = await write("PUT", `/wishes/${socks}`, wish("Wool socks"));
+
+    const archived = await write("POST", `/wishes/${socks}/archive`, {
+      reason: "Received",
+    });
+
+    const restored = await write("DELETE", `/wishes/${socks}/archive`);
+
+    for (const body of [edited, archived, restored]) {
       expect(body).not.toContain("reserv");
       expect(body).not.toContain("Secret");
       expect(body).not.toContain(bob.id);

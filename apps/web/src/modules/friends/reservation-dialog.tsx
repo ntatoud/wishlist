@@ -23,9 +23,11 @@ import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import {
+  isStaleRefusal,
   refetchFriendWishlists,
   staleRefusalMessage,
 } from "#/modules/friends/friend-wishes.ts";
+import type { StaleRefusal } from "#/modules/friends/friend-wishes.ts";
 
 const ReservationForm = Schema.Struct({
   comment: optionalText(ReservationComment),
@@ -52,23 +54,21 @@ export const ReservationDialog = ({
   readonly ownerName: string;
   readonly wish: FriendWish;
 }) => {
-  const onRefused = async (
-    error: unknown,
+  const onStaleRefusal = async (
+    refusal: StaleRefusal,
     context: Parameters<typeof refetchFriendWishlists>[0]
   ) => {
-    const message = staleRefusalMessage(error);
-
-    if (message !== null) {
-      controller.close();
-      toast.error(message);
-      await refetchFriendWishlists(context);
-    }
+    controller.close();
+    toast.error(staleRefusalMessage(refusal));
+    await refetchFriendWishlists(context);
   };
 
   const reserve = useMutation(
     api.wishlists.reserveWish.mutationOptions({
       onError: async (error, _variables, _onMutateResult, context) => {
-        await onRefused(error, context);
+        if (isStaleRefusal(error)) {
+          await onStaleRefusal(error, context);
+        }
       },
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
         toast.success(m.friends_wish_reserved_toast());
@@ -80,7 +80,9 @@ export const ReservationDialog = ({
   const edit = useMutation(
     api.wishlists.editReservation.mutationOptions({
       onError: async (error, _variables, _onMutateResult, context) => {
-        await onRefused(error, context);
+        if (isStaleRefusal(error)) {
+          await onStaleRefusal(error, context);
+        }
       },
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
         await refetchFriendWishlists(context);

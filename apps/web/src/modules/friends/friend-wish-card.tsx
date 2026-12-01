@@ -9,6 +9,7 @@ import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import {
+  isStaleRefusal,
   refetchFriendWishlists,
   staleRefusalMessage,
 } from "#/modules/friends/friend-wishes.ts";
@@ -26,12 +27,11 @@ const CancelButton = ({ wish }: { readonly wish: FriendWish }) => {
   const cancel = useMutation(
     api.wishlists.cancelReservation.mutationOptions({
       onError: async (error, _variables, _onMutateResult, context) => {
-        const message = staleRefusalMessage(error);
-
-        toast.error(message ?? m.friends_wish_cancel_failed());
-
-        if (message !== null) {
+        if (isStaleRefusal(error)) {
+          toast.error(staleRefusalMessage(error));
           await refetchFriendWishlists(context);
+        } else {
+          toast.error(m.friends_wish_cancel_failed());
         }
       },
       onSuccess: async (_data, _variables, _onMutateResult, context) => {

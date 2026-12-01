@@ -1,4 +1,4 @@
-import { Context, Effect, Layer, Option } from "effect";
+import { Context, Effect, Layer } from "effect";
 
 import {
   OwnWish,
@@ -109,10 +109,9 @@ export class Reservations extends Context.Service<
           wishId,
         });
 
-        return yield* Option.match(inserted, {
-          onNone: () => Effect.fail(WishAlreadyReserved.make({})),
-          onSome: Effect.succeed,
-        });
+        return yield* Effect.fromOption(inserted, () =>
+          WishAlreadyReserved.make({})
+        );
       });
 
       const editComment = Effect.fn("Reservations.editComment")(
@@ -145,11 +144,14 @@ export class Reservations extends Context.Service<
           return yield* Effect.fail(WishArchived.make({}));
         }
 
-        const removed = yield* queries.remove({ userId, wishId });
-
-        if (Option.isNone(removed)) {
-          return yield* Effect.fail(ReservationNotFound.make({}));
-        }
+        return yield* queries
+          .remove({ userId, wishId })
+          .pipe(
+            Effect.flatMap(
+              Effect.fromOption(() => ReservationNotFound.make({}))
+            ),
+            Effect.asVoid
+          );
       });
 
       return Reservations.of({ cancel, editComment, reserve });
