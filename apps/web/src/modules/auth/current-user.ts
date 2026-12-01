@@ -1,5 +1,5 @@
 import { queryOptions, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 
@@ -42,5 +42,22 @@ export const useSwitchUser = (): ((href: string) => Promise<void>) => {
   return async (href) => {
     queryClient.removeQueries();
     await navigate({ href });
+  };
+};
+
+/**
+ * After a change to the signed-in User: puts `user` in the query cache, then
+ * runs the routes again, so the router context, and every screen that shows
+ * the User, reads the new one.
+ */
+export const useUpdateCurrentUser = (): ((
+  user: typeof User.Type
+) => Promise<void>) => {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+
+  return async (user) => {
+    queryClient.setQueryData(currentUserQueryOptions.queryKey, user);
+    await router.invalidate();
   };
 };
