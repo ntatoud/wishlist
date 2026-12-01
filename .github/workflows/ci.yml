@@ -42,17 +42,32 @@ jobs:
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+          key: playwright-shell-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
-      - name: Install Playwright Chromium
+      # No `--with-deps`: it runs apt on every miss, 10-20s and up to 337s on a
+      # slow Ubuntu mirror, for libraries ubuntu-latest already has (ADR 0008).
+      - name: Download Chromium headless shell
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         working-directory: packages/ui
-        run: vp exec playwright install --with-deps --only-shell chromium
+        run: vp exec playwright install --only-shell chromium
 
-      - name: Install Playwright system dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
+      # apt runs only when the shell needs a library the runner lacks.
+      - name: Install Chromium system dependencies if missing
         working-directory: packages/ui
-        run: vp exec playwright install-deps chromium
+        run: |
+          shell=$(find ~/.cache/ms-playwright -type f \( -name chrome-headless-shell -o -name headless_shell \) -print -quit)
+          if [ -z "$shell" ]; then
+            echo "::error::Chromium headless shell not found in ~/.cache/ms-playwright"
+            exit 1
+          fi
+          missing=$(ldd "$shell" | grep 'not found' || true)
+          if [ -n "$missing" ]; then
+            echo "Missing libraries:"
+            echo "$missing"
+            vp exec playwright install-deps chromium
+          else
+            echo "Every library of $shell is present: no apt install."
+          fi
 
       # check (fmt + lint with Effect rules) -> typecheck (tsrs) -> test -> build
       - run: vp run ready
