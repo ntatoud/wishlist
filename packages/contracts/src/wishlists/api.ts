@@ -1,5 +1,10 @@
 import { Schema } from "effect";
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
+import {
+  HttpApiEndpoint,
+  HttpApiGroup,
+  HttpApiSchema,
+  OpenApi,
+} from "effect/http-api";
 
 import { Authenticated } from "#/auth/authenticated.ts";
 import { RequiredPermission } from "#/auth/permissions.ts";
@@ -28,27 +33,32 @@ const wishParams = { id: WishId };
 
 const wishNotFound = WishNotFound.pipe(HttpApiSchema.status(404));
 
-/**
- * The caller's own Wishlist and its Wishes. `mine` answers `null` when they
- * have none. An id that is not the caller's live Wishlist, or live Wish,
- * answers 404, whoever owns it. A Wish here is an `OwnedWish`: the Owner's
- * endpoints never carry a Reservation. `wishes` lists the live Wishes not
- * archived; `history` the archived ones, most recently archived first.
- * Archiving takes a live Wish not archived yet, restoring an archived one:
- * any other id answers 404.
- */
 export class WishlistsApi extends HttpApiGroup.make("wishlists")
   .add(
     HttpApiEndpoint.get("mine", "/wishlists/mine", {
       success: Schema.NullOr(Wishlist),
-    }).annotate(RequiredPermission, "wishlists:read")
+    })
+      .annotate(RequiredPermission, "wishlists:read")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "The signed-in User's Wishlist, or `null` when they have none.",
+        })
+      )
   )
   .add(
     HttpApiEndpoint.post("create", "/wishlists", {
       error: WishlistLimitReached.pipe(HttpApiSchema.status(409)),
       payload: NewWishlist,
       success: Wishlist.pipe(HttpApiSchema.status(201)),
-    }).annotate(RequiredPermission, "wishlists:create")
+    })
+      .annotate(RequiredPermission, "wishlists:create")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Creates the signed-in User's Wishlist. 409 when they already have one: one live Wishlist per User; a deleted one does not count.",
+        })
+      )
   )
   .add(
     HttpApiEndpoint.put("rename", "/wishlists/:id/name", {
@@ -56,7 +66,13 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       params,
       payload: Rename,
       success: Wishlist,
-    }).annotate(RequiredPermission, "wishlists:update")
+    })
+      .annotate(RequiredPermission, "wishlists:update")
+      .annotateMerge(
+        OpenApi.annotations({
+          description: "Renames the Wishlist.",
+        })
+      )
   )
   .add(
     HttpApiEndpoint.put("changeCurrency", "/wishlists/:id/currency", {
@@ -64,20 +80,40 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       params,
       payload: ChangeCurrency,
       success: Wishlist,
-    }).annotate(RequiredPermission, "wishlists:update")
+    })
+      .annotate(RequiredPermission, "wishlists:update")
+      .annotateMerge(
+        OpenApi.annotations({
+          description: "Changes the currency of the Wishlist's prices.",
+        })
+      )
   )
   .add(
     HttpApiEndpoint.delete("delete", "/wishlists/:id", {
       error: notFound,
       params,
-    }).annotate(RequiredPermission, "wishlists:delete")
+    })
+      .annotate(RequiredPermission, "wishlists:delete")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Deletes the Wishlist. It no longer counts toward the one-Wishlist limit.",
+        })
+      )
   )
   .add(
     HttpApiEndpoint.get("wishes", "/wishlists/:id/wishes", {
       error: notFound,
       params,
       success: Schema.Array(OwnedWish),
-    }).annotate(RequiredPermission, "wishes:read")
+    })
+      .annotate(RequiredPermission, "wishes:read")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "The live Wishes of the Wishlist that are not archived, newest first.",
+        })
+      )
   )
   .add(
     HttpApiEndpoint.post("addWish", "/wishlists/:id/wishes", {
@@ -85,7 +121,13 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       params,
       payload: WishInput,
       success: OwnedWish.pipe(HttpApiSchema.status(201)),
-    }).annotate(RequiredPermission, "wishes:create")
+    })
+      .annotate(RequiredPermission, "wishes:create")
+      .annotateMerge(
+        OpenApi.annotations({
+          description: "Adds a Wish to the Wishlist.",
+        })
+      )
   )
   .add(
     HttpApiEndpoint.put("editWish", "/wishes/:id", {
@@ -93,13 +135,25 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       params: wishParams,
       payload: WishInput,
       success: OwnedWish,
-    }).annotate(RequiredPermission, "wishes:update")
+    })
+      .annotate(RequiredPermission, "wishes:update")
+      .annotateMerge(
+        OpenApi.annotations({
+          description: "Replaces a Wish's fields.",
+        })
+      )
   )
   .add(
     HttpApiEndpoint.delete("deleteWish", "/wishes/:id", {
       error: wishNotFound,
       params: wishParams,
-    }).annotate(RequiredPermission, "wishes:delete")
+    })
+      .annotate(RequiredPermission, "wishes:delete")
+      .annotateMerge(
+        OpenApi.annotations({
+          description: "Deletes a Wish.",
+        })
+      )
   )
   .add(
     HttpApiEndpoint.post("archiveWish", "/wishes/:id/archive", {
@@ -107,20 +161,47 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       params: wishParams,
       payload: ArchiveWish,
       success: ArchivedWish,
-    }).annotate(RequiredPermission, "wishes:archive")
+    })
+      .annotate(RequiredPermission, "wishes:archive")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Archives a live Wish with a reason, moving it to History. 404 for a Wish already archived.",
+        })
+      )
   )
   .add(
     HttpApiEndpoint.delete("restoreWish", "/wishes/:id/archive", {
       error: wishNotFound,
       params: wishParams,
       success: OwnedWish,
-    }).annotate(RequiredPermission, "wishes:archive")
+    })
+      .annotate(RequiredPermission, "wishes:archive")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Restores an archived Wish to the Wishlist. 404 for a Wish that is not archived.",
+        })
+      )
   )
   .add(
     HttpApiEndpoint.get("history", "/wishlists/:id/history", {
       error: notFound,
       params,
       success: Schema.Array(ArchivedWish),
-    }).annotate(RequiredPermission, "wishes:read")
+    })
+      .annotate(RequiredPermission, "wishes:read")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "The archived Wishes of the Wishlist, with their reason, most recently archived first.",
+        })
+      )
   )
-  .middleware(Authenticated) {}
+  .middleware(Authenticated)
+  .annotateMerge(
+    OpenApi.annotations({
+      description:
+        "The signed-in User's own Wishlist and its Wishes. An id that is not the caller's live Wishlist or live Wish answers 404, whoever owns it. A Wish here never carries a Reservation: the Owner does not see who reserved what.",
+    })
+  ) {}
