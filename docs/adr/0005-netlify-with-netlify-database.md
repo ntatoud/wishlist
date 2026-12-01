@@ -1,5 +1,7 @@
 # Netlify hosts the app, on Netlify Database (Neon), a branch per Deploy Preview
 
+Superseded for the database by ADR 0007: Netlify still hosts the app, and the parts below on Netlify Database and `NETLIFY_DB_URL` no longer hold.
+
 `apps/web` deploys to Netlify through `@netlify/vite-plugin-tanstack-start`, which turns the TanStack Start server into one Netlify function. Its Postgres is Netlify Database, which Neon runs: production has the main database, and each Deploy Preview gets its own branch of it, copied from production when the preview is first built. Netlify sets `NETLIFY_DB_URL` to that branch, and the server takes it when `DATABASE_URL` is unset, so a preview needs no variable of its own.
 
 ## Considered Options

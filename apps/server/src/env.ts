@@ -1,4 +1,4 @@
-import { Config, Effect, Exit, Schema } from "effect";
+import { Config, Effect, Exit, Redacted, Schema } from "effect";
 
 const PositiveInt = Schema.Int.check(Schema.isGreaterThan(0));
 
@@ -16,6 +16,11 @@ declare global {
    * CONTEXT. Undefined outside a Netlify build.
    */
   var __NETLIFY_CONTEXT__: string | undefined;
+  /**
+   * The URL of the Neon branch a Deploy Preview's build made for it, baked in
+   * the same way (docs/adr/0007). Undefined in any other build.
+   */
+  var __NETLIFY_PREVIEW_DATABASE_URL__: string | undefined;
 }
 
 const netlifyDeployUrl = globalThis.__NETLIFY_DEPLOY_URL__;
@@ -31,33 +36,32 @@ export const AppUrl =
     : Config.URL("APP_URL").pipe(Config.withDefault(new URL(netlifyDeployUrl)));
 
 /**
- * The Postgres the server stores its data in. On Netlify, NETLIFY_DB_URL (set
- * by Netlify Database) stands in for an unset DATABASE_URL: it points each
- * Deploy Preview at its own branch of the production database.
+ * The URL of the Postgres the server stores its data in: DATABASE_URL, or in a
+ * Deploy Preview the branch its build baked in, which wins so that a
+ * DATABASE_URL set for every context never points a preview at production.
  */
+export const databaseUrlIn = (previewDatabaseUrl: string | undefined) =>
+  previewDatabaseUrl === undefined
+    ? Config.Redacted("DATABASE_URL")
+    : Config.succeed(Redacted.make(previewDatabaseUrl));
+
 export const DatabaseEnv = Config.all({
   maxConnections: Config.schema(PositiveInt, "DATABASE_MAX_CONNECTIONS").pipe(
     Config.withDefault(10)
   ),
-  url: Config.Redacted("DATABASE_URL").pipe(
-    // Without either, the error still names DATABASE_URL.
-    Config.orElse((missing) =>
-      Config.Redacted("NETLIFY_DB_URL").pipe(
-        Config.orElse(() => Config.fail(missing.cause))
-      )
-    )
-  ),
+  url: databaseUrlIn(globalThis.__NETLIFY_PREVIEW_DATABASE_URL__),
 });
 
 /**
  * What the Deploy Preview build reads to reset its database branch
  * (`reset-preview-main.ts`): the Netlify deploy context (CONTEXT, set in
- * builds only) and the branch's URL. NETLIFY_DB_URL alone, never DATABASE_URL,
- * which may point elsewhere.
+ * builds only) and the URL of the branch the build made
+ * (`apps/web/scripts/build-deploy-preview.sh`). PREVIEW_DATABASE_URL alone,
+ * never DATABASE_URL, which may be production.
  */
 export const PreviewBuildEnv = Config.all({
   context: Config.String("CONTEXT"),
-  databaseUrl: Config.Redacted("NETLIFY_DB_URL"),
+  databaseUrl: Config.Redacted("PREVIEW_DATABASE_URL"),
 });
 
 /**

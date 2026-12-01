@@ -52,7 +52,7 @@ Tests run on PGlite (Postgres in WebAssembly), so they need no server.
 
 ## Deploy
 
-Netlify, on Netlify Database (ADR 0005).
+Netlify, on a Neon Postgres, with a branch per Deploy Preview (ADR 0005, ADR 0007). `neon env pull --file .env.neon` writes Neon's URLs without touching `.env`.
 
 ## Lint and format
 

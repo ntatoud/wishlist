@@ -5,8 +5,8 @@ import { PreviewBuildEnv } from "#/env.ts";
 import { Database, replaceDataOnce } from "#/modules/database/index.ts";
 import { seed } from "#/seed.ts";
 
-// The URL of the Deploy Preview's database branch. Refuses any other context:
-// there, NETLIFY_DB_URL may be production.
+// The URL of the Deploy Preview's database branch. Refuses any other context,
+// where nothing says PREVIEW_DATABASE_URL is a preview's branch.
 const previewBranchUrl = PreviewBuildEnv.pipe(
   Effect.flatMap(({ context, databaseUrl }) =>
     context === "deploy-preview"

@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@effect/tsgo": "catalog:",
+    "@neon/config": "catalog:",
     "@shadcn/lint": "catalog:",
     "@wishlist/oxlint-plugin": "workspace:*",
     "oxfmt": "catalog:",

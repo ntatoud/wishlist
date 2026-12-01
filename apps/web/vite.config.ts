@@ -67,6 +67,19 @@ if (onNetlify) {
     netlifyDefines["globalThis.__NETLIFY_DEPLOY_URL__"] =
       JSON.stringify(netlifyDeployUrl);
   }
+
+  // The Neon branch the Deploy Preview build made (docs/adr/0007). Only the
+  // server reads it.
+  const previewDatabaseUrl = process.env.PREVIEW_DATABASE_URL;
+
+  if (process.env.CONTEXT === "deploy-preview") {
+    if (previewDatabaseUrl === undefined) {
+      throw new Error("A Deploy Preview build needs PREVIEW_DATABASE_URL");
+    }
+
+    netlifyDefines["globalThis.__NETLIFY_PREVIEW_DATABASE_URL__"] =
+      JSON.stringify(previewDatabaseUrl);
+  }
 }
 
 export default defineConfig({

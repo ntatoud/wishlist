@@ -1,7 +1,7 @@
 # Netlify deploys apps/web: set the site's Package directory to `apps/web` and
 # leave its Base directory empty, so Netlify installs the workspace at the
 # repository root and runs the build there. Paths below are relative to it.
-# Why: docs/adr/0005.
+# Why: docs/adr/0005 and docs/adr/0007.
 [build]
 command = "pnpm --dir apps/web exec vp build"
 publish = "apps/web/dist/client"
@@ -9,7 +9,12 @@ publish = "apps/web/dist/client"
 [build.environment]
 NODE_VERSION = "24"
 
-# A Deploy Preview's database branch is a copy of production: its build
-# swaps that data for the seed first, once per branch (docs/adr/0006).
+# A Deploy Preview's build gives it a Neon branch of production, swaps that
+# data for the seed once per branch, and bakes the branch's URL into the
+# bundle (docs/adr/0006, docs/adr/0007). NEON_API_KEY, a key of this project
+# alone, is set on the site for Deploy Previews.
 [context.deploy-preview]
-command = "node apps/server/src/reset-preview-main.ts && pnpm --dir apps/web exec vp build"
+command = "sh apps/web/scripts/build-deploy-preview.sh"
+
+[context.deploy-preview.environment]
+NEON_PROJECT_ID = "solitary-queen-66706942"

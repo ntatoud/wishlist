@@ -38,3 +38,5 @@ graphify-out
 
 # Netlify build output and local site link
 .netlify
+.neon
+.env.neon
