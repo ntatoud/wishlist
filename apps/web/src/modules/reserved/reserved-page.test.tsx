@@ -1,0 +1,243 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { page } from "vite-plus/test/browser";
+import { render } from "vitest-browser-react";
+
+import { Toaster } from "@wishlist/ui/toast";
+
+import { ReservedPage } from "#/modules/reserved/reserved-page.tsx";
+
+vi.setConfig({ testTimeout: 15_000 });
+
+const ALICE = {
+  displayName: "Alice",
+  handle: "alice",
+  id: "0196f0c4-0000-7000-8000-0000000000a1",
+};
+
+const BOB = {
+  displayName: "Bob",
+  handle: "bob",
+  id: "0196f0c4-0000-7000-8000-0000000000b0",
+};
+
+const lamp = {
+  comment: "With Sam",
+  currency: "EUR",
+  imageUrl: null,
+  note: null,
+  price: 1999,
+  reservedAt: "2026-11-30T10:00:00.000Z",
+  state: { _tag: "Active" },
+  title: "A lamp",
+  updatedSinceReserved: true,
+  url: null,
+  wishId: "0196f0c4-0000-7000-8000-000000000c01",
+};
+
+const tent = {
+  ...lamp,
+  comment: null,
+  state: { _tag: "Archived", reason: "Received" },
+  title: "A tent",
+  updatedSinceReserved: false,
+  wishId: "0196f0c4-0000-7000-8000-000000000c02",
+};
+
+const kite = {
+  ...tent,
+  state: { _tag: "WishDeleted" },
+  title: "A kite",
+  wishId: "0196f0c4-0000-7000-8000-000000000c03",
+};
+
+const scarf = {
+  ...tent,
+  state: { _tag: "WishlistDeleted", wishlistName: "Christmas" },
+  title: "A scarf",
+  wishId: "0196f0c4-0000-7000-8000-000000000c04",
+};
+
+type Reservation = typeof lamp | typeof tent | typeof kite | typeof scarf;
+
+interface Group {
+  readonly owner: typeof ALICE;
+  readonly reservations: readonly Reservation[];
+}
+
+interface Sent {
+  readonly method: string;
+  readonly path: string;
+}
+
+/**
+ * Serves Reserved from `reads`, one read after another (the last one stays),
+ * and answers every other request with `status`. Returns the requests other
+ * than reads.
+ */
+const serve = (reads: readonly (readonly Group[])[], status: number) => {
+  const sent: Sent[] = [];
+  let count = 0;
+
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async (input, init) => {
+      await Promise.resolve();
+
+      const request = new Request(input, init);
+      const path = new URL(request.url).pathname;
+
+      if (request.method === "GET") {
+        const groups = reads[Math.min(count, reads.length - 1)] ?? [];
+        count += 1;
+
+        return Response.json(groups);
+      }
+
+      sent.push({ method: request.method, path });
+
+      return new Response(null, { status });
+    })
+  );
+
+  return sent;
+};
+
+const renderPage = async () => {
+  const router = createRouter({
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+    routeTree: createRootRoute({ component: ReservedPage }),
+  });
+
+  await render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+      <Toaster />
+    </QueryClientProvider>
+  );
+};
+
+const item = (text: string) =>
+  page.getByRole("listitem").filter({ hasText: text });
+
+describe("the Reserved page", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("says nothing is reserved yet", async () => {
+    serve([[]], 500);
+
+    await renderPage();
+
+    await expect.element(page.getByText("Nothing reserved yet")).toBeVisible();
+  });
+
+  it("groups my Reservations by Friend, each linking to their Wishlist", async () => {
+    serve(
+      [
+        [
+          { owner: ALICE, reservations: [lamp] },
+          { owner: BOB, reservations: [{ ...tent, title: "A drum" }] },
+        ],
+      ],
+      500
+    );
+
+    await renderPage();
+
+    await expect
+      .element(page.getByRole("link", { name: "Alice's Wishlist" }))
+      .toHaveAttribute("href", "/friends/alice");
+    await expect
+      .element(page.getByRole("link", { name: "Bob's Wishlist" }))
+      .toHaveAttribute("href", "/friends/bob");
+    await expect
+      .element(
+        page
+          .getByRole("region", { name: "Bob's Wishlist" })
+          .getByText("Bob has received it")
+      )
+      .toBeVisible();
+  });
+
+  it("shows an active Reservation with its comment, whether it changed, Edit comment and Cancel", async () => {
+    serve([[{ owner: ALICE, reservations: [lamp] }]], 500);
+
+    await renderPage();
+
+    await expect.element(item("A lamp").getByText("With Sam")).toBeVisible();
+    await expect
+      .element(item("A lamp").getByText("Updated since you reserved it"))
+      .toBeVisible();
+    await expect
+      .element(item("A lamp").getByRole("button", { name: "Edit comment" }))
+      .toBeVisible();
+    await expect
+      .element(
+        item("A lamp").getByRole("button", { name: "Cancel Reservation" })
+      )
+      .toBeVisible();
+  });
+
+  it("shows why an archived Wish left, with no Cancel", async () => {
+    serve([[{ owner: ALICE, reservations: [tent] }]], 500);
+
+    await renderPage();
+
+    await expect
+      .element(item("A tent").getByText("Alice has received it"))
+      .toBeVisible();
+    await expect
+      .element(item("A tent").getByRole("button"))
+      .not.toBeInTheDocument();
+  });
+
+  it("greys out a deleted Wish or Wishlist, and dismisses it", async () => {
+    const sent = serve(
+      [
+        [{ owner: ALICE, reservations: [kite, scarf] }],
+        [{ owner: ALICE, reservations: [scarf] }],
+      ],
+      204
+    );
+
+    await renderPage();
+
+    await expect
+      .element(page.getByText("A kite, removed by Alice"))
+      .toBeVisible();
+    await expect
+      .element(page.getByText("The Wishlist Christmas was deleted by Alice"))
+      .toBeVisible();
+
+    await page.getByRole("button", { name: "Dismiss A kite" }).click();
+
+    await expect
+      .element(page.getByText("A kite, removed by Alice"))
+      .not.toBeInTheDocument();
+    expect(sent).toStrictEqual([
+      { method: "DELETE", path: `/api/reservations/${kite.wishId}` },
+    ]);
+  });
+
+  it("cancels an active Reservation", async () => {
+    const sent = serve([[{ owner: ALICE, reservations: [lamp] }], []], 204);
+
+    await renderPage();
+    await item("A lamp")
+      .getByRole("button", { name: "Cancel Reservation" })
+      .click();
+
+    await expect.element(page.getByText("Nothing reserved yet")).toBeVisible();
+    expect(sent).toStrictEqual([
+      { method: "DELETE", path: `/api/wishes/${lamp.wishId}/reservation` },
+    ]);
+  });
+});

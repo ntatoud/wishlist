@@ -59,16 +59,17 @@ export const friendWishlistHeading = ({
 
 /**
  * Called once a Reservation mutation succeeds or is refused as stale, with
- * its context: every Friend's Wishlist is read again.
+ * its context: every Friend's Wishlist and Reserved are read again.
  */
-export const refetchFriendWishlists = async ({
+export const refetchReservations = async ({
   client,
 }: {
   readonly client: QueryClient;
 }): Promise<void> => {
-  await client.invalidateQueries({
-    queryKey: api.wishlists.friendWishlist.key(),
-  });
+  await Promise.all([
+    client.invalidateQueries({ queryKey: api.wishlists.friendWishlist.key() }),
+    client.invalidateQueries({ queryKey: api.wishlists.reserved.key() }),
+  ]);
 };
 
 /**
@@ -99,8 +100,8 @@ export const staleRefusalMessage = ({ _tag: tag }: StaleRefusal): string =>
  */
 export const settleStaleRefusal = async (
   refusal: StaleRefusal,
-  context: Parameters<typeof refetchFriendWishlists>[0]
+  context: Parameters<typeof refetchReservations>[0]
 ): Promise<void> => {
   toast.error(staleRefusalMessage(refusal));
-  await refetchFriendWishlists(context);
+  await refetchReservations(context);
 };

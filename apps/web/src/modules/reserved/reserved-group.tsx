@@ -1,0 +1,45 @@
+import { Link } from "@tanstack/react-router";
+import { ChevronRightIcon } from "lucide-react";
+import { useId } from "react";
+
+import type { ReservedGroup as Group } from "@wishlist/contracts/wishlists/reserved";
+import { m } from "@wishlist/i18n/messages";
+
+import { ReservedItem } from "#/modules/reserved/reserved-item.tsx";
+
+/** My Reservations on one Friend's Wishes, under a link to their Wishlist. */
+export const ReservedGroup = ({
+  group: { owner, reservations },
+}: {
+  readonly group: typeof Group.Type;
+}) => {
+  const headingId = useId();
+
+  return (
+    <section aria-labelledby={headingId} className="flex flex-col gap-2">
+      <h2 className="font-heading text-base font-semibold" id={headingId}>
+        <Link
+          aria-label={m.reserved_group_wishlist({ name: owner.displayName })}
+          className="hover:text-primary inline-flex items-center gap-1"
+          params={{ handle: owner.handle }}
+          to="/friends/$handle"
+        >
+          {owner.displayName}
+          <ChevronRightIcon
+            aria-hidden
+            className="text-muted-foreground size-4"
+          />
+        </Link>
+      </h2>
+      <ul className="bg-card flex flex-col divide-y overflow-hidden rounded-2xl border">
+        {reservations.map((reservation) => (
+          <ReservedItem
+            key={reservation.wishId}
+            owner={owner}
+            reservation={reservation}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+};

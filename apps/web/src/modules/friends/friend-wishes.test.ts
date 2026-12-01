@@ -18,6 +18,7 @@ const wish = (id: string, reserved: boolean) =>
           comment: null,
           isMine: false,
           reserver: { displayName: "Bob", id: "b" },
+          updatedSinceReserved: false,
         }
       : null,
     title: id,
