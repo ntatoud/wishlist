@@ -1,6 +1,7 @@
 import type { Auth } from "@yielded/auth";
 import { Context, Effect, Layer, Option } from "effect";
 
+import type { User } from "@wishlist/contracts/auth/current-user";
 import { DevSignInUnavailable } from "@wishlist/contracts/auth/dev-sign-in";
 import { EmailAlreadyUsed } from "@wishlist/contracts/auth/email-already-used";
 import { SignInRefused } from "@wishlist/contracts/auth/sign-in";
@@ -147,6 +148,9 @@ const devSignIn = Effect.fn("Users.devSignIn")(function* devSignIn(
  *
  * Dev sign-in, in development only, signs in as a User of `pnpm db:seed` with
  * their shared password.
+ *
+ * A User changes their own display name; the Session's claims keep the old
+ * one, which nothing reads: `Authenticated` reads the User from the database.
  */
 export class Users extends Context.Service<
   Users,
@@ -168,6 +172,10 @@ export class Users extends Context.Service<
       typeof DevSignInUnavailable.Type,
       Auth.AuthRequest
     >;
+    readonly changeDisplayName: (
+      id: string,
+      displayName: string
+    ) => Effect.Effect<typeof User.Type>;
   }
 >()("@wishlist/server/auth/Users") {
   static readonly layer = Layer.effect(
@@ -178,6 +186,10 @@ export class Users extends Context.Service<
       const devTools = yield* DevTools;
 
       return Users.of({
+        changeDisplayName: (id, displayName) =>
+          queries
+            .setDisplayName(id, displayName)
+            .pipe(Effect.withSpan("Users.changeDisplayName")),
         devSignIn: (email) => devSignIn(auth, devTools, email),
         signIn: (input) => signIn(queries, auth, input),
         signUp: (input) => signUp(queries, auth, input),

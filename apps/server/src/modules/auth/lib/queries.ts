@@ -117,12 +117,28 @@ const makeUserWriteQueries = Effect.gen(function* makeUserWriteQueries() {
       execute(db.updateTable("users").set({ role }).where("id", "=", id)),
   });
 
+  // Answers the User as `Authenticated` reads them, Role included.
+  const setDisplayName = SqlSchema.findOne({
+    Request: Schema.Struct({ displayName: Schema.String, id: Schema.String }),
+    Result: SignedInUserRow,
+    execute: ({ displayName, id }) =>
+      execute(
+        db
+          .updateTable("users")
+          .set({ displayName })
+          .where("id", "=", id)
+          .returning(["id", "displayName", "email", "handle", "role"])
+      ),
+  });
+
   return {
     insertUser,
     newUserId: newUserId(undefined).pipe(
       Effect.map(({ id }) => id),
       Effect.orDie
     ),
+    setDisplayName: (id: string, displayName: string) =>
+      setDisplayName({ displayName, id }).pipe(Effect.orDie),
     setRole: (id: string, role: typeof Role.Type | null) =>
       setRole({ id, role }).pipe(Effect.orDie),
   };
