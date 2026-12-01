@@ -11,6 +11,8 @@ import {
   EmptyTitle,
 } from "@wishlist/ui/empty";
 
+import { WinterScenery } from "#/modules/easter-egg/christmas/winter-scenery.tsx";
+
 /**
  * A page that leads nowhere: the gift of the logo with `icon` pinned on it,
  * what happened, and a link home, centred in the height it is given.
@@ -29,6 +31,7 @@ export const DeadEnd = ({
   readonly title: string;
 }) => (
   <div className="flex flex-1 flex-col justify-center">
+    <WinterScenery />
     <Empty
       className={`motion-safe:animate-rise flex-none gap-6 ${className ?? ""}`}
     >

@@ -22,7 +22,7 @@ export const FeatureFlagKind = Schema.Literals(["release", "operational"]);
 
 /** The kind of each Feature flag. */
 export const FEATURE_FLAG_KINDS = {
-  // The app dressed for Christmas: for now, the colors of the logo's gift.
+  // The app dressed for Christmas: its colors, its icon and its title bar.
   "christmas-theme": "operational",
 } as const satisfies Record<
   typeof FeatureFlag.Type,

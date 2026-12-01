@@ -41,7 +41,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
     return { currentUser, featureFlags };
   },
-  head: () => ({
+  head: ({ match }) => ({
     links: [
       // With the `language` cookie, so its name is in the User's Language.
       {
@@ -49,7 +49,15 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         href: "/manifest.webmanifest",
         rel: "manifest",
       },
-      { href: "/icons/icon.svg", rel: "icon", type: "image/svg+xml" },
+      // The tab's icon dresses for Christmas with the theme; an installed app keeps its manifest's. No
+      // flags when `beforeLoad` failed, as in `RootDocument`.
+      {
+        href: match.context.featureFlags?.["christmas-theme"]
+          ? "/icons/icon-christmas.svg"
+          : "/icons/icon.svg",
+        rel: "icon",
+        type: "image/svg+xml",
+      },
       { href: "/apple-touch-icon.png", rel: "apple-touch-icon" },
     ],
     meta: [
@@ -66,7 +74,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         name: "apple-mobile-web-app-status-bar-style",
       },
       { title: pageTitle() },
-      ...openGraphMeta(),
+      ...openGraphMeta({
+        christmas: match.context.featureFlags?.["christmas-theme"],
+      }),
     ],
     scripts: [
       { children: CATCH_INSTALL_PROMPT },

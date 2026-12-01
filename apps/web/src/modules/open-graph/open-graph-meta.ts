@@ -19,9 +19,14 @@ const requestOrigin = createIsomorphicFn()
 /**
  * The Open Graph and Twitter tags of every page: what a link shared in a chat
  * or a post shows. The image (`og-image.{$locale}[.]png.ts`) is in the
- * Language of the request.
+ * Language of the request, and in the Christmas theme while its Feature flag
+ * is on: at a URL of its own, as a CDN keeps each image until the next deploy.
  */
-export const openGraphMeta = () => {
+export const openGraphMeta = ({
+  christmas,
+}: {
+  readonly christmas: boolean;
+}) => {
   const locale = getLocale();
   const origin = requestOrigin();
   const description = m.app_description();
@@ -37,7 +42,10 @@ export const openGraphMeta = () => {
       property: "og:url",
     },
     { content: OG_LOCALES[locale], property: "og:locale" },
-    { content: `${origin}/og-image/${locale}.png`, property: "og:image" },
+    {
+      content: `${origin}/og-image/${christmas ? "christmas/" : ""}${locale}.png`,
+      property: "og:image",
+    },
     { content: "image/png", property: "og:image:type" },
     {
       content: String(OPEN_GRAPH_IMAGE_SIZE.width),

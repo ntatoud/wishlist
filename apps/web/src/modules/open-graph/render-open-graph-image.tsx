@@ -26,10 +26,14 @@ const fontsLoaded = Promise.all([
 ]);
 
 /** `OpenGraphImage` as a PNG, in the Language of the request. */
-export const renderOpenGraphImage = async (): Promise<Response> => {
+export const renderOpenGraphImage = async ({
+  christmas,
+}: {
+  readonly christmas: boolean;
+}): Promise<Response> => {
   await fontsLoaded;
 
-  return new ImageResponse(<OpenGraphImage />, {
+  return new ImageResponse(<OpenGraphImage christmas={christmas} />, {
     ...OPEN_GRAPH_IMAGE_SIZE,
     css: appCss,
     format: "png",

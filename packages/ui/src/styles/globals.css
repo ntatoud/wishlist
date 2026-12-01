@@ -50,6 +50,8 @@
   --color-background: var(--background);
   --color-logo-box: var(--logo-box);
   --color-logo-bow: var(--logo-bow);
+  --color-candy: var(--candy);
+  --color-snow: var(--snow);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
