@@ -37,6 +37,7 @@ const lamp = {
   updatedSinceReserved: true,
   url: null,
   wishId: "0196f0c4-0000-7000-8000-000000000c01",
+  wishlistName: "Birthday",
 };
 
 const tent = {
@@ -57,9 +58,10 @@ const kite = {
 
 const scarf = {
   ...tent,
-  state: { _tag: "WishlistDeleted", wishlistName: "Christmas" },
+  state: { _tag: "WishlistDeleted" },
   title: "A scarf",
   wishId: "0196f0c4-0000-7000-8000-000000000c04",
+  wishlistName: "Christmas",
 };
 
 type Reservation = typeof lamp | typeof tent | typeof kite | typeof scarf;
@@ -181,6 +183,45 @@ describe("the Reserved page, its Reservations", () => {
         item("A lamp").getByRole("button", { name: "Cancel Reservation" })
       )
       .toBeVisible();
+  });
+
+  it("names the Wishlist of each Wish, once for a deleted Wishlist", async () => {
+    serve(
+      [
+        [
+          {
+            owner: ALICE,
+            reservations: [
+              lamp,
+              { ...tent, wishlistName: "Wedding" },
+              { ...kite, wishlistName: "Housewarming" },
+              scarf,
+            ],
+          },
+        ],
+      ],
+      500
+    );
+
+    await renderPage();
+
+    await expect
+      .element(item("A lamp").getByText("On the Wishlist Birthday"))
+      .toBeVisible();
+    await expect
+      .element(item("A tent").getByText("On the Wishlist Wedding"))
+      .toBeVisible();
+    await expect
+      .element(item("A kite").getByText("On the Wishlist Housewarming"))
+      .toBeVisible();
+    await expect
+      .element(
+        item("A scarf").getByText("The Wishlist Christmas was deleted by Alice")
+      )
+      .toBeVisible();
+    await expect
+      .element(item("A scarf").getByText("On the Wishlist Christmas"))
+      .not.toBeInTheDocument();
   });
 });
 
