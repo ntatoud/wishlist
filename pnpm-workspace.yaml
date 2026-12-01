@@ -46,6 +46,8 @@ catalog:
   "@inlang/plugin-message-format": 4.6.2
   "@netlify/vite-plugin-tanstack-start": 1.3.20
   "@netlify/database": 2.0.4
+  qrcode.react: 4.2.0
+  simple-icons: 16.39.0
 
 overrides:
   vite@*: "catalog:"

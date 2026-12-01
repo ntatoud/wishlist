@@ -47,10 +47,14 @@ function revealLabel(event: FocusEvent<HTMLDivElement>): void {
   }
 }
 
-/** A card that rises from the bottom of the screen; `Sheet` is the full-height panel from a side. */
+/**
+ * A card that rises from the bottom of the screen; `Sheet` is the full-height panel from a side. A `tall` one leaves
+ * less of the page above it, for content that would otherwise scroll by a few pixels.
+ */
 function DrawerContent({
   className,
   children,
+  size = "default",
   ...props
 }: Omit<
   ComponentProps<typeof DrawerContentPrimitive>,
@@ -58,6 +62,7 @@ function DrawerContent({
 > & {
   className?: string | undefined;
   children?: ReactNode;
+  size?: "default" | "tall" | undefined;
 }): ReactElement {
   return (
     <>
@@ -68,7 +73,10 @@ function DrawerContent({
           keyboard), and its height follows the part of the screen you can see. */}
       <DrawerContentPrimitive
         className={cn(
-          "flex max-h-[calc(var(--visual-viewport-height,100dvh)-6rem)] w-full flex-col px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] outline-none in-data-keyboard:max-h-[calc(var(--visual-viewport-height)-0.75rem)] in-data-keyboard:pb-3"
+          "flex w-full flex-col px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] outline-none in-data-keyboard:max-h-[calc(var(--visual-viewport-height)-0.75rem)] in-data-keyboard:pb-3",
+          size === "tall"
+            ? "max-h-[calc(var(--visual-viewport-height,100dvh)-4rem)]"
+            : "max-h-[calc(var(--visual-viewport-height,100dvh)-6rem)]"
         )}
         {...props}
       >

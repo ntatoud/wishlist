@@ -1,6 +1,18 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CopyIcon, RefreshCwIcon, Share2Icon } from "lucide-react";
+import { Effect, Schema } from "effect";
+import {
+  CopyIcon,
+  EllipsisIcon,
+  MessageSquareIcon,
+  RefreshCwIcon,
+  Share2Icon,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
+import type { ReactNode } from "react";
+import { siFacebook, siTelegram, siWhatsapp } from "simple-icons";
+import type { SimpleIcon } from "simple-icons";
 
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
@@ -14,19 +26,27 @@ import {
   AlertDialogTitle,
 } from "@wishlist/ui/alert-dialog";
 import { Button } from "@wishlist/ui/button";
+import { Field, FieldLabel } from "@wishlist/ui/field";
 import {
-  Popover,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@wishlist/ui/popover";
+  ResponsiveDialog,
+  ResponsiveDialogContent,
+  ResponsiveDialogDescription,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  useResponsiveDialogController,
+} from "@wishlist/ui/responsive-dialog";
 import { Skeleton } from "@wishlist/ui/skeleton";
+import { Textarea } from "@wishlist/ui/textarea";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import {
+  shareTargets,
+  shareText,
+  shareUrl,
+} from "#/modules/friends/share-targets.ts";
+import type { ShareTarget } from "#/modules/friends/share-targets.ts";
 
 /** The full URL of an Invite link, on this app's origin. */
 const inviteUrl = (token: string): string =>
@@ -83,15 +103,25 @@ const RegenerateDialog = ({
   );
 };
 
+/** The QR code is black on white whatever the theme: some readers miss an inverted one. */
+const InviteQrCode = ({ url }: { readonly url: string }) => (
+  <QRCodeSVG
+    bgColor="#ffffff"
+    className="mx-auto size-44 shrink-0 rounded-2xl"
+    fgColor="#000000"
+    marginSize={2}
+    title={m.friends_invite_qr()}
+    value={url}
+  />
+);
+
 const LinkRow = ({
   onRegenerate,
-  token,
+  url,
 }: {
   readonly onRegenerate: () => void;
-  readonly token: string;
+  readonly url: string;
 }) => {
-  const url = inviteUrl(token);
-
   const copy = async () => {
     await navigator.clipboard
       .writeText(url)
@@ -100,14 +130,16 @@ const LinkRow = ({
   };
 
   return (
-    <div className="bg-muted flex items-center gap-1 rounded-full py-1 pr-1 pl-3">
-      <span className="mr-1 flex-1 truncate font-mono text-xs">{url}</span>
+    <div className="bg-muted flex items-center gap-1 rounded-full p-1">
+      {/* The whole link copies it, not only its icon. */}
       <Button
         aria-label={m.friends_invite_copy()}
+        className="min-w-0 flex-1 justify-between rounded-full pl-2 font-normal"
         onClick={copy}
-        size="icon-sm"
-        variant="outline"
+        size="sm"
+        variant="ghost"
       >
+        <span className="truncate font-mono text-xs">{url}</span>
         <CopyIcon aria-hidden />
       </Button>
       <Button
@@ -119,6 +151,128 @@ const LinkRow = ({
         <RefreshCwIcon aria-hidden />
       </Button>
     </div>
+  );
+};
+
+/** A brand's logo, in the color of the text around it. */
+const BrandIcon = ({ icon }: { readonly icon: SimpleIcon }) => (
+  <svg aria-hidden fill="currentColor" viewBox="0 0 24 24">
+    <path d={icon.path} />
+  </svg>
+);
+
+const lucideIcon = (Icon: LucideIcon) => <Icon aria-hidden />;
+
+const targets: Record<ShareTarget, { icon: ReactNode; label: () => string }> = {
+  facebook: {
+    icon: <BrandIcon icon={siFacebook} />,
+    label: m.friends_invite_send_facebook,
+  },
+  sms: {
+    icon: lucideIcon(MessageSquareIcon),
+    label: m.friends_invite_send_sms,
+  },
+  telegram: {
+    icon: <BrandIcon icon={siTelegram} />,
+    label: m.friends_invite_send_telegram,
+  },
+  whatsapp: {
+    icon: <BrandIcon icon={siWhatsapp} />,
+    label: m.friends_invite_send_whatsapp,
+  },
+};
+
+/** How the share sheet of the device rejects when the User closes it. */
+const isAbort = Schema.is(
+  Schema.Struct({ name: Schema.Literal("AbortError") })
+);
+
+/** The share sheet of the device, where there is one: it reaches every app, not only those listed. */
+const canShareNatively = (): boolean =>
+  typeof navigator !== "undefined" && "share" in navigator;
+
+/** A round icon with its app's name under it, as in a phone's share sheet. */
+const tileClassName =
+  "group focus-visible:ring-ring/50 flex w-18 shrink-0 snap-start flex-col items-center gap-2 rounded-2xl py-1 text-center text-xs outline-none focus-visible:ring-3";
+
+const TileIcon = ({ children }: { readonly children: ReactNode }) => (
+  <span className="bg-muted group-hover:bg-accent flex size-14 items-center justify-center rounded-full transition-colors *:size-6">
+    {children}
+  </span>
+);
+
+const SendWith = ({ url }: { readonly url: string }) => {
+  const [message, setMessage] = useState<string>(
+    m.friends_invite_message_default
+  );
+
+  const content = { message, url };
+
+  const shareNatively = async () => {
+    await Effect.runPromise(
+      Effect.tryPromise({
+        catch: (error) => ({ closed: isAbort(error) }),
+        try: async () => {
+          await navigator.share({ text: shareText(message, url) });
+        },
+      }).pipe(
+        Effect.catch(({ closed }) =>
+          // The User closed the share sheet: nothing to tell.
+          Effect.sync(() => {
+            if (!closed) {
+              toast.error(m.friends_invite_share_failed());
+            }
+          })
+        )
+      )
+    );
+  };
+
+  return (
+    <>
+      <Field>
+        <FieldLabel>{m.friends_invite_message_label()}</FieldLabel>
+        <Textarea
+          onChange={(event) => {
+            setMessage(event.target.value);
+          }}
+          value={message}
+        />
+      </Field>
+      <section
+        aria-label={m.friends_invite_send_with()}
+        className="flex flex-col gap-3"
+      >
+        <h3 className="text-sm font-medium">{m.friends_invite_send_with()}</h3>
+        {/* One row: on a phone it scrolls sideways, from one edge of the card to the other. */}
+        <div className="-mx-6 flex snap-x scroll-px-6 scrollbar-none gap-2 overflow-x-auto px-6">
+          {shareTargets.map((target) => (
+            <a
+              className={tileClassName}
+              href={shareUrl(target, content)}
+              key={target}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <TileIcon>{targets[target].icon}</TileIcon>
+              {targets[target].label()}
+            </a>
+          ))}
+          {canShareNatively() ? (
+            <Button
+              className={`${tileClassName} h-auto justify-start border-0 px-0 font-normal hover:bg-transparent dark:hover:bg-transparent`}
+              onClick={shareNatively}
+              variant="ghost"
+            >
+              <TileIcon>
+                <EllipsisIcon aria-hidden />
+              </TileIcon>
+              {m.friends_invite_send_more()}
+            </Button>
+          ) : null}
+        </div>
+      </section>
+    </>
   );
 };
 
@@ -145,50 +299,69 @@ const InviteLinkState = ({
     Pending: () => (
       <>
         <output className="sr-only">{m.friends_invite_loading()}</output>
-        <Skeleton aria-hidden="true" className="h-12 w-full rounded-lg" />
+        <Skeleton aria-hidden="true" className="mx-auto size-44 rounded-2xl" />
+        <Skeleton aria-hidden="true" className="h-10 w-full rounded-full" />
       </>
     ),
-    Success: ({ data }) => (
-      <LinkRow onRegenerate={onRegenerate} token={data.token} />
-    ),
+    Success: ({ data }) => {
+      const url = inviteUrl(data.token);
+
+      return (
+        <>
+          <InviteQrCode url={url} />
+          <LinkRow onRegenerate={onRegenerate} url={url} />
+          <SendWith url={url} />
+        </>
+      );
+    },
   });
 };
 
 /**
- * A Share button that opens the User's Invite link: copy it, or regenerate it
- * after a confirmation. The confirmation lives outside the popover, which
- * closes when it opens.
+ * A Share button that opens the User's Invite link in a drawer (a dialog on a
+ * laptop): scan its QR code, copy it, send it through an app with a message,
+ * or regenerate it after a confirmation. The confirmation lives outside the
+ * drawer, which closes when it opens.
  */
 export const InviteShare = ({
   variant = "outline",
 }: {
   readonly variant?: "default" | "outline";
 }) => {
-  const [sharing, setSharing] = useState(false);
+  const sharing = useResponsiveDialogController();
   const [confirming, setConfirming] = useState(false);
 
   const askToRegenerate = () => {
-    setSharing(false);
+    sharing.close();
     setConfirming(true);
   };
 
   return (
     <>
-      <Popover onOpenChange={setSharing} open={sharing}>
-        <PopoverTrigger render={<Button size="sm" variant={variant} />}>
-          <Share2Icon aria-hidden />
-          {m.friends_share()}
-        </PopoverTrigger>
-        <PopoverContent align="end" className="w-80">
-          <PopoverHeader>
-            <PopoverTitle>{m.friends_invite_title()}</PopoverTitle>
-            <PopoverDescription>
+      <Button
+        onClick={async () => await sharing.open()}
+        size="sm"
+        variant={variant}
+      >
+        <Share2Icon aria-hidden />
+        {m.friends_share()}
+      </Button>
+      <ResponsiveDialog controller={sharing}>
+        <ResponsiveDialogContent size="tall">
+          <ResponsiveDialogHeader>
+            <ResponsiveDialogTitle>
+              {m.friends_invite_title()}
+            </ResponsiveDialogTitle>
+            <ResponsiveDialogDescription>
               {m.friends_invite_description()}
-            </PopoverDescription>
-          </PopoverHeader>
-          <InviteLinkState onRegenerate={askToRegenerate} />
-        </PopoverContent>
-      </Popover>
+            </ResponsiveDialogDescription>
+          </ResponsiveDialogHeader>
+          {/* `min-w-0`: in the dialog's grid, the full link would widen the column past the dialog. */}
+          <div className="flex min-w-0 flex-col gap-6">
+            <InviteLinkState onRegenerate={askToRegenerate} />
+          </div>
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
       <RegenerateDialog onOpenChange={setConfirming} open={confirming} />
     </>
   );
