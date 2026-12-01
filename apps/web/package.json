@@ -30,8 +30,10 @@
     "@wishlist/ui-state": "workspace:*",
     "effect": "catalog:",
     "lucide-react": "catalog:",
+    "qrcode.react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "simple-icons": "catalog:",
     "tailwindcss": "catalog:"
   },
   "devDependencies": {
