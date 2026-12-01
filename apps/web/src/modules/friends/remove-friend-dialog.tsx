@@ -103,9 +103,11 @@ const RemoveFriendBody = ({
 
   return (
     <>
-      <AlertDialogHeader>
+      {/* Left-aligned at every width, like the list below it, and wrapped
+          plainly: a balanced line breaks early and leaves the dialog half empty. */}
+      <AlertDialogHeader className="place-items-start text-left">
         <AlertDialogTitle>{m.friends_remove_title({ name })}</AlertDialogTitle>
-        <AlertDialogDescription>
+        <AlertDialogDescription className="text-wrap md:text-wrap">
           {m.friends_remove_warning_friendship()}
         </AlertDialogDescription>
       </AlertDialogHeader>
