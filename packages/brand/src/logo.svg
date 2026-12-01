@@ -2,10 +2,10 @@
   <!-- One color per part, so the theme can set each on its own: the Z is cut
        out of the box in the background's color. -->
   <style>
-    .background { fill: #171717; }
-    .box { fill: #fafafa; }
-    .ribbon { stroke: #171717; }
-    .bow { fill: #fafafa; }
+    .background { fill: #213bdb; }
+    .box { fill: #fbfaf6; }
+    .ribbon { stroke: #213bdb; }
+    .bow { fill: #f3ba25; }
   </style>
   <defs>
     <clipPath id="box">

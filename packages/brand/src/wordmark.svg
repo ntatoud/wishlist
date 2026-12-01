@@ -2,9 +2,9 @@
   <!-- The name, with the gift of logo.svg standing in for its Z. The Z is cut
        out of the box. One color per part, so the theme can set each on its own. -->
   <style>
-    .gift { fill: #171717; }
-    .bow { fill: #171717; }
-    .name { fill: #171717; font-family: "Nunito Variable", Nunito, ui-rounded, ui-sans-serif, system-ui, sans-serif; font-size: 40px; font-weight: 800; letter-spacing: -0.025em; }
+    .gift { fill: #213bdb; }
+    .bow { fill: #f3ba25; }
+    .name { fill: #10142a; font-family: "Nunito Variable", Nunito, ui-rounded, ui-sans-serif, system-ui, sans-serif; font-size: 40px; font-weight: 800; letter-spacing: -0.025em; }
   </style>
   <defs>
     <mask id="z" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">

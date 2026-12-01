@@ -1,6 +1,20 @@
 import { useId } from "react";
 import type { ReactElement } from "react";
 
+/** The colors of a gift. */
+interface GiftColors {
+  readonly box: string;
+  readonly bow: string;
+}
+
+/**
+ * The gift in the light theme's colors (`theme.css`): an ultramarine box and a
+ * butter bow. Literal colors, for a renderer that draws an SVG apart from the
+ * page's CSS (the Open Graph image's), where the theme cannot reach its parts.
+ */
+// oxlint-disable-next-line shadcn/no-raw-colors
+export const LIGHT_GIFT_COLORS: GiftColors = { bow: "#f3ba25", box: "#213bdb" };
+
 /**
  * The gift alone, 1em tall, as the logo draws it in place of the Z: the box
  * takes `--logo-box`, the bow `--logo-bow`, and the Z is cut out of the box.
@@ -8,8 +22,11 @@ import type { ReactElement } from "react";
  */
 export const GiftMark = ({
   className,
+  colors,
 }: {
   readonly className?: string | undefined;
+  /** Fills that replace the theme's: see `LIGHT_GIFT_COLORS`. */
+  readonly colors?: GiftColors | undefined;
 }): ReactElement => {
   const zId = useId();
 
@@ -42,8 +59,8 @@ export const GiftMark = ({
       </defs>
       {/* `currentColor` for a renderer that draws the SVG without the page's CSS; the class wins in a browser. */}
       <rect
-        className="fill-logo-box"
-        fill="currentColor"
+        className={colors ? undefined : "fill-logo-box"}
+        fill={colors?.box ?? "currentColor"}
         height="26"
         mask={`url(#${zId})`}
         rx="4"
@@ -52,8 +69,8 @@ export const GiftMark = ({
         y="24"
       />
       <g
-        className="fill-logo-bow"
-        fill="currentColor"
+        className={colors ? undefined : "fill-logo-bow"}
+        fill={colors?.bow ?? "currentColor"}
         transform="translate(32 24)"
       >
         <path d="M0 0C-5.5 0-11-3-9.8-7.2C-8.6-11.2-2.5-9.5 0 0Z" />
@@ -74,17 +91,20 @@ export const GiftMark = ({
 export const Logo = ({
   label,
   className,
+  giftColors,
 }: {
   /** The app's name, from the message catalog, which screen readers say. */
   readonly label: string;
   readonly className?: string | undefined;
+  /** Fills for the gift that replace the theme's: see `LIGHT_GIFT_COLORS`. */
+  readonly giftColors?: GiftColors | undefined;
 }): ReactElement => (
   <span
     aria-label={label}
     className={`font-logo inline-flex items-baseline gap-px font-extrabold tracking-tight ${className ?? ""}`}
     role="img"
   >
-    <GiftMark />
+    <GiftMark colors={giftColors} />
     {/* The rest of the brand's name, drawn as letters: not a message. */}
     <span aria-hidden>envie</span>
   </span>

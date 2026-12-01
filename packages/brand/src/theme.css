@@ -1,10 +1,14 @@
 /* `@wishlist/ui` draws every component with these: an app rebrands here, not in its components.
-   The values are shadcn's neutral preset (base color neutral, Inter, radius 0.625rem). */
+   The look: an off-white page, night-blue ink, an ultramarine for what acts and a butter yellow
+   beside it, all in flat colors. Dark keeps them on a deep night blue. */
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/nunito";
+@import "@fontsource-variable/bricolage-grotesque";
 
 @theme {
   --font-sans: "Inter Variable", sans-serif;
+  /* Titles: a grotesque with character, so a page speaks before its text is read. */
+  --font-display: "Bricolage Grotesque Variable", var(--font-sans);
   /* The letters of the logo: rounded like the corners of its gift. */
   --font-logo: "Nunito Variable", sans-serif;
 }
@@ -13,44 +17,44 @@
 :root,
 [data-color-scheme] {
   /* Every color pairs its light and dark value: `color-scheme` picks one. */
-  --background: light-dark(oklch(1 0 0), oklch(0.145 0 0));
-  --foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
-  --card: light-dark(oklch(1 0 0), oklch(0.205 0 0));
-  --card-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
-  --popover: light-dark(oklch(1 0 0), oklch(0.205 0 0));
-  --popover-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
-  --primary: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
-  --primary-foreground: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
-  --secondary: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
-  --secondary-foreground: light-dark(oklch(0.205 0 0), oklch(0.985 0 0));
-  --muted: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
-  --muted-foreground: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
-  --accent: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
-  --accent-foreground: light-dark(oklch(0.205 0 0), oklch(0.985 0 0));
-  --destructive: light-dark(
-    oklch(0.577 0.245 27.325),
-    oklch(0.704 0.191 22.216)
+  --background: light-dark(oklch(0.985 0.006 95), oklch(0.17 0.03 275));
+  --foreground: light-dark(oklch(0.2 0.045 275), oklch(0.97 0.008 95));
+  --card: light-dark(oklch(1 0 0), oklch(0.215 0.035 275));
+  --card-foreground: var(--foreground);
+  --popover: light-dark(oklch(1 0 0), oklch(0.235 0.04 275));
+  --popover-foreground: var(--foreground);
+  --primary: light-dark(oklch(0.46 0.24 267), oklch(0.7 0.16 272));
+  --primary-foreground: light-dark(oklch(0.99 0.005 95), oklch(0.17 0.05 272));
+  --secondary: light-dark(oklch(0.95 0.025 270), oklch(0.28 0.06 272));
+  --secondary-foreground: light-dark(
+    oklch(0.36 0.17 267),
+    oklch(0.92 0.03 270)
   );
+  --muted: light-dark(oklch(0.96 0.008 95), oklch(0.25 0.03 275));
+  --muted-foreground: light-dark(oklch(0.5 0.03 275), oklch(0.74 0.03 275));
+  --accent: light-dark(oklch(0.955 0.055 95), oklch(0.28 0.045 275));
+  --accent-foreground: light-dark(oklch(0.3 0.06 80), oklch(0.95 0.06 95));
+  --destructive: light-dark(oklch(0.56 0.22 25), oklch(0.7 0.19 22));
   /* Not in the shadcn preset: the ui components draw warnings with it. */
   --warning: light-dark(oklch(0.666 0.179 58.318), oklch(0.828 0.189 84.429));
-  --border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
-  --input: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 15%));
-  --ring: light-dark(oklch(0.708 0 0), oklch(0.556 0 0));
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --border: light-dark(oklch(0.91 0.012 270), oklch(1 0 0 / 10%));
+  --input: light-dark(oklch(0.88 0.016 270), oklch(1 0 0 / 15%));
+  --ring: light-dark(oklch(0.62 0.17 267), oklch(0.6 0.14 272));
+  --chart-1: oklch(0.46 0.24 267);
+  --chart-2: oklch(0.83 0.16 88);
+  --chart-3: oklch(0.7 0.16 272);
+  --chart-4: oklch(0.65 0.12 200);
+  --chart-5: oklch(0.3 0.1 272);
   --radius: 0.625rem;
   /* The shadow cast over content cut off at the edge of a scroll area. */
-  --shade: light-dark(oklch(0 0 0 / 0.08), oklch(0 0 0 / 0.6));
-  /* Drawn over the primary of a button or badge: none, a flat fill as in shadcn. */
+  --shade: light-dark(oklch(0.2 0.045 275 / 0.08), oklch(0 0 0 / 0.6));
+  /* Drawn over the primary of a button or badge: none, a flat fill. */
   --primary-sheen: none;
-  /* The gift of the logo, each part apart so a theme can color it on its own: by
-     default the text's color. The Z is cut out of the box, so the page shows through.
-     The icons (`logo.svg`) draw the gift light on a dark tile, with their own values. */
-  --logo-box: var(--foreground);
-  --logo-bow: var(--logo-box);
+  /* The gift of the logo, each part apart so a theme can color it on its own: an
+     ultramarine box and a butter bow. The Z is cut out of the box, so the page shows through.
+     The icons (`logo.svg`) draw the gift on an ultramarine tile, with their own values. */
+  --logo-box: var(--primary);
+  --logo-bow: light-dark(oklch(0.82 0.16 85), oklch(0.88 0.14 95));
 }
 
 /* The Christmas theme, while its Feature flag is on (`data-christmas-theme` on `<html>`):

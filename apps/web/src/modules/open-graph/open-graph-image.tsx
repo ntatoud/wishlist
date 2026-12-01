@@ -1,6 +1,6 @@
 import { cn } from "cn";
 
-import { GiftMark, Logo } from "@wishlist/brand/logo";
+import { GiftMark, LIGHT_GIFT_COLORS, Logo } from "@wishlist/brand/logo";
 import { m } from "@wishlist/i18n/messages";
 
 /**
@@ -24,21 +24,24 @@ const GIFTS = [
  * (`render-open-graph-image.tsx`) with the app's own stylesheet: write it with
  * the theme's classes, as any screen. Takumi lays it out with flexbox only,
  * and draws no `color-mix()`: fade a color with `opacity-*` on its own layer,
- * not with `bg-x/10`. Light on dark (`primary`), as the app's icon is.
+ * not with `bg-x/10`. On the page's background, as the app looks in light: the
+ * gift takes literal colors, as Takumi draws an SVG without the theme.
  */
 export const OpenGraphImage = () => (
-  <div className="bg-primary text-primary-foreground relative isolate flex size-full flex-col items-center justify-center gap-10 overflow-hidden text-center font-sans">
-    <div className="bg-primary-foreground absolute -top-40 -left-40 size-96 rounded-full opacity-10 blur-3xl" />
-    <div className="bg-primary-foreground absolute -right-40 -bottom-40 size-96 rounded-full opacity-5 blur-3xl" />
+  <div className="bg-background text-foreground relative isolate flex size-full flex-col items-center justify-center gap-10 overflow-hidden text-center font-sans">
     {GIFTS.map((gift) => (
-      <div className={cn("absolute flex opacity-10", gift)} key={gift}>
+      <div
+        className={cn("text-primary absolute flex opacity-10", gift)}
+        key={gift}
+      >
         <GiftMark />
       </div>
     ))}
-    <div className="relative isolate flex">
-      <div className="bg-primary-foreground absolute inset-0 -z-10 scale-125 rounded-full opacity-15 blur-3xl" />
-      <Logo className="text-9xl" label={m.common_app_name()} />
-    </div>
+    <Logo
+      className="text-9xl"
+      giftColors={LIGHT_GIFT_COLORS}
+      label={m.common_app_name()}
+    />
     <span className="max-w-3xl text-4xl leading-snug font-medium tracking-tight text-balance opacity-60">
       {m.app_description()}
     </span>
