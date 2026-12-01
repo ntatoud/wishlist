@@ -25,7 +25,7 @@ import { api } from "#/lib/api.ts";
 import {
   isStaleRefusal,
   refetchFriendWishlists,
-  staleRefusalMessage,
+  settleStaleRefusal,
 } from "#/modules/friends/friend-wishes.ts";
 import type { StaleRefusal } from "#/modules/friends/friend-wishes.ts";
 
@@ -59,8 +59,7 @@ export const ReservationDialog = ({
     context: Parameters<typeof refetchFriendWishlists>[0]
   ) => {
     controller.close();
-    toast.error(staleRefusalMessage(refusal));
-    await refetchFriendWishlists(context);
+    await settleStaleRefusal(refusal, context);
   };
 
   const reserve = useMutation(

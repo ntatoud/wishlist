@@ -13,6 +13,7 @@ import {
 } from "@wishlist/contracts/wishlists/reservation";
 import { WishNotFound } from "@wishlist/contracts/wishlists/wish";
 import { m } from "@wishlist/i18n/messages";
+import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 
@@ -56,7 +57,10 @@ export const friendWishlistHeading = ({
         title: wishlist.name,
       };
 
-/** Called by the `onSuccess` of every Reservation mutation, with its context: every Friend's Wishlist is read again. */
+/**
+ * Called once a Reservation mutation succeeds or is refused as stale, with
+ * its context: every Friend's Wishlist is read again.
+ */
 export const refetchFriendWishlists = async ({
   client,
 }: {
@@ -88,3 +92,15 @@ export const staleRefusalMessage = ({ _tag: tag }: StaleRefusal): string =>
   tag === "WishAlreadyReserved"
     ? m.friends_wish_already_reserved_toast()
     : m.friends_wish_gone_toast();
+
+/**
+ * Answers a Reservation mutation refused as stale, from its `onError`: a
+ * toast says why, and every Friend's Wishlist is read again.
+ */
+export const settleStaleRefusal = async (
+  refusal: StaleRefusal,
+  context: Parameters<typeof refetchFriendWishlists>[0]
+): Promise<void> => {
+  toast.error(staleRefusalMessage(refusal));
+  await refetchFriendWishlists(context);
+};

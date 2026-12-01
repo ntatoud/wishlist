@@ -11,7 +11,7 @@ import { api } from "#/lib/api.ts";
 import {
   isStaleRefusal,
   refetchFriendWishlists,
-  staleRefusalMessage,
+  settleStaleRefusal,
 } from "#/modules/friends/friend-wishes.ts";
 import { ReservationDialog } from "#/modules/friends/reservation-dialog.tsx";
 import { WishCardBody } from "#/modules/wishlists/wish-card-body.tsx";
@@ -28,8 +28,7 @@ const CancelButton = ({ wish }: { readonly wish: FriendWish }) => {
     api.wishlists.cancelReservation.mutationOptions({
       onError: async (error, _variables, _onMutateResult, context) => {
         if (isStaleRefusal(error)) {
-          toast.error(staleRefusalMessage(error));
-          await refetchFriendWishlists(context);
+          await settleStaleRefusal(error, context);
         } else {
           toast.error(m.friends_wish_cancel_failed());
         }
