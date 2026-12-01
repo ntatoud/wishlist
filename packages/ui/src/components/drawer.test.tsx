@@ -63,4 +63,60 @@ describe("the Drawer", () => {
 
     await expect.element(drawer()).not.toBeInTheDocument();
   });
+
+  it("fits a long body under the top of a short screen and scrolls it, so the drawer can bring a focused field into view", async () => {
+    expect.hasAssertions();
+
+    await page.viewport(390, 500);
+    await render(
+      <Drawer>
+        <DrawerTrigger render={<Button />}>Open</DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>Share</DrawerTitle>
+          </DrawerHeader>
+          <div className="flex flex-col gap-6">
+            {Array.from({ length: 12 }, (_, index) => (
+              <input aria-label={`Field ${index + 1}`} key={index} />
+            ))}
+          </div>
+        </DrawerContent>
+      </Drawer>
+    );
+    await page.getByRole("button", { name: "Open" }).click();
+
+    await vi.waitFor(() => {
+      const box = drawer().element().getBoundingClientRect();
+
+      expect([Math.round(box.top), Math.round(box.bottom)]).toStrictEqual([
+        88, 492,
+      ]);
+    });
+
+    const body = drawer()
+      .element()
+      .querySelector<HTMLElement>("[data-slot=drawer-body]");
+
+    expect(body?.scrollHeight).toBeGreaterThan(body?.clientHeight ?? 0);
+    expect(body && getComputedStyle(body).overflowY).toBe("auto");
+
+    // What the drawer sets on its viewport while a 200px keyboard is up: it then stands 12px above it.
+    const viewport = document.querySelector<HTMLElement>(
+      "[data-slot=drawer-viewport]"
+    );
+
+    viewport?.style.setProperty("--keyboard-inset", "200px");
+
+    if (viewport) {
+      viewport.dataset["keyboard"] = "";
+    }
+
+    await vi.waitFor(() => {
+      const box = drawer().element().getBoundingClientRect();
+
+      expect([Math.round(box.top), Math.round(box.bottom)]).toStrictEqual([
+        12, 288,
+      ]);
+    });
+  });
 });
