@@ -9,7 +9,11 @@ import { CATCH_INSTALL_PROMPT } from "#/modules/pwa/install-prompt.ts";
 import { RootDocument } from "#/modules/root/root-document.tsx";
 import type { RouterContext } from "#/router.tsx";
 
-import appCss from "#/styles.css?url";
+// Imported, not linked by `?url`: TanStack Start then links it in the head
+// of every page, from the build's manifest, and in dev from the module graph,
+// bundled (`experimental.bundledDev`) or not. Tailwind skips a `?url` import,
+// so the bundled dev server would send the stylesheet uncompiled.
+import "#/styles.css";
 
 // Not in development: the worker would serve Vite's modules from its cache.
 const REGISTER_SERVICE_WORKER = `navigator.serviceWorker?.register("/sw.js", { updateViaCache: "none" });`;
@@ -25,7 +29,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   }),
   head: () => ({
     links: [
-      { href: appCss, rel: "stylesheet" },
       // With the `language` cookie, so its name is in the User's Language.
       {
         crossOrigin: "use-credentials",

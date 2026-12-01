@@ -84,6 +84,12 @@ if (onNetlify) {
 
 export default defineConfig({
   define: netlifyDefines,
+  // In dev, Vite serves the client bundled by Rolldown, as a build would: a
+  // page loads about 60 files instead of 650, mostly because of the one module
+  // per message of Paraglide and the barrels of effect and simple-icons, which
+  // only a build tree-shakes. Experimental: `vp dev` without it is the fallback.
+  // Not under Vitest, whose browser tests serve their own modules.
+  experimental: { bundledDev: process.env.VITEST === undefined },
   lint,
   plugins: [
     // Console piping echoes a server error to the browser and back without
