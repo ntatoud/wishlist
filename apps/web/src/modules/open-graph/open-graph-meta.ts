@@ -4,6 +4,8 @@ import { getRequest } from "@tanstack/react-start/server";
 import { m } from "@wishlist/i18n/messages";
 import { getLocale } from "@wishlist/i18n/runtime";
 
+import { withLinkLanguage } from "#/modules/preferences/link-language.ts";
+
 /** The size social networks crop a link preview to. */
 export const OPEN_GRAPH_IMAGE_SIZE = { height: 630, width: 1200 } as const;
 
@@ -29,7 +31,11 @@ export const openGraphMeta = () => {
     { content: m.common_app_name(), property: "og:site_name" },
     { content: m.common_app_name(), property: "og:title" },
     { content: description, property: "og:description" },
-    { content: `${origin}/`, property: "og:url" },
+    // Facebook draws the preview from this URL: it keeps the Language.
+    {
+      content: withLinkLanguage(new URL("/", origin), locale).href,
+      property: "og:url",
+    },
     { content: OG_LOCALES[locale], property: "og:locale" },
     { content: `${origin}/og-image/${locale}.png`, property: "og:image" },
     { content: "image/png", property: "og:image:type" },

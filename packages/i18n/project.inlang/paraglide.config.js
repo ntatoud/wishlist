@@ -7,5 +7,7 @@ export default defineConfig({
   // The CLI emits them by default and the Vite plugin does not: both have to, for the type check.
   emitTsDeclarations: true,
   outputStructure: "message-modules",
-  strategy: ["cookie", "preferredLanguage", "baseLocale"],
+  // `custom-link`: the Language a shared link carries, defined by apps/web
+  // (`src/modules/preferences/link-language.ts`).
+  strategy: ["cookie", "custom-link", "preferredLanguage", "baseLocale"],
 });
