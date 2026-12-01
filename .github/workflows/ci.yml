@@ -69,9 +69,32 @@ jobs:
             echo "Every library of $shell is present: no apt install."
           fi
 
+      # `vp run`'s task cache, restored after install (which can rewrite
+      # node_modules). Every run restores the newest entry saved by `main`; a
+      # task whose inputs changed misses, as its fingerprint hashes them. Leave
+      # inputs out of the key: GitHub would then skip a useful restore.
+      - name: Restore vp run task cache
+        id: task-cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: node_modules/.vite/task-cache
+          key: vp-task-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            vp-task-${{ runner.os }}-${{ runner.arch }}-
+
       # check (fmt + lint with Effect rules) -> typecheck (tsrs) -> test -> build
       - run: vp run ready
 
       # On main there is nothing changed since origin/main, so run every test.
       - if: github.event_name == 'push'
         run: vp run test:all
+
+      # Only pushes to main save the task cache (ADR 0008): a pull request's
+      # entry could serve no other pull request, and would evict main's. A
+      # failed task is never cached, so a failed run still saves the rest.
+      - name: Save vp run task cache
+        if: github.event_name == 'push' && !cancelled()
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: node_modules/.vite/task-cache
+          key: ${{ steps.task-cache.outputs.cache-primary-key }}
