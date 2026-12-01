@@ -4,6 +4,7 @@ import { sql } from "kysely";
 
 import { Role } from "@wishlist/contracts/auth/permissions";
 import { executor } from "@wishlist/effect-kysely/kysely";
+import { dying } from "@wishlist/effect-kysely/query";
 
 import { db } from "#/modules/database/index.ts";
 
@@ -48,25 +49,29 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
   const execute = yield* executor;
 
   const userWith = (column: "email" | "handle" | "id") =>
-    SqlSchema.findOneOption({
-      Request: Schema.String,
-      Result: UserRow,
-      execute: (value) =>
-        execute(
-          db.selectFrom("users").select(userColumns).where(column, "=", value)
-        ),
-    });
+    dying(
+      SqlSchema.findOneOption({
+        Request: Schema.String,
+        Result: UserRow,
+        execute: (value) =>
+          execute(
+            db.selectFrom("users").select(userColumns).where(column, "=", value)
+          ),
+      })
+    );
 
   const userWithEmail = userWith("email");
   const userWithHandle = userWith("handle");
   const userWithId = userWith("id");
 
   // Postgres makes User ids; Sign-up asks for one before it registers.
-  const newUserId = SqlSchema.findOne({
-    Request: Schema.Void,
-    Result: Schema.Struct({ id: Schema.String }),
-    execute: () => execute(db.selectNoFrom(sql<string>`uuidv7()`.as("id"))),
-  });
+  const newUserId = dying(
+    SqlSchema.findOne({
+      Request: Schema.Void,
+      Result: Schema.Struct({ id: Schema.String }),
+      execute: () => execute(db.selectNoFrom(sql<string>`uuidv7()`.as("id"))),
+    })
+  );
 
   // `insertUser` and `enabledUser` keep their errors: yielded's Provisioning
   // and SessionClaims log them and answer PasswordUnavailable.
@@ -85,40 +90,40 @@ export const makeUserQueries = Effect.gen(function* makeUserQueries() {
 
   // Read on every request behind `Authenticated`, so a change of Role takes
   // effect on the User's next request (ADR 0003).
-  const signedInUser = SqlSchema.findOneOption({
-    Request: Schema.String,
-    Result: SignedInUserRow,
-    execute: (id) =>
-      execute(
-        enabledWithId(id).select([
-          "id",
-          "displayName",
-          "email",
-          "handle",
-          "role",
-        ])
-      ),
-  });
+  const signedInUser = dying(
+    SqlSchema.findOneOption({
+      Request: Schema.String,
+      Result: SignedInUserRow,
+      execute: (id) =>
+        execute(
+          enabledWithId(id).select([
+            "id",
+            "displayName",
+            "email",
+            "handle",
+            "role",
+          ])
+        ),
+    })
+  );
 
-  const setRole = SqlSchema.void({
-    Request: Schema.Struct({ id: Schema.String, role: Schema.NullOr(Role) }),
-    execute: ({ id, role }) =>
-      execute(db.updateTable("users").set({ role }).where("id", "=", id)),
-  });
+  const setRole = dying(
+    SqlSchema.void({
+      Request: Schema.Struct({ id: Schema.String, role: Schema.NullOr(Role) }),
+      execute: ({ id, role }) =>
+        execute(db.updateTable("users").set({ role }).where("id", "=", id)),
+    })
+  );
 
   return {
     enabledUser,
     insertUser,
-    newUserId: newUserId(undefined).pipe(
-      Effect.map(({ id }) => id),
-      Effect.orDie
-    ),
+    newUserId: newUserId(undefined).pipe(Effect.map(({ id }) => id)),
     setRole: (id: string, role: typeof Role.Type | null) =>
-      setRole({ id, role }).pipe(Effect.orDie),
-    signedInUser: (id: string) => signedInUser(id).pipe(Effect.orDie),
-    userWithEmail: (email: string) => userWithEmail(email).pipe(Effect.orDie),
-    userWithHandle: (handle: string) =>
-      userWithHandle(handle).pipe(Effect.orDie),
-    userWithId: (id: string) => userWithId(id).pipe(Effect.orDie),
+      setRole({ id, role }),
+    signedInUser,
+    userWithEmail,
+    userWithHandle,
+    userWithId,
   };
 });

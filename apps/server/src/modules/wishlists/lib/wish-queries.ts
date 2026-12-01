@@ -9,6 +9,7 @@ import {
 import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import type { WishInput } from "@wishlist/contracts/wishlists/wish";
 import { executor } from "@wishlist/effect-kysely/kysely";
+import { dying } from "@wishlist/effect-kysely/query";
 
 import { db } from "#/modules/database/index.ts";
 
@@ -60,123 +61,140 @@ const liveOwned = ({ id, ownerId }: typeof OwnedBy.Type) =>
 export const makeWishQueries = Effect.gen(function* makeWishQueries() {
   const execute = yield* executor;
 
-  const ownedWishlist = SqlSchema.findOneOption({
-    Request: OwnedBy,
-    Result: Schema.Struct({ id: Schema.String }),
-    execute: ({ id, ownerId }) =>
-      execute(liveWishlistsOf(ownerId).where("id", "=", id)),
-  });
+  const ownedWishlist = dying(
+    SqlSchema.findOneOption({
+      Request: OwnedBy,
+      Result: Schema.Struct({ id: Schema.String }),
+      execute: ({ id, ownerId }) =>
+        execute(liveWishlistsOf(ownerId).where("id", "=", id)),
+    })
+  );
 
-  const liveOf = SqlSchema.findAll({
-    Request: Schema.String,
-    Result: OwnedWish,
-    execute: (wishlistId) =>
-      execute(
-        db
-          .selectFrom("wishes")
-          .select(columns)
-          .where("wishlistId", "=", wishlistId)
-          .where("deletedAt", "is", null)
-          .where("archivedAt", "is", null)
-          // uuidv7 ids grow with time: they break a tie of `created_at`.
-          .orderBy("createdAt", "desc")
-          .orderBy("id", "desc")
-      ),
-  });
+  const liveOf = dying(
+    SqlSchema.findAll({
+      Request: Schema.String,
+      Result: OwnedWish,
+      execute: (wishlistId) =>
+        execute(
+          db
+            .selectFrom("wishes")
+            .select(columns)
+            .where("wishlistId", "=", wishlistId)
+            .where("deletedAt", "is", null)
+            .where("archivedAt", "is", null)
+            // uuidv7 ids grow with time: they break a tie of `created_at`.
+            .orderBy("createdAt", "desc")
+            .orderBy("id", "desc")
+        ),
+    })
+  );
 
-  const archivedOf = SqlSchema.findAll({
-    Request: Schema.String,
-    Result: ArchivedWish,
-    execute: (wishlistId) =>
-      execute(
-        db
-          .selectFrom("wishes")
-          .select(archivedColumns)
-          .where("wishlistId", "=", wishlistId)
-          .where("deletedAt", "is", null)
-          .where("archivedAt", "is not", null)
-          .orderBy("archivedAt", "desc")
-          .orderBy("id", "desc")
-      ),
-  });
+  const archivedOf = dying(
+    SqlSchema.findAll({
+      Request: Schema.String,
+      Result: ArchivedWish,
+      execute: (wishlistId) =>
+        execute(
+          db
+            .selectFrom("wishes")
+            .select(archivedColumns)
+            .where("wishlistId", "=", wishlistId)
+            .where("deletedAt", "is", null)
+            .where("archivedAt", "is not", null)
+            .orderBy("archivedAt", "desc")
+            .orderBy("id", "desc")
+        ),
+    })
+  );
 
-  const insert = SqlSchema.findOne({
-    Request: Schema.Struct({ ...Content.fields, wishlistId: Schema.String }),
-    Result: OwnedWish,
-    execute: (values) =>
-      execute(db.insertInto("wishes").values(values).returning(columns)),
-  });
+  const insert = dying(
+    SqlSchema.findOne({
+      Request: Schema.Struct({ ...Content.fields, wishlistId: Schema.String }),
+      Result: OwnedWish,
+      execute: (values) =>
+        execute(db.insertInto("wishes").values(values).returning(columns)),
+    })
+  );
 
-  const update = SqlSchema.findOneOption({
-    Request: Schema.Struct({ ...OwnedBy.fields, content: Content }),
-    Result: OwnedWish,
-    execute: ({ id, ownerId, content }) =>
-      execute(
-        liveOwned({ id, ownerId })
-          .set({
-            ...content,
-            // Compared with the row before this update: a write of the same
-            // content leaves the time a reserver was last told about alone.
-            contentUpdatedAt: sql<Date>`case when (title, url, image_url, price, note) is distinct from (${content.title}::text, ${content.url}::text, ${content.imageUrl}::text, ${content.price}::integer, ${content.note}::text) then now() else content_updated_at end`,
-            updatedAt: new Date(),
-          })
-          .returning(columns)
-      ),
-  });
+  const update = dying(
+    SqlSchema.findOneOption({
+      Request: Schema.Struct({ ...OwnedBy.fields, content: Content }),
+      Result: OwnedWish,
+      execute: ({ id, ownerId, content }) =>
+        execute(
+          liveOwned({ id, ownerId })
+            .set({
+              ...content,
+              // Compared with the row before this update: a write of the same
+              // content leaves the time a reserver was last told about alone.
+              contentUpdatedAt: sql<Date>`case when (title, url, image_url, price, note) is distinct from (${content.title}::text, ${content.url}::text, ${content.imageUrl}::text, ${content.price}::integer, ${content.note}::text) then now() else content_updated_at end`,
+              updatedAt: new Date(),
+            })
+            .returning(columns)
+        ),
+    })
+  );
 
-  const softDelete = SqlSchema.findOneOption({
-    Request: OwnedBy,
-    Result: Schema.Struct({ id: Schema.String }),
-    execute: ({ id, ownerId }) =>
-      execute(
-        liveOwned({ id, ownerId })
-          .set({ deletedAt: new Date(), updatedAt: new Date() })
-          .returning("id")
-      ),
-  });
+  const softDelete = dying(
+    SqlSchema.findOneOption({
+      Request: OwnedBy,
+      Result: Schema.Struct({ id: Schema.String }),
+      execute: ({ id, ownerId }) =>
+        execute(
+          liveOwned({ id, ownerId })
+            .set({ deletedAt: new Date(), updatedAt: new Date() })
+            .returning("id")
+        ),
+    })
+  );
 
-  const archive = SqlSchema.findOneOption({
-    Request: Schema.Struct({ ...OwnedBy.fields, reason: ArchiveReason }),
-    Result: ArchivedWish,
-    execute: ({ id, ownerId, reason }) =>
-      execute(
-        liveOwned({ id, ownerId })
-          .where("archivedAt", "is", null)
-          .set({
-            archiveReason: reason,
-            archivedAt: new Date(),
-            updatedAt: new Date(),
-          })
-          .returning(archivedColumns)
-      ),
-  });
+  const archive = dying(
+    SqlSchema.findOneOption({
+      Request: Schema.Struct({ ...OwnedBy.fields, reason: ArchiveReason }),
+      Result: ArchivedWish,
+      execute: ({ id, ownerId, reason }) =>
+        execute(
+          liveOwned({ id, ownerId })
+            .where("archivedAt", "is", null)
+            .set({
+              archiveReason: reason,
+              archivedAt: new Date(),
+              updatedAt: new Date(),
+            })
+            .returning(archivedColumns)
+        ),
+    })
+  );
 
-  const restore = SqlSchema.findOneOption({
-    Request: OwnedBy,
-    Result: OwnedWish,
-    execute: ({ id, ownerId }) =>
-      execute(
-        liveOwned({ id, ownerId })
-          .where("archivedAt", "is not", null)
-          .set({ archiveReason: null, archivedAt: null, updatedAt: new Date() })
-          .returning(columns)
-      ),
-  });
+  const restore = dying(
+    SqlSchema.findOneOption({
+      Request: OwnedBy,
+      Result: OwnedWish,
+      execute: ({ id, ownerId }) =>
+        execute(
+          liveOwned({ id, ownerId })
+            .where("archivedAt", "is not", null)
+            .set({
+              archiveReason: null,
+              archivedAt: null,
+              updatedAt: new Date(),
+            })
+            .returning(columns)
+        ),
+    })
+  );
 
   return {
     archive: (owned: typeof OwnedBy.Type, reason: typeof ArchiveReason.Type) =>
-      archive({ ...owned, reason }).pipe(Effect.orDie),
-    archivedOf: (wishlistId: string) =>
-      archivedOf(wishlistId).pipe(Effect.orDie),
+      archive({ ...owned, reason }),
+    archivedOf,
     insert: (wishlistId: string, content: typeof WishInput.Type) =>
-      insert({ ...content, wishlistId }).pipe(Effect.orDie),
-    liveOf: (wishlistId: string) => liveOf(wishlistId).pipe(Effect.orDie),
-    ownedWishlist: (owned: typeof OwnedBy.Type) =>
-      ownedWishlist(owned).pipe(Effect.orDie),
-    restore: (owned: typeof OwnedBy.Type) => restore(owned).pipe(Effect.orDie),
-    softDelete: (owned: typeof OwnedBy.Type) =>
-      softDelete(owned).pipe(Effect.orDie),
+      insert({ ...content, wishlistId }),
+    liveOf,
+    ownedWishlist,
+    restore,
+    softDelete,
     update: (owned: typeof OwnedBy.Type, content: typeof WishInput.Type) =>
-      update({ ...owned, content }).pipe(Effect.orDie),
+      update({ ...owned, content }),
   };
 });

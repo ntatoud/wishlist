@@ -5,6 +5,7 @@ import type { RawBuilder } from "kysely";
 
 import { Friend, Inviter } from "@wishlist/contracts/friends/friend";
 import { executor } from "@wishlist/effect-kysely/kysely";
+import { dying } from "@wishlist/effect-kysely/query";
 
 import { db } from "#/modules/database/index.ts";
 
@@ -49,18 +50,20 @@ export const makeFriendsQueries = Effect.gen(function* makeFriendsQueries() {
 
   /** Sets the User's token to what `value` makes of `token`; answers the token kept. */
   const setToken = (value: (token: string) => string | RawBuilder<string>) =>
-    SqlSchema.findOne({
-      Request: Schema.Struct({ token: Schema.String, userId: Schema.String }),
-      Result: Token,
-      execute: ({ token, userId }) =>
-        execute(
-          db
-            .updateTable("users")
-            .set({ inviteToken: value(token) })
-            .where("id", "=", userId)
-            .returning("inviteToken")
-        ),
-    });
+    dying(
+      SqlSchema.findOne({
+        Request: Schema.Struct({ token: Schema.String, userId: Schema.String }),
+        Result: Token,
+        execute: ({ token, userId }) =>
+          execute(
+            db
+              .updateTable("users")
+              .set({ inviteToken: value(token) })
+              .where("id", "=", userId)
+              .returning("inviteToken")
+          ),
+      })
+    );
 
   // `token` is kept only while the User has none: a race of two first reads
   // ends on one token.
@@ -70,64 +73,68 @@ export const makeFriendsQueries = Effect.gen(function* makeFriendsQueries() {
 
   const replaceToken = setToken((token) => token);
 
-  const inviterWithToken = SqlSchema.findOneOption({
-    Request: Schema.String,
-    Result: Inviter,
-    execute: (token) =>
-      execute(
-        db
-          .selectFrom("users")
-          .select(["id", "displayName", "handle"])
-          .where("inviteToken", "=", token)
-      ),
-  });
+  const inviterWithToken = dying(
+    SqlSchema.findOneOption({
+      Request: Schema.String,
+      Result: Inviter,
+      execute: (token) =>
+        execute(
+          db
+            .selectFrom("users")
+            .select(["id", "displayName", "handle"])
+            .where("inviteToken", "=", token)
+        ),
+    })
+  );
 
-  const insertFriendship = SqlSchema.void({
-    Request: Pair,
-    execute: (pair) =>
-      execute(
-        db
-          .insertInto("friendships")
-          .values(pair)
-          .onConflict((conflict) =>
-            conflict.columns(["firstUserId", "secondUserId"]).doNothing()
-          )
-      ),
-  });
+  const insertFriendship = dying(
+    SqlSchema.void({
+      Request: Pair,
+      execute: (pair) =>
+        execute(
+          db
+            .insertInto("friendships")
+            .values(pair)
+            .onConflict((conflict) =>
+              conflict.columns(["firstUserId", "secondUserId"]).doNothing()
+            )
+        ),
+    })
+  );
 
-  const friendsOf = SqlSchema.findAll({
-    Request: Schema.String,
-    Result: Friend,
-    execute: (userId) =>
-      execute(
-        friendsQuery(userId).orderBy("users.displayName").orderBy("users.id")
-      ),
-  });
+  const friendsOf = dying(
+    SqlSchema.findAll({
+      Request: Schema.String,
+      Result: Friend,
+      execute: (userId) =>
+        execute(
+          friendsQuery(userId).orderBy("users.displayName").orderBy("users.id")
+        ),
+    })
+  );
 
-  const friendWithHandle = SqlSchema.findOneOption({
-    Request: Schema.Struct({ handle: Schema.String, userId: Schema.String }),
-    Result: Friend,
-    execute: ({ handle, userId }) =>
-      execute(friendsQuery(userId).where("users.handle", "=", handle)),
-  });
+  const friendWithHandle = dying(
+    SqlSchema.findOneOption({
+      Request: Schema.Struct({ handle: Schema.String, userId: Schema.String }),
+      Result: Friend,
+      execute: ({ handle, userId }) =>
+        execute(friendsQuery(userId).where("users.handle", "=", handle)),
+    })
+  );
 
   return {
     friendWithHandle: (userId: string, handle: string) =>
-      friendWithHandle({ handle, userId }).pipe(Effect.orDie),
-    friendsOf: (userId: string) => friendsOf(userId).pipe(Effect.orDie),
-    insertFriendship: (pair: typeof Pair.Type) =>
-      insertFriendship(pair).pipe(Effect.orDie),
-    inviterWithToken: (token: string) =>
-      inviterWithToken(token).pipe(Effect.orDie),
+      friendWithHandle({ handle, userId }),
+    friendsOf,
+    insertFriendship,
+    inviterWithToken,
     keepOrSetToken: (userId: string, token: string) =>
       keepOrSetToken({ token, userId }).pipe(
-        Effect.map(({ inviteToken }) => inviteToken),
-        Effect.orDie
+        Effect.map(({ inviteToken }) => inviteToken)
       ),
     replaceToken: (userId: string, token: string) =>
       replaceToken({ token, userId }).pipe(
-        Effect.map(({ inviteToken }) => inviteToken),
-        Effect.orDie
+        Effect.map(({ inviteToken }) => inviteToken)
       ),
   };
 });

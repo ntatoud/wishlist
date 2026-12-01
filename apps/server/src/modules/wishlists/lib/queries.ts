@@ -3,6 +3,7 @@ import { SqlSchema } from "effect/sql";
 
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { executor } from "@wishlist/effect-kysely/kysely";
+import { dying } from "@wishlist/effect-kysely/query";
 
 import { db } from "#/modules/database/index.ts";
 
@@ -45,68 +46,77 @@ export const makeWishlistQueries = Effect.gen(function* makeWishlistQueries() {
   const execute = yield* executor;
 
   // While one Wishlist per User holds, the oldest is the only one.
-  const liveOf = SqlSchema.findOneOption({
-    Request: Schema.String,
-    Result: Wishlist,
-    execute: (ownerId) =>
-      execute(live(ownerId).select(columns).orderBy("createdAt").limit(1)),
-  });
+  const liveOf = dying(
+    SqlSchema.findOneOption({
+      Request: Schema.String,
+      Result: Wishlist,
+      execute: (ownerId) =>
+        execute(live(ownerId).select(columns).orderBy("createdAt").limit(1)),
+    })
+  );
 
   // Holds the Owner's row until the transaction ends, so two creates of one
   // User run one after the other and the second sees the first's Wishlist.
-  const lockOwner = SqlSchema.void({
-    Request: Schema.String,
-    execute: (ownerId) =>
-      execute(
-        db
-          .selectFrom("users")
-          .select("id")
-          .where("id", "=", ownerId)
-          .forUpdate()
-      ),
-  });
+  const lockOwner = dying(
+    SqlSchema.void({
+      Request: Schema.String,
+      execute: (ownerId) =>
+        execute(
+          db
+            .selectFrom("users")
+            .select("id")
+            .where("id", "=", ownerId)
+            .forUpdate()
+        ),
+    })
+  );
 
-  const insert = SqlSchema.findOne({
-    Request: NewRow,
-    Result: Wishlist,
-    execute: (values) =>
-      execute(db.insertInto("wishlists").values(values).returning(columns)),
-  });
+  const insert = dying(
+    SqlSchema.findOne({
+      Request: NewRow,
+      Result: Wishlist,
+      execute: (values) =>
+        execute(db.insertInto("wishlists").values(values).returning(columns)),
+    })
+  );
 
-  const update = SqlSchema.findOneOption({
-    Request: Schema.Struct({
-      ...OwnedBy.fields,
-      changes: WishlistChanges,
-    }),
-    Result: Wishlist,
-    execute: ({ id, ownerId, changes }) =>
-      execute(
-        liveOwned({ id, ownerId })
-          .set({ ...changes, updatedAt: new Date() })
-          .returning(columns)
-      ),
-  });
+  const update = dying(
+    SqlSchema.findOneOption({
+      Request: Schema.Struct({
+        ...OwnedBy.fields,
+        changes: WishlistChanges,
+      }),
+      Result: Wishlist,
+      execute: ({ id, ownerId, changes }) =>
+        execute(
+          liveOwned({ id, ownerId })
+            .set({ ...changes, updatedAt: new Date() })
+            .returning(columns)
+        ),
+    })
+  );
 
-  const softDelete = SqlSchema.findOneOption({
-    Request: OwnedBy,
-    Result: Schema.Struct({ id: Schema.String }),
-    execute: ({ id, ownerId }) =>
-      execute(
-        liveOwned({ id, ownerId })
-          .set({ deletedAt: new Date(), updatedAt: new Date() })
-          .returning("id")
-      ),
-  });
+  const softDelete = dying(
+    SqlSchema.findOneOption({
+      Request: OwnedBy,
+      Result: Schema.Struct({ id: Schema.String }),
+      execute: ({ id, ownerId }) =>
+        execute(
+          liveOwned({ id, ownerId })
+            .set({ deletedAt: new Date(), updatedAt: new Date() })
+            .returning("id")
+        ),
+    })
+  );
 
   return {
-    insert: (values: typeof NewRow.Type) => insert(values).pipe(Effect.orDie),
-    liveOf: (ownerId: string) => liveOf(ownerId).pipe(Effect.orDie),
-    lockOwner: (ownerId: string) => lockOwner(ownerId).pipe(Effect.orDie),
-    softDelete: (owned: typeof OwnedBy.Type) =>
-      softDelete(owned).pipe(Effect.orDie),
+    insert,
+    liveOf,
+    lockOwner,
+    softDelete,
     update: (
       owned: typeof OwnedBy.Type,
       changes: typeof WishlistChanges.Type
-    ) => update({ ...owned, changes }).pipe(Effect.orDie),
+    ) => update({ ...owned, changes }),
   };
 });
