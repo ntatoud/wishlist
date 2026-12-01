@@ -1,0 +1,88 @@
+import type { ParsedLocation } from "@tanstack/react-router";
+
+import { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";
+
+/**
+ * How a navigation moves, named as a view transition type that
+ * `src/styles.css` animates.
+ *
+ * - `next` and `previous`: from one tab's page to another's, the way their
+ *   tabs sit in the navigation, so the page moves like the tab bar reads.
+ * - `open`: a page under the current one (a Friend's Wishlist from Friends)
+ *   rises over it, like a sheet; `close` drops it back.
+ * - `fade`: every other move (from a page under a tab to another tab, a
+ *   redirect, the public pages).
+ */
+export type NavigationMove = "close" | "fade" | "next" | "open" | "previous";
+
+/** The tabs' pages in their order in the navigation, Account last. */
+const TAB_PATHS: readonly string[] = [...PAGE_TABS, ACCOUNT_TAB].map(
+  (tab) => tab.to
+);
+
+const isUnder = (pathname: string, parent: string) =>
+  parent !== "/" && pathname.startsWith(`${parent}/`);
+
+/**
+ * The move from one page to another, or `undefined` when the page stays (only
+ * its search or hash changed) or nothing was on screen before.
+ */
+export const navigationMove = (
+  from: Pick<ParsedLocation, "pathname"> | undefined,
+  to: Pick<ParsedLocation, "pathname">
+): NavigationMove | undefined => {
+  if (from === undefined || from.pathname === to.pathname) {
+    return undefined;
+  }
+
+  const fromTab = TAB_PATHS.indexOf(from.pathname);
+  const toTab = TAB_PATHS.indexOf(to.pathname);
+
+  if (fromTab !== -1 && toTab !== -1) {
+    return toTab > fromTab ? "next" : "previous";
+  }
+
+  if (isUnder(to.pathname, from.pathname)) {
+    return "open";
+  }
+
+  if (isUnder(from.pathname, to.pathname)) {
+    return "close";
+  }
+
+  return "fade";
+};
+
+/**
+ * Whether the browser animated the last navigation itself: a swipe back on a
+ * phone already slid the page, so a second animation would play it twice.
+ */
+let browserAnimated = false;
+
+// The Navigation API: a browser without it never says, and animates twice.
+if (typeof window !== "undefined" && "navigation" in window) {
+  window.navigation.addEventListener("navigate", (event) => {
+    browserAnimated = event.hasUAVisualTransition;
+  });
+}
+
+/**
+ * The router's `defaultViewTransition`. Its type is the router's
+ * `ViewTransitionOptions`, which the package does not export, and deriving it
+ * from `NavigateOptions` loops through the router's registration.
+ */
+export const viewTransition = {
+  types: ({
+    fromLocation,
+    toLocation,
+  }: {
+    readonly fromLocation?: ParsedLocation;
+    readonly toLocation: ParsedLocation;
+  }): [NavigationMove] | false => {
+    const move = browserAnimated
+      ? undefined
+      : navigationMove(fromLocation, toLocation);
+
+    return move === undefined ? false : [move];
+  },
+};
