@@ -17,10 +17,21 @@ const THEMES = [
   },
 ] as const;
 
+const manifestFor = (
+  christmas: boolean,
+  headers: Record<string, string> = {}
+) =>
+  webAppManifest({
+    christmas,
+    request: new Request("https://zenvie.test/manifest.webmanifest", {
+      headers,
+    }),
+  });
+
 describe.each(THEMES)(
   "the manifest in $name theme",
   ({ background, christmas }) => {
-    const manifest = webAppManifest({ christmas });
+    const manifest = manifestFor(christmas);
 
     it("lists only icons that public/ serves", () => {
       const missing = manifest.icons.filter(
@@ -41,26 +52,36 @@ describe.each(THEMES)(
       );
     });
 
-    it("is the same whatever the Color scheme, with the dark colors for a dark device", () => {
-      expect(manifest).toMatchObject({
-        background_color: background.light,
-        theme_color: background.light,
-        user_preferences: {
-          color_scheme_dark: {
-            background_color: background.dark,
-            theme_color: background.dark,
+    it.each([
+      ["a dark device", { "sec-ch-prefers-color-scheme": "dark" }, "dark"],
+      ["a light device", { "sec-ch-prefers-color-scheme": "light" }, "light"],
+      ["an unknown device", {}, "light"],
+      [
+        "a light device with the Dark Color scheme",
+        { cookie: "color-scheme=dark", "sec-ch-prefers-color-scheme": "light" },
+        "light",
+      ],
+    ] as const)(
+      "paints the installed app's bars for %s",
+      (_, headers, scheme) => {
+        expect(manifestFor(christmas, headers)).toMatchObject({
+          background_color: background[scheme],
+          theme_color: background[scheme],
+          user_preferences: {
+            color_scheme_dark: {
+              background_color: background.dark,
+              theme_color: background.dark,
+            },
           },
-        },
-      });
-    });
+        });
+      }
+    );
   }
 );
 
 describe("the Christmas manifest", () => {
   it("draws the Christmas icons", () => {
-    const icons = webAppManifest({ christmas: true }).icons.map(
-      ({ src }) => src
-    );
+    const icons = manifestFor(true).icons.map(({ src }) => src);
 
     expect(
       icons.filter((src) => !src.includes("icon-christmas"))
