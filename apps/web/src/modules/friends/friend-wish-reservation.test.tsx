@@ -1,0 +1,346 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { page } from "vite-plus/test/browser";
+import { render } from "vitest-browser-react";
+
+import { Toaster } from "@wishlist/ui/toast";
+
+import { FriendWishlist } from "#/modules/friends/friend-wishlist.tsx";
+
+vi.setConfig({ testTimeout: 15_000 });
+
+const HANDLE = "alice";
+
+const ME = { displayName: "Me", id: "0196f0c4-0000-7000-8000-0000000000e0" };
+
+const BOB = { displayName: "Bob", id: "0196f0c4-0000-7000-8000-0000000000b0" };
+
+const lamp = {
+  contentUpdatedAt: "2026-11-30T10:00:00.000Z",
+  createdAt: "2026-11-30T10:00:00.000Z",
+  id: "0196f0c4-0000-7000-8000-000000000b01",
+  imageUrl: null,
+  note: null,
+  price: null,
+  reservation: null,
+  title: "A lamp",
+  url: null,
+};
+
+const kite = {
+  ...lamp,
+  id: "0196f0c4-0000-7000-8000-000000000b02",
+  reservation: { comment: "Blue one", isMine: true, reserver: ME },
+  title: "A kite",
+};
+
+const teapot = {
+  ...lamp,
+  id: "0196f0c4-0000-7000-8000-000000000b03",
+  reservation: { comment: null, isMine: false, reserver: BOB },
+  title: "A teapot",
+};
+
+type Wish = Omit<typeof lamp, "reservation" | "url"> & {
+  readonly reservation:
+    | (typeof kite)["reservation"]
+    | (typeof teapot)["reservation"]
+    | null;
+  readonly url: string | null;
+};
+
+const wishlistOf = (wishes: readonly Wish[]) => ({
+  owner: { displayName: "Alice", handle: HANDLE, id: "0196f0c4-a11c" },
+  wishlist: {
+    currency: "EUR",
+    id: "0196f0c4-0000-7000-8000-00000000000a",
+    name: "Birthday",
+    wishes,
+  },
+});
+
+interface Sent {
+  readonly method: string;
+  readonly path: string;
+  readonly body: unknown;
+}
+
+/**
+ * Serves the Wishlist from `wishlists`, one read after another (the last one
+ * stays), and answers every other request with `answer`. Returns the requests
+ * other than reads.
+ */
+const serve = (
+  wishlists: readonly (readonly Wish[])[],
+  answer: { readonly status: number; readonly body?: unknown }
+) => {
+  const sent: Sent[] = [];
+  let reads = 0;
+
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async (input, init) => {
+      await Promise.resolve();
+
+      const request = new Request(input, init);
+      const path = new URL(request.url).pathname;
+
+      if (request.method === "GET") {
+        const wishes = wishlists[Math.min(reads, wishlists.length - 1)] ?? [];
+        reads += 1;
+
+        return Response.json(wishlistOf(wishes));
+      }
+
+      const text = await request.text();
+
+      sent.push({
+        body: text === "" ? undefined : JSON.parse(text),
+        method: request.method,
+        path,
+      });
+
+      return answer.body === undefined
+        ? new Response(null, { status: answer.status })
+        : Response.json(answer.body, { status: answer.status });
+    })
+  );
+
+  return sent;
+};
+
+const renderWishlist = async () => {
+  const router = createRouter({
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+    routeTree: createRootRoute({
+      component: () => <FriendWishlist handle={HANDLE} />,
+    }),
+  });
+
+  await render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+      <Toaster />
+    </QueryClientProvider>
+  );
+};
+
+const card = (title: string) => page.getByRole("article", { name: title });
+
+/** What a tap at the middle of `element` lands on. */
+const tapped = (element: Element) => {
+  const { height, left, top, width } = element.getBoundingClientRect();
+
+  return document.elementFromPoint(left + width / 2, top + height / 2);
+};
+
+describe("reserving a Wish of a Friend's Wishlist", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("offers Reserve on an available Wish, a menu on mine, nothing on another's", async () => {
+    serve([[lamp, kite, teapot]], { status: 500 });
+
+    await renderWishlist();
+
+    await expect
+      .element(card("A lamp").getByRole("button", { name: "Reserve" }))
+      .toBeVisible();
+    await card("A kite")
+      .getByRole("button", { name: "Your Reservation" })
+      .click();
+    await expect
+      .element(page.getByRole("menuitem", { name: "Edit comment" }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("menuitem", { name: "Cancel Reservation" }))
+      .toBeVisible();
+    await expect
+      .element(card("A teapot").getByRole("button"))
+      .not.toBeInTheDocument();
+  });
+
+  it("opens a Wish's link from a tap anywhere on its card, but on Reserve and my comment", async () => {
+    const linked = { url: "https://example.com/item" };
+    serve(
+      [
+        [
+          { ...lamp, ...linked },
+          { ...kite, ...linked },
+          { ...teapot, ...linked },
+        ],
+      ],
+      { status: 500 }
+    );
+
+    await renderWishlist();
+
+    await expect
+      .element(card("A teapot").getByText("Reserved by Bob"))
+      .toBeVisible();
+
+    const linkOf = (title: string) => card(title).getByRole("link").element();
+
+    expect(tapped(card("A teapot").getByText("A teapot").element())).toBe(
+      linkOf("A teapot")
+    );
+    expect(
+      tapped(card("A teapot").getByText("Reserved by Bob").element())
+    ).toBe(linkOf("A teapot"));
+
+    expect(tapped(card("A kite").getByText("Reserved by you").element())).toBe(
+      linkOf("A kite")
+    );
+    expect(
+      tapped(card("A kite").getByText("Blue one").element())?.closest("button")
+    ).toBe(
+      card("A kite").getByRole("button", { name: "Your Reservation" }).element()
+    );
+    expect(
+      tapped(card("A lamp").getByRole("button", { name: "Reserve" }).element())
+    ).toBe(card("A lamp").getByRole("button", { name: "Reserve" }).element());
+  });
+
+  it("reserves with the comment typed in the dialog", async () => {
+    const reservedLamp = {
+      ...lamp,
+      reservation: { comment: "With Sam", isMine: true, reserver: ME },
+    };
+
+    const sent = serve([[lamp], [reservedLamp]], {
+      body: { comment: "With Sam", wishId: lamp.id },
+      status: 201,
+    });
+
+    await renderWishlist();
+    await card("A lamp").getByRole("button", { name: "Reserve" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Reserve A lamp" });
+
+    await dialog.getByLabelText("Comment (optional)").fill("  With Sam ");
+    await dialog.getByRole("button", { name: "Reserve" }).click();
+
+    await expect.element(page.getByText("Reserved.")).toBeVisible();
+    await expect
+      .element(page.getByRole("region", { name: "Already reserved" }))
+      .toHaveTextContent("Already reservedA lampWith SamReserved by you");
+    expect(sent).toStrictEqual([
+      {
+        body: { comment: "With Sam" },
+        method: "POST",
+        path: `/api/wishes/${lamp.id}/reservation`,
+      },
+    ]);
+  });
+
+  it("sends no comment when the field stays blank", async () => {
+    const sent = serve([[lamp]], {
+      body: { comment: null, wishId: lamp.id },
+      status: 201,
+    });
+
+    await renderWishlist();
+    await card("A lamp").getByRole("button", { name: "Reserve" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Reserve" })
+      .click();
+
+    await expect.element(page.getByText("Reserved.")).toBeVisible();
+    expect(sent[0]?.body).toStrictEqual({ comment: null });
+  });
+
+  it("reloads the Wishlist with a toast when someone reserved it first", async () => {
+    const takenLamp = {
+      ...lamp,
+      reservation: { comment: null, isMine: false, reserver: BOB },
+    };
+
+    serve([[lamp], [takenLamp]], {
+      body: { _tag: "WishAlreadyReserved" },
+      status: 409,
+    });
+
+    await renderWishlist();
+    await card("A lamp").getByRole("button", { name: "Reserve" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Reserve" })
+      .click();
+
+    await expect
+      .element(page.getByText("Someone reserved it just before you."))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("region", { name: "Already reserved" }))
+      .toHaveTextContent("Already reservedA lampReserved by Bob");
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("edits my comment, starting from the one I wrote", async () => {
+    const sent = serve([[kite]], {
+      body: { comment: "Red one", wishId: kite.id },
+      status: 200,
+    });
+
+    await renderWishlist();
+    await card("A kite")
+      .getByRole("button", { name: "Your Reservation" })
+      .click();
+    await page.getByRole("menuitem", { name: "Edit comment" }).click();
+
+    const field = page
+      .getByRole("dialog", { name: "Your comment on A kite" })
+      .getByLabelText("Comment (optional)");
+
+    await expect.element(field).toHaveValue("Blue one");
+    await field.fill("Red one");
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    expect(sent).toStrictEqual([
+      {
+        body: { comment: "Red one" },
+        method: "PUT",
+        path: `/api/wishes/${kite.id}/reservation`,
+      },
+    ]);
+  });
+
+  it("cancels my Reservation", async () => {
+    const sent = serve([[kite], [{ ...kite, reservation: null }]], {
+      status: 204,
+    });
+
+    await renderWishlist();
+    await card("A kite")
+      .getByRole("button", { name: "Your Reservation" })
+      .click();
+    await page.getByRole("menuitem", { name: "Cancel Reservation" }).click();
+
+    await expect
+      .element(page.getByText("Reservation cancelled."))
+      .toBeVisible();
+    await expect
+      .element(
+        page
+          .getByRole("region", { name: "Still available" })
+          .getByRole("button", { name: "Reserve" })
+      )
+      .toBeVisible();
+    expect(sent).toStrictEqual([
+      {
+        body: undefined,
+        method: "DELETE",
+        path: `/api/wishes/${kite.id}/reservation`,
+      },
+    ]);
+  });
+});

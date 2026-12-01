@@ -19,7 +19,9 @@ interface WishContent {
  * The inside of a Wish card: its image, title, note, price and link domain,
  * then `children`. Spans only, so it fits inside the button of a card that
  * opens a menu. With `linkable`, the link domain is a link of its own, for a
- * card that is no button.
+ * card that is no button: it stretches over the nearest positioned ancestor,
+ * the card, so a tap anywhere on it opens the link, but on an action raised
+ * above it (`relative z-10`).
  */
 export const WishCardBody = ({
   children,
@@ -69,7 +71,7 @@ export const WishCardBody = ({
           {wish.url !== null &&
             (linkable ? (
               <a
-                className={`${linkClassName} hover:text-foreground underline-offset-4 hover:underline`}
+                className={`${linkClassName} hover:text-foreground underline-offset-4 after:absolute after:inset-0 hover:underline`}
                 href={wish.url}
                 rel="noopener noreferrer"
                 target="_blank"

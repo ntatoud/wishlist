@@ -38,20 +38,32 @@ export const makeFriendWishlistQueries = Effect.gen(
     // Neither deleted nor archived: an archived Wish has left the Wishlist.
     const visibleWishesOf = SqlSchema.findAll({
       Request: Schema.String,
-      // A Friend's Wish before its Reservation is joined: a plain struct, to
-      // spread into a `FriendWish`.
-      Result: Schema.Struct(OwnedWish.fields),
+      // A Friend's Wish with who reserved it, before the caller is told
+      // apart: a plain struct, to spread into a `FriendWish`.
+      Result: Schema.Struct({
+        ...OwnedWish.fields,
+        reservationComment: Schema.NullOr(Schema.String),
+        reserverDisplayName: Schema.NullOr(Schema.String),
+        reserverId: Schema.NullOr(Schema.String),
+      }),
       execute: (wishlistId) =>
         execute(
           db
             .selectFrom("wishes")
-            .select(wishColumns)
-            .where("wishlistId", "=", wishlistId)
-            .where("deletedAt", "is", null)
-            .where("archivedAt", "is", null)
+            .leftJoin("reservations", "reservations.wishId", "wishes.id")
+            .leftJoin("users", "users.id", "reservations.userId")
+            .select(wishColumns.map((column) => `wishes.${column}` as const))
+            .select([
+              "reservations.comment as reservationComment",
+              "users.displayName as reserverDisplayName",
+              "users.id as reserverId",
+            ])
+            .where("wishes.wishlistId", "=", wishlistId)
+            .where("wishes.deletedAt", "is", null)
+            .where("wishes.archivedAt", "is", null)
             // uuidv7 ids grow with time: they break a tie of `created_at`.
-            .orderBy("createdAt", "desc")
-            .orderBy("id", "desc")
+            .orderBy("wishes.createdAt", "desc")
+            .orderBy("wishes.id", "desc")
         ),
     });
 

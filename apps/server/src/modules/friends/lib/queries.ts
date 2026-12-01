@@ -1,4 +1,4 @@
-import { Effect, Schema } from "effect";
+import { Effect, Option, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
 import type { RawBuilder } from "kysely";
@@ -111,7 +111,22 @@ export const makeFriendsQueries = Effect.gen(function* makeFriendsQueries() {
       execute(friendsQuery(userId).where("users.handle", "=", handle)),
   });
 
+  const friendship = SqlSchema.findOneOption({
+    Request: Pair,
+    Result: Schema.Struct({ firstUserId: Schema.String }),
+    execute: ({ firstUserId, secondUserId }) =>
+      execute(
+        db
+          .selectFrom("friendships")
+          .select("firstUserId")
+          .where("firstUserId", "=", firstUserId)
+          .where("secondUserId", "=", secondUserId)
+      ),
+  });
+
   return {
+    friendship: (pair: typeof Pair.Type) =>
+      friendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
     friendWithHandle: (userId: string, handle: string) =>
       friendWithHandle({ handle, userId }).pipe(Effect.orDie),
     friendsOf: (userId: string) => friendsOf(userId).pipe(Effect.orDie),

@@ -6,6 +6,7 @@ import { addUserRole } from "#/modules/database/lib/migrations/0002-add-user-rol
 import { createWishlists } from "#/modules/database/lib/migrations/0003-create-wishlists.ts";
 import { createFriendships } from "#/modules/database/lib/migrations/0004-create-friendships.ts";
 import { createWishes } from "#/modules/database/lib/migrations/0005-create-wishes.ts";
+import { createReservations } from "#/modules/database/lib/migrations/0006-create-reservations.ts";
 
 // Listed by hand, not read from the file system: the server is bundled into the
 // web app, where the migration files do not exist at runtime. A key is
@@ -16,6 +17,7 @@ export const migrations = Migrator.fromRecord({
   "0003_create_wishlists": createWishlists,
   "0004_create_friendships": createFriendships,
   "0005_create_wishes": createWishes,
+  "0006_create_reservations": createReservations,
 });
 
 const runMigrations = Migrator.make({});

@@ -38,6 +38,7 @@ describe("database", () => {
             "auth_sessions",
             "effect_sql_migrations",
             "friendships",
+            "reservations",
             "users",
             "wishes",
             "wishlists",
@@ -45,7 +46,7 @@ describe("database", () => {
         );
         assert.deepStrictEqual(
           applied.map(({ migrationId }) => migrationId),
-          [1, 2, 3, 4, 5]
+          [1, 2, 3, 4, 5, 6]
         );
       }).pipe(Effect.provide(Pglite)),
     Duration.toMillis(Duration.seconds(30))

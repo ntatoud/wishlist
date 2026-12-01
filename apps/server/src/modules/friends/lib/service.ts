@@ -24,6 +24,16 @@ const newToken = Effect.sync(() =>
 );
 
 /**
+ * The pair of Users in the order `friendships` requires: the smaller id
+ * first. Canonical uuids are lowercase hex at fixed positions: they sort as
+ * strings the way Postgres sorts them.
+ */
+const pairOf = (userId: string, otherId: string) =>
+  userId < otherId
+    ? { firstUserId: userId, secondUserId: otherId }
+    : { firstUserId: otherId, secondUserId: userId };
+
+/**
  * Friends and Invite links. Accepting a link makes both Users Friends at once:
  * sending it was the inviter's consent. Already Friends is no error, and a
  * User's own link creates nothing.
@@ -36,6 +46,10 @@ export class Friends extends Context.Service<
       userId: string,
       handle: string
     ) => Effect.Effect<Friend, typeof FriendNotFound.Type>;
+    readonly areFriends: (
+      userId: string,
+      otherId: string
+    ) => Effect.Effect<boolean>;
     readonly inviteLink: (
       userId: string
     ) => Effect.Effect<typeof InviteLink.Type>;
@@ -99,13 +113,7 @@ export class Friends extends Context.Service<
         const inviter = yield* inviterWithToken(token);
 
         if (inviter.id !== userId) {
-          // The smaller id first, as `friendships` requires. Canonical uuids
-          // are lowercase hex at fixed positions: they sort as strings the way
-          // Postgres sorts them.
-          const [firstUserId, secondUserId] =
-            userId < inviter.id ? [userId, inviter.id] : [inviter.id, userId];
-
-          yield* queries.insertFriendship({ firstUserId, secondUserId });
+          yield* queries.insertFriendship(pairOf(userId, inviter.id));
         }
 
         return AcceptedInvite.make({ inviterHandle: inviter.handle });
@@ -128,6 +136,10 @@ export class Friends extends Context.Service<
 
       return Friends.of({
         accept,
+        areFriends: (userId, otherId) =>
+          queries
+            .friendship(pairOf(userId, otherId))
+            .pipe(Effect.withSpan("Friends.areFriends")),
         friend,
         invite,
         inviteLink,

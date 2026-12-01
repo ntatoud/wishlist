@@ -73,11 +73,13 @@ const Notice = ({
 const WishesSection = ({
   currency,
   empty,
+  ownerName,
   title,
   wishes,
 }: {
   readonly currency: string;
   readonly empty: string;
+  readonly ownerName: string;
   readonly title: string;
   readonly wishes: readonly FriendWish[];
 }) => {
@@ -93,7 +95,12 @@ const WishesSection = ({
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {wishes.map((wish) => (
-            <FriendWishCard currency={currency} key={wish.id} wish={wish} />
+            <FriendWishCard
+              currency={currency}
+              key={wish.id}
+              ownerName={ownerName}
+              wish={wish}
+            />
           ))}
         </ul>
       )}
@@ -127,12 +134,14 @@ const Wishes = ({
       <WishesSection
         currency={currency}
         empty={m.friends_wishlist_available_none()}
+        ownerName={name}
         title={m.friends_wishlist_available()}
         wishes={available}
       />
       <WishesSection
         currency={currency}
         empty={m.friends_wishlist_reserved_none()}
+        ownerName={name}
         title={m.friends_wishlist_reserved()}
         wishes={reserved}
       />

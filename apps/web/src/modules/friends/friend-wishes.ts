@@ -1,3 +1,4 @@
+import type { QueryClient } from "@tanstack/react-query";
 import { Schema } from "effect";
 
 import { FriendNotFound } from "@wishlist/contracts/friends/friend";
@@ -5,7 +6,14 @@ import type {
   FriendWish,
   FriendWishlist,
 } from "@wishlist/contracts/wishlists/friend-wishlist";
+import {
+  ReservationNotFound,
+  WishAlreadyReserved,
+  WishArchived,
+} from "@wishlist/contracts/wishlists/reservation";
+import { WishNotFound } from "@wishlist/contracts/wishlists/wish";
 import { m } from "@wishlist/i18n/messages";
+import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 
@@ -48,3 +56,51 @@ export const friendWishlistHeading = ({
         }),
         title: wishlist.name,
       };
+
+/**
+ * Called once a Reservation mutation succeeds or is refused as stale, with
+ * its context: every Friend's Wishlist is read again.
+ */
+export const refetchFriendWishlists = async ({
+  client,
+}: {
+  readonly client: QueryClient;
+}): Promise<void> => {
+  await client.invalidateQueries({
+    queryKey: api.wishlists.friendWishlist.key(),
+  });
+};
+
+/**
+ * A Reservation refused because the page is out of date: someone reserved
+ * the Wish first, or it left the Wishlist. The page then reads the Wishlist
+ * again, with a toast saying why.
+ */
+const StaleRefusalSchema = Schema.Union([
+  WishAlreadyReserved,
+  WishArchived,
+  WishNotFound,
+  ReservationNotFound,
+]);
+
+export const isStaleRefusal = Schema.is(StaleRefusalSchema);
+
+export type StaleRefusal = typeof StaleRefusalSchema.Type;
+
+/** What the toast of a stale refusal says. */
+export const staleRefusalMessage = ({ _tag: tag }: StaleRefusal): string =>
+  tag === "WishAlreadyReserved"
+    ? m.friends_wish_already_reserved_toast()
+    : m.friends_wish_gone_toast();
+
+/**
+ * Answers a Reservation mutation refused as stale, from its `onError`: a
+ * toast says why, and every Friend's Wishlist is read again.
+ */
+export const settleStaleRefusal = async (
+  refusal: StaleRefusal,
+  context: Parameters<typeof refetchFriendWishlists>[0]
+): Promise<void> => {
+  toast.error(staleRefusalMessage(refusal));
+  await refetchFriendWishlists(context);
+};

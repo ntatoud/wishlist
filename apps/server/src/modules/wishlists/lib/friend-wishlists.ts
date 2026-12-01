@@ -49,9 +49,27 @@ export class FriendWishlists extends Context.Service<
           owner,
           wishlist: {
             ...wishlist.value,
-            // No Wish is reserved until Reservations exist.
-            wishes: wishes.map((wish) =>
-              FriendWish.make({ ...wish, reservation: null })
+            wishes: wishes.map(
+              ({
+                reservationComment,
+                reserverDisplayName,
+                reserverId,
+                ...wish
+              }) =>
+                FriendWish.make({
+                  ...wish,
+                  reservation:
+                    reserverId === null || reserverDisplayName === null
+                      ? null
+                      : {
+                          comment: reservationComment,
+                          isMine: reserverId === userId,
+                          reserver: {
+                            displayName: reserverDisplayName,
+                            id: reserverId,
+                          },
+                        },
+                })
             ),
           },
         };
