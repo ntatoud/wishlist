@@ -18,9 +18,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Each job runs on a runner of its own, and `Ready` gathers them (ADR 0008).
-# Only pushes to main save the task cache: a pull request's entry could serve no
-# other pull request, and would evict main's. A failed task is never cached, so
-# a failed run still saves the rest.
+# Only pushes to main save the task and test caches: a pull request's entry
+# could serve no other pull request, and would evict main's. A failed task is
+# never cached, so a failed run still saves the rest.
 jobs:
   static:
     name: Static
@@ -68,6 +68,7 @@ jobs:
         id: setup
         with:
           task-cache: browser-${{ matrix.shard }}of3
+          test-cache: browser-${{ matrix.shard }}of3
 
       # Vitest's Playwright provider needs Chromium's headless shell. Cache it
       # per installed Playwright version.
@@ -126,6 +127,15 @@ jobs:
           path: node_modules/.vite/task-cache
           key: ${{ steps.setup.outputs.task-cache-key }}
 
+      - name: Save test caches
+        if: github.event_name == 'push' && !cancelled()
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            node_modules/.vitest-cache
+            node_modules/.node-compile-cache
+          key: ${{ steps.setup.outputs.test-cache-key }}
+
   # The tests of every other package, in Node: apps/server and the packages
   # without browser tests.
   node-tests:
@@ -141,6 +151,7 @@ jobs:
         id: setup
         with:
           task-cache: node
+          test-cache: node
 
       # The filters stay quoted: the shell would expand `./apps/*` to paths.
       - name: Run the tests
@@ -159,6 +170,15 @@ jobs:
         with:
           path: node_modules/.vite/task-cache
           key: ${{ steps.setup.outputs.task-cache-key }}
+
+      - name: Save test caches
+        if: github.event_name == 'push' && !cancelled()
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            node_modules/.vitest-cache
+            node_modules/.node-compile-cache
+          key: ${{ steps.setup.outputs.test-cache-key }}
 
   # The check branch protection requires. Add every new job to `needs`, or a
   # failure in it goes unseen. Runs even when a job it needs fails or the run
