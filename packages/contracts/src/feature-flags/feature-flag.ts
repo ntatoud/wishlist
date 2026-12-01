@@ -37,6 +37,11 @@ export const featureFlagKind = (
 /** Whether each Feature flag is on. */
 export const FeatureFlagStates = Schema.Record(FeatureFlag, Schema.Boolean);
 
+/** Every Feature flag off: what a flag without a row is. */
+export const ALL_FLAGS_OFF = Schema.decodeUnknownSync(FeatureFlagStates)(
+  Object.fromEntries(FEATURE_FLAGS.map((flag) => [flag, false]))
+);
+
 /** Turns one Feature flag on or off. */
 export const SetFeatureFlag = Schema.Struct({ enabled: Schema.Boolean });
 

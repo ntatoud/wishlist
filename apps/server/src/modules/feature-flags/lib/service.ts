@@ -2,6 +2,7 @@ import { Context, Effect, Layer, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 
 import {
+  ALL_FLAGS_OFF,
   FEATURE_FLAGS,
   FeatureFlag,
   FeatureFlagStates,
@@ -81,7 +82,7 @@ export class FeatureFlags extends Context.Service<
       const all = rows(undefined).pipe(
         Effect.flatMap((found) =>
           decodeStates({
-            ...Object.fromEntries(FEATURE_FLAGS.map((flag) => [flag, false])),
+            ...ALL_FLAGS_OFF,
             ...Object.fromEntries(
               found.map(({ name, enabled }) => [name, enabled])
             ),
