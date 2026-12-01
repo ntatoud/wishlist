@@ -10,7 +10,7 @@ _French_: utilisateur·rice
 
 ## Handle
 
-The unique name a User picks at Sign-up so others can find them, shown with an `@` (`@alice`). Three to twenty characters: a letter first, then letters, digits or underscores. Stored lowercase, so it is unique regardless of letter case. A Friend's Wishlist opens at `/friends/<handle>`.
+The unique name a User picks at Sign-up so others can find them, shown with an `@` (`@alice`). Three to twenty characters: a letter first, then letters, digits or underscores. Stored lowercase, so it is unique regardless of letter case. A few words that would pass for the app itself, such as `admin` or `support`, are never available. A User can change their Handle at any time to one that is free; the old one becomes free for anyone at once. A Friend's Wishlist opens at `/friends/<handle>`.
 
 _Avoid_: username, nickname, pseudo
 
@@ -72,7 +72,7 @@ _French_: rôle
 
 ## Wishlist
 
-A named list of Wishes that one User owns. A User can own several Wishlists.
+A named list of Wishes that one User owns. A User can own several Wishlists. It may carry an event date, for information only: once the date has passed the Wishlist is past, and stays as it was until its Owner deletes it.
 
 _French_: liste d'envies
 
@@ -100,11 +100,27 @@ _French_: réservation, réserver
 
 ## Friend
 
-A User with whom another User shares a two-way Friendship: each sees the other's Wishlists. Either of them can end it, which cancels the Reservations each made on the other's Wishlists. Only Friends of an Owner see that Owner's Wishlists.
+A User with whom another User shares a two-way Friendship: each sees the other's Wishlists whose Audience includes them. Either of them can end it, which cancels the Reservations each made on the other's Wishlists. Only Friends of an Owner see that Owner's Wishlists.
 
 _Avoid_: contact, follower, connection
 
 _French_: ami·e
+
+## Audience
+
+Who among an Owner's Friends sees one of their Wishlists: all Friends, only the Owner, or some, chosen as Circles and individual Friends. A Friend outside it cannot tell the Wishlist exists; a Friend inside it is told when it is not shared with all Friends. Losing sight of a Wishlist never cancels a Reservation on it.
+
+_Avoid_: visibility, privacy, sharing
+
+_French_: audience
+
+## Circle
+
+A named set of an Owner's Friends, used to choose the Audience of their Wishlists. A Friend can be in several Circles or none, and never learns which Circles they are in.
+
+_Avoid_: group, list, close friends
+
+_French_: cercle
 
 ## Invite link
 
