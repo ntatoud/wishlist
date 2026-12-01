@@ -25,7 +25,14 @@ const summary = Effect.gen(function* summary() {
     LEFT JOIN wishes w ON w.wishlist_id = l.id
     GROUP BY u.handle ORDER BY u.handle`;
 
+  const flags = yield* sql<{
+    readonly name: string;
+    readonly enabled: boolean;
+  }>`
+    SELECT name, enabled FROM feature_flags ORDER BY name`;
+
   return {
+    flags: flags.map(({ name, enabled }) => `${name}:${enabled}`),
     friends: friends.map(({ pair }) => pair.split("+").toSorted().join("+")),
     wishlists: wishlists.map(({ handle, wishes }) => `${handle}:${wishes}`),
   };
@@ -40,6 +47,7 @@ describe("pnpm db:seed's data", () => {
         yield* seed;
 
         assert.deepStrictEqual(yield* summary, {
+          flags: [],
           friends: ["friend+user"],
           wishlists: ["friend:2", "user:3"],
         });
@@ -54,6 +62,7 @@ describe("pnpm db:seed's data", () => {
         assert.isTrue(yield* replaceDataOnce(seed));
 
         assert.deepStrictEqual(yield* summary, {
+          flags: [],
           friends: ["friend+user"],
           wishlists: ["friend:2", "user:3"],
         });

@@ -52,3 +52,12 @@
   --logo-box: var(--foreground);
   --logo-bow: var(--logo-box);
 }
+
+/* The Christmas theme, while its Feature flag is on (`data-christmas-theme` on `<html>`):
+   a red box and a green bow. After the block above, and on each element with its own
+   scheme too, which declares the gift's colors again. */
+[data-christmas-theme],
+[data-christmas-theme] [data-color-scheme] {
+  --logo-box: light-dark(oklch(0.577 0.215 27.3), oklch(0.65 0.2 25));
+  --logo-bow: light-dark(oklch(0.52 0.14 150), oklch(0.72 0.16 150));
+}

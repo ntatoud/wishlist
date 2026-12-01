@@ -9,15 +9,14 @@ import { AccountSetting } from "#/modules/account/account-setting.tsx";
 import { InstallAppSetting } from "#/modules/account/install-app-setting.tsx";
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { SignOutButton } from "#/modules/auth/sign-out-button.tsx";
-import { WithPermission } from "#/modules/auth/with-permission.tsx";
+import { WithRole } from "#/modules/auth/with-role.tsx";
 import { ColorSchemeSwitcher } from "#/modules/preferences/color-scheme-switcher.tsx";
 import { LanguageSwitcher } from "#/modules/preferences/language-switcher.tsx";
 
 const valueClassName = "text-muted-foreground break-all";
 
 /**
- * Who is signed in, the Language and the Color mode, Admin for a User who may
- * list Users (a phone has no avatar menu), Install the app, and Sign out.
+ * Who is signed in, the Language and the Color mode, Admin for an Admin (a phone has no avatar menu), Install the app, and Sign out.
  */
 export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
   <div className="flex flex-col gap-8">
@@ -44,18 +43,18 @@ export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
       </AccountSetting>
     </AccountSection>
     <AccountSection title={m.account_app_title()}>
-      <WithPermission permission="users:list" user={user}>
+      <WithRole role="admin" user={user}>
         <AccountSetting label={m.app_admin()}>
           <Link
             aria-label={m.app_admin()}
             className="inline-flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
-            to="/admin/users"
+            to="/admin"
           >
             {m.account_admin_open()}
             <ArrowRightIcon aria-hidden className="size-4" />
           </Link>
         </AccountSetting>
-      </WithPermission>
+      </WithRole>
       <InstallAppSetting />
       <AccountSetting label={m.auth_sign_out()}>
         <SignOutButton />

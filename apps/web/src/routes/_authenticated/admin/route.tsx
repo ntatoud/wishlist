@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 import { mayOpenAdminPage } from "#/modules/admin/admin-access.ts";
+import { AdminNavigation } from "#/modules/admin/admin-navigation.tsx";
 import { answerForbidden } from "#/modules/auth/answer-forbidden.ts";
 import { ForbiddenPage } from "#/modules/auth/forbidden-page.tsx";
 
@@ -13,7 +14,16 @@ interface AdminAreaContext {
 const Layout = () => {
   const { forbidden } = Route.useRouteContext();
 
-  return forbidden ? <ForbiddenPage /> : <Outlet />;
+  if (forbidden) {
+    return <ForbiddenPage />;
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <AdminNavigation />
+      <Outlet />
+    </div>
+  );
 };
 
 /**
