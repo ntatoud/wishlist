@@ -23,7 +23,7 @@
 @source "../../../*/src/**/*.{ts,tsx}";
 
 @theme inline {
-  --font-heading: var(--font-display);
+  --font-heading: var(--font-logo);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);

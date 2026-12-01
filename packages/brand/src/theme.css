@@ -3,13 +3,11 @@
    beside it, all in flat colors. Dark keeps them on a deep night blue. */
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/nunito";
-@import "@fontsource-variable/bricolage-grotesque";
 
 @theme {
   --font-sans: "Inter Variable", sans-serif;
-  /* Titles: a grotesque with character, so a page speaks before its text is read. */
-  --font-display: "Bricolage Grotesque Variable", var(--font-sans);
-  /* The letters of the logo: rounded like the corners of its gift. */
+  /* The letters of the logo, rounded like the corners of its gift, and of the titles: they speak
+     with its voice. */
   --font-logo: "Nunito Variable", sans-serif;
 }
 
