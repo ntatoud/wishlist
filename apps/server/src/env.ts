@@ -10,6 +10,12 @@ declare global {
    * origin. Undefined in any other build, under Vitest and under plain Node.
    */
   var __NETLIFY_DEPLOY_URL__: string | undefined;
+  /**
+   * The Netlify deploy context this bundle was built for (`production`,
+   * `deploy-preview`, ...), baked in the same way: a function sees no
+   * CONTEXT. Undefined outside a Netlify build.
+   */
+  var __NETLIFY_CONTEXT__: string | undefined;
 }
 
 const netlifyDeployUrl = globalThis.__NETLIFY_DEPLOY_URL__;
@@ -44,13 +50,31 @@ export const DatabaseEnv = Config.all({
 });
 
 /**
- * Whether the dev tools (Dev sign-in as a seeded User) answer: only when
- * NODE_ENV is `development`, which `vp dev` sets. Off when it is unset.
+ * What the Deploy Preview build reads to reset its database branch
+ * (`reset-preview-main.ts`): the Netlify deploy context (CONTEXT, set in
+ * builds only) and the branch's URL. NETLIFY_DB_URL alone, never DATABASE_URL,
+ * which may point elsewhere.
  */
-export const DevTools = Config.String("NODE_ENV").pipe(
-  Config.map((nodeEnv) => nodeEnv === "development"),
-  Config.withDefault(false)
-);
+export const PreviewBuildEnv = Config.all({
+  context: Config.String("CONTEXT"),
+  databaseUrl: Config.Redacted("NETLIFY_DB_URL"),
+});
+
+/**
+ * Whether the dev tools (Dev sign-in as a seeded User) answer, in a bundle
+ * built for `netlifyContext`: in a Deploy Preview, whose database holds the
+ * seed alone (ADR 0006), or when NODE_ENV is `development`, which `vp dev`
+ * sets. Off when it is unset.
+ */
+export const devToolsIn = (netlifyContext: string | undefined) =>
+  netlifyContext === "deploy-preview"
+    ? Config.succeed(true)
+    : Config.String("NODE_ENV").pipe(
+        Config.map((nodeEnv) => nodeEnv === "development"),
+        Config.withDefault(false)
+      );
+
+export const DevTools = devToolsIn(globalThis.__NETLIFY_CONTEXT__);
 
 /**
  * Every environment variable the server reads. Nothing else in the server

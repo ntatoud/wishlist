@@ -10,9 +10,16 @@ import { api } from "#/lib/api.ts";
 import { useForgetCurrentUser } from "#/modules/auth/current-user.ts";
 
 /**
- * Development only: signs in as a User of `pnpm db:seed` in one click. The
- * server answers Dev sign-in only in development too. Lands on `redirect`,
- * `/` by default.
+ * Whether the sign-in pages offer Dev sign-in: in development, and in a Deploy
+ * Preview, whose database holds the seed alone (ADR 0006). The server answers
+ * it in the same two cases (`DevTools`, apps/server/src/env.ts).
+ */
+export const DEV_SIGN_IN_OFFERED =
+  import.meta.env.DEV || globalThis.__NETLIFY_CONTEXT__ === "deploy-preview";
+
+/**
+ * Signs in as a User of `pnpm db:seed` in one click, where `DEV_SIGN_IN_OFFERED`.
+ * Lands on `redirect`, `/` by default.
  */
 export const DevSignIn = ({
   redirect = "/",

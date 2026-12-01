@@ -7,6 +7,8 @@
  *   `executor` from `@wishlist/effect-kysely/kysely`.
  * - `migrate`: applies every pending migration on the SqlClient in context,
  *   for a client built elsewhere (tests).
+ * - `replaceDataOnce`: empties every table and fills it again, once, on the
+ *   copy of production a Deploy Preview starts from.
  * - `nameTransforms`: the snake_case/camelCase transforms every SqlClient of
  *   this database uses.
  */
@@ -20,3 +22,5 @@ export { db } from "#/modules/database/lib/db.ts";
 export { migrate } from "#/modules/database/lib/migrations.ts";
 
 export { nameTransforms } from "#/modules/database/lib/names.ts";
+
+export { replaceDataOnce } from "#/modules/database/lib/replace-data.ts";

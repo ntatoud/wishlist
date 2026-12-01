@@ -27,7 +27,7 @@ To add one, copy `src/modules/wishlists`:
 
 - Build queries with `db` and run them with `executor` from `@wishlist/effect-kysely/kysely`, never Kysely's own `.execute()`: the executor joins the fiber's transaction and fails with a `SqlError`.
 - New table: add `src/modules/database/lib/migrations/<NNNN>-<name>.ts`, register it by hand in `src/modules/database/lib/migrations.ts` (the server is bundled into the web app, so the folder is not read at runtime), then `vpr db:gen` and commit `db.gen.ts`.
-- Migrations run on the server's first request. `pnpm db:seed` creates the dev Users, which the sign-in page offers in one click in development.
+- Migrations run on the server's first request. `pnpm db:seed` (`src/seed.ts`) creates the dev Users, which the sign-in page offers in one click in development, and their data; Deploy Previews start from it too (ADR 0006).
 
 ## Conventions
 

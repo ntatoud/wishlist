@@ -1,0 +1,77 @@
+import { Effect } from "effect";
+import { SqlClient } from "effect/sql";
+import { sql } from "kysely";
+
+import { executor, postgres } from "@wishlist/effect-kysely/kysely";
+
+import { db } from "#/modules/database/lib/db.ts";
+
+// The marker is no table of the schema: only a database whose data was
+// replaced holds it. `filled_at` stays null until `fill` succeeded.
+const untyped = postgres<{
+  data_replacement: { emptied_at: Date; filled_at: Date | null };
+}>();
+
+/**
+ * Empties every table but the migrations' own, then runs `fill`, once: the
+ * copy of production a Deploy Preview's branch starts from (ADR 0006). A
+ * database it already filled is left as is, so what testers created on the
+ * preview survives its next build; one whose `fill` failed is emptied and
+ * filled again. Returns whether it ran.
+ *
+ * `fill` runs after the emptying commits, outside any transaction: yielded
+ * refuses to register a User inside a transaction it does not own.
+ */
+export const replaceDataOnce = <R>(fill: Effect.Effect<void, never, R>) =>
+  Effect.gen(function* replacesData() {
+    const execute = yield* executor;
+    const sqlClient = yield* SqlClient.SqlClient;
+
+    const empty = Effect.gen(function* emptiesOnce() {
+      // Two builds of one preview may run at once: the second waits for the
+      // first to empty the tables.
+      yield* execute(
+        db.selectNoFrom(
+          sql`pg_advisory_xact_lock(hashtext('data_replacement'))`.as("locked")
+        )
+      );
+      yield* execute(
+        untyped.schema
+          .createTable("data_replacement")
+          .ifNotExists()
+          .addColumn("emptied_at", "timestamptz", (column) =>
+            column.notNull().defaultTo(sql`now()`)
+          )
+          .addColumn("filled_at", "timestamptz")
+      );
+
+      const filled = yield* execute(
+        untyped
+          .selectFrom("data_replacement")
+          .select("filled_at")
+          .where("filled_at", "is not", null)
+      );
+
+      if (filled.length > 0) {
+        return false;
+      }
+
+      // Every other table references `users`, but for yielded's pending
+      // sign-ins and reset proofs. Kysely builds no TRUNCATE.
+      yield* sqlClient`TRUNCATE users, auth_pending, auth_proofs, data_replacement CASCADE`;
+      yield* execute(untyped.insertInto("data_replacement").defaultValues());
+
+      return true;
+    });
+
+    if (!(yield* sqlClient.withTransaction(empty))) {
+      return false;
+    }
+
+    yield* fill;
+    yield* execute(
+      untyped.updateTable("data_replacement").set({ filled_at: sql`now()` })
+    );
+
+    return true;
+  }).pipe(Effect.orDie);

@@ -13,4 +13,4 @@
 - The server still runs its migrations on its first request (`PgMigrator`, which locks its table): Netlify Database's own migrations (`netlify/database/migrations`) stay unused.
 - A Netlify function sees neither `DEPLOY_PRIME_URL` nor `CONTEXT`, yet auth needs the origin the browser reaches (`APP_URL`). The Netlify build bakes the deploy's URL into the bundle (`globalThis.__NETLIFY_DEPLOY_URL__`, `apps/web/vite.config.ts`): the site's main URL in production, the preview's or branch's URL elsewhere. A set `APP_URL` still wins, so it must not be set for every deploy context.
 - The plugin only loads when `NETLIFY` is set, so `vp dev` and the tests keep their own Postgres and never emulate Netlify.
-- A preview branch holds a copy of production data.
+- A preview branch holds a copy of production data, which its build swaps for the seed (ADR 0006).

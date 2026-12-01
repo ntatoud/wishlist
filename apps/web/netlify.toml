@@ -8,3 +8,8 @@ publish = "apps/web/dist/client"
 
 [build.environment]
 NODE_VERSION = "24"
+
+# A Deploy Preview's database branch is a copy of production: its build
+# swaps that data for the seed first, once per branch (docs/adr/0006).
+[context.deploy-preview]
+command = "node apps/server/src/reset-preview-main.ts && pnpm --dir apps/web exec vp build"

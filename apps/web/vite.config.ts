@@ -44,9 +44,11 @@ const loadApiOnStart = (): Plugin => ({
 });
 
 // A build on Netlify (which sets NETLIFY) emits the Netlify function that
-// serves the app, and bakes in the URL of the deploy it builds: its function
-// sees no DEPLOY_PRIME_URL at runtime, and the server needs its own origin
-// (apps/server/src/env.ts). Production takes the site's main URL.
+// serves the app, and bakes in the URL and the context of the deploy it
+// builds: its function sees neither DEPLOY_PRIME_URL nor CONTEXT at runtime,
+// and the server needs its own origin, and the context to offer Dev sign-in
+// in a Deploy Preview (apps/server/src/env.ts). Production takes the site's
+// main URL.
 const onNetlify = process.env.NETLIFY === "true";
 
 const netlifyDeployUrl =
@@ -54,13 +56,21 @@ const netlifyDeployUrl =
     ? process.env.URL
     : process.env.DEPLOY_PRIME_URL;
 
+const netlifyDefines: Record<string, string> = {};
+
+if (onNetlify) {
+  netlifyDefines["globalThis.__NETLIFY_CONTEXT__"] = JSON.stringify(
+    process.env.CONTEXT
+  );
+
+  if (netlifyDeployUrl !== undefined) {
+    netlifyDefines["globalThis.__NETLIFY_DEPLOY_URL__"] =
+      JSON.stringify(netlifyDeployUrl);
+  }
+}
+
 export default defineConfig({
-  define:
-    onNetlify && netlifyDeployUrl !== undefined
-      ? {
-          "globalThis.__NETLIFY_DEPLOY_URL__": JSON.stringify(netlifyDeployUrl),
-        }
-      : {},
+  define: netlifyDefines,
   lint,
   plugins: [
     // Console piping echoes a server error to the browser and back without
