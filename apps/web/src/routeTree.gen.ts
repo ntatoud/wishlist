@@ -13,6 +13,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
 import { Route as OfflineRouteImport } from './routes/offline'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SwDotjsRouteImport } from './routes/sw[.]js'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedSplatRouteImport } from './routes/_authenticated/$'
@@ -45,6 +46,11 @@ const ManifestDotwebmanifestRoute = ManifestDotwebmanifestRouteImport.update({
 const OfflineRoute = OfflineRouteImport.update({
   id: '/offline',
   path: '/offline',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SwDotjsRoute = SwDotjsRouteImport.update({
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/offline': typeof OfflineRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sw.js': typeof SwDotjsRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/$': typeof AuthenticatedSplatRoute
@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/offline': typeof OfflineRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sw.js': typeof SwDotjsRoute
   '/$': typeof AuthenticatedSplatRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/_public': typeof PublicRouteRouteWithChildren
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/offline': typeof OfflineRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sw.js': typeof SwDotjsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/$': typeof AuthenticatedSplatRoute
@@ -191,6 +200,7 @@ export interface FileRouteTypes {
     | '/'
     | '/manifest.webmanifest'
     | '/offline'
+    | '/robots.txt'
     | '/sw.js'
     | '/admin'
     | '/$'
@@ -210,6 +220,7 @@ export interface FileRouteTypes {
     | '/'
     | '/manifest.webmanifest'
     | '/offline'
+    | '/robots.txt'
     | '/sw.js'
     | '/$'
     | '/account'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/_public'
     | '/manifest.webmanifest'
     | '/offline'
+    | '/robots.txt'
     | '/sw.js'
     | '/_authenticated/admin'
     | '/_authenticated/$'
@@ -251,6 +263,7 @@ export interface RootRouteChildren {
   PublicRouteRoute: typeof PublicRouteRouteWithChildren
   ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
   OfflineRoute: typeof OfflineRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SwDotjsRoute: typeof SwDotjsRoute
   ApiSplatRoute: typeof ApiSplatRoute
   InviteTokenRoute: typeof InviteTokenRoute
@@ -285,6 +298,13 @@ declare module '@tanstack/react-router' {
       path: '/offline'
       fullPath: '/offline'
       preLoaderRoute: typeof OfflineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sw.js': {
@@ -453,6 +473,7 @@ const rootRouteChildren: RootRouteChildren = {
   PublicRouteRoute: PublicRouteRouteWithChildren,
   ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
   OfflineRoute: OfflineRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SwDotjsRoute: SwDotjsRoute,
   ApiSplatRoute: ApiSplatRoute,
   InviteTokenRoute: InviteTokenRoute,

@@ -18,3 +18,11 @@ command = "sh apps/web/scripts/build-deploy-preview.sh"
 
 [context.deploy-preview.environment]
 NEON_PROJECT_ID = "solitary-queen-66706942"
+
+# The files Netlify serves without the server (`public/`, the bundle) carry the
+# tag `src/server.ts` puts on every other response.
+[[headers]]
+for = "/*"
+
+[headers.values]
+X-Robots-Tag = "noindex, nofollow, noarchive"
