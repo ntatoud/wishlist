@@ -2,18 +2,17 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { webAppManifest } from "#/modules/pwa/web-app-manifest.ts";
 
-// Served, not a static file, so its name, description and colors follow the
-// Language and color scheme of the request: the `<link rel="manifest">` sends
-// the cookies, and the color scheme hint the server asks for (`server.ts`).
+// Served, not a static file, so its name and description follow the Language
+// of the request. The `<link rel="manifest">` sends the `language` cookie.
 export const Route = createFileRoute("/manifest.webmanifest")({
   server: {
     handlers: {
-      GET: ({ request }) =>
-        Response.json(webAppManifest(request), {
+      GET: () =>
+        Response.json(webAppManifest(), {
           headers: {
             "Cache-Control": "no-cache",
             "Content-Type": "application/manifest+json",
-            Vary: "Accept-Language, Cookie, Sec-CH-Prefers-Color-Scheme",
+            Vary: "Accept-Language, Cookie",
           },
         }),
     },

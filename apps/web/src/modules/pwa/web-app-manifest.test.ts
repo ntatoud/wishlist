@@ -7,10 +7,7 @@ import {
   webAppManifest,
 } from "#/modules/pwa/web-app-manifest.ts";
 
-const requestWith = (headers: Record<string, string> = {}) =>
-  new Request("https://zenvie.test/manifest.webmanifest", { headers });
-
-const manifest = webAppManifest(requestWith());
+const manifest = webAppManifest();
 
 describe(webAppManifest, () => {
   it("lists only icons that public/ serves", () => {
@@ -32,34 +29,16 @@ describe(webAppManifest, () => {
     );
   });
 
-  it.each([
-    ["Dark", { cookie: "color-scheme=dark" }, BACKGROUND_COLOR.dark],
-    [
-      "Light, on a dark device",
-      {
-        cookie: "color-scheme=light",
-        "sec-ch-prefers-color-scheme": "dark",
+  it("is the same whatever the Color scheme, with the dark colors for a dark device", () => {
+    expect(manifest).toMatchObject({
+      background_color: BACKGROUND_COLOR.light,
+      theme_color: BACKGROUND_COLOR.light,
+      user_preferences: {
+        color_scheme_dark: {
+          background_color: BACKGROUND_COLOR.dark,
+          theme_color: BACKGROUND_COLOR.dark,
+        },
       },
-      BACKGROUND_COLOR.light,
-    ],
-    [
-      "System, on a dark device",
-      { "sec-ch-prefers-color-scheme": "dark" },
-      BACKGROUND_COLOR.dark,
-    ],
-    [
-      "System, on a light device",
-      { "sec-ch-prefers-color-scheme": "light" },
-      BACKGROUND_COLOR.light,
-    ],
-    ["System, on an unknown device", {}, BACKGROUND_COLOR.light],
-  ])(
-    "paints the installed app's bars in the colors of %s",
-    (_, headers, color) => {
-      expect(webAppManifest(requestWith(headers))).toMatchObject({
-        background_color: color,
-        theme_color: color,
-      });
-    }
-  );
+    });
+  });
 });
