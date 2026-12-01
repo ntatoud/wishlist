@@ -136,6 +136,7 @@
   "app_not_found_description": "No page lives at this address.",
   "app_not_found_back": "Back to Zenvie",
   "app_description": "Share what you wish for, and reserve gifts for your Friends.",
+  "open_graph_image_alt": "The Zenvie logo and its tagline, among small gift ideas.",
   "app_offline_title": "You are offline",
   "app_offline_description": "Zenvie needs a connection to show this page. Check your network, then try again.",
   "account_title": "Account",
