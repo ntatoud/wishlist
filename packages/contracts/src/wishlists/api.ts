@@ -3,6 +3,7 @@ import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
 
 import { Authenticated } from "#/auth/authenticated.ts";
 import { RequiredPermission } from "#/auth/permissions.ts";
+import { ArchivedWish, ArchiveWish } from "#/wishlists/archived-wish.ts";
 import {
   OwnedWish,
   WishId,
@@ -31,7 +32,10 @@ const wishNotFound = WishNotFound.pipe(HttpApiSchema.status(404));
  * The caller's own Wishlist and its Wishes. `mine` answers `null` when they
  * have none. An id that is not the caller's live Wishlist, or live Wish,
  * answers 404, whoever owns it. A Wish here is an `OwnedWish`: the Owner's
- * endpoints never carry a Reservation.
+ * endpoints never carry a Reservation. `wishes` lists the live Wishes not
+ * archived; `history` the archived ones, most recently archived first.
+ * Archiving takes a live Wish not archived yet, restoring an archived one:
+ * any other id answers 404.
  */
 export class WishlistsApi extends HttpApiGroup.make("wishlists")
   .add(
@@ -96,5 +100,27 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       error: wishNotFound,
       params: wishParams,
     }).annotate(RequiredPermission, "wishes:delete")
+  )
+  .add(
+    HttpApiEndpoint.post("archiveWish", "/wishes/:id/archive", {
+      error: wishNotFound,
+      params: wishParams,
+      payload: ArchiveWish,
+      success: ArchivedWish,
+    }).annotate(RequiredPermission, "wishes:archive")
+  )
+  .add(
+    HttpApiEndpoint.delete("restoreWish", "/wishes/:id/archive", {
+      error: wishNotFound,
+      params: wishParams,
+      success: OwnedWish,
+    }).annotate(RequiredPermission, "wishes:archive")
+  )
+  .add(
+    HttpApiEndpoint.get("history", "/wishlists/:id/history", {
+      error: notFound,
+      params,
+      success: Schema.Array(ArchivedWish),
+    }).annotate(RequiredPermission, "wishes:read")
   )
   .middleware(Authenticated) {}

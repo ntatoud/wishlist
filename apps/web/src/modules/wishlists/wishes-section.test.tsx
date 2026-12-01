@@ -38,6 +38,18 @@ const book = {
   url: null,
 };
 
+const archivedBike = {
+  ...bike,
+  archiveReason: "Received",
+  archivedAt: "2026-11-30T12:00:00.000Z",
+};
+
+const archivedBook = {
+  ...book,
+  archiveReason: "NoLongerWanted",
+  archivedAt: "2026-11-29T12:00:00.000Z",
+};
+
 interface Sent {
   readonly method: string;
   readonly path: string;
@@ -45,10 +57,11 @@ interface Sent {
 }
 
 /**
- * Answers the API as a server holding `wishes` would, and keeps what the
- * page sent. A POST answers a Wish of its own: the tests read what was sent.
+ * Answers the API as a server holding `wishes` and the archived Wishes of
+ * `history` would, and keeps what the page sent. A POST answers a Wish of its
+ * own: the tests read what was sent.
  */
-const serve = (wishes: readonly object[]) => {
+const serve = (wishes: readonly object[], history: readonly object[] = []) => {
   const sent: Sent[] = [];
 
   vi.stubGlobal(
@@ -60,6 +73,14 @@ const serve = (wishes: readonly object[]) => {
       const body: unknown = text === "" ? null : JSON.parse(text);
 
       sent.push({ body, method: request.method, path: pathname });
+
+      if (pathname.endsWith("/archive")) {
+        return Response.json(request.method === "POST" ? archivedBike : bike);
+      }
+
+      if (pathname.endsWith("/history")) {
+        return Response.json(history);
+      }
 
       if (request.method === "POST") {
         return Response.json(
@@ -272,5 +293,102 @@ describe("the Wishes of My Wishlist", () => {
         "Enter a link that starts with http:// or https://."
       );
     expect(sent.some(({ method }) => method === "POST")).toBeFalsy();
+  });
+
+  it("opens on the Wishes tab, and shows History when its tab is chosen", async () => {
+    serve([bike], [archivedBook]);
+
+    await renderSection();
+
+    await expect
+      .element(page.getByRole("tab", { name: "Wishes" }))
+      .toHaveAttribute("aria-selected", "true");
+    await expect
+      .element(page.getByRole("button", { name: "A bike" }))
+      .toBeVisible();
+
+    await page.getByRole("tab", { name: "History" }).click();
+
+    await expect
+      .element(page.getByRole("button", { name: "Restore A book" }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "A bike" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("tells the Owner what History is for when it is empty", async () => {
+    serve([bike]);
+
+    await renderSection();
+    await page.getByRole("tab", { name: "History" }).click();
+
+    await expect.element(page.getByText("Nothing in History")).toBeVisible();
+  });
+
+  it("lists History with each Wish's reason and the day it was archived", async () => {
+    serve([], [archivedBike, archivedBook]);
+
+    await renderSection();
+    await page.getByRole("tab", { name: "History" }).click();
+
+    const items = page.getByRole("listitem");
+    await expect.element(items.first()).toBeVisible();
+    expect(
+      items.elements().map((element) => element.textContent)
+    ).toStrictEqual([
+      "A bikeReceived · Nov 30, 2026€249.99Restore",
+      "A bookNo longer wanted · Nov 29, 2026Restore",
+    ]);
+  });
+
+  it("restores a Wish from History", async () => {
+    const sent = serve([], [archivedBike]);
+
+    await renderSection();
+    await page.getByRole("tab", { name: "History" }).click();
+    await page.getByRole("button", { name: "Restore A bike" }).click();
+
+    await expect
+      .poll(() => sent.find(({ method }) => method === "DELETE"))
+      .toStrictEqual({
+        body: null,
+        method: "DELETE",
+        path: `/api/wishes/${bike.id}/archive`,
+      });
+  });
+
+  it("archives a Wish with the reason picked in its dialog", async () => {
+    const sent = serve([bike]);
+
+    await renderSection();
+    await page.getByRole("button", { name: "A bike" }).click();
+    await page.getByRole("menuitem", { name: "Archive" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Archive A bike" });
+    await expect.element(dialog).toBeVisible();
+    // The reasons, in order; the dialog's Close button has no text.
+    expect(
+      dialog
+        .getByRole("button")
+        .elements()
+        .filter((element) => element.textContent !== "")
+        .map((element) => element.textContent)
+    ).toStrictEqual([
+      "I received it",
+      "I already have it",
+      "I no longer want it",
+    ]);
+
+    await dialog.getByRole("button", { name: "I already have it" }).click();
+
+    await expect
+      .poll(() => sent.find(({ method }) => method === "POST"))
+      .toStrictEqual({
+        body: { reason: "AlreadyHave" },
+        method: "POST",
+        path: `/api/wishes/${bike.id}/archive`,
+      });
+    await expect.element(dialog).not.toBeInTheDocument();
   });
 });
