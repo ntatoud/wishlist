@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # The packages whose tests run in a browser: Browser tests shard them, and
+  # Node tests run every other package.
+  BROWSER_PACKAGES: "@wishlist/ui @wishlist/form web"
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -101,16 +106,18 @@ jobs:
             echo "Every library of $shell is present: no apt install."
           fi
 
-      # A package with browser tests goes in both filters: here, and in the
-      # exclusions of Node tests. Each test script passes `--passWithNoTests`,
-      # as a shard may get no file of a package.
-      - name: Run the tests affected since origin/main
-        if: github.event_name == 'pull_request'
-        run: vp run --no-cache --parallel --filter @wishlist/ui --filter @wishlist/form --filter web test --changed origin/main --shard="$SHARD"
-
-      - name: Run every test
-        if: github.event_name == 'push'
-        run: vp run --parallel --filter @wishlist/ui --filter @wishlist/form --filter web test --shard="$SHARD"
+      # Each test script passes `--passWithNoTests`, as a shard may get no file
+      # of a package. A pull request runs the tests affected since origin/main,
+      # uncached (ADR 0008); a push to main runs every test.
+      - name: Run the tests
+        run: |
+          filters=()
+          for package in $BROWSER_PACKAGES; do filters+=(--filter "$package"); done
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            vp run --no-cache --parallel "${filters[@]}" test --changed origin/main --shard="$SHARD"
+          else
+            vp run --parallel "${filters[@]}" test --shard="$SHARD"
+          fi
 
       - name: Save vp run task cache
         if: github.event_name == 'push' && !cancelled()
@@ -135,14 +142,16 @@ jobs:
         with:
           task-cache: node
 
-      # Quote each filter: the shell would expand `./apps/*` to paths.
-      - name: Run the tests affected since origin/main
-        if: github.event_name == 'pull_request'
-        run: vp run --no-cache --parallel --filter './apps/*' --filter './packages/*' --filter '!@wishlist/ui' --filter '!@wishlist/form' --filter '!web' test --changed origin/main
-
-      - name: Run every test
-        if: github.event_name == 'push'
-        run: vp run --parallel --filter './apps/*' --filter './packages/*' --filter '!@wishlist/ui' --filter '!@wishlist/form' --filter '!web' test
+      # The filters stay quoted: the shell would expand `./apps/*` to paths.
+      - name: Run the tests
+        run: |
+          filters=(--filter './apps/*' --filter './packages/*')
+          for package in $BROWSER_PACKAGES; do filters+=(--filter "!$package"); done
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            vp run --no-cache --parallel "${filters[@]}" test --changed origin/main
+          else
+            vp run --parallel "${filters[@]}" test
+          fi
 
       - name: Save vp run task cache
         if: github.event_name == 'push' && !cancelled()
