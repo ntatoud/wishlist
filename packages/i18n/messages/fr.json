@@ -85,6 +85,7 @@
   "friends_wish_reserve_failed": "Impossible de la réserver. Réessayez.",
   "friends_wish_reserved_toast": "Réservée.",
   "friends_wish_edit_comment": "Modifier le commentaire",
+  "friends_wish_reservation_menu": "Votre réservation",
   "friends_wish_edit_comment_title": "Votre commentaire sur « {title} »",
   "friends_wish_edit_comment_submit": "Enregistrer",
   "friends_wish_edit_comment_failed": "Impossible d'enregistrer votre commentaire. Réessayez.",

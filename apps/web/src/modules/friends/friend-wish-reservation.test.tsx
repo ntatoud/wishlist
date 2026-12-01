@@ -132,7 +132,7 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
     vi.unstubAllGlobals();
   });
 
-  it("offers Reserve on an available Wish, Edit comment and Cancel on mine, nothing on another's", async () => {
+  it("offers Reserve on an available Wish, a menu on mine, nothing on another's", async () => {
     serve([[lamp, kite, teapot]], { status: 500 });
 
     await renderWishlist();
@@ -140,13 +140,14 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
     await expect
       .element(card("A lamp").getByRole("button", { name: "Reserve" }))
       .toBeVisible();
+    await card("A kite")
+      .getByRole("button", { name: "Your Reservation" })
+      .click();
     await expect
-      .element(card("A kite").getByRole("button", { name: "Edit comment" }))
+      .element(page.getByRole("menuitem", { name: "Edit comment" }))
       .toBeVisible();
     await expect
-      .element(
-        card("A kite").getByRole("button", { name: "Cancel Reservation" })
-      )
+      .element(page.getByRole("menuitem", { name: "Cancel Reservation" }))
       .toBeVisible();
     await expect
       .element(card("A teapot").getByRole("button"))
@@ -175,9 +176,7 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
     await expect.element(page.getByText("Reserved.")).toBeVisible();
     await expect
       .element(page.getByRole("region", { name: "Already reserved" }))
-      .toHaveTextContent(
-        "Already reservedA lampReserved by youWith SamEdit commentCancel Reservation"
-      );
+      .toHaveTextContent("Already reservedA lampReserved by youWith Sam");
     expect(sent).toStrictEqual([
       {
         body: { comment: "With Sam" },
@@ -238,7 +237,10 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
     });
 
     await renderWishlist();
-    await card("A kite").getByRole("button", { name: "Edit comment" }).click();
+    await card("A kite")
+      .getByRole("button", { name: "Your Reservation" })
+      .click();
+    await page.getByRole("menuitem", { name: "Edit comment" }).click();
 
     const field = page
       .getByRole("dialog", { name: "Your comment on A kite" })
@@ -265,8 +267,9 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
 
     await renderWishlist();
     await card("A kite")
-      .getByRole("button", { name: "Cancel Reservation" })
+      .getByRole("button", { name: "Your Reservation" })
       .click();
+    await page.getByRole("menuitem", { name: "Cancel Reservation" }).click();
 
     await expect
       .element(page.getByText("Reservation cancelled."))

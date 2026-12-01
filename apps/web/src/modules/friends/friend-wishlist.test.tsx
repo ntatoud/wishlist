@@ -153,9 +153,7 @@ describe("a Friend's Wishlist", () => {
       .toHaveTextContent("TeapotReserved by BobSplit with Carol");
     await expect
       .element(reserved.getByRole("article", { name: "A novel" }))
-      .toHaveTextContent(
-        "A novelReserved by youEdit commentCancel Reservation"
-      );
+      .toHaveTextContent("A novelReserved by you");
   });
 
   it("says so when nothing is reserved yet", async () => {

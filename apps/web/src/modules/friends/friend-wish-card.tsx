@@ -1,9 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
+import { EllipsisIcon, PencilIcon, XIcon } from "lucide-react";
 import { useId } from "react";
 
 import type { FriendWish } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { Button } from "@wishlist/ui/button";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@wishlist/ui/menu";
 import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 import { toast } from "@wishlist/ui/toast";
 
@@ -22,8 +24,21 @@ const reservedBy = (reservation: NonNullable<FriendWish["reservation"]>) =>
     ? m.friends_wish_reserved_by_you()
     : m.friends_wish_reserved_by({ name: reservation.reserver.displayName });
 
-/** Cancel my Reservation of `wish`; refused because the page is out of date, the Wishlist is read again. */
-const CancelButton = ({ wish }: { readonly wish: FriendWish }) => {
+/**
+ * The actions on my own Reservation, in a menu: edit its comment, or cancel
+ * it. Refused because the page is out of date, the Wishlist is read again.
+ */
+const MyReservationMenu = ({
+  ownerName,
+  wish,
+}: {
+  readonly ownerName: string;
+  readonly wish: FriendWish;
+}) => {
+  // The item opens the dialog, rendered outside the menu, through its
+  // controller (ui-sdk: "Opening from a Menu Item").
+  const edit = useResponsiveDialogController();
+
   const cancel = useMutation(
     api.wishlists.cancelReservation.mutationOptions({
       onError: async (error, _variables, _onMutateResult, context) => {
@@ -41,24 +56,69 @@ const CancelButton = ({ wish }: { readonly wish: FriendWish }) => {
   );
 
   return (
-    <Button
-      disabled={cancel.isPending}
-      onClick={() => {
-        cancel.mutate({ params: { id: wish.id } });
-      }}
-      size="sm"
-      variant="ghost"
-    >
-      {m.friends_wish_cancel()}
-    </Button>
+    <>
+      <Menu>
+        <MenuTrigger
+          render={
+            <Button
+              aria-label={m.friends_wish_reservation_menu()}
+              className="-my-0.5 -mr-1"
+              size="icon-xs"
+              variant="ghost"
+            />
+          }
+        >
+          <EllipsisIcon aria-hidden />
+        </MenuTrigger>
+        <MenuContent>
+          <MenuItem onSelect={async () => await edit.open()}>
+            <PencilIcon aria-hidden />
+            {m.friends_wish_edit_comment()}
+          </MenuItem>
+          <MenuItem
+            destructive
+            disabled={cancel.isPending}
+            onSelect={() => {
+              cancel.mutate({ params: { id: wish.id } });
+            }}
+          >
+            <XIcon aria-hidden />
+            {m.friends_wish_cancel()}
+          </MenuItem>
+        </MenuContent>
+      </Menu>
+      <ReservationDialog controller={edit} ownerName={ownerName} wish={wish} />
+    </>
   );
 };
 
-/**
- * What the caller may do with the Wish: reserve it while nobody has, edit
- * the comment of or cancel their own Reservation; nothing on another's.
- */
-const ReservationActions = ({
+/** Who reserved the Wish and their comment; on my own, its menu. */
+const ReservationNote = ({
+  ownerName,
+  reservation,
+  wish,
+}: {
+  readonly ownerName: string;
+  readonly reservation: NonNullable<FriendWish["reservation"]>;
+  readonly wish: FriendWish;
+}) => (
+  <span className="bg-muted mt-2 flex items-start gap-1 rounded-lg px-2 py-1.5 text-xs">
+    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="font-medium">{reservedBy(reservation)}</span>
+      {reservation.comment !== null && (
+        <span className="text-muted-foreground break-words">
+          {reservation.comment}
+        </span>
+      )}
+    </span>
+    {reservation.isMine && (
+      <MyReservationMenu ownerName={ownerName} wish={wish} />
+    )}
+  </span>
+);
+
+/** Reserve a Wish nobody has reserved, through the dialog of its comment. */
+const ReserveButton = ({
   ownerName,
   wish,
 }: {
@@ -67,28 +127,17 @@ const ReservationActions = ({
 }) => {
   const dialog = useResponsiveDialogController();
 
-  if (wish.reservation !== null && !wish.reservation.isMine) {
-    return null;
-  }
-
-  const open = async () => {
-    await dialog.open();
-  };
-
   return (
-    <div className="flex flex-wrap gap-2 px-3 pb-3">
-      {wish.reservation === null ? (
-        <Button className="flex-1" onClick={open} size="sm">
-          {m.friends_wish_reserve()}
-        </Button>
-      ) : (
-        <>
-          <Button onClick={open} size="sm" variant="outline">
-            {m.friends_wish_edit_comment()}
-          </Button>
-          <CancelButton wish={wish} />
-        </>
-      )}
+    <div className="px-3 pb-3">
+      <Button
+        className="w-full"
+        onClick={async () => {
+          await dialog.open();
+        }}
+        size="sm"
+      >
+        {m.friends_wish_reserve()}
+      </Button>
       <ReservationDialog
         controller={dialog}
         ownerName={ownerName}
@@ -100,7 +149,8 @@ const ReservationActions = ({
 
 /**
  * A Wish of a Friend's Wishlist as a card: its content, and, once reserved,
- * who reserved it and their comment; then what the caller may do with it.
+ * who reserved it and their comment, with a menu on my own; available, a
+ * button to reserve it.
  */
 export const FriendWishCard = ({
   currency,
@@ -126,19 +176,16 @@ export const FriendWishCard = ({
           wish={wish}
         >
           {wish.reservation !== null && (
-            <span className="bg-muted mt-2 flex flex-col gap-0.5 rounded-lg px-2 py-1.5 text-xs">
-              <span className="font-medium">
-                {reservedBy(wish.reservation)}
-              </span>
-              {wish.reservation.comment !== null && (
-                <span className="text-muted-foreground break-words">
-                  {wish.reservation.comment}
-                </span>
-              )}
-            </span>
+            <ReservationNote
+              ownerName={ownerName}
+              reservation={wish.reservation}
+              wish={wish}
+            />
           )}
         </WishCardBody>
-        <ReservationActions ownerName={ownerName} wish={wish} />
+        {wish.reservation === null && (
+          <ReserveButton ownerName={ownerName} wish={wish} />
+        )}
       </article>
     </li>
   );
