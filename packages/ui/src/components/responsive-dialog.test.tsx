@@ -94,10 +94,13 @@ describe("the ResponsiveDialog", () => {
 
     await expect.element(dialog()).toBeVisible();
     await vi.waitFor(() => {
-      const box = dialog().element().getBoundingClientRect();
+      const box = dialog()
+        .element()
+        .querySelector("[data-slot=drawer-card]")
+        ?.getBoundingClientRect();
 
-      expect(Math.round(box.bottom)).toBe(792);
-      expect(Math.round(box.width)).toBe(374);
+      expect(Math.round(box?.bottom ?? 0)).toBe(792);
+      expect(Math.round(box?.width ?? 0)).toBe(374);
     });
     await expect
       .element(page.getByRole("heading", { name: "Rename" }))
