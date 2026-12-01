@@ -48,7 +48,7 @@
   "friends_loading": "Loading your Friends…",
   "friends_refresh_failed": "Could not refresh your Friends.",
   "friends_wishlist_title": "{name}'s Wishlist",
-  "friends_wishlist_subtitle": "{name}'s Wishlist · @{handle}",
+  "friends_wishlist_subtitle": "{name}'s Wishlist (@{handle})",
   "friends_wishlist_load_failed": "Could not load this Wishlist.",
   "friends_wishlist_loading": "Loading the Wishlist…",
   "friends_wishlist_refresh_failed": "Could not refresh this Wishlist.",

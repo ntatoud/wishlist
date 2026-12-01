@@ -128,7 +128,7 @@ describe("a Friend's Wishlist", () => {
       .element(page.getByRole("heading", { level: 1 }))
       .toHaveTextContent("Birthday");
     await expect
-      .element(page.getByText("Alice's Wishlist · @alice"))
+      .element(page.getByText("Alice's Wishlist (@alice)"))
       .toBeVisible();
   });
 
