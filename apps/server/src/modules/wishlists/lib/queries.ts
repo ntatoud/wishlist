@@ -1,12 +1,14 @@
-import { Effect, Schema } from "effect";
+import { Effect, Option, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
 
+import { AudienceKind } from "@wishlist/contracts/wishlists/audience";
 import { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { db, makeCountOf, makeLockUser } from "#/modules/database/index.ts";
+import { audienceColumn } from "#/modules/wishlists/lib/audience-queries.ts";
 import { inV1Order, isPast } from "#/modules/wishlists/lib/order.ts";
 
 // The driver reads a `date` as a Date at local midnight, which another time
@@ -21,6 +23,7 @@ const columns = [
   "currency",
   "createdAt",
   eventDateColumn,
+  audienceColumn,
 ] as const;
 
 /** The live (not deleted) Wishlists of `ownerId`. */
@@ -40,8 +43,9 @@ const NewRow = Schema.Struct({
   ownerId: Schema.String,
 });
 
-/** What a rename, a change of currency or of event date writes. */
+/** What a rename, a change of currency, of event date or of Audience writes. */
 export const WishlistChanges = Schema.Struct({
+  audience: Schema.optionalKey(AudienceKind),
   currency: Schema.optionalKey(Schema.String),
   eventDate: EventDateField,
   name: Schema.optionalKey(Schema.String),
@@ -92,7 +96,7 @@ const makeWishlistReadQueries = Effect.gen(function* makeWishlistReadQueries() {
   };
 });
 
-/** The queries that write `wishlists`. */
+/** The queries that write `wishlists`, and lock one for a write. */
 const makeWishlistWriteQueries = Effect.gen(
   function* makeWishlistWriteQueries() {
     const execute = yield* executor;
@@ -118,6 +122,16 @@ const makeWishlistWriteQueries = Effect.gen(
         ),
     });
 
+    // `for update`: two changes of one Wishlist's Audience run in turn.
+    const lockOwned = SqlSchema.findOneOption({
+      Request: OwnedBy,
+      Result: Schema.Struct({ id: Schema.String }),
+      execute: ({ id, ownerId }) =>
+        execute(
+          liveWishlists(ownerId).select("id").where("id", "=", id).forUpdate()
+        ),
+    });
+
     const softDelete = SqlSchema.findOneOption({
       Request: OwnedBy,
       Result: Schema.Struct({ id: Schema.String }),
@@ -131,6 +145,9 @@ const makeWishlistWriteQueries = Effect.gen(
 
     return {
       insert: (values: typeof NewRow.Type) => insert(values).pipe(Effect.orDie),
+      /** Locks the caller's live Wishlist `id`: whether it is one. */
+      lockOwned: (owned: typeof OwnedBy.Type) =>
+        lockOwned(owned).pipe(Effect.map(Option.isSome), Effect.orDie),
       softDelete: (owned: typeof OwnedBy.Type) =>
         softDelete(owned).pipe(Effect.orDie),
       update: (

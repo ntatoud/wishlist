@@ -15,6 +15,7 @@ const findWishlist = (
   return found === undefined
     ? null
     : new Wishlist({
+        audience: found.audience,
         createdAt: found.createdAt,
         currency: found.currency,
         eventDate: found.eventDate,

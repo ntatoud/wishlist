@@ -8,6 +8,7 @@ import {
 
 import { Authenticated } from "#/auth/authenticated.ts";
 import { RequiredPermission } from "#/auth/permissions.ts";
+import { CircleNotFound } from "#/circles/circle.ts";
 import { FriendNotFound } from "#/friends/friend.ts";
 import {
   HTTP_CONFLICT,
@@ -16,6 +17,7 @@ import {
   HTTP_NOT_FOUND,
 } from "#/http-status.ts";
 import { ArchivedWish, ArchiveWish } from "#/wishlists/archived-wish.ts";
+import { SetAudience } from "#/wishlists/audience.ts";
 import {
   FriendWishlist,
   FriendWishlistList,
@@ -59,6 +61,10 @@ const friendNotFound = FriendNotFound.pipe(
   HttpApiSchema.status(HTTP_NOT_FOUND)
 );
 
+const circleNotFound = CircleNotFound.pipe(
+  HttpApiSchema.status(HTTP_NOT_FOUND)
+);
+
 const wishNotFound = WishNotFound.pipe(HttpApiSchema.status(HTTP_NOT_FOUND));
 
 const reservationNotFound = ReservationNotFound.pipe(
@@ -94,14 +100,18 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
   )
   .add(
     HttpApiEndpoint.post("create", "/wishlists", {
-      error: WishlistLimitReached.pipe(HttpApiSchema.status(HTTP_CONFLICT)),
+      error: [
+        WishlistLimitReached.pipe(HttpApiSchema.status(HTTP_CONFLICT)),
+        circleNotFound,
+        friendNotFound,
+      ],
       payload: NewWishlist,
       success: Wishlist.pipe(HttpApiSchema.status(HTTP_CREATED)),
     })
       .annotate(RequiredPermission, "wishlists:create")
       .annotateMerge(
         OpenApi.annotations({
-          description: `Creates a Wishlist of the signed-in User. 409 when they already have ${WISHLIST_LIMIT} live Wishlists, the most a User may own; a deleted one does not count.`,
+          description: `Creates a Wishlist of the signed-in User, shown to All Friends unless \`audience\` says otherwise. 404 when a Some names a Circle or a Friend that is not the caller's; 409 when they already have ${WISHLIST_LIMIT} live Wishlists, the most a User may own; a deleted one does not count.`,
         })
       )
   )
@@ -145,6 +155,21 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
         OpenApi.annotations({
           description:
             "Sets the event date of the Wishlist, or clears it with null. For information only.",
+        })
+      )
+  )
+  .add(
+    HttpApiEndpoint.put("setAudience", "/wishlists/:id/audience", {
+      error: [notFound, circleNotFound, friendNotFound],
+      params,
+      payload: SetAudience,
+      success: Wishlist,
+    })
+      .annotate(RequiredPermission, "wishlists:update")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Sets who among the caller's Friends sees the Wishlist: All Friends, Only me, or Some, naming at least one of the caller's Circles or Friends. 404 for a Circle or a Friend that is not the caller's, whoever it is.",
         })
       )
   )

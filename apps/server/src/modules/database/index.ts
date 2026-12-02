@@ -14,6 +14,8 @@
  * - `makeCountOf`: makes a count of an Owner's rows, for a limit per User.
  * - `makeLockUser`: makes a lock on a User's row, held until the transaction
  *   ends, for a limit per User that two writes could race past.
+ * - `countColumn`, `makeCountRows`: selects `count(*)` as an int, and makes
+ *   `countRows`, which runs such a query and answers the count.
  * - `nameTransforms`: the snake_case/camelCase transforms every SqlClient of
  *   this database uses.
  */
@@ -31,6 +33,11 @@ export { inTransaction } from "#/modules/database/lib/transaction.ts";
 export { makeCountOf } from "#/modules/database/lib/count-of.ts";
 
 export { makeLockUser } from "#/modules/database/lib/lock-user.ts";
+
+export {
+  countColumn,
+  makeCountRows,
+} from "#/modules/database/lib/count-rows.ts";
 
 export { nameTransforms } from "#/modules/database/lib/names.ts";
 
