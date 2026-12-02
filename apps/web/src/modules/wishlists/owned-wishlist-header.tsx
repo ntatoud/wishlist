@@ -1,5 +1,6 @@
 import { DateTime } from "effect";
 import { CalendarIcon, PlusIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { isPastOn } from "@wishlist/contracts/wishlists/wishlist";
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
@@ -23,14 +24,16 @@ const EventDateLine = ({ eventDate }: { readonly eventDate: string }) => (
 );
 
 /**
- * The Owner's Wishlist: its name, event date and currency, the menu to change
- * them and, on a wide screen, the button that adds a Wish (a phone has the
+ * The Owner's Wishlist: `back` left of its name, its event date and currency,
+ * the menu to change them and, on a wide screen, the button that adds a Wish (a phone has the
  * floating one).
  */
 export const OwnedWishlistHeader = ({
+  back,
   wishlist,
   onAdd,
 }: {
+  readonly back?: ReactNode;
   readonly wishlist: Wishlist;
   readonly onAdd: () => Promise<void>;
 }) => (
@@ -44,6 +47,7 @@ export const OwnedWishlistHeader = ({
         </Button>
       </>
     }
+    back={back}
     description={
       <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {wishlist.eventDate === null ? null : (

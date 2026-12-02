@@ -164,12 +164,13 @@ describe("one Wishlist of mine, by its id", () => {
       .toBeVisible();
   });
 
-  it("leads back to My Wishlists from a link above the Wishlist", async () => {
+  it("leads back to My Wishlists from the arrow left of its name", async () => {
     serve([christmas, birthday]);
 
     const router = await renderAt(BIRTHDAY_ID);
 
-    await page.getByRole("link", { name: "My Wishlists" }).click();
+    // Opened from a link: no history, so the arrow opens `/`.
+    await page.getByRole("link", { name: "Back to my Wishlists" }).click();
 
     await expect.poll(() => router.state.location.pathname).toBe("/");
   });

@@ -4,10 +4,10 @@ import { SearchXIcon } from "lucide-react";
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
 
+import { BackButton } from "#/modules/app/back-button.tsx";
 import { DeadEnd } from "#/modules/app/dead-end.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
-import { BackToWishlists } from "#/modules/wishlists/back-to-wishlists.tsx";
 import { OwnedWishlist } from "#/modules/wishlists/owned-wishlist.tsx";
 import { wishlistByIdQueryOptions } from "#/modules/wishlists/wishlist-by-id-query.ts";
 import { WishlistPending } from "#/modules/wishlists/wishlist-pending.tsx";
@@ -35,19 +35,21 @@ export const WishlistById = ({ id }: { readonly id: string }) => {
     Success: ({ data, refreshError }) =>
       data === null ? (
         <DeadEnd
-          back={m.wishlists_not_found_back()}
+          back={m.wishlists_back()}
           description={m.wishlists_not_found_description()}
           icon={<SearchXIcon aria-hidden />}
           title={m.wishlists_not_found_title()}
         />
       ) : (
         <div className="flex flex-col gap-6">
-          <BackToWishlists />
           <RefreshFailedAlert
             error={refreshError}
             message={m.wishlists_refresh_failed()}
           />
-          <OwnedWishlist wishlist={data} />
+          <OwnedWishlist
+            back={<BackButton label={m.wishlists_back()} to="/" />}
+            wishlist={data}
+          />
         </div>
       ),
   });
