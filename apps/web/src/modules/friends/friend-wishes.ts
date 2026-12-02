@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { Schema } from "effect";
 
 import { FriendNotFound } from "@wishlist/contracts/friends/friend";
@@ -13,6 +14,7 @@ import {
   WishArchived,
 } from "@wishlist/contracts/wishlists/reservation";
 import { WishNotFound } from "@wishlist/contracts/wishlists/wish";
+import { WishlistId } from "@wishlist/contracts/wishlists/wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { toast } from "@wishlist/ui/toast";
 
@@ -37,9 +39,16 @@ export const friendWishlistsQuery = (handle: string) =>
       !isFriendNotFound(error) && failures < MAX_RETRIES,
   });
 
+/**
+ * Whether a Wishlist id from the URL can name one. One that cannot is not
+ * asked for: the client would refuse to encode it, never a 404.
+ */
+export const isWishlistId = Schema.is(WishlistId);
+
 /** The query of one of a Friend's Wishlists, for the page and its title alike. */
 export const friendWishlistQuery = (handle: string, wishlistId: string) =>
   api.wishlists.openFriendWishlist.queryOptions({
+    enabled: isWishlistId(wishlistId),
     input: { params: { handle, id: wishlistId } },
     retry: (failures, error) =>
       !isFriendNotFound(error) && failures < MAX_RETRIES,
@@ -56,6 +65,15 @@ export const friendWishlistHeading = ({
   }),
   title: wishlist.name,
 });
+
+/** Leaves a Friend's page for the Friends, once they are removed and it is out of reach. */
+export const useLeaveToFriends = () => {
+  const navigate = useNavigate();
+
+  return async () => {
+    await navigate({ to: "/friends" });
+  };
+};
 
 /**
  * Called once a Reservation mutation succeeds or is refused as stale, with

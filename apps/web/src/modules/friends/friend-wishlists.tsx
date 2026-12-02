@@ -1,32 +1,25 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { Schema } from "effect";
+import { Link } from "@tanstack/react-router";
 import type { Option } from "effect";
 import { ChevronRightIcon, GiftIcon } from "lucide-react";
 
-import { FriendNotFound } from "@wishlist/contracts/friends/friend";
 import type { FriendWishlistList } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { formatDay } from "@wishlist/i18n/format";
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
 import { Badge } from "@wishlist/ui/badge";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@wishlist/ui/empty";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
-import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { FriendLoadError } from "#/modules/friends/friend-load-error.tsx";
 import { FriendMenu } from "#/modules/friends/friend-menu.tsx";
-import { friendWishlistsQuery } from "#/modules/friends/friend-wishes.ts";
-import { NotAFriend } from "#/modules/friends/not-a-friend.tsx";
-
-const isFriendNotFound = Schema.is(FriendNotFound);
+import { FriendPagePending } from "#/modules/friends/friend-page-pending.tsx";
+import {
+  friendWishlistsQuery,
+  useLeaveToFriends,
+} from "#/modules/friends/friend-wishes.ts";
+import { Notice } from "#/modules/friends/notice.tsx";
 
 const SKELETON_ROWS = [0, 1, 2] as const;
 
@@ -34,17 +27,11 @@ type Data = typeof FriendWishlistList.Type;
 
 // Whether hidden ones exist stays unsaid: an Audience must not leak.
 const NoWishlists = ({ name }: { readonly name: string }) => (
-  <Empty className="border">
-    <EmptyHeader>
-      <EmptyMedia variant="icon">
-        <GiftIcon aria-hidden />
-      </EmptyMedia>
-      <EmptyTitle>{m.friends_wishlists_empty_title()}</EmptyTitle>
-      <EmptyDescription>
-        {m.friends_wishlists_empty_description({ name })}
-      </EmptyDescription>
-    </EmptyHeader>
-  </Empty>
+  <Notice
+    description={m.friends_wishlists_empty_description({ name })}
+    icon={<GiftIcon aria-hidden />}
+    title={m.friends_wishlists_empty_title()}
+  />
 );
 
 const Wishlists = ({ owner, wishlists }: Data) => (
@@ -85,28 +72,17 @@ const Wishlists = ({ owner, wishlists }: Data) => (
   </ul>
 );
 
-// The skeletons are hidden from a screen reader, which hears the status instead.
 const FriendWishlistsPending = () => (
-  <>
-    <output className="sr-only">{m.friends_wishlists_loading()}</output>
-    <div aria-hidden="true" className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <Skeleton className="h-9 w-40" />
-        <Skeleton className="h-5 w-24 rounded-full" />
-      </div>
-      <ul className="bg-card divide-y overflow-hidden rounded-2xl border">
-        {SKELETON_ROWS.map((row) => (
-          <li
-            className="flex h-16 flex-col justify-center gap-2 px-4"
-            key={row}
-          >
-            <Skeleton className="h-4 w-1/2" />
-            <Skeleton className="h-3 w-1/4" />
-          </li>
-        ))}
-      </ul>
-    </div>
-  </>
+  <FriendPagePending label={m.friends_wishlists_loading()}>
+    <ul className="bg-card divide-y overflow-hidden rounded-2xl border">
+      {SKELETON_ROWS.map((row) => (
+        <li className="flex h-16 flex-col justify-center gap-2 px-4" key={row}>
+          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="h-3 w-1/4" />
+        </li>
+      ))}
+    </ul>
+  </FriendPagePending>
 );
 
 const FriendWishlistsLoaded = ({
@@ -146,29 +122,21 @@ const FriendWishlistsLoaded = ({
  */
 export const FriendWishlists = ({ handle }: { readonly handle: string }) => {
   const friendWishlists = useQuery(friendWishlistsQuery(handle));
-  const navigate = useNavigate();
-
-  // Removed, the Friend's Wishlists are out of reach: back to the Friends.
-  const leave = async () => {
-    await navigate({ to: "/friends" });
-  };
+  const leave = useLeaveToFriends();
 
   const retry = async () => {
     await friendWishlists.refetch();
   };
 
   return matchQuery(friendWishlists, {
-    Error: ({ error }) =>
-      // The same answer for a stranger, the User and an unknown Handle.
-      isFriendNotFound(error) ? (
-        <NotAFriend />
-      ) : (
-        <RetryAlert
-          isRetrying={friendWishlists.isFetching}
-          message={m.friends_wishlists_load_failed()}
-          onRetry={retry}
-        />
-      ),
+    Error: ({ error }) => (
+      <FriendLoadError
+        error={error}
+        isRetrying={friendWishlists.isFetching}
+        message={m.friends_wishlists_load_failed()}
+        onRetry={retry}
+      />
+    ),
     Pending: () => <FriendWishlistsPending />,
     Success: ({ data, refreshError }) => (
       <FriendWishlistsLoaded

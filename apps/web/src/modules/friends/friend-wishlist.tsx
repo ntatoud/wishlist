@@ -1,59 +1,32 @@
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { Schema } from "effect";
 import type { Option } from "effect";
 import { GiftIcon } from "lucide-react";
 import { useId } from "react";
-import type { ReactNode } from "react";
 
-import { FriendNotFound } from "@wishlist/contracts/friends/friend";
 import type {
   FriendWish,
   OpenedFriendWishlist,
 } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@wishlist/ui/empty";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
-import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { FriendLoadError } from "#/modules/friends/friend-load-error.tsx";
 import { FriendMenu } from "#/modules/friends/friend-menu.tsx";
+import { FriendPagePending } from "#/modules/friends/friend-page-pending.tsx";
 import { FriendWishCard } from "#/modules/friends/friend-wish-card.tsx";
 import {
   friendWishlistHeading,
   friendWishlistQuery,
+  isWishlistId,
   splitByReservation,
+  useLeaveToFriends,
 } from "#/modules/friends/friend-wishes.ts";
 import { NotAFriend } from "#/modules/friends/not-a-friend.tsx";
+import { Notice } from "#/modules/friends/notice.tsx";
 import { WishCardsSkeleton } from "#/modules/wishlists/wish-cards-skeleton.tsx";
-
-const isFriendNotFound = Schema.is(FriendNotFound);
-
-const Notice = ({
-  description,
-  icon,
-  title,
-}: {
-  readonly description: string;
-  readonly icon: ReactNode;
-  readonly title: string;
-}) => (
-  <Empty className="border">
-    <EmptyHeader>
-      <EmptyMedia variant="icon">{icon}</EmptyMedia>
-      <EmptyTitle>{title}</EmptyTitle>
-      <EmptyDescription>{description}</EmptyDescription>
-    </EmptyHeader>
-  </Empty>
-);
 
 /** A titled section of Wishes; with none, `empty` in their place. */
 const WishesSection = ({
@@ -135,21 +108,13 @@ const Wishes = ({
   );
 };
 
-// The skeletons are hidden from a screen reader, which hears the status instead.
 const FriendWishlistPending = () => (
-  <>
-    <output className="sr-only">{m.friends_wishlist_loading()}</output>
-    <div aria-hidden="true" className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <Skeleton className="h-9 w-56" />
-        <Skeleton className="h-5 w-40 rounded-full" />
-      </div>
-      <div className="flex flex-col gap-3">
-        <Skeleton className="h-6 w-32 rounded-full" />
-        <WishCardsSkeleton withAction />
-      </div>
+  <FriendPagePending label={m.friends_wishlist_loading()}>
+    <div className="flex flex-col gap-3">
+      <Skeleton className="h-6 w-32 rounded-full" />
+      <WishCardsSkeleton withAction />
     </div>
-  </>
+  </FriendPagePending>
 );
 
 const FriendWishlistLoaded = ({
@@ -185,11 +150,7 @@ const FriendWishlistLoaded = ({
   );
 };
 
-/**
- * A Friend's Wishlist, read only: its Owner and name, with a menu to remove
- * them, then its Wishes, still available and already reserved.
- */
-export const FriendWishlist = ({
+const OpenFriendWishlist = ({
   handle,
   wishlistId,
 }: {
@@ -197,29 +158,21 @@ export const FriendWishlist = ({
   readonly wishlistId: string;
 }) => {
   const friendWishlist = useQuery(friendWishlistQuery(handle, wishlistId));
-  const navigate = useNavigate();
-
-  // Removed, the Friend's Wishlist is out of reach: back to the Friends.
-  const leave = async () => {
-    await navigate({ to: "/friends" });
-  };
+  const leave = useLeaveToFriends();
 
   const retry = async () => {
     await friendWishlist.refetch();
   };
 
   return matchQuery(friendWishlist, {
-    Error: ({ error }) =>
-      // The same answer for a stranger, the Owner and an unknown id.
-      isFriendNotFound(error) ? (
-        <NotAFriend />
-      ) : (
-        <RetryAlert
-          isRetrying={friendWishlist.isFetching}
-          message={m.friends_wishlist_load_failed()}
-          onRetry={retry}
-        />
-      ),
+    Error: ({ error }) => (
+      <FriendLoadError
+        error={error}
+        isRetrying={friendWishlist.isFetching}
+        message={m.friends_wishlist_load_failed()}
+        onRetry={retry}
+      />
+    ),
     Pending: () => <FriendWishlistPending />,
     Success: ({ data, refreshError }) => (
       <FriendWishlistLoaded
@@ -230,3 +183,21 @@ export const FriendWishlist = ({
     ),
   });
 };
+
+/**
+ * A Friend's Wishlist, read only: its Owner and name, with a menu to remove
+ * them, then its Wishes, still available and already reserved. An id that
+ * cannot name a Wishlist is not asked for: the same answer as an unknown one.
+ */
+export const FriendWishlist = ({
+  handle,
+  wishlistId,
+}: {
+  readonly handle: string;
+  readonly wishlistId: string;
+}) =>
+  isWishlistId(wishlistId) ? (
+    <OpenFriendWishlist handle={handle} wishlistId={wishlistId} />
+  ) : (
+    <NotAFriend />
+  );

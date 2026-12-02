@@ -102,12 +102,12 @@ const withWishes = (
 });
 
 // A router around it, for the link back to Friends. No delay before a retry.
-const renderWishlist = async () => {
+const renderWishlist = async (wishlistId = WISHLIST_ID) => {
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: ["/"] }),
     routeTree: createRootRoute({
       component: () => (
-        <FriendWishlist handle={HANDLE} wishlistId={WISHLIST_ID} />
+        <FriendWishlist handle={HANDLE} wishlistId={wishlistId} />
       ),
     }),
   });
@@ -197,6 +197,15 @@ describe("a Friend's Wishlist, when there is nothing to show", () => {
       .toHaveAttribute("href", "/friends");
     // A 404 is not tried again.
     expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it("tells the same when the Wishlist id in the URL is malformed, without asking the API", async () => {
+    serve(withWishes([]));
+
+    await renderWishlist("abc");
+
+    await expect.element(page.getByText("No Friend here")).toBeVisible();
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("offers to try again when the load fails", async () => {
