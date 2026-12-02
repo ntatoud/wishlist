@@ -41,21 +41,14 @@ const visibleWishesQuery = (wishlistId: string) =>
     .orderBy("wishes.createdAt", "desc")
     .orderBy("wishes.id", "desc");
 
-/**
- * The Owner whose Wishlists `viewerId` reads, on `today`, a `YYYY-MM-DD`
- * date.
- */
-const OwnerOn = Schema.Struct({
+/** `viewerId`, reading the Wishlists of `ownerId`, a Friend of theirs. */
+const Viewer = Schema.Struct({
   ownerId: Schema.String,
-  today: Schema.String,
   viewerId: Schema.String,
 });
 
-/** `viewerId`, reading the Wishlists of `ownerId`, a Friend of theirs. */
-interface Viewer {
-  readonly ownerId: string;
-  readonly viewerId: string;
-}
+/** As `Viewer`, on `today`, a `YYYY-MM-DD` date. */
+const OwnerOn = Schema.Struct({ ...Viewer.fields, today: Schema.String });
 
 /** The live Wishlists of `ownerId` in `viewerId`'s Audience. */
 const seenWishlists = ({ ownerId, viewerId }: typeof OwnerOn.Type) =>
@@ -127,7 +120,7 @@ export const makeFriendWishlistQueries = Effect.gen(
 
     /** Runs `query` for the Wishlists `viewer.viewerId` sees, on today's date. */
     const onToday = <A, E, R>(
-      viewer: Viewer,
+      viewer: typeof Viewer.Type,
       query: (owner: typeof OwnerOn.Type) => Effect.Effect<A, E, R>
     ) =>
       todayUtc.pipe(
@@ -136,11 +129,15 @@ export const makeFriendWishlistQueries = Effect.gen(
       );
 
     return {
-      firstLiveWishlistOf: (viewer: Viewer) =>
+      firstLiveWishlistOf: (viewer: typeof Viewer.Type) =>
         onToday(viewer, firstLiveWishlistOf),
-      liveWishlistOf: ({ id, ...viewer }: Viewer & { readonly id: string }) =>
+      liveWishlistOf: ({
+        id,
+        ...viewer
+      }: typeof Viewer.Type & { readonly id: string }) =>
         onToday(viewer, (owner) => liveWishlistOf({ ...owner, id })),
-      liveWishlistsOf: (viewer: Viewer) => onToday(viewer, liveWishlistsOf),
+      liveWishlistsOf: (viewer: typeof Viewer.Type) =>
+        onToday(viewer, liveWishlistsOf),
       visibleWishesOf: (wishlistId: string) =>
         visibleWishesOf(wishlistId).pipe(Effect.orDie),
     };

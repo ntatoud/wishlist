@@ -22,8 +22,6 @@ import {
 } from "#/modules/testing/index.ts";
 import type { TestUser } from "#/modules/testing/index.ts";
 
-const PASSWORD = TEST_PASSWORD;
-
 const decodeWishlistId = Schema.decodeUnknownSync(Schema.toCodecJson(Wishlist));
 
 const decodeWishId = Schema.decodeUnknownSync(Schema.toCodecJson(OwnedWish));
@@ -35,8 +33,6 @@ const decodeFriends = Schema.decodeUnknownSync(
 const decodeShared = Schema.decodeUnknownSync(
   Schema.toCodecJson(FriendWishlist)
 );
-
-type Member = TestUser;
 
 const { handler, dispose } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
@@ -59,11 +55,11 @@ const join = async (handle: string) => await signUpUser(handler, handle);
 const deleteMe = (cookie: string, password: string) =>
   apiRequest("POST", "/auth/me/delete", cookie, { password });
 
-const makeFriends = async (inviter: Member, invitee: Member) => {
+const makeFriends = async (inviter: TestUser, invitee: TestUser) => {
   await befriendUsers(handler, inviter, invitee);
 };
 
-const wishesOf = async (owner: Member, titles: readonly string[]) => {
+const wishesOf = async (owner: TestUser, titles: readonly string[]) => {
   const created = await expectStatus(
     apiRequest("POST", "/wishlists", owner.cookie, {
       currency: "EUR",
@@ -92,7 +88,7 @@ const wishesOf = async (owner: Member, titles: readonly string[]) => {
   );
 };
 
-const reserveWish = async (reserver: Member, wishId: string) => {
+const reserveWish = async (reserver: TestUser, wishId: string) => {
   await expectStatus(
     apiRequest("POST", `/wishes/${wishId}/reservation`, reserver.cookie, {
       comment: null,
@@ -101,7 +97,7 @@ const reserveWish = async (reserver: Member, wishId: string) => {
   );
 };
 
-const friendHandlesOf = async (member: Member) => {
+const friendHandlesOf = async (member: TestUser) => {
   const response = await expectStatus(
     apiRequest("GET", "/friends", member.cookie),
     200
@@ -112,8 +108,8 @@ const friendHandlesOf = async (member: Member) => {
 
 /** Who reserved `wishId`, as `viewer`, a Friend of `owner`, sees it. */
 const reserverSeenBy = async (
-  viewer: Member,
-  owner: Member,
+  viewer: TestUser,
+  owner: TestUser,
   wishId: string
 ) => {
   const response = await expectStatus(
@@ -127,7 +123,7 @@ const reserverSeenBy = async (
 };
 
 describe("deleting oneself with a wrong password", () => {
-  let zoe: Member;
+  let zoe: TestUser;
 
   beforeAll(async () => {
     zoe = await join("zoe");
@@ -143,7 +139,7 @@ describe("deleting oneself with a wrong password", () => {
 
     await expectStatus(apiRequest("GET", "/auth/me", zoe.cookie), 200);
     await expectStatus(
-      signInRequest({ email: zoe.email, password: PASSWORD }),
+      signInRequest({ email: zoe.email, password: TEST_PASSWORD }),
       200
     );
   });
@@ -159,9 +155,9 @@ describe("deleting oneself with a wrong password", () => {
 describe("once Ann deletes herself", () => {
   // Ann and Ben are Friends, Ben and Cal too. Ann reserved Ben's bike, Ben
   // reserved Ann's mug, Cal reserved Ben's kite.
-  let ann: Member;
-  let ben: Member;
-  let cal: Member;
+  let ann: TestUser;
+  let ben: TestUser;
+  let cal: TestUser;
   let bike = "";
   let kite = "";
   let otherSession = "";
@@ -183,12 +179,12 @@ describe("once Ann deletes herself", () => {
 
     otherSession = cookiesOf(
       await expectStatus(
-        signInRequest({ email: ann.email, password: PASSWORD }),
+        signInRequest({ email: ann.email, password: TEST_PASSWORD }),
         200
       )
     );
 
-    deleted = await handler(deleteMe(ann.cookie, PASSWORD));
+    deleted = await handler(deleteMe(ann.cookie, TEST_PASSWORD));
   });
 
   it("answers 204 and clears the Session cookie", () => {
@@ -210,7 +206,7 @@ describe("once Ann deletes herself", () => {
 
   it("refuses her email and password at Sign-in", async () => {
     const response = await handler(
-      signInRequest({ email: ann.email, password: PASSWORD })
+      signInRequest({ email: ann.email, password: TEST_PASSWORD })
     );
 
     expect(response.status).not.toBe(200);
@@ -253,7 +249,9 @@ describe("deleting oneself, without a Session", () => {
 
   it("answers 401", async () => {
     const response = await handler(
-      apiRequest("POST", "/auth/me/delete", undefined, { password: PASSWORD })
+      apiRequest("POST", "/auth/me/delete", undefined, {
+        password: TEST_PASSWORD,
+      })
     );
 
     expect(response.status).toBe(401);
