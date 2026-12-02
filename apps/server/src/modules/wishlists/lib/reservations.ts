@@ -74,6 +74,7 @@ const groupByOwner = (
           currency: row.currency,
           note: row.note,
           price: row.price,
+          secret: row.secret,
           state: stateOf(row),
           title: row.title,
           updatedSinceReserved: row.updatedSinceReserved,

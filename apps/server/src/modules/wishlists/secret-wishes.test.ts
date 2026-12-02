@@ -448,6 +448,58 @@ describe("Secret Wishes", () => {
     });
   });
 
+  describe("GET /api/reservations", () => {
+    it("lists a reserved one under its Owner with its Wishlist's name, marked as a Secret Wish, and cancels it", async () => {
+      const { id, wishId } = await wishlistOf(owner);
+      const secret = await secretOf(alice, owner, id);
+      await expectStatus(
+        await call(alice, "POST", `/wishes/${wishId}/reservation`, {
+          comment: null,
+        }),
+        201
+      );
+
+      const { name } = await openedBy(alice, owner, id);
+      const reserved = decodeReserved(
+        await expectStatus(await call(alice, "GET", "/reservations"), 200)
+      );
+      const group = reserved.find((each) => each.owner.id === owner.id);
+
+      expect(
+        group?.reservations
+          .filter((each) => [secret.id, wishId].includes(each.wishId))
+          .map(({ secret: isSecret, state, title, wishlistName }) => ({
+            isSecret,
+            state,
+            title,
+            wishlistName,
+          }))
+      ).toStrictEqual([
+        {
+          isSecret: false,
+          state: { _tag: "Active" },
+          title: "Own",
+          wishlistName: name,
+        },
+        {
+          isSecret: true,
+          state: { _tag: "Active" },
+          title: "Secret",
+          wishlistName: name,
+        },
+      ]);
+
+      await expectStatus(
+        await call(alice, "DELETE", `/wishes/${secret.id}/reservation`),
+        204
+      );
+      await expect(reservedIdsOf(alice)).resolves.not.toContain(secret.id);
+      await expect(secretsSeenBy(bob, owner, id)).resolves.toMatchObject([
+        { id: secret.id, reservation: null },
+      ]);
+    });
+  });
+
   describe("a creator who lost sight of the Wishlist", () => {
     it("can no longer edit or delete it; their Reservation stays, cancellable, and the others still see it", async () => {
       const { id } = await wishlistOf(owner);

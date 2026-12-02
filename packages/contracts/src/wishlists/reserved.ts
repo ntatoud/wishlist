@@ -17,13 +17,15 @@ export const ReservedWishState = Schema.Union([
  * One of the caller's Reservations, as its author sees it in Reserved: the
  * Wish, the name of its Wishlist (kept once the Wishlist is deleted), the
  * comment, and where the Wish stands. `updatedSinceReserved` is set
- * once the Owner changed the Wish's content after the Reservation.
+ * once the Owner changed the Wish's content after the Reservation; `secret`
+ * marks a Secret Wish a Friend added, which its Owner never learns of.
  */
 export const ReservedWish = Schema.Struct({
   comment: Schema.NullOr(Schema.String),
   currency: Schema.String,
   note: Schema.NullOr(Schema.String),
   price: Schema.NullOr(Schema.Finite),
+  secret: Schema.Boolean,
   state: ReservedWishState,
   title: Schema.String,
   updatedSinceReserved: Schema.Boolean,
