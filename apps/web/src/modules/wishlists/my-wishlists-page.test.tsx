@@ -20,6 +20,7 @@ vi.setConfig({ testTimeout: 15_000 });
 const decodeNewWishlist = Schema.decodeUnknownSync(NewWishlist);
 
 interface ListedWishlistJson {
+  readonly audience: { readonly kind: "all-friends" };
   readonly createdAt: string;
   readonly currency: string;
   readonly eventDate: string | null;
@@ -29,6 +30,7 @@ interface ListedWishlistJson {
 }
 
 const birthday: ListedWishlistJson = {
+  audience: { kind: "all-friends" },
   createdAt: "2026-11-30T10:00:00.000Z",
   currency: "EUR",
   eventDate: null,
@@ -86,6 +88,7 @@ const serve = (
 
       return Response.json(
         {
+          audience: payload.audience ?? { kind: "all-friends" },
           createdAt: "2026-12-02T10:00:00.000Z",
           currency: payload.currency,
           eventDate: payload.eventDate ?? null,
