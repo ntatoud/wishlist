@@ -24,6 +24,7 @@ const FROM_CACHE = { timeout: 1000 };
 const BIRTHDAY_ID = "0196f0c4-0000-7000-8000-00000000000a";
 
 interface ListedWishlistJson {
+  readonly audience: { readonly kind: "all-friends" };
   readonly createdAt: string;
   readonly currency: string;
   readonly eventDate: string | null;
@@ -33,6 +34,7 @@ interface ListedWishlistJson {
 }
 
 const birthday: ListedWishlistJson = {
+  audience: { kind: "all-friends" },
   createdAt: "2026-11-30T10:00:00.000Z",
   currency: "EUR",
   eventDate: null,
