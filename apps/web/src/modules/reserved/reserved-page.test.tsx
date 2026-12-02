@@ -193,6 +193,7 @@ describe("the Reserved page, its Reservations", () => {
       title: "A secret drum",
       wishId: "0196f0c4-0000-7000-8000-000000000c05",
     };
+
     const sent = serve(
       [
         [{ owner: ALICE, reservations: [lamp, drum] }],

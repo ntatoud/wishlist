@@ -460,9 +460,11 @@ describe("Secret Wishes", () => {
       );
 
       const { name } = await openedBy(alice, owner, id);
+
       const reserved = decodeReserved(
         await expectStatus(await call(alice, "GET", "/reservations"), 200)
       );
+
       const group = reserved.find((each) => each.owner.id === owner.id);
 
       expect(
