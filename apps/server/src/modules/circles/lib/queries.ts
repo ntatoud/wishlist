@@ -97,6 +97,8 @@ const makeCircleWriteQueries = Effect.gen(function* makeCircleWriteQueries() {
       ),
   });
 
+  // Cascades to the Audiences that name the Circle: a trigger turns a Some
+  // left naming nobody into Only me (ADR 0010).
   const remove = SqlSchema.findOneOption({
     Request: OwnedBy,
     Result: Schema.Struct({ id: Schema.String }),

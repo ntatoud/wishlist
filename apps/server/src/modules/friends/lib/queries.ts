@@ -226,7 +226,8 @@ const makeFriendshipQueries = Effect.gen(function* makeFriendshipQueries() {
   });
 
   // Both ways: each Friend out of every Audience of the other's Wishlists,
-  // deleted ones included. The trigger turns a Some left empty into Only me.
+  // deleted ones included. A trigger turns a Some left naming nobody into
+  // Only me (ADR 0010).
   const deleteAudiencesBetween = SqlSchema.void({
     Request: Pair,
     execute: ({ firstUserId, secondUserId }) =>

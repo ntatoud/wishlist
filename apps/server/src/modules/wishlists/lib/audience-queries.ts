@@ -4,7 +4,7 @@ import { sql } from "kysely";
 
 import { executor } from "@wishlist/effect-kysely/kysely";
 
-import { db } from "#/modules/database/index.ts";
+import { countColumn, db, makeCountRows } from "#/modules/database/index.ts";
 
 /** The Audience of a Wishlist, as the Owner reads it. */
 export const audienceColumn = sql`CASE wishlists.audience
@@ -21,15 +21,11 @@ export const audienceColumn = sql`CASE wishlists.audience
   ELSE json_build_object('kind', wishlists.audience)
 END`.as("audience");
 
-const OwnerIds = Schema.Struct({
-  ids: Schema.Array(Schema.String),
-  ownerId: Schema.String,
-});
-
-const Count = Schema.Struct({ count: Schema.Int });
-
-// `count` is a bigint, which drivers answer as a string.
-const count = sql<number>`count(*)::int`.as("count");
+// `in ()` is no valid SQL: naming none holds none.
+const unlessNone = (
+  ids: readonly string[],
+  count: () => Effect.Effect<number>
+) => (ids.length === 0 ? Effect.succeed(0) : count());
 
 const Members = Schema.Struct({
   circleIds: Schema.Array(Schema.String),
@@ -44,54 +40,7 @@ const Members = Schema.Struct({
  */
 export const makeAudienceQueries = Effect.gen(function* makeAudienceQueries() {
   const execute = yield* executor;
-
-  const heldCircles = SqlSchema.findOne({
-    Request: OwnerIds,
-    Result: Count,
-    execute: ({ ids, ownerId }) =>
-      execute(
-        db
-          .selectFrom(
-            db
-              .selectFrom("circles")
-              .select("id")
-              .where("ownerId", "=", ownerId)
-              .where("id", "in", ids)
-              .forShare()
-              .as("held")
-          )
-          .select(count)
-      ),
-  });
-
-  const heldFriends = SqlSchema.findOne({
-    Request: OwnerIds,
-    Result: Count,
-    execute: ({ ids, ownerId }) =>
-      execute(
-        db
-          .selectFrom(
-            db
-              .selectFrom("friendships")
-              .select("firstUserId")
-              .where((eb) =>
-                eb.or([
-                  eb.and([
-                    eb("firstUserId", "=", ownerId),
-                    eb("secondUserId", "in", ids),
-                  ]),
-                  eb.and([
-                    eb("secondUserId", "=", ownerId),
-                    eb("firstUserId", "in", ids),
-                  ]),
-                ])
-              )
-              .forShare()
-              .as("held")
-          )
-          .select(count)
-      ),
-  });
+  const countRows = yield* makeCountRows;
 
   const clear = SqlSchema.void({
     Request: Schema.String,
@@ -131,25 +80,51 @@ export const makeAudienceQueries = Effect.gen(function* makeAudienceQueries() {
       ),
   });
 
-  const counted = (
-    query: typeof heldCircles,
-    ownerId: string,
-    ids: readonly string[]
-  ) =>
-    ids.length === 0
-      ? Effect.succeed(0)
-      : query({ ids, ownerId }).pipe(
-          Effect.map((row) => row.count),
-          Effect.orDie
-        );
-
   return {
     /** How many of `ids` are Circles of `ownerId`, each locked. */
     heldCircles: (ownerId: string, ids: readonly string[]) =>
-      counted(heldCircles, ownerId, ids),
+      unlessNone(ids, () =>
+        countRows(
+          db
+            .selectFrom(
+              db
+                .selectFrom("circles")
+                .select("id")
+                .where("ownerId", "=", ownerId)
+                .where("id", "in", ids)
+                .forShare()
+                .as("held")
+            )
+            .select(countColumn)
+        )
+      ),
     /** How many of `ids` are Friends of `ownerId`, each Friendship locked. */
     heldFriends: (ownerId: string, ids: readonly string[]) =>
-      counted(heldFriends, ownerId, ids),
+      unlessNone(ids, () =>
+        countRows(
+          db
+            .selectFrom(
+              db
+                .selectFrom("friendships")
+                .select("firstUserId")
+                .where((eb) =>
+                  eb.or([
+                    eb.and([
+                      eb("firstUserId", "=", ownerId),
+                      eb("secondUserId", "in", ids),
+                    ]),
+                    eb.and([
+                      eb("secondUserId", "=", ownerId),
+                      eb("firstUserId", "in", ids),
+                    ]),
+                  ])
+                )
+                .forShare()
+                .as("held")
+            )
+            .select(countColumn)
+        )
+      ),
     /** Makes `members` the only Circles and Friends the Wishlist names. */
     replace: (members: typeof Members.Type) =>
       Effect.gen(function* replace() {

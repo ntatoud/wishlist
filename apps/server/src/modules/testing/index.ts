@@ -54,8 +54,17 @@ export const browserHeaders = {
   "x-effect-auth-csrf": "1",
 };
 
+/** A value of a JSON body: what `JSON.stringify` sends as is. */
+type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | readonly JsonValue[]
+  | { readonly [key: string]: JsonValue };
+
 /** A JSON body the tests send. */
-export type ApiBody = Readonly<Record<string, unknown>>;
+export type ApiBody = Readonly<Record<string, JsonValue>>;
 
 /**
  * A request to the API as the web app sends it: `method` on `/api<path>`,

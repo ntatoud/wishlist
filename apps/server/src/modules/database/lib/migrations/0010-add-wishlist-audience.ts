@@ -16,7 +16,7 @@ const { schema } = postgres();
  * row, the trigger turns a `some` left empty into `only-me`, never wider. A
  * trigger, so every path that deletes a row is covered, cascades included.
  * Deferred to the commit, so a write that replaces the rows in one
- * transaction sees no fallback.
+ * transaction sees no fallback (ADR 0010).
  */
 export const addWishlistAudience = Effect.gen(function* addWishlistAudience() {
   const execute = yield* executor;
