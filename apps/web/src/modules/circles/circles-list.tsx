@@ -21,21 +21,10 @@ import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { CircleFriendsDialog } from "#/modules/circles/circle-friends-dialog.tsx";
 import { CircleMenu } from "#/modules/circles/circle-menu.tsx";
+import { friendCount } from "#/modules/circles/friend-count.ts";
 import { NewCircleButton } from "#/modules/circles/new-circle-button.tsx";
 
 const SKELETON_ROWS = [0, 1] as const;
-
-const friendCount = (count: number): string => {
-  if (count === 0) {
-    return m.circles_friend_count_none();
-  }
-
-  if (count === 1) {
-    return m.circles_friend_count_one();
-  }
-
-  return m.circles_friend_count_many({ count });
-};
 
 const NoCircles = () => (
   <Empty className="border">

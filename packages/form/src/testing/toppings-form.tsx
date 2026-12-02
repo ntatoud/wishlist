@@ -9,7 +9,7 @@ const Toppings = Schema.Struct({ toppings: Schema.Array(Schema.String) });
 
 const toppings = [
   { label: "Cheese", value: "cheese" },
-  { label: "Olives", value: "olives" },
+  { description: "Black, pitted.", label: "Olives", value: "olives" },
   { label: "Peppers", value: "peppers" },
 ];
 

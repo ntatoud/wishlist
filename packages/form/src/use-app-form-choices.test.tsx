@@ -235,6 +235,15 @@ describe("field.Switch", () => {
 });
 
 describe("field.Checkboxes", () => {
+  it("names each box by its label, and describes it by its description", async () => {
+    expect.hasAssertions();
+
+    await render(<ToppingsForm initial={[]} onSubmit={vi.fn<() => void>()} />);
+    const box = page.getByRole("checkbox", { exact: true, name: "Olives" });
+
+    await expect.element(box).toHaveAccessibleDescription("Black, pitted.");
+  });
+
   it("is a group named by its label, ticked where the value holds the option", async () => {
     expect.hasAssertions();
 

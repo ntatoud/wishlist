@@ -23,6 +23,7 @@ import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { friendCount } from "#/modules/circles/friend-count.ts";
 import { refetchCirclesOnSettled } from "#/modules/circles/refetch-circles.ts";
 import type { NamedFriend } from "#/modules/friends/named-friend.ts";
 
@@ -140,6 +141,7 @@ const MembershipsForm = ({
   });
 
   const options = loaded.circles.map((circle) => ({
+    description: friendCount(circle.friendCount),
     label: circle.name,
     value: circle.id,
   }));
