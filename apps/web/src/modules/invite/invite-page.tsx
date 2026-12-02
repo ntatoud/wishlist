@@ -10,11 +10,11 @@ import { UserPlusIcon } from "lucide-react";
 
 import { InviteNotFound } from "@wishlist/contracts/friends/friend";
 import { m } from "@wishlist/i18n/messages";
-import { Avatar, AvatarFallback } from "@wishlist/ui/avatar";
 import { Button, buttonVariants } from "@wishlist/ui/button";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
+import { UserMark } from "#/modules/app/user-mark.tsx";
 import { PublicLayout } from "#/modules/auth/public-layout.tsx";
 
 const route = getRouteApi("/invite/$token");
@@ -108,9 +108,12 @@ export const InvitePage = () => {
   return (
     <PublicLayout>
       <div className="flex flex-col items-center gap-5 text-center">
-        <Avatar size="lg">
-          <AvatarFallback>{inviter.displayName.slice(0, 1)}</AvatarFallback>
-        </Avatar>
+        <UserMark
+          displayName={inviter.displayName}
+          pictureHash={null}
+          size="lg"
+          userId={inviter.id}
+        />
         <div className="flex flex-col gap-1">
           <h1 className="font-heading text-2xl font-semibold tracking-tight text-balance">
             {m.invite_title({ name: inviter.displayName })}

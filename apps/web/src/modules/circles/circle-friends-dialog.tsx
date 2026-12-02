@@ -8,7 +8,6 @@ import type { Friend } from "@wishlist/contracts/friends/friend";
 import { FriendNotFound } from "@wishlist/contracts/friends/friend";
 import { m } from "@wishlist/i18n/messages";
 import { matchListQuery } from "@wishlist/ui-state";
-import { Avatar, AvatarFallback } from "@wishlist/ui/avatar";
 import { Button } from "@wishlist/ui/button";
 import {
   ResponsiveDialog,
@@ -23,6 +22,7 @@ import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { UserMark } from "#/modules/app/user-mark.tsx";
 import { refetchCirclesOnSettled } from "#/modules/circles/refetch-circles.ts";
 
 const isCircleNotFound = Schema.is(CircleNotFound);
@@ -75,9 +75,12 @@ const Members = ({
   >
     {friends.map((friend) => (
       <li className="flex items-center gap-3 py-2 pr-2 pl-3" key={friend.id}>
-        <Avatar aria-hidden>
-          <AvatarFallback>{friend.displayName.slice(0, 1)}</AvatarFallback>
-        </Avatar>
+        <UserMark
+          aria-hidden
+          displayName={friend.displayName}
+          pictureHash={null}
+          userId={friend.id}
+        />
         <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
           <span className="truncate text-sm font-medium">
             {friend.displayName}

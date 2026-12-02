@@ -3,7 +3,6 @@ import { LogOutIcon, ShieldIcon, UserIcon } from "lucide-react";
 
 import type { User } from "@wishlist/contracts/auth/current-user";
 import { m } from "@wishlist/i18n/messages";
-import { Avatar, AvatarFallback } from "@wishlist/ui/avatar";
 import { buttonVariants } from "@wishlist/ui/button";
 import {
   Menu,
@@ -13,6 +12,7 @@ import {
   MenuTrigger,
 } from "@wishlist/ui/menu";
 
+import { UserMark } from "#/modules/app/user-mark.tsx";
 import { useSignOut } from "#/modules/auth/use-sign-out.ts";
 import { WithRole } from "#/modules/auth/with-role.tsx";
 
@@ -41,9 +41,11 @@ export const AccountMenu = ({ user }: { readonly user: typeof User.Type }) => {
           />
         }
       >
-        <Avatar>
-          <AvatarFallback>{user.displayName.slice(0, 1)}</AvatarFallback>
-        </Avatar>
+        <UserMark
+          displayName={user.displayName}
+          pictureHash={null}
+          userId={user.id}
+        />
       </MenuTrigger>
       <MenuContent align="end" alignOffset={AVATAR_INSET}>
         <MenuItem render={<Link to="/account" />}>

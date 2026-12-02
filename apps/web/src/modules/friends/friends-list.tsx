@@ -7,7 +7,6 @@ import type { Friend } from "@wishlist/contracts/friends/friend";
 import { formatDate } from "@wishlist/i18n/format";
 import { m } from "@wishlist/i18n/messages";
 import { matchListQuery } from "@wishlist/ui-state";
-import { Avatar, AvatarFallback } from "@wishlist/ui/avatar";
 import {
   Empty,
   EmptyContent,
@@ -21,6 +20,7 @@ import { Skeleton } from "@wishlist/ui/skeleton";
 import { api } from "#/lib/api.ts";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { UserMark } from "#/modules/app/user-mark.tsx";
 import { FriendMenu } from "#/modules/friends/friend-menu.tsx";
 import { InviteShare } from "#/modules/friends/invite-share.tsx";
 
@@ -53,9 +53,11 @@ const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => (
           params={{ handle: friend.handle }}
           to="/friends/$handle"
         >
-          <Avatar>
-            <AvatarFallback>{friend.displayName.slice(0, 1)}</AvatarFallback>
-          </Avatar>
+          <UserMark
+            displayName={friend.displayName}
+            pictureHash={null}
+            userId={friend.id}
+          />
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="flex min-w-0 items-baseline gap-1.5">
               <span className="truncate text-sm font-medium">
