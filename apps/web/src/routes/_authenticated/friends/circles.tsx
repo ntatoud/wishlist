@@ -9,8 +9,8 @@ import { CirclesPage } from "#/modules/circles/circles-page.tsx";
 
 export const Route = createFileRoute("/_authenticated/friends/circles")({
   component: CirclesPage,
-  head: () => ({ meta: [{ title: pageTitle(m.circles_title()) }] }),
   loader: ({ context }) => {
     prefetchInBrowser(context.queryClient, api.circles.list.queryOptions());
   },
+  head: () => ({ meta: [{ title: pageTitle(m.circles_title()) }] }),
 });
