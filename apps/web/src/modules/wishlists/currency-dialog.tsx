@@ -80,7 +80,6 @@ export const CurrencyDialog = ({
         <form.AppForm>
           <form.Root className="flex flex-col gap-6">
             <form.AppField name="currency">{renderCurrencyField}</form.AppField>
-            <form.Errors />
             <ResponsiveDialogFooter>
               <form.SubmitButton>
                 {m.wishlists_currency_submit()}

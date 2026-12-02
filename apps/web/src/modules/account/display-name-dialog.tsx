@@ -81,7 +81,6 @@ export const DisplayNameDialog = ({
                 </field.Root>
               )}
             </form.AppField>
-            <form.Errors />
             <ResponsiveDialogFooter>
               <form.SubmitButton>
                 {m.account_display_name_save()}

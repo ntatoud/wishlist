@@ -151,7 +151,6 @@ export const WishDialog = ({
                 </field.Root>
               )}
             </form.AppField>
-            <form.Errors />
             <ResponsiveDialogFooter>
               <form.SubmitButton>{words.submit}</form.SubmitButton>
             </ResponsiveDialogFooter>

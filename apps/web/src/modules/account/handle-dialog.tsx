@@ -102,7 +102,6 @@ export const HandleDialog = ({
                 </field.Root>
               )}
             </form.AppField>
-            <form.Errors />
             <ResponsiveDialogFooter>
               <form.SubmitButton>{m.account_handle_save()}</form.SubmitButton>
             </ResponsiveDialogFooter>

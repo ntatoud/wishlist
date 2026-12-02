@@ -37,5 +37,4 @@ Build a form with `useAppForm` and `schemaFormOptions` from `@wishlist/form`; `p
 - A text field that may stay empty decodes through `optionalText` of `@wishlist/form`: blank sends `null`.
 - Format a price, a date or a currency with `@wishlist/i18n/format`; a price is in minor units of its currency.
 - When the request of `onSubmit` fails, reject with `SubmitFailedError`, or `FieldRefusedError` when the API refused one field's value. Any other rejection is reported as a bug. Run the request as an Effect (`Effect.tryPromise` whose `catch` builds that error), not in a try/catch.
-- In a dialog, put `<form.Errors />` just before the footer: without it, `form.Root` shows why a submit failed at its end, under the button.
 - A control without a `field.Label` takes an `aria-label`.

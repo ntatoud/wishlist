@@ -107,7 +107,6 @@ export const CircleNameDialog = ({
                 </field.Root>
               )}
             </form.AppField>
-            <form.Errors />
             <ResponsiveDialogFooter>
               <form.SubmitButton>{submitLabel}</form.SubmitButton>
             </ResponsiveDialogFooter>
