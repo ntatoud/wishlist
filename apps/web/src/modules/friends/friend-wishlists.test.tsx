@@ -103,6 +103,16 @@ describe("a Friend's Wishlists", () => {
     await expect.element(page.getByText("@alice")).toBeVisible();
   });
 
+  it("links back to the Friends", async () => {
+    serve({ owner, wishlists: [books] });
+
+    await renderWishlists();
+
+    await expect
+      .element(page.getByRole("link", { name: "Back to Friends" }))
+      .toHaveAttribute("href", "/friends");
+  });
+
   it("lists them in the server's order, each with its date and past mark, each opening it", async () => {
     serve({ owner, wishlists: [christmas, books, housewarming] });
 

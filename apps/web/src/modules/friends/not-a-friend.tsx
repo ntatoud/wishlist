@@ -26,7 +26,7 @@ export const NotAFriend = () => (
     </EmptyHeader>
     <EmptyContent>
       <Link className={buttonVariants({ variant: "outline" })} to="/friends">
-        {m.friends_wishlist_not_found_back()}
+        {m.friends_back()}
       </Link>
     </EmptyContent>
   </Empty>
