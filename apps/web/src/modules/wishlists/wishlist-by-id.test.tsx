@@ -164,6 +164,16 @@ describe("one Wishlist of mine, by its id", () => {
       .toBeVisible();
   });
 
+  it("leads back to My Wishlists from a link above the Wishlist", async () => {
+    serve([christmas, birthday]);
+
+    const router = await renderAt(BIRTHDAY_ID);
+
+    await page.getByRole("link", { name: "My Wishlists" }).click();
+
+    await expect.poll(() => router.state.location.pathname).toBe("/");
+  });
+
   it("returns to /, which no longer lists the Wishlist, once it is deleted", async () => {
     serve([birthday, christmas]);
 

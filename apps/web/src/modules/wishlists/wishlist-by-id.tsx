@@ -7,6 +7,7 @@ import { matchQuery } from "@wishlist/ui-state";
 import { DeadEnd } from "#/modules/app/dead-end.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { BackToWishlists } from "#/modules/wishlists/back-to-wishlists.tsx";
 import { OwnedWishlist } from "#/modules/wishlists/owned-wishlist.tsx";
 import { wishlistByIdQueryOptions } from "#/modules/wishlists/wishlist-by-id-query.ts";
 import { WishlistPending } from "#/modules/wishlists/wishlist-pending.tsx";
@@ -41,6 +42,7 @@ export const WishlistById = ({ id }: { readonly id: string }) => {
         />
       ) : (
         <div className="flex flex-col gap-6">
+          <BackToWishlists />
           <RefreshFailedAlert
             error={refreshError}
             message={m.wishlists_refresh_failed()}
