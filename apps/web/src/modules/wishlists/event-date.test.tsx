@@ -34,6 +34,7 @@ const serve = (eventDate: string | null) => {
   const sent: unknown[] = [];
 
   const wishlist = () => ({
+    audience: { kind: "all-friends" },
     createdAt: "2026-11-30T10:00:00.000Z",
     currency: "EUR",
     eventDate: current,
