@@ -31,7 +31,7 @@ const grace = {
 };
 
 const PAGES = [
-  { heading: "My Wishlist page", path: "/" },
+  { heading: "My Wishlists page", path: "/" },
   { heading: "Friends page", path: "/friends" },
   { heading: "Reserved page", path: "/reserved" },
   { heading: "Account page", path: "/account" },
@@ -59,15 +59,20 @@ const renderAt = async (
 
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: [path] }),
-    routeTree: rootRoute.addChildren(
-      PAGES.map(({ heading, path: pagePath }) =>
+    routeTree: rootRoute.addChildren([
+      ...PAGES.map(({ heading, path: pagePath }) =>
         createRoute({
           component: () => <h1>{heading}</h1>,
           getParentRoute: () => rootRoute,
           path: pagePath,
         })
-      )
-    ),
+      ),
+      createRoute({
+        component: () => <h1>One Wishlist page</h1>,
+        getParentRoute: () => rootRoute,
+        path: "/wishlists/$id",
+      }),
+    ]),
   });
 
   await render(
@@ -102,7 +107,7 @@ describe("on a phone", () => {
       .map((link) => [link.textContent, link.getAttribute("href")]);
 
     expect(hrefs).toStrictEqual([
-      ["My Wishlist", "/"],
+      ["My Wishlists", "/"],
       ["Friends", "/friends"],
       ["Reserved", "/reserved"],
       ["Account", "/account"],
@@ -121,6 +126,20 @@ describe("on a phone", () => {
       .map((link) => link.getAttribute("href"));
 
     expect(current).toStrictEqual([path]);
+  });
+
+  it("marks My Wishlists as current on one of my Wishlists", async () => {
+    await page.viewport(PHONE.width, PHONE.height);
+    await renderAt("/wishlists/0196f0c4-0000-7000-8000-00000000000a");
+
+    const current = page
+      .getByRole("navigation", { name: "Tabs" })
+      .getByRole("link")
+      .elements()
+      .filter((link) => link.getAttribute("aria-current") === "page")
+      .map((link) => link.getAttribute("href"));
+
+    expect(current).toStrictEqual(["/"]);
   });
 
   it("opens the page of a tab", async () => {
@@ -166,7 +185,7 @@ describe("from a desktop width", () => {
       ]);
 
     expect(links).toStrictEqual([
-      ["My Wishlist", "/", null],
+      ["My Wishlists", "/", null],
       ["Friends", "/friends", "page"],
       ["Reserved", "/reserved", null],
     ]);

@@ -11,7 +11,7 @@ import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { MyWishlistPage } from "#/modules/wishlists/my-wishlist-page.tsx";
+import { MyWishlistsPage } from "#/modules/wishlists/my-wishlists-page.tsx";
 import { WishlistById } from "#/modules/wishlists/wishlist-by-id.tsx";
 
 vi.setConfig({ testTimeout: 15_000 });
@@ -64,7 +64,7 @@ const bike = {
 
 /**
  * Answers the API as a server holding `wishlists`, each with the one Wish
- * `bike`, would: the first of them is mine. A DELETE removes the Wishlist;
+ * `bike`, would. A DELETE removes the Wishlist;
  * after it, the lists answer slowly, as a cached one would show meanwhile.
  */
 const serve = (wishlists: readonly ListedWishlistJson[]) => {
@@ -86,14 +86,12 @@ const serve = (wishlists: readonly ListedWishlistJson[]) => {
         return new Response(null, { status: 204 });
       }
 
-      const isList = pathname === "/api/wishlists";
-
-      if (isList || pathname === "/api/wishlists/mine") {
+      if (pathname === "/api/wishlists") {
         if (live.length < wishlists.length) {
           await Effect.runPromise(Effect.sleep(SLOW_MS));
         }
 
-        return Response.json(isList ? live : (live[0] ?? null));
+        return Response.json(live);
       }
 
       if (pathname.endsWith("/history")) {
@@ -114,7 +112,7 @@ const renderAt = async (id: string, start = `/wishlists/${id}`) => {
     history: createMemoryHistory({ initialEntries: [start] }),
     routeTree: root.addChildren([
       createRoute({
-        component: MyWishlistPage,
+        component: MyWishlistsPage,
         getParentRoute: () => root,
         path: "/",
       }),
@@ -166,15 +164,26 @@ describe("one Wishlist of mine, by its id", () => {
       .toBeVisible();
   });
 
-  it("returns to /, showing the Wishlist that is now first, once the Wishlist is deleted", async () => {
+  it("leads back to My Wishlists from the arrow left of its name", async () => {
+    serve([christmas, birthday]);
+
+    const router = await renderAt(BIRTHDAY_ID);
+
+    // Opened from a link: no history, so the arrow opens `/`.
+    await page.getByRole("link", { name: "Back to my Wishlists" }).click();
+
+    await expect.poll(() => router.state.location.pathname).toBe("/");
+  });
+
+  it("returns to /, which no longer lists the Wishlist, once it is deleted", async () => {
     serve([birthday, christmas]);
 
-    // `/` read first: its cached Wishlist is the one deleted.
+    // `/` read first: its cached list holds the Wishlist deleted.
     const router = await renderAt(BIRTHDAY_ID, "/");
 
     await expect
-      .element(page.getByRole("heading", { level: 1 }))
-      .toHaveTextContent("Birthday");
+      .element(page.getByRole("link", { name: /Birthday/u }))
+      .toBeVisible();
     await router.navigate({
       params: { id: BIRTHDAY_ID },
       to: "/wishlists/$id",
@@ -183,14 +192,16 @@ describe("one Wishlist of mine, by its id", () => {
 
     await deleteWishlist();
 
-    // Once at `/`, the deleted Wishlist never shows, not even from the cache.
+    // Back at `/`, the list drops it before the server answers.
     await expect
       .poll(() => router.state.location.pathname, { timeout: SLOW_MS * 2 })
       .toBe("/");
-    expect(document.querySelector("h1")?.textContent).not.toBe("Birthday");
     await expect
-      .element(page.getByRole("heading", { level: 1 }))
-      .toHaveTextContent("Christmas");
+      .element(page.getByRole("link", { name: /Christmas/u }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: /Birthday/u }), FROM_CACHE)
+      .not.toBeInTheDocument();
   });
 });
 

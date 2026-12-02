@@ -11,10 +11,7 @@ export const refetchWishlists = async ({
 }: {
   readonly client: QueryClient;
 }): Promise<void> => {
-  await Promise.all([
-    client.invalidateQueries({ queryKey: api.wishlists.mine.key() }),
-    client.invalidateQueries({ queryKey: api.wishlists.list.key() }),
-  ]);
+  await client.invalidateQueries({ queryKey: api.wishlists.list.key() });
 };
 
 /**

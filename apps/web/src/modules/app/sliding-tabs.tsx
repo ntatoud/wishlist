@@ -1,7 +1,8 @@
-import { Link, useMatchRoute } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { cn } from "cn";
 import type { CSSProperties } from "react";
 
+import { isOnTab } from "#/modules/app/tabs.ts";
 import type { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";
 
 type Tab = (typeof PAGE_TABS)[number] | typeof ACCOUNT_TAB;
@@ -21,11 +22,9 @@ export const SlidingTabs = ({
   readonly className?: string;
   readonly tabClassName?: string;
 }) => {
-  const matchRoute = useMatchRoute();
+  const { pathname } = useLocation();
 
-  const current = tabs.findIndex(
-    (tab) => matchRoute({ fuzzy: !tab.exact, to: tab.to }) !== false
-  );
+  const current = tabs.findIndex((tab) => isOnTab(tab, pathname));
 
   // Custom properties, the one inline style the lint allows.
   const position: CSSProperties &
@@ -48,9 +47,11 @@ export const SlidingTabs = ({
           className="bg-primary tab-bar-indicator absolute inset-y-1 left-1 -z-10 rounded-full shadow-sm motion-reduce:transition-none"
         />
       )}
-      {tabs.map((tab) => (
+      {tabs.map((tab, index) => (
         <Link
-          activeOptions={{ exact: tab.exact }}
+          // Current on the pages under it too, which a Link alone does not see for `/`.
+          aria-current={index === current ? "page" : undefined}
+          activeOptions={{ exact: true }}
           className={cn(
             "text-muted-foreground hover:text-foreground aria-[current=page]:text-primary-foreground focus-visible:ring-ring/50 hit-area relative flex min-w-0 items-center justify-center rounded-full font-medium transition-colors duration-200 outline-none focus-visible:ring-3",
             tabClassName
