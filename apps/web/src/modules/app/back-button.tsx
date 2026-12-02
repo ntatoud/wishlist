@@ -2,13 +2,17 @@ import { createLink, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { ArrowLeftIcon } from "lucide-react";
 import type { ComponentProps, MouseEvent } from "react";
 
+import { m } from "@wishlist/i18n/messages";
 import { buttonVariants } from "@wishlist/ui/button";
 
 type BackAnchorProps = Omit<
   ComponentProps<"a">,
   "aria-label" | "children" | "className"
 > & {
-  /** Where it leads, for a screen reader: the arrow alone says nothing. */
+  /**
+   * The page `to` opens, for a screen reader: the arrow alone says nothing.
+   * Going back, where it leads is unknown: it is named Back instead.
+   */
   readonly label: string;
 };
 
@@ -35,7 +39,7 @@ const BackAnchor = ({ href, label, onClick, ...props }: BackAnchorProps) => {
   return (
     <a
       {...props}
-      aria-label={label}
+      aria-label={canGoBack ? m.common_back() : label}
       // Always there: the router's link gives it.
       href={href}
       className={buttonVariants({

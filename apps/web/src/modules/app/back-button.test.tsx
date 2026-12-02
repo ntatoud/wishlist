@@ -30,7 +30,7 @@ const renderAt = async (path: string) => {
         path: "/friends",
       }),
       createRoute({
-        component: () => <BackButton label="Back" to="/friends" />,
+        component: () => <BackButton label="Back to Friends" to="/friends" />,
         getParentRoute: () => rootRoute,
         path: "/friends/circles",
       }),
@@ -43,29 +43,29 @@ const renderAt = async (path: string) => {
 };
 
 describe(BackButton, () => {
-  it("links to the page above, named for a screen reader", async () => {
+  it("links to the page above, named for it", async () => {
     await renderAt("/friends/circles");
 
     await expect
-      .element(page.getByRole("link", { name: "Back" }))
+      .element(page.getByRole("link", { name: "Back to Friends" }))
       .toHaveAttribute("href", "/friends");
   });
 
   it("opens the page above when there is no page to go back to", async () => {
     await renderAt("/friends/circles");
 
-    await page.getByRole("link", { name: "Back" }).click();
+    await page.getByRole("link", { name: "Back to Friends" }).click();
 
     await expect
       .element(page.getByRole("heading", { name: "Above" }))
       .toBeVisible();
   });
 
-  it("goes back to the page the User came from, wherever it is", async () => {
+  it("goes back to the page the User came from, wherever it is, named only Back", async () => {
     const router = await renderAt("/reserved");
     await router.navigate({ to: "/friends/circles" });
 
-    await page.getByRole("link", { name: "Back" }).click();
+    await page.getByRole("link", { exact: true, name: "Back" }).click();
 
     await expect
       .element(page.getByRole("heading", { name: "Elsewhere" }))

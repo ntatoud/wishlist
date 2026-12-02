@@ -2,6 +2,7 @@
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "common_app_name": "Zenvie",
   "common_try_again": "Réessayer",
+  "common_back": "Retour",
   "common_cancel": "Annuler",
   "language_label": "Langue",
   "color_scheme_label": "Mode d'affichage",
