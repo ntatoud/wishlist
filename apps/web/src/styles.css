@@ -25,8 +25,8 @@ body,
 
 @theme {
   /* The bottom tabs float over the page that scrolls below them. */
-  --shadow-tab-bar: 0 8px 24px -8px
-    color-mix(in oklab, var(--foreground) 30%, transparent);
+  --shadow-tab-bar: 0 4px 12px -6px
+    color-mix(in oklab, var(--foreground) 12%, transparent);
 }
 
 /* The inset alone (`pb-safe`), or added to a spacing step (`pb-safe-4`). */

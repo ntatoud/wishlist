@@ -35,6 +35,8 @@
   --destructive: light-dark(oklch(0.56 0.22 25), oklch(0.7 0.19 22));
   /* Not in the shadcn preset: the ui components draw warnings with it. */
   --warning: light-dark(oklch(0.666 0.179 58.318), oklch(0.828 0.189 84.429));
+  /* Not in the shadcn preset: the ui components draw successes with it. */
+  --success: light-dark(oklch(0.56 0.15 152), oklch(0.78 0.16 152));
   --border: light-dark(oklch(0.91 0.012 270), oklch(1 0 0 / 10%));
   --input: light-dark(oklch(0.88 0.016 270), oklch(1 0 0 / 15%));
   --ring: light-dark(oklch(0.62 0.17 267), oklch(0.6 0.14 272));
