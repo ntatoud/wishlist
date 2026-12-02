@@ -251,11 +251,41 @@ const makeFriendshipQueries = Effect.gen(function* makeFriendshipQueries() {
       ),
   });
 
+  // Both ways: the live Secret Wishes each added to the other's Wishlists,
+  // deleted Wishlists included. Deleting is soft: another Friend's Reservation on
+  // one keeps its "Wish deleted" trace.
+  const deleteSecretWishesBetween = SqlSchema.void({
+    Request: Pair,
+    execute: ({ firstUserId, secondUserId }) =>
+      execute(
+        db
+          .updateTable("wishes")
+          .set({ deletedAt: new Date(), updatedAt: new Date() })
+          .from("wishlists")
+          .whereRef("wishlists.id", "=", "wishes.wishlistId")
+          .where("wishes.deletedAt", "is", null)
+          .where((eb) =>
+            eb.or([
+              eb.and([
+                eb("wishlists.ownerId", "=", firstUserId),
+                eb("wishes.addedById", "=", secondUserId),
+              ]),
+              eb.and([
+                eb("wishlists.ownerId", "=", secondUserId),
+                eb("wishes.addedById", "=", firstUserId),
+              ]),
+            ])
+          )
+      ),
+  });
+
   return {
     deleteAudiencesBetween: (pair: typeof Pair.Type) =>
       deleteAudiencesBetween(pair).pipe(Effect.orDie),
     deleteCircleMembersBetween: (pair: typeof Pair.Type) =>
       deleteCircleMembersBetween(pair).pipe(Effect.orDie),
+    deleteSecretWishesBetween: (pair: typeof Pair.Type) =>
+      deleteSecretWishesBetween(pair).pipe(Effect.orDie),
     deleteFriendship: (pair: typeof Pair.Type) =>
       deleteFriendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
     insertFriendship: (pair: typeof Pair.Type) =>

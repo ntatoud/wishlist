@@ -16,6 +16,7 @@ import {
   befriendUsers,
   lazyWebHandler,
   signUpUser,
+  TEST_PASSWORD,
   TestDatabase,
   TestEnv,
 } from "#/modules/testing/index.ts";
@@ -165,6 +166,47 @@ const reservedIdsOf = async (user: TestUser) =>
   decodeReserved(
     await expectStatus(await call(user, "GET", "/reservations"), 200)
   ).flatMap(({ reservations }) => reservations.map(({ wishId }) => wishId));
+
+/** Where `user`'s Reservation of `wishId` stands in their Reserved, if they hold one. */
+const reservedStateOf = async (user: TestUser, wishId: string) =>
+  decodeReserved(
+    await expectStatus(await call(user, "GET", "/reservations"), 200)
+  )
+    .flatMap(({ reservations }) => reservations)
+    .find((reservation) => reservation.wishId === wishId)?.state._tag;
+
+/** Three new Users: an Owner and two of their Friends, who are not Friends. */
+const ownerAndTwoFriends = async () => {
+  const [owner, creator, other] = [await join(), await join(), await join()];
+
+  await befriendUsers(handler, owner, creator);
+  await befriendUsers(handler, owner, other);
+
+  return { creator, other, owner };
+};
+
+/**
+ * On `owner`'s new Wishlist, one Secret Wish of `creator` reserved by
+ * themselves and one reserved by `other`.
+ */
+const secretsReservedBoth = async ({
+  creator,
+  other,
+  owner,
+}: Awaited<ReturnType<typeof ownerAndTwoFriends>>) => {
+  const { id } = await wishlistOf(owner);
+  const kept = await secretOf(creator, owner, id);
+  const given = await secretOf(creator, owner, id, { reserve: false });
+
+  await expectStatus(
+    await call(other, "POST", `/wishes/${given.id}/reservation`, {
+      comment: null,
+    }),
+    201
+  );
+
+  return { given: given.id, id, kept: kept.id };
+};
 
 const blank: TestUser = { cookie: "", email: "", handle: "", id: "" };
 
@@ -484,6 +526,100 @@ describe("Secret Wishes", () => {
       await expectStatus(
         await call(alice, "DELETE", `/wishes/${secret.id}/reservation`),
         204
+      );
+    });
+  });
+
+  describe("when the Friendship between its creator and the Owner ends", () => {
+    it("deletes it when the Owner ends it; another Friend's Reservation keeps a Wish deleted trace", async () => {
+      const users = await ownerAndTwoFriends();
+      const { creator, other, owner } = users;
+      const { given, id, kept } = await secretsReservedBoth(users);
+
+      await expectStatus(
+        await call(owner, "DELETE", `/friends/${creator.handle}`),
+        204
+      );
+
+      await expect(secretsSeenBy(other, owner, id)).resolves.toStrictEqual([]);
+      await expect(reservedStateOf(other, given)).resolves.toBe("WishDeleted");
+      await expect(reservedIdsOf(creator)).resolves.not.toContain(kept);
+    });
+
+    it("deletes those of both sides when the creator ends it", async () => {
+      const users = await ownerAndTwoFriends();
+      const { creator, other, owner } = users;
+      const { given, id } = await secretsReservedBoth(users);
+      const creators = await wishlistOf(creator);
+      const owners = await secretOf(owner, creator, creators.id);
+
+      await expectStatus(
+        await call(creator, "DELETE", `/friends/${owner.handle}`),
+        204
+      );
+
+      await expect(secretsSeenBy(other, owner, id)).resolves.toStrictEqual([]);
+      await expect(reservedStateOf(other, given)).resolves.toBe("WishDeleted");
+      await expect(reservedIdsOf(owner)).resolves.not.toContain(owners.id);
+    });
+
+    it("leaves another Friend's Secret Wishes on the Owner's Wishlist", async () => {
+      const users = await ownerAndTwoFriends();
+      const { creator, other, owner } = users;
+      const { id } = await wishlistOf(owner);
+      const others = await secretOf(other, owner, id);
+      await secretOf(creator, owner, id);
+
+      await expectStatus(
+        await call(owner, "DELETE", `/friends/${creator.handle}`),
+        204
+      );
+
+      await expect(secretsSeenBy(other, owner, id)).resolves.toMatchObject([
+        { id: others.id },
+      ]);
+    });
+
+    it("deletes it when its creator deletes themselves, with the same trace", async () => {
+      const users = await ownerAndTwoFriends();
+      const { creator, other, owner } = users;
+      const { given, id } = await secretsReservedBoth(users);
+
+      await expectStatus(
+        await call(creator, "POST", "/auth/me/delete", {
+          password: TEST_PASSWORD,
+        }),
+        204
+      );
+
+      await expect(secretsSeenBy(other, owner, id)).resolves.toStrictEqual([]);
+      await expect(reservedStateOf(other, given)).resolves.toBe("WishDeleted");
+
+      const wishes = decodeWishes(
+        await expectStatus(
+          await call(owner, "GET", `/wishlists/${id}/wishes`),
+          200
+        )
+      );
+
+      expect(wishes.map((wish) => wish.title)).toStrictEqual(["Own"]);
+    });
+  });
+
+  describe("when the Owner deletes its Wishlist", () => {
+    it("goes too; another Friend's Reservation keeps a Wishlist deleted trace", async () => {
+      const users = await ownerAndTwoFriends();
+      const { other, owner } = users;
+      const { given, id } = await secretsReservedBoth(users);
+
+      await expectStatus(await call(owner, "DELETE", `/wishlists/${id}`), 204);
+
+      await expect(reservedStateOf(other, given)).resolves.toBe(
+        "WishlistDeleted"
+      );
+      await expectStatus(
+        await call(other, "GET", `/friends/${owner.handle}/wishlists/${id}`),
+        404
       );
     });
   });
