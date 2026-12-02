@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { m } from "@wishlist/i18n/messages";
@@ -16,9 +17,11 @@ import type { AlertDialogController } from "@wishlist/ui/alert-dialog";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
-import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
 
-/** Asks before deleting the Wishlist, which its Owner never sees again. */
+/**
+ * Asks before deleting the Wishlist, which its Owner never sees again. Once
+ * deleted, back to `/`: the Wishlist's own page has nothing left to show.
+ */
 export const DeleteDialog = ({
   wishlist,
   controller,
@@ -26,6 +29,8 @@ export const DeleteDialog = ({
   readonly wishlist: Wishlist;
   readonly controller: AlertDialogController;
 }) => {
+  const navigate = useNavigate();
+
   const remove = useMutation(
     api.wishlists.delete.mutationOptions({
       onError: () => {
@@ -33,7 +38,20 @@ export const DeleteDialog = ({
       },
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
         controller.close();
-        await refetchMine(context);
+        // `/` reads mine: fresh before it shows, or its cache shows the
+        // deleted Wishlist. Refetched even when no page reads it now.
+        await context.client.invalidateQueries({
+          queryKey: api.wishlists.mine.key(),
+          refetchType: "all",
+        });
+        // Leave before the list changes: this page would show itself not
+        // found. Then drop the Wishlist from it, so Back finds it gone.
+        await navigate({ to: "/" });
+        const { queryKey } = api.wishlists.list.queryOptions();
+        context.client.setQueryData(queryKey, (wishlists) =>
+          wishlists?.filter((each) => each.id !== wishlist.id)
+        );
+        await context.client.invalidateQueries({ queryKey });
       },
     })
   );

@@ -15,7 +15,7 @@ import {
 import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
-import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
+import { refetchWishlists } from "#/modules/wishlists/wishlist-mutations.ts";
 
 const decodeRename = Schema.decodeSync(Rename);
 
@@ -26,7 +26,7 @@ const useRenameForm = (
   const rename = useMutation(
     api.wishlists.rename.mutationOptions({
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
-        await refetchMine(context);
+        await refetchWishlists(context);
       },
     })
   );

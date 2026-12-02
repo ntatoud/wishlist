@@ -3,15 +3,18 @@ import type { QueryClient } from "@tanstack/react-query";
 import { api } from "#/lib/api.ts";
 
 /**
- * Called by the `onSuccess` of every mutation of the Wishlist, with its
- * context: My Wishlist reads it again.
+ * Called by the `onSuccess` of every mutation of a Wishlist, with its
+ * context: `/` and `/wishlists/<id>` read the User's Wishlists again.
  */
-export const refetchMine = async ({
+export const refetchWishlists = async ({
   client,
 }: {
   readonly client: QueryClient;
 }): Promise<void> => {
-  await client.invalidateQueries({ queryKey: api.wishlists.mine.key() });
+  await Promise.all([
+    client.invalidateQueries({ queryKey: api.wishlists.mine.key() }),
+    client.invalidateQueries({ queryKey: api.wishlists.list.key() }),
+  ]);
 };
 
 /**
