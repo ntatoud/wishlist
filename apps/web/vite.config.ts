@@ -43,6 +43,38 @@ const loadApiOnStart = (): Plugin => ({
   name: "wishlist:load-api-on-start",
 });
 
+// Under portless, portless prints the app's own port (http://127.0.0.1:<port>)
+// beside its URL, but auth refuses that origin and its cookies are Secure, so
+// a page there reaches no API. Send it to the portless URL instead. portless
+// keeps the browser's Host, so only a direct request carries another.
+const TEMPORARY_REDIRECT = 307;
+
+const redirectToPortless = (): Plugin => ({
+  configureServer: (server) => {
+    const portlessUrl = process.env.PORTLESS_URL;
+
+    if (portlessUrl === undefined) {
+      return;
+    }
+
+    const portless = new URL(portlessUrl);
+
+    server.middlewares.use((req, res, next) => {
+      if (req.headers.host === portless.host) {
+        next();
+
+        return;
+      }
+
+      res.writeHead(TEMPORARY_REDIRECT, {
+        location: new URL(req.url ?? "/", portless).href,
+      });
+      res.end();
+    });
+  },
+  name: "wishlist:redirect-to-portless",
+});
+
 // A build on Netlify (which sets NETLIFY) emits the Netlify function that
 // serves the app, and bakes in the URL and the context of the deploy it
 // builds: its function sees neither DEPLOY_PRIME_URL nor CONTEXT at runtime,
@@ -106,6 +138,7 @@ export default defineConfig({
       ),
     }),
     loadApiOnStart(),
+    redirectToPortless(),
     tanstackStart({
       // A test beside the routes is no route.
       router: { routeFileIgnorePattern: String.raw`\.test\.tsx?$` },
