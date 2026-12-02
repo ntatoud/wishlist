@@ -17,7 +17,7 @@ The skills the runs follow live in `.claude/skills/`: `implement-issue`, `test-f
 1. Dispatch claims the oldest unblocked `factory:ready` issue while fewer than 2 carry `factory:building`, and launches its Implement thread.
 2. The Implement thread builds the issue, opens a PR, adds `factory:review` to it, and watches it: only that label starts a Review, so other PRs get none unless a human adds it. The watch wakes the thread on failed checks, conflicts, and a human's comments or reviews, which it fixes or answers until the PR merges.
 3. A failed Review sends its findings to the Implement thread, which fixes or contests each one, then starts the next round in the Review thread, with a fresh context: the next Review reads the answers, drops the findings disproved, resolves their threads on the PR, and keeps the rest.
-4. A Review that passes moves the issue to `factory:done`: the PR waits for a human, and its slot goes to the next issue. The third failed Review hands it to a human instead: `factory:needs-human` on the issue, and a comment on the PR with what is still open. Both labels wake Dispatch. Either way, the Review sends its findings left to the Implement thread, which fixes them for the human and asks for no further round.
+4. A Review that passes moves the issue to `factory:done`: the PR waits for a human, and its slot goes to the next issue. The third failed Review hands it to a human instead, and so does a failed Review whose blocking findings all wait on a human's decision, such as a sign-off: `factory:needs-human` on the issue, and a comment on the PR with what is still open. Both labels wake Dispatch. Either way, the Review sends its findings left to the Implement thread, which fixes them for the human and asks for no further round.
 5. Merging the PR closes the issue, which wakes Dispatch for the issues it unblocked.
 
 ## Labels
@@ -33,7 +33,9 @@ The skills the runs follow live in `.claude/skills/`: `implement-issue`, `test-f
 
 ## Wiring
 
-Each trigger is a T3 Code scheduled task in the `wishlist` project with a webhook trigger, fed by a GitHub repo webhook of its own (Settings → Webhooks, content type `application/json`, the task's URL, only the event it filters on), signed with a secret both share (`x-hub-signature-256`). Every task dedupes on `{{headers.x-github-delivery}}` and skips deliveries held over 1440 minutes. Their prompts only point here, so this file is their source: after changing a prompt below, paste it into its task.
+Each trigger is a T3 Code scheduled task in the `wishlist` project with a webhook trigger, fed by a GitHub repo webhook of its own (Settings → Webhooks, content type `application/json`, the task's URL, only the event it filters on), signed with a secret both share (`x-hub-signature-256`). Every task dedupes on `{{headers.x-github-delivery}}` and skips deliveries held over 1440 minutes. Their prompts only point here, so this file is their source: after changing a prompt below, paste it into its task. The repo's name sits in the filters, the prompts and every `--repo` of `tasks/`: a rename changes all three, or the webhooks stop matching.
+
+`main` is protected: a PR merges only when its `Ready` check passed on a branch up to date with `main`. Two builds run side by side, and each passed CI only against the `main` it started from, so merging both unchecked broke `main` three times.
 
 ### Dispatch
 
@@ -42,22 +44,22 @@ Both tasks post in the `🤖 🏗️ Implement queue` thread (bound, a fresh ses
 - **`🤖 🏗️ implement (factory:ready, done or needs-human label)`**: GitHub event `issues`; filters `body.action` = `labeled`, `body.label.name` in `factory:ready`, `factory:done`, `factory:needs-human`.
 - **`🤖 🏗️ implement (issue closed)`**: GitHub event `issues`; filter `body.action` = `closed`.
 
-Both filter `body.repository.full_name` = `ntatoud/wishlist` too, and share this prompt:
+Both filter `body.repository.full_name` = `ntatoud/zenvie` too, and share this prompt:
 
 ```text
-You are a run of the software factory's Dispatch task on ntatoud/wishlist. Trigger: issue #{{body.issue.number}} {{body.action}} (label `{{body.label.name}}`). Run `git fetch origin main`, then read `git show origin/main:factory/tasks/dispatch.md` and follow it. Read every file it points to the same way, from origin/main.
+You are a run of the software factory's Dispatch task on ntatoud/zenvie. Trigger: issue #{{body.issue.number}} {{body.action}} (label `{{body.label.name}}`). Run `git fetch origin main`, then read `git show origin/main:factory/tasks/dispatch.md` and follow it. Read every file it points to the same way, from origin/main.
 ```
 
 A third task, **`🤖 🏗️ implement (daily sweep)`**, runs every day at 07:13 with no webhook, in the same thread, and catches what a lost delivery left: a delivery held over 1440 minutes is skipped, and a webhook secret cleared by mistake refuses them all. Its prompt:
 
 ```text
-You are a run of the software factory's Dispatch task on ntatoud/wishlist. Trigger: the daily sweep. Run `git fetch origin main`, then read `git show origin/main:factory/tasks/dispatch.md` and follow it. Read every file it points to the same way, from origin/main.
+You are a run of the software factory's Dispatch task on ntatoud/zenvie. Trigger: the daily sweep. Run `git fetch origin main`, then read `git show origin/main:factory/tasks/dispatch.md` and follow it. Read every file it points to the same way, from origin/main.
 ```
 
 ### Review
 
-One task, **`🤖 🔍 review (factory:review label)`**: GitHub event `pull_request`; filters `body.action` = `labeled`, `body.label.name` = `factory:review`, `body.pull_request.state` = `open`, `body.pull_request.head.repo.full_name` = `ntatoud/wishlist`. The label opens a thread of its own, and later rounds run in it: the Implement thread sends this prompt there with a fresh context. Each run coalesces on `{{body.pull_request.number}}-{{body.pull_request.head.sha}}` over 120 seconds.
+One task, **`🤖 🔍 review (factory:review label)`**: GitHub event `pull_request`; filters `body.action` = `labeled`, `body.label.name` = `factory:review`, `body.pull_request.state` = `open`, `body.pull_request.head.repo.full_name` = `ntatoud/zenvie`. The label opens a thread of its own, and later rounds run in it: the Implement thread sends this prompt there with a fresh context. Each run coalesces on `{{body.pull_request.number}}-{{body.pull_request.head.sha}}` over 120 seconds.
 
 ```text
-You are a run of the software factory's Review task on ntatoud/wishlist. PR={{body.pull_request.number}}. Run `git fetch origin main`, then read `git show origin/main:factory/tasks/review.md` and follow it. Read every file it points to the same way, from origin/main.
+You are a run of the software factory's Review task on ntatoud/zenvie. PR={{body.pull_request.number}}. Run `git fetch origin main`, then read `git show origin/main:factory/tasks/review.md` and follow it. Read every file it points to the same way, from origin/main.
 ```
