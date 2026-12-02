@@ -2,7 +2,7 @@ import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
-import { Friend, InviteLink } from "@wishlist/contracts/friends/friend";
+import { Friend } from "@wishlist/contracts/friends/friend";
 import { FriendWishlist } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
@@ -10,20 +10,19 @@ import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { AppLayer } from "#/app.ts";
 import {
   apiRequest,
+  befriendUsers,
   cookiesOf,
   lazyWebHandler,
   SeededDatabase,
   signInRequest,
-  signUpRequest,
+  signUpUser,
+  TEST_PASSWORD,
   TestDatabase,
   TestEnv,
 } from "#/modules/testing/index.ts";
+import type { TestUser } from "#/modules/testing/index.ts";
 
-const PASSWORD = "correct horse battery";
-
-const decodeId = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }));
-
-const decodeToken = Schema.decodeUnknownSync(InviteLink);
+const PASSWORD = TEST_PASSWORD;
 
 const decodeWishlistId = Schema.decodeUnknownSync(Schema.toCodecJson(Wishlist));
 
@@ -37,12 +36,7 @@ const decodeShared = Schema.decodeUnknownSync(
   Schema.toCodecJson(FriendWishlist)
 );
 
-interface Member {
-  readonly cookie: string;
-  readonly email: string;
-  readonly handle: string;
-  readonly id: string;
-}
+type Member = TestUser;
 
 const { handler, dispose } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
@@ -60,37 +54,15 @@ const expectStatus = async (request: Request, status: number) => {
   return response;
 };
 
-const join = async (handle: string): Promise<Member> => {
-  const email = `${handle}@example.com`;
-
-  const response = await expectStatus(
-    signUpRequest({ displayName: handle, email, handle, password: PASSWORD }),
-    201
-  );
-
-  const { id } = decodeId(await response.json());
-
-  return { cookie: cookiesOf(response), email, handle, id };
-};
+const join = async (handle: string) => await signUpUser(handler, handle);
 
 const deleteMe = (cookie: string, password: string) =>
   apiRequest("POST", "/auth/me/delete", cookie, { password });
 
 const makeFriends = async (inviter: Member, invitee: Member) => {
-  const link = await expectStatus(
-    apiRequest("GET", "/friends/invite-link", inviter.cookie),
-    200
-  );
-
-  const { token } = decodeToken(await link.json());
-
-  await expectStatus(
-    apiRequest("POST", `/invites/${token}/accept`, invitee.cookie),
-    200
-  );
+  await befriendUsers(handler, inviter, invitee);
 };
 
-/** A Wishlist of `owner` holding a Wish per title: answers their ids. */
 const wishesOf = async (owner: Member, titles: readonly string[]) => {
   const created = await expectStatus(
     apiRequest("POST", "/wishlists", owner.cookie, {

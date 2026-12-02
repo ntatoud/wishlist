@@ -51,6 +51,12 @@ const OwnerOn = Schema.Struct({
   viewerId: Schema.String,
 });
 
+/** `viewerId`, reading the Wishlists of `ownerId`, a Friend of theirs. */
+interface Viewer {
+  readonly ownerId: string;
+  readonly viewerId: string;
+}
+
 /** The live Wishlists of `ownerId` in `viewerId`'s Audience. */
 const seenWishlists = ({ ownerId, viewerId }: typeof OwnerOn.Type) =>
   liveWishlists(ownerId).where(seenBy(viewerId));
@@ -119,28 +125,22 @@ export const makeFriendWishlistQueries = Effect.gen(
       execute: (wishlistId) => execute(visibleWishesQuery(wishlistId)),
     });
 
+    /** Runs `query` for the Wishlists `viewer.viewerId` sees, on today's date. */
+    const onToday = <A, E, R>(
+      viewer: Viewer,
+      query: (owner: typeof OwnerOn.Type) => Effect.Effect<A, E, R>
+    ) =>
+      todayUtc.pipe(
+        Effect.flatMap((today) => query({ ...viewer, today })),
+        Effect.orDie
+      );
+
     return {
-      firstLiveWishlistOf: (viewerId: string, ownerId: string) =>
-        todayUtc.pipe(
-          Effect.flatMap((on) =>
-            firstLiveWishlistOf({ ownerId, today: on, viewerId })
-          ),
-          Effect.orDie
-        ),
-      liveWishlistOf: (viewerId: string, ownerId: string, id: string) =>
-        todayUtc.pipe(
-          Effect.flatMap((on) =>
-            liveWishlistOf({ id, ownerId, today: on, viewerId })
-          ),
-          Effect.orDie
-        ),
-      liveWishlistsOf: (viewerId: string, ownerId: string) =>
-        todayUtc.pipe(
-          Effect.flatMap((on) =>
-            liveWishlistsOf({ ownerId, today: on, viewerId })
-          ),
-          Effect.orDie
-        ),
+      firstLiveWishlistOf: (viewer: Viewer) =>
+        onToday(viewer, firstLiveWishlistOf),
+      liveWishlistOf: ({ id, ...viewer }: Viewer & { readonly id: string }) =>
+        onToday(viewer, (owner) => liveWishlistOf({ ...owner, id })),
+      liveWishlistsOf: (viewer: Viewer) => onToday(viewer, liveWishlistsOf),
       visibleWishesOf: (wishlistId: string) =>
         visibleWishesOf(wishlistId).pipe(Effect.orDie),
     };

@@ -3,7 +3,6 @@ import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { Circle } from "@wishlist/contracts/circles/circle";
-import { InviteLink } from "@wishlist/contracts/friends/friend";
 import {
   FriendWishlist,
   FriendWishlistList,
@@ -16,13 +15,13 @@ import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { AppLayer } from "#/app.ts";
 import {
   apiRequest as request,
-  cookiesOf,
+  befriendUsers,
   lazyWebHandler,
-  signUpRequest,
+  signUpUser,
   TestDatabase,
   TestEnv,
 } from "#/modules/testing/index.ts";
-import type { ApiBody } from "#/modules/testing/index.ts";
+import type { ApiBody, TestUser } from "#/modules/testing/index.ts";
 
 const decodeList = Schema.decodeUnknownSync(
   Schema.toCodecJson(FriendWishlistList)
@@ -48,8 +47,6 @@ const decodeTag = Schema.decodeUnknownSync(
   Schema.Struct({ _tag: Schema.String })
 );
 
-const decodeId = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }));
-
 const { handler, dispose } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
     AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
@@ -57,11 +54,7 @@ const { handler, dispose } = lazyWebHandler(() =>
   )
 );
 
-interface Viewer {
-  readonly cookie: string;
-  readonly handle: string;
-  readonly id: string;
-}
+type Viewer = TestUser;
 
 const call = async (
   viewer: Viewer,
@@ -88,31 +81,11 @@ let viewers = 0;
 const join = async (): Promise<Viewer> => {
   viewers += 1;
 
-  const handle = `seer_${viewers}`;
-
-  const response = await handler(
-    signUpRequest({
-      displayName: `Seer ${viewers}`,
-      email: `${handle}@example.com`,
-      handle,
-      password: "correct horse battery",
-    })
-  );
-
-  const { id } = decodeId(await expectStatus(response, 201));
-
-  return { cookie: cookiesOf(response), handle, id };
+  return await signUpUser(handler, `seer_${viewers}`, `Seer ${viewers}`);
 };
 
 const makeFriends = async (owner: Viewer, friend: Viewer) => {
-  const { token } = Schema.decodeUnknownSync(InviteLink)(
-    await expectStatus(await call(owner, "GET", "/friends/invite-link"), 200)
-  );
-
-  await expectStatus(
-    await call(friend, "POST", `/invites/${token}/accept`),
-    200
-  );
+  await befriendUsers(handler, owner, friend);
 };
 
 /** A Circle of `owner`, named `name`, holding `members`. */
@@ -203,15 +176,15 @@ const some = (circleIds: readonly string[], friendIds: readonly string[]) => ({
 });
 
 describe("a Friend sees only the Wishlists in their Audience", () => {
-  let owner: Viewer = { cookie: "", handle: "", id: "" };
+  let owner: Viewer = { cookie: "", email: "", handle: "", id: "" };
   // In Circles `a` and `b`.
-  let twoCircles: Viewer = { cookie: "", handle: "", id: "" };
+  let twoCircles: Viewer = { cookie: "", email: "", handle: "", id: "" };
   // In Circle `a` only.
-  let oneCircle: Viewer = { cookie: "", handle: "", id: "" };
+  let oneCircle: Viewer = { cookie: "", email: "", handle: "", id: "" };
   // Picked by name on `byName`; in no Circle.
-  let picked: Viewer = { cookie: "", handle: "", id: "" };
+  let picked: Viewer = { cookie: "", email: "", handle: "", id: "" };
   // A Friend in no Circle, picked nowhere.
-  let outsider: Viewer = { cookie: "", handle: "", id: "" };
+  let outsider: Viewer = { cookie: "", email: "", handle: "", id: "" };
 
   let lists = {
     all: { id: "", wishId: "" },
@@ -418,6 +391,38 @@ describe("a Friend sees only the Wishlists in their Audience", () => {
         status: 404,
         tag: "WishNotFound",
       });
+    });
+
+    it("answers 404 to a Friend who edits or cancels on a Wish outside their Audience, reserved by another or by nobody", async () => {
+      const target = await wishlistFor(
+        owner,
+        "Out of sight",
+        some([], [picked.id])
+      );
+
+      const hidden = [lists.onlyMe.wishId, target.wishId];
+
+      await expectStatus(
+        await call(picked, "POST", `/wishes/${target.wishId}/reservation`, {
+          comment: null,
+        }),
+        201
+      );
+
+      const answers = await Promise.all(
+        hidden.flatMap((wishId) => [
+          call(outsider, "PUT", `/wishes/${wishId}/reservation`, {
+            comment: "Hers",
+          }).then(statusAndTag),
+          call(outsider, "DELETE", `/wishes/${wishId}/reservation`).then(
+            statusAndTag
+          ),
+        ])
+      );
+
+      expect(answers).toStrictEqual(
+        answers.map(() => ({ status: 404, tag: "WishNotFound" }))
+      );
     });
 
     it("keeps the Reservation of a Friend who lost sight of the Wishlist: still reserved for others, live and unmarked in Reserved, and cancellable", async () => {

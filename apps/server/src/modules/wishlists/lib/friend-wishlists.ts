@@ -111,7 +111,10 @@ export class FriendWishlists extends Context.Service<
       ) {
         const owner = yield* ownerOf(userId, handle);
 
-        const first = yield* queries.firstLiveWishlistOf(userId, owner.id);
+        const first = yield* queries.firstLiveWishlistOf({
+          ownerId: owner.id,
+          viewerId: userId,
+        });
 
         return { owner, wishlist: yield* withWishes(userId, first) };
       });
@@ -124,7 +127,10 @@ export class FriendWishlists extends Context.Service<
 
         return {
           owner,
-          wishlists: yield* queries.liveWishlistsOf(userId, owner.id),
+          wishlists: yield* queries.liveWishlistsOf({
+            ownerId: owner.id,
+            viewerId: userId,
+          }),
         };
       });
 
@@ -137,7 +143,11 @@ export class FriendWishlists extends Context.Service<
 
         const wishlist = yield* withWishes(
           userId,
-          yield* queries.liveWishlistOf(userId, owner.id, id)
+          yield* queries.liveWishlistOf({
+            id,
+            ownerId: owner.id,
+            viewerId: userId,
+          })
         );
 
         if (wishlist === null) {
