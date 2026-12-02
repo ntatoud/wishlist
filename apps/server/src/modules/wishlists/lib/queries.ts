@@ -11,16 +11,20 @@ import { inV1Order, isPast } from "#/modules/wishlists/lib/order.ts";
 
 // The driver reads a `date` as a Date at local midnight, which another time
 // zone shifts by a day: Postgres prints it as text instead.
+export const eventDateColumn = sql<
+  string | null
+>`to_char(event_date, 'YYYY-MM-DD')`.as("eventDate");
+
 const columns = [
   "id",
   "name",
   "currency",
   "createdAt",
-  sql<string | null>`to_char(event_date, 'YYYY-MM-DD')`.as("eventDate"),
+  eventDateColumn,
 ] as const;
 
 /** The live (not deleted) Wishlists of `ownerId`. */
-const live = (ownerId: string) =>
+export const liveWishlists = (ownerId: string) =>
   db
     .selectFrom("wishlists")
     .where("ownerId", "=", ownerId)
@@ -65,7 +69,7 @@ const makeWishlistReadQueries = Effect.gen(function* makeWishlistReadQueries() {
     Result: ListedWishlist,
     execute: ({ ownerId, today }) =>
       execute(
-        live(ownerId)
+        liveWishlists(ownerId)
           .select([...columns, isPast(today)])
           .$call(inV1Order(today))
       ),
@@ -75,7 +79,9 @@ const makeWishlistReadQueries = Effect.gen(function* makeWishlistReadQueries() {
     Request: OwnerOn,
     Result: Wishlist,
     execute: ({ ownerId, today }) =>
-      execute(live(ownerId).select(columns).$call(inV1Order(today)).limit(1)),
+      execute(
+        liveWishlists(ownerId).select(columns).$call(inV1Order(today)).limit(1)
+      ),
   });
 
   // Holds the Owner's row until the transaction ends, so two creates of one
