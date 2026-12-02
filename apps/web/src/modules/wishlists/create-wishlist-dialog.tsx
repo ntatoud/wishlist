@@ -3,12 +3,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { Effect, Schema } from "effect";
 
 import {
-  Currency,
   DEFAULT_CURRENCY,
   EventDate,
+  NewWishlist,
   WISHLIST_LIMIT,
   WishlistLimitReached,
-  WishlistName,
 } from "@wishlist/contracts/wishlists/wishlist";
 import {
   optionalText,
@@ -34,9 +33,8 @@ import { refetchWishlists } from "#/modules/wishlists/wishlist-mutations.ts";
 
 /** `NewWishlist` as the form holds it: an empty event date is none. */
 const NewWishlistForm = Schema.Struct({
-  currency: Currency,
+  ...NewWishlist.fields,
   eventDate: optionalText(EventDate),
-  name: WishlistName,
 });
 
 const decodeNewWishlist = Schema.decodeSync(NewWishlistForm);

@@ -237,9 +237,12 @@ describe("My Wishlists, creating one", () => {
 
     await expect
       .element(
-        page.getByText(
-          "You already have 20 Wishlists, the most you can own. Delete one to create another."
-        )
+        // The form also announces it in a status, read by a screen reader.
+        page
+          .getByText(
+            "You already have 20 Wishlists, the most you can own. Delete one to create another."
+          )
+          .first()
       )
       .toBeVisible();
     expect(router.state.location.pathname).toBe("/");
