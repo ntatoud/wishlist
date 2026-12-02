@@ -6,6 +6,7 @@ import { CurrentUser } from "@wishlist/contracts/auth/current-user";
 
 import { FriendWishlists } from "#/modules/wishlists/lib/friend-wishlists.ts";
 import { Reservations } from "#/modules/wishlists/lib/reservations.ts";
+import { SecretWishes } from "#/modules/wishlists/lib/secret-wishes.ts";
 import { Wishlists } from "#/modules/wishlists/lib/service.ts";
 import { Wishes } from "#/modules/wishlists/lib/wishes.ts";
 
@@ -21,11 +22,14 @@ export const WishlistsHandlers = HttpApiBuilder.group(
     const wishes = yield* Wishes;
     const friendWishlists = yield* FriendWishlists;
     const reservations = yield* Reservations;
+    const secretWishes = yield* SecretWishes;
 
     // Every handler acts as the signed-in User, on their own Wishlists and
-    // Wishes only, but the Friend's Wishlists and the Reservations, which act on a
-    // Friend's.
+    // Wishes only, but the Friend's Wishlists, the Reservations and the
+    // Secret Wishes, which act on a Friend's.
     return handlers.handleAll({
+      addSecretWish: ({ params, payload }) =>
+        asUser((id) => secretWishes.add(id, params.handle, params.id, payload)),
       addWish: ({ params, payload }) =>
         asUser((id) => wishes.add(id, params.id, payload)),
       archiveWish: ({ params, payload }) =>
@@ -38,6 +42,8 @@ export const WishlistsHandlers = HttpApiBuilder.group(
         ),
       create: ({ payload }) => asUser((id) => wishlists.create(id, payload)),
       delete: ({ params }) => asUser((id) => wishlists.delete(id, params.id)),
+      deleteSecretWish: ({ params }) =>
+        asUser((id) => secretWishes.delete(id, params.id)),
       deleteWish: ({ params }) => asUser((id) => wishes.delete(id, params.id)),
       dismissReservation: ({ params }) =>
         asUser((id) => reservations.dismiss(id, params.id)),
@@ -45,6 +51,8 @@ export const WishlistsHandlers = HttpApiBuilder.group(
         asUser((id) =>
           reservations.editComment(id, params.id, payload.comment)
         ),
+      editSecretWish: ({ params, payload }) =>
+        asUser((id) => secretWishes.edit(id, params.id, payload)),
       editWish: ({ params, payload }) =>
         asUser((id) => wishes.edit(id, params.id, payload)),
       friendWishlist: ({ params }) =>

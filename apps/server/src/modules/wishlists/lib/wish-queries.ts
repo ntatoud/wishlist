@@ -30,7 +30,8 @@ const archivedColumns = [
   "archiveReason",
 ] as const;
 
-const Content = Schema.Struct({
+/** The content of a Wish, as written to its row. */
+export const Content = Schema.Struct({
   imageUrl: Schema.NullOr(Schema.String),
   note: Schema.NullOr(Schema.String),
   price: Schema.NullOr(Schema.Finite),
@@ -48,13 +49,32 @@ const liveWishlistsOf = (ownerId: string) =>
 
 const OwnedBy = Schema.Struct({ id: Schema.String, ownerId: Schema.String });
 
+/**
+ * The Owner's own Wishes: a Secret Wish, which a Friend added, is never one,
+ * and no query the Owner runs reaches it.
+ */
+const ownersWishes = () =>
+  db.selectFrom("wishes").where("addedById", "is", null);
+
 /** An update of the live Wish `id` on a live Wishlist of `ownerId`, or of no row. */
 const liveOwned = ({ id, ownerId }: typeof OwnedBy.Type) =>
   db
     .updateTable("wishes")
     .where("id", "=", id)
+    .where("addedById", "is", null)
     .where("deletedAt", "is", null)
     .where("wishlistId", "in", liveWishlistsOf(ownerId));
+
+/**
+ * What an edit of `content` sets: `contentUpdatedAt` moves only when the
+ * content differs from the row's, so a write of the same content leaves the
+ * time a reserver was last told about alone.
+ */
+export const contentChange = (content: typeof Content.Type) => ({
+  ...content,
+  contentUpdatedAt: sql<Date>`case when (title, url, image_url, price, note) is distinct from (${content.title}::text, ${content.url}::text, ${content.imageUrl}::text, ${content.price}::integer, ${content.note}::text) then now() else content_updated_at end`,
+  updatedAt: new Date(),
+});
 
 /** The queries that read the Wishes of an Owner. */
 const makeWishReadQueries = Effect.gen(function* makeWishReadQueries() {
@@ -72,8 +92,7 @@ const makeWishReadQueries = Effect.gen(function* makeWishReadQueries() {
     Result: OwnedWish,
     execute: (wishlistId) =>
       execute(
-        db
-          .selectFrom("wishes")
+        ownersWishes()
           .select(wishColumns)
           .where("wishlistId", "=", wishlistId)
           .where("deletedAt", "is", null)
@@ -89,8 +108,7 @@ const makeWishReadQueries = Effect.gen(function* makeWishReadQueries() {
     Result: ArchivedWish,
     execute: (wishlistId) =>
       execute(
-        db
-          .selectFrom("wishes")
+        ownersWishes()
           .select(archivedColumns)
           .where("wishlistId", "=", wishlistId)
           .where("deletedAt", "is", null)
@@ -126,13 +144,7 @@ const makeWishWriteQueries = Effect.gen(function* makeWishWriteQueries() {
     execute: ({ id, ownerId, content }) =>
       execute(
         liveOwned({ id, ownerId })
-          .set({
-            ...content,
-            // Compared with the row before this update: a write of the same
-            // content leaves the time a reserver was last told about alone.
-            contentUpdatedAt: sql<Date>`case when (title, url, image_url, price, note) is distinct from (${content.title}::text, ${content.url}::text, ${content.imageUrl}::text, ${content.price}::integer, ${content.note}::text) then now() else content_updated_at end`,
-            updatedAt: new Date(),
-          })
+          .set(contentChange(content))
           .returning(wishColumns)
       ),
   });

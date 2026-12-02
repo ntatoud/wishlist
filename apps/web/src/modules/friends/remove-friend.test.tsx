@@ -32,6 +32,7 @@ const friendWishlist = {
     currency: "EUR",
     id: WISHLIST_ID,
     name: "Birthday",
+    secretWishes: [],
     sharedWithAllFriends: true,
     wishes: [],
   },

@@ -1,0 +1,490 @@
+import { Schema, Layer } from "effect";
+import { HttpRouter } from "effect/http";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+
+import {
+  FriendSecretWish,
+  OpenedFriendWishlist,
+} from "@wishlist/contracts/wishlists/friend-wishlist";
+import { ReservedGroup } from "@wishlist/contracts/wishlists/reserved";
+import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
+import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
+
+import { AppLayer } from "#/app.ts";
+import {
+  apiRequest as request,
+  befriendUsers,
+  lazyWebHandler,
+  signUpUser,
+  TestDatabase,
+  TestEnv,
+} from "#/modules/testing/index.ts";
+import type { ApiBody, TestUser } from "#/modules/testing/index.ts";
+
+const decodeSecret = Schema.decodeUnknownSync(
+  Schema.toCodecJson(FriendSecretWish)
+);
+
+const decodeOpened = Schema.decodeUnknownSync(
+  Schema.toCodecJson(OpenedFriendWishlist)
+);
+
+const decodeReserved = Schema.decodeUnknownSync(
+  Schema.toCodecJson(Schema.Array(ReservedGroup))
+);
+
+const decodeWishes = Schema.decodeUnknownSync(
+  Schema.toCodecJson(Schema.Array(OwnedWish))
+);
+
+const decodeWish = Schema.decodeUnknownSync(Schema.toCodecJson(OwnedWish));
+const decodeWishlist = Schema.decodeUnknownSync(Schema.toCodecJson(Wishlist));
+
+const decodeTag = Schema.decodeUnknownSync(
+  Schema.Struct({ _tag: Schema.String })
+);
+
+const { handler, dispose } = lazyWebHandler(() =>
+  HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    { disableLogger: true }
+  )
+);
+
+const call = async (
+  user: TestUser,
+  method: "DELETE" | "GET" | "POST" | "PUT",
+  path: string,
+  body?: ApiBody
+) => await handler(request(method, path, user.cookie, body));
+
+/** The body of a call that must answer `status`. */
+const expectStatus = async (response: Response, status: number) => {
+  expect(response.status).toBe(status);
+
+  if (status === 204) {
+    return null;
+  }
+
+  const body: unknown = await response.json();
+
+  return body;
+};
+
+const statusAndTag = async (response: Response) => ({
+  status: response.status,
+  tag: decodeTag(await response.json())._tag,
+});
+
+let users = 0;
+
+const join = async (): Promise<TestUser> => {
+  users += 1;
+
+  return await signUpUser(handler, `secret_${users}`, `Secret ${users}`);
+};
+
+const wishFields = (title: string) => ({
+  imageUrl: null,
+  note: null,
+  price: null,
+  title,
+  url: null,
+});
+
+const ALL_FRIENDS = { kind: "all-friends" };
+
+/** A Wishlist of `owner` with `audience`, holding one Wish of theirs. */
+const wishlistOf = async (owner: TestUser, audience: ApiBody = ALL_FRIENDS) => {
+  const { id } = decodeWishlist(
+    await expectStatus(
+      await call(owner, "POST", "/wishlists", {
+        audience,
+        currency: "EUR",
+        name: `List ${users}`,
+      }),
+      201
+    )
+  );
+
+  const wish = decodeWish(
+    await expectStatus(
+      await call(owner, "POST", `/wishlists/${id}/wishes`, wishFields("Own")),
+      201
+    )
+  );
+
+  return { id, wishId: wish.id };
+};
+
+const addSecret = async (
+  friend: TestUser,
+  owner: TestUser,
+  wishlistId: string,
+  body: ApiBody
+) =>
+  await call(
+    friend,
+    "POST",
+    `/friends/${owner.handle}/wishlists/${wishlistId}/secret-wishes`,
+    body
+  );
+
+/** A Secret Wish `friend` adds to `owner`'s Wishlist, reserved unless `reserve` is false. */
+const secretOf = async (
+  friend: TestUser,
+  owner: TestUser,
+  wishlistId: string,
+  extra: ApiBody = {}
+) =>
+  decodeSecret(
+    await expectStatus(
+      await addSecret(friend, owner, wishlistId, {
+        ...wishFields("Secret"),
+        ...extra,
+      }),
+      201
+    )
+  );
+
+const openedBy = async (viewer: TestUser, owner: TestUser, id: string) =>
+  decodeOpened(
+    await expectStatus(
+      await call(viewer, "GET", `/friends/${owner.handle}/wishlists/${id}`),
+      200
+    )
+  ).wishlist;
+
+const secretsSeenBy = async (viewer: TestUser, owner: TestUser, id: string) => {
+  const { secretWishes } = await openedBy(viewer, owner, id);
+
+  return secretWishes;
+};
+
+const reservedIdsOf = async (user: TestUser) =>
+  decodeReserved(
+    await expectStatus(await call(user, "GET", "/reservations"), 200)
+  ).flatMap(({ reservations }) => reservations.map(({ wishId }) => wishId));
+
+const blank: TestUser = { cookie: "", email: "", handle: "", id: "" };
+
+describe("Secret Wishes", () => {
+  let owner = blank;
+  let alice = blank;
+  let bob = blank;
+  let stranger = blank;
+
+  beforeAll(async () => {
+    [owner, alice, bob, stranger] = [
+      await join(),
+      await join(),
+      await join(),
+      await join(),
+    ];
+
+    await befriendUsers(handler, owner, alice);
+    await befriendUsers(handler, owner, bob);
+  });
+
+  afterAll(dispose);
+
+  describe("POST /api/friends/:handle/wishlists/:id/secret-wishes", () => {
+    it("adds one reserved by its creator by default, with who added it", async () => {
+      const { id } = await wishlistOf(owner);
+
+      const secret = await secretOf(alice, owner, id, {
+        note: "She said so in May",
+      });
+
+      expect(secret).toMatchObject({
+        addedBy: { displayName: "Secret 2", id: alice.id },
+        isMine: true,
+        note: "She said so in May",
+        reservation: { isMine: true, reserver: { id: alice.id } },
+        title: "Secret",
+      });
+    });
+
+    it("leaves it free when `reserve` is false, and another Friend reserves it", async () => {
+      const { id } = await wishlistOf(owner);
+
+      const secret = await secretOf(alice, owner, id, { reserve: false });
+
+      expect(secret.reservation).toBeNull();
+
+      await expectStatus(
+        await call(bob, "POST", `/wishes/${secret.id}/reservation`, {
+          comment: null,
+        }),
+        201
+      );
+
+      const seen = await openedBy(alice, owner, id);
+
+      expect(seen.secretWishes[0]?.reservation).toMatchObject({
+        isMine: false,
+        reserver: { id: bob.id },
+      });
+    });
+
+    it("shows it to the Friends apart from the Owner's Wishes, with who added it", async () => {
+      const { id, wishId } = await wishlistOf(owner);
+      const secret = await secretOf(alice, owner, id);
+
+      const seen = await openedBy(bob, owner, id);
+
+      expect(seen.wishes.map((wish) => wish.id)).toStrictEqual([wishId]);
+      expect(seen.secretWishes).toHaveLength(1);
+      expect(seen.secretWishes[0]).toMatchObject({
+        addedBy: { id: alice.id },
+        id: secret.id,
+        isMine: false,
+        reservation: { isMine: false, reserver: { id: alice.id } },
+      });
+    });
+
+    it("answers 404 for an Only me Wishlist, one outside the caller's Audience, the caller's own, or a stranger's", async () => {
+      const onlyMe = await wishlistOf(owner, { kind: "only-me" });
+
+      const forBob = await wishlistOf(owner, {
+        circleIds: [],
+        friendIds: [bob.id],
+        kind: "some",
+      });
+
+      const own = await wishlistOf(alice);
+      const strangers = await wishlistOf(stranger);
+
+      const refusals = [
+        await addSecret(alice, owner, onlyMe.id, wishFields("A")),
+        await addSecret(alice, owner, forBob.id, wishFields("A")),
+        await addSecret(alice, alice, own.id, wishFields("A")),
+        await addSecret(alice, stranger, strangers.id, wishFields("A")),
+      ];
+
+      await expect(
+        Promise.all(refusals.map(statusAndTag))
+      ).resolves.toStrictEqual(
+        Array.from({ length: 4 }, () => ({
+          status: 404,
+          tag: "FriendNotFound",
+        }))
+      );
+
+      await expectStatus(
+        await addSecret(bob, owner, forBob.id, wishFields("B")),
+        201
+      );
+    });
+
+    it("refuses a Wish's invalid fields with 400", async () => {
+      const { id } = await wishlistOf(owner);
+
+      const response = await addSecret(alice, owner, id, wishFields(" "));
+
+      expect(response.status).toBe(400);
+    });
+  });
+
+  describe("the Owner never learns of one", () => {
+    it("leaves it out of the Wishes, History, Wishlists and Reserved", async () => {
+      const { id, wishId } = await wishlistOf(owner);
+      await secretOf(alice, owner, id);
+
+      const wishes = decodeWishes(
+        await expectStatus(
+          await call(owner, "GET", `/wishlists/${id}/wishes`),
+          200
+        )
+      );
+
+      const history = await expectStatus(
+        await call(owner, "GET", `/wishlists/${id}/history`),
+        200
+      );
+
+      const listed = await expectStatus(
+        await call(owner, "GET", "/wishlists"),
+        200
+      );
+
+      expect(wishes.map((wish) => wish.id)).toStrictEqual([wishId]);
+      expect(history).toStrictEqual([]);
+      expect(JSON.stringify(listed)).not.toContain("Secret");
+      await expect(reservedIdsOf(owner)).resolves.toStrictEqual([]);
+    });
+
+    it("answers 404 to every Owner endpoint that names it, as for an unknown Wish", async () => {
+      const { id } = await wishlistOf(owner);
+      const secret = await secretOf(alice, owner, id, { reserve: false });
+
+      const responses = [
+        await call(owner, "PUT", `/wishes/${secret.id}`, wishFields("Mine")),
+        await call(owner, "DELETE", `/wishes/${secret.id}`),
+        await call(owner, "POST", `/wishes/${secret.id}/archive`, {
+          reason: "Received",
+        }),
+        await call(owner, "DELETE", `/wishes/${secret.id}/archive`),
+        await call(owner, "POST", `/wishes/${secret.id}/reservation`, {
+          comment: null,
+        }),
+        await call(
+          owner,
+          "PUT",
+          `/secret-wishes/${secret.id}`,
+          wishFields("Mine")
+        ),
+        await call(owner, "DELETE", `/secret-wishes/${secret.id}`),
+      ];
+
+      expect(responses.map((response) => response.status)).toStrictEqual(
+        Array.from({ length: responses.length }, () => 404)
+      );
+
+      await expectStatus(
+        await call(owner, "DELETE", `/secret-wishes/${secret.id}`),
+        404
+      );
+      await expect(secretsSeenBy(bob, owner, id)).resolves.toHaveLength(1);
+    });
+  });
+
+  describe("PUT /api/secret-wishes/:id", () => {
+    it("lets only its creator edit it, and tells another Friend's Reservation it changed", async () => {
+      const { id } = await wishlistOf(owner);
+      const secret = await secretOf(alice, owner, id, { reserve: false });
+
+      await expectStatus(
+        await call(bob, "POST", `/wishes/${secret.id}/reservation`, {
+          comment: null,
+        }),
+        201
+      );
+
+      await expect(
+        statusAndTag(
+          await call(bob, "PUT", `/secret-wishes/${secret.id}`, {
+            ...wishFields("Bob's"),
+          })
+        )
+      ).resolves.toStrictEqual({ status: 404, tag: "WishNotFound" });
+
+      const edited = decodeSecret(
+        await expectStatus(
+          await call(alice, "PUT", `/secret-wishes/${secret.id}`, {
+            ...wishFields("Edited"),
+            price: 2500,
+          }),
+          200
+        )
+      );
+
+      expect(edited).toMatchObject({ price: 2500, title: "Edited" });
+
+      const seen = await openedBy(bob, owner, id);
+
+      expect(seen.secretWishes[0]?.reservation).toMatchObject({
+        updatedSinceReserved: true,
+      });
+    });
+
+    it("answers 404 for an Owner's Wish", async () => {
+      const { wishId } = await wishlistOf(owner);
+
+      await expect(
+        statusAndTag(
+          await call(alice, "PUT", `/secret-wishes/${wishId}`, wishFields("X"))
+        )
+      ).resolves.toStrictEqual({ status: 404, tag: "WishNotFound" });
+    });
+  });
+
+  describe("DELETE /api/secret-wishes/:id", () => {
+    it("is refused while another Friend holds its Reservation, then deletes it", async () => {
+      const { id } = await wishlistOf(owner);
+      const secret = await secretOf(alice, owner, id, { reserve: false });
+
+      await expectStatus(
+        await call(bob, "POST", `/wishes/${secret.id}/reservation`, {
+          comment: null,
+        }),
+        201
+      );
+
+      await expect(
+        statusAndTag(await call(alice, "DELETE", `/secret-wishes/${secret.id}`))
+      ).resolves.toStrictEqual({ status: 409, tag: "SecretWishReserved" });
+
+      await expect(
+        statusAndTag(await call(bob, "DELETE", `/secret-wishes/${secret.id}`))
+      ).resolves.toStrictEqual({ status: 404, tag: "WishNotFound" });
+
+      await expectStatus(
+        await call(bob, "DELETE", `/wishes/${secret.id}/reservation`),
+        204
+      );
+      await expectStatus(
+        await call(alice, "DELETE", `/secret-wishes/${secret.id}`),
+        204
+      );
+
+      await expect(secretsSeenBy(bob, owner, id)).resolves.toStrictEqual([]);
+    });
+
+    it("takes its creator's own Reservation along", async () => {
+      const { id } = await wishlistOf(owner);
+      const secret = await secretOf(alice, owner, id);
+
+      await expectStatus(
+        await call(alice, "DELETE", `/secret-wishes/${secret.id}`),
+        204
+      );
+
+      await expect(reservedIdsOf(alice)).resolves.not.toContain(secret.id);
+      await expectStatus(
+        await call(alice, "DELETE", `/secret-wishes/${secret.id}`),
+        404
+      );
+    });
+  });
+
+  describe("a creator who lost sight of the Wishlist", () => {
+    it("can no longer edit or delete it; their Reservation stays, cancellable, and the others still see it", async () => {
+      const { id } = await wishlistOf(owner);
+      const secret = await secretOf(alice, owner, id);
+
+      await expectStatus(
+        await call(owner, "PUT", `/wishlists/${id}/audience`, {
+          audience: { circleIds: [], friendIds: [bob.id], kind: "some" },
+        }),
+        200
+      );
+
+      const refusals = [
+        await call(
+          alice,
+          "PUT",
+          `/secret-wishes/${secret.id}`,
+          wishFields("X")
+        ),
+        await call(alice, "DELETE", `/secret-wishes/${secret.id}`),
+      ];
+
+      await expect(
+        Promise.all(refusals.map(statusAndTag))
+      ).resolves.toStrictEqual([
+        { status: 404, tag: "WishNotFound" },
+        { status: 404, tag: "WishNotFound" },
+      ]);
+
+      await expect(secretsSeenBy(bob, owner, id)).resolves.toMatchObject([
+        { addedBy: { id: alice.id }, id: secret.id },
+      ]);
+      await expect(reservedIdsOf(alice)).resolves.toContain(secret.id);
+      await expectStatus(
+        await call(alice, "DELETE", `/wishes/${secret.id}/reservation`),
+        204
+      );
+    });
+  });
+});
