@@ -193,7 +193,7 @@ describe("a Friend's Wishlist, when there is nothing to show", () => {
       .toBeVisible();
   });
 
-  it("shows the same not-found state to a stranger and for a Wishlist unknown, deleted, another Owner's or hidden", async () => {
+  it("shows the not-found state for a FriendNotFound 404, the server's one answer to every Wishlist out of reach", async () => {
     serve({ _tag: "FriendNotFound" }, 404);
 
     await renderWishlist();
