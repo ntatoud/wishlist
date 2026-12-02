@@ -27,6 +27,17 @@ export class FriendWish extends Schema.Class<
   reservation: Schema.NullOr(FriendReservation),
 }) {}
 
+/**
+ * A Secret Wish as the Friends of its Owner see it: a Friend's Wish, with
+ * the Friend who added it, and whether the caller did. Only Friends in the
+ * Wishlist's Audience ever receive one, never the Owner.
+ */
+export const FriendSecretWish = Schema.Struct({
+  ...FriendWish.fields,
+  addedBy: Schema.Struct({ displayName: Schema.String, id: Schema.String }),
+  isMine: Schema.Boolean,
+});
+
 /** The Owner of a Friend's Wishlist, as a Friend sees them. */
 const WishlistOwner = Schema.Struct({
   displayName: Schema.String,
@@ -46,9 +57,13 @@ export const FriendWishlistHeader = Schema.Struct({
   sharedWithAllFriends: Schema.Boolean,
 });
 
-/** A Friend's Wishlist with its live, non-archived Wishes, newest first. */
+/**
+ * A Friend's Wishlist with its live, non-archived Wishes, newest first, and
+ * apart from them the Secret Wishes Friends added, newest first.
+ */
 const OpenWishlist = Schema.Struct({
   ...FriendWishlistHeader.fields,
+  secretWishes: Schema.Array(FriendSecretWish),
   wishes: Schema.Array(FriendWish),
 });
 
