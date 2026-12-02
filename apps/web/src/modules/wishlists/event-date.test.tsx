@@ -11,13 +11,16 @@ import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { SetEventDate } from "@wishlist/contracts/wishlists/wishlist";
+import { isPastOn, SetEventDate } from "@wishlist/contracts/wishlists/wishlist";
 
 import { WishlistById } from "#/modules/wishlists/wishlist-by-id.tsx";
 
 vi.setConfig({ testTimeout: 15_000 });
 
 const decodeSetEventDate = Schema.decodeUnknownSync(SetEventDate);
+
+// The server's today; the tests use dates far from it on both sides.
+const TODAY = "2026-12-02";
 
 const ID = "0196f0c4-0000-7000-8000-00000000000a";
 
@@ -56,10 +59,9 @@ const serve = (eventDate: string | null) => {
       }
 
       if (pathname === "/api/wishlists") {
-        // The server's rule; these tests use dates far from today.
-        const isPast = current !== null && current < "2026-12-02";
-
-        return Response.json([{ ...wishlist(), isPast }]);
+        return Response.json([
+          { ...wishlist(), isPast: isPastOn(current, TODAY) },
+        ]);
       }
 
       return Response.json([]);

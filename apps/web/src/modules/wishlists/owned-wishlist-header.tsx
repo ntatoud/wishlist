@@ -1,5 +1,7 @@
+import { DateTime } from "effect";
 import { CalendarIcon, PlusIcon } from "lucide-react";
 
+import { isPastOn } from "@wishlist/contracts/wishlists/wishlist";
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { formatDay } from "@wishlist/i18n/format";
 import { m } from "@wishlist/i18n/messages";
@@ -7,7 +9,6 @@ import { Badge } from "@wishlist/ui/badge";
 import { Button } from "@wishlist/ui/button";
 
 import { PageHeader } from "#/modules/app/page-header.tsx";
-import { hasPassed } from "#/modules/wishlists/event-date.ts";
 import { WishlistMenu } from "#/modules/wishlists/wishlist-menu.tsx";
 
 /** The event date, marked past once it has passed. */
@@ -15,7 +16,7 @@ const EventDateLine = ({ eventDate }: { readonly eventDate: string }) => (
   <span className="flex items-center gap-1.5">
     <CalendarIcon aria-hidden className="size-3.5" />
     <time dateTime={eventDate}>{formatDay(eventDate)}</time>
-    {hasPassed(eventDate) ? (
+    {isPastOn(eventDate, DateTime.formatIsoDateUtc(DateTime.nowUnsafe())) ? (
       <Badge variant="secondary">{m.wishlists_past()}</Badge>
     ) : null}
   </span>

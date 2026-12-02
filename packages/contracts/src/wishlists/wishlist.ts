@@ -60,6 +60,15 @@ export const EventDate = Schema.String.check(
   )
 );
 
+/**
+ * Whether an event date has passed on `today`, both `YYYY-MM-DD`: it is
+ * before today, so a Wishlist dated today is upcoming and an undated one never
+ * past. Today is the date in UTC. The server's queries apply the same rule in
+ * SQL (`isPast` in `apps/server/src/modules/wishlists/lib/order.ts`).
+ */
+export const isPastOn = (eventDate: string | null, today: string): boolean =>
+  eventDate !== null && eventDate < today;
+
 export class Wishlist extends Schema.Class<
   Wishlist,
   { readonly brand: unique symbol }
