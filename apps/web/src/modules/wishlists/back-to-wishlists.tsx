@@ -8,7 +8,7 @@ import { buttonVariants } from "@wishlist/ui/button";
 export const BackToWishlists = () => (
   <Link
     className={buttonVariants({
-      className: "-ml-2 self-start",
+      className: "-my-2 -ml-2 self-start",
       size: "sm",
       variant: "ghost",
     })}
