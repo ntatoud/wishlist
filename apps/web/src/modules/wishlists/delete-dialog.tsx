@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { m } from "@wishlist/i18n/messages";
@@ -18,7 +19,10 @@ import { toast } from "@wishlist/ui/toast";
 import { api } from "#/lib/api.ts";
 import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
 
-/** Asks before deleting the Wishlist, which its Owner never sees again. */
+/**
+ * Asks before deleting the Wishlist, which its Owner never sees again. Once
+ * deleted, back to `/`: the Wishlist's own page has nothing left to show.
+ */
 export const DeleteDialog = ({
   wishlist,
   controller,
@@ -26,6 +30,8 @@ export const DeleteDialog = ({
   readonly wishlist: Wishlist;
   readonly controller: AlertDialogController;
 }) => {
+  const navigate = useNavigate();
+
   const remove = useMutation(
     api.wishlists.delete.mutationOptions({
       onError: () => {
@@ -33,6 +39,8 @@ export const DeleteDialog = ({
       },
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
         controller.close();
+        // Leave first: read again, the list would show this page not found.
+        await navigate({ to: "/" });
         await refetchMine(context);
       },
     })
