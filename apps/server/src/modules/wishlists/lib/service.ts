@@ -115,10 +115,10 @@ export class Wishlists extends Context.Service<
         changes: typeof WishlistChanges.Type
       ) => queries.update({ id, ownerId }, changes).pipe(Effect.flatMap(found));
 
-      // The Circles and Friends a Some names, each the Owner's and locked
-      // `for share`, or none for another kind. Taken before any Wishlist's
-      // lock: a Circle's delete or a Friendship's end locks them first, then
-      // the Wishlist, from the trigger; one order, so no deadlock.
+      // The kind, and the Circles and Friends a Some names, each the Owner's
+      // and locked `for share`, or none for another kind. Taken before any
+      // Wishlist's lock: a Circle's delete or a Friendship's end locks them
+      // first, then the Wishlist, from the trigger (ADR 0010).
       const lockMembers = Effect.fn("Wishlists.lockMembers")(
         function* lockMembers(ownerId: string, audience: typeof Audience.Type) {
           const circleIds = distinctIds(audience, "circleIds");
@@ -138,7 +138,7 @@ export class Wishlists extends Context.Service<
             return yield* Effect.fail(FriendNotFound.make({}));
           }
 
-          return { circleIds, friendIds };
+          return { circleIds, friendIds, kind: audience.kind };
         }
       );
 
@@ -147,8 +147,7 @@ export class Wishlists extends Context.Service<
       const writeAudience = (
         ownerId: string,
         wishlistId: string,
-        kind: typeof Audience.Type.kind,
-        members: Effect.Success<ReturnType<typeof lockMembers>>
+        { kind, ...members }: Effect.Success<ReturnType<typeof lockMembers>>
       ) =>
         audiences
           .replace({ ...members, wishlistId })
@@ -175,17 +174,14 @@ export class Wishlists extends Context.Service<
 
         const created = yield* queries.insert({ ...input, ownerId });
 
-        if (audience === undefined || members === undefined) {
+        if (members === undefined) {
           return created;
         }
 
         // The Wishlist was just inserted: not finding it is a defect.
-        return yield* writeAudience(
-          ownerId,
-          created.id,
-          audience.kind,
-          members
-        ).pipe(Effect.catchTag("WishlistNotFound", Effect.die));
+        return yield* writeAudience(ownerId, created.id, members).pipe(
+          Effect.catchTag("WishlistNotFound", Effect.die)
+        );
       }, inTransaction(sql));
 
       const setAudience = Effect.fn("Wishlists.setAudience")(
@@ -196,11 +192,15 @@ export class Wishlists extends Context.Service<
         ) {
           const members = yield* lockMembers(ownerId, audience);
 
+          // The rows the change clears, before the Wishlist: the order a
+          // delete of one of them takes, then its trigger (ADR 0010).
+          yield* audiences.lockRows(id);
+
           if (!(yield* queries.lockOwned({ id, ownerId }))) {
             return yield* Effect.fail(WishlistNotFound.make({}));
           }
 
-          return yield* writeAudience(ownerId, id, audience.kind, members);
+          return yield* writeAudience(ownerId, id, members);
         },
         inTransaction(sql)
       );

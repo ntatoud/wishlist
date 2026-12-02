@@ -50,6 +50,30 @@ export const makeAudienceQueries = Effect.gen(function* makeAudienceQueries() {
   const execute = yield* executor;
   const countRows = yield* makeCountRows;
 
+  // `for update`: what deletes these rows (a Circle's delete, a Friendship's
+  // end) waits for the change of Audience that clears them, or the other way.
+  const lockRows = SqlSchema.void({
+    Request: Schema.String,
+    execute: (wishlistId) =>
+      execute(
+        db
+          .selectFrom("wishlistAudienceCircles")
+          .select("circleId")
+          .where("wishlistId", "=", wishlistId)
+          .forUpdate()
+      ).pipe(
+        Effect.andThen(
+          execute(
+            db
+              .selectFrom("wishlistAudienceFriends")
+              .select("friendId")
+              .where("wishlistId", "=", wishlistId)
+              .forUpdate()
+          )
+        )
+      ),
+  });
+
   const clear = SqlSchema.void({
     Request: Schema.String,
     execute: (wishlistId) =>
@@ -133,6 +157,8 @@ export const makeAudienceQueries = Effect.gen(function* makeAudienceQueries() {
             .select(countColumn)
         )
       ),
+    /** Locks the rows naming the Wishlist's current Circles and Friends. */
+    lockRows: (wishlistId: string) => lockRows(wishlistId).pipe(Effect.orDie),
     /** Makes `members` the only Circles and Friends the Wishlist names. */
     replace: (members: typeof Members.Type) =>
       Effect.gen(function* replace() {
