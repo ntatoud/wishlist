@@ -185,8 +185,11 @@ describe("deleting oneself, the password", () => {
     await password().fill("correct horse battery");
     await confirm().click();
 
+    // The visible error, ahead of the form's screen-reader <output>, which says it a frame later.
     await expect
-      .element(dialog().getByText("Could not delete your account. Try again."))
+      .element(
+        dialog().getByText("Could not delete your account. Try again.").first()
+      )
       .toBeVisible();
     expect(router.state.location.pathname).toBe("/");
   });

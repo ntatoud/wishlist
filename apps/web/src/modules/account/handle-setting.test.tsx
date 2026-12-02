@@ -174,8 +174,11 @@ describe("the Account page, its Handle", () => {
     await field.fill("ada_king");
     await page.getByRole("button", { name: "Change Handle" }).click();
 
+    // The visible error, ahead of the form's screen-reader <output>, which says it a frame later.
     await expect
-      .element(page.getByText("Could not change your Handle. Try again."))
+      .element(
+        page.getByText("Could not change your Handle. Try again.").first()
+      )
       .toBeVisible();
   });
 });
