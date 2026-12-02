@@ -36,7 +36,7 @@ export interface WishSubmission {
 }
 
 /** The words of the dialog, which say what it adds or edits. */
-export interface WishFormWords {
+interface WishFormWords {
   readonly description?: string;
   readonly submit: string;
   readonly title: string;

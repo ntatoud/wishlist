@@ -51,7 +51,9 @@ const book = {
   title: "A book",
 };
 
-type SecretWish = Omit<typeof scarf, "reservation"> & {
+type SecretWish = Omit<typeof scarf, "note" | "price" | "reservation"> & {
+  readonly note: string | null;
+  readonly price: number | null;
   readonly reservation: (typeof scarf)["reservation"] | null;
 };
 

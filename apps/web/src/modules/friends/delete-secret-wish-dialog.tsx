@@ -4,16 +4,6 @@ import { Schema } from "effect";
 import type { FriendSecretWish } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { SecretWishReserved } from "@wishlist/contracts/wishlists/secret-wish";
 import { m } from "@wishlist/i18n/messages";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@wishlist/ui/alert-dialog";
 import type { AlertDialogController } from "@wishlist/ui/alert-dialog";
 import { toast } from "@wishlist/ui/toast";
 
@@ -23,6 +13,7 @@ import {
   refetchReservations,
   settleStaleRefusal,
 } from "#/modules/friends/friend-wishes.ts";
+import { ConfirmDeleteDialog } from "#/modules/wishlists/confirm-delete-dialog.tsx";
 
 const isSecretWishReserved = Schema.is(SecretWishReserved);
 
@@ -62,29 +53,16 @@ export const DeleteSecretWishDialog = ({
   );
 
   return (
-    <AlertDialog controller={controller}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {m.wishes_delete_title({ title: wish.title })}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {m.friends_secret_wish_delete_description({ name: ownerName })}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{m.wishes_delete_cancel()}</AlertDialogCancel>
-          <AlertDialogAction
-            disabled={remove.isPending}
-            onClick={() => {
-              remove.mutate({ params: { id: wish.id } });
-            }}
-            variant="destructive"
-          >
-            {m.wishes_delete()}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDeleteDialog
+      controller={controller}
+      deleting={remove.isPending}
+      description={m.friends_secret_wish_delete_description({
+        name: ownerName,
+      })}
+      onDelete={() => {
+        remove.mutate({ params: { id: wish.id } });
+      }}
+      title={wish.title}
+    />
   );
 };
