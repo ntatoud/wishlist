@@ -25,6 +25,11 @@ describe(navigationMove, () => {
     expect(navigationMove(at("/admin"), at("/admin/users"))).toBe("open");
   });
 
+  it("opens one of my Wishlists from My Wishlists, and closes back to it", () => {
+    expect(navigationMove(at("/"), at("/wishlists/birthday"))).toBe("open");
+    expect(navigationMove(at("/wishlists/birthday"), at("/"))).toBe("close");
+  });
+
   it("closes back to the page above", () => {
     expect(navigationMove(at("/friends/alice"), at("/friends"))).toBe("close");
   });

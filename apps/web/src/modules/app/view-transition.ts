@@ -15,13 +15,20 @@ import { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";
  */
 type NavigationMove = "close" | "fade" | "next" | "open" | "previous";
 
-/** The tabs' pages in their order in the navigation, Account last. */
-const TAB_PATHS: readonly string[] = [...PAGE_TABS, ACCOUNT_TAB].map(
-  (tab) => tab.to
-);
+const TABS = [...PAGE_TABS, ACCOUNT_TAB];
 
-const isUnder = (pathname: string, parent: string) =>
-  parent !== "/" && pathname.startsWith(`${parent}/`);
+/** The tabs' pages in their order in the navigation, Account last. */
+const TAB_PATHS: readonly string[] = TABS.map((tab) => tab.to);
+
+/** Where the pages under `pathname` live: under a tab's `under`, else under the page itself. */
+const pagesUnder = (pathname: string): string =>
+  TABS.find((tab) => tab.to === pathname)?.under ?? pathname;
+
+const isUnder = (pathname: string, parent: string) => {
+  const prefix = pagesUnder(parent);
+
+  return prefix !== "/" && pathname.startsWith(`${prefix}/`);
+};
 
 /**
  * The move from one page to another, or `undefined` when the page stays (only
