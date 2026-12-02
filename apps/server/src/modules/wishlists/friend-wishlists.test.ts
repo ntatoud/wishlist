@@ -243,6 +243,7 @@ describe("/api/friends/:handle/wishlists", () => {
       id: wishlists.upcoming,
       isPast: false,
       name: "Upcoming",
+      sharedWithAllFriends: true,
     });
   });
 

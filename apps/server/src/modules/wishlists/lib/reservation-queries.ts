@@ -7,6 +7,7 @@ import { MyReservation } from "@wishlist/contracts/wishlists/reservation";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
+import { seenBy } from "#/modules/wishlists/lib/audience-queries.ts";
 
 const ByUser = Schema.Struct({ userId: Schema.String, wishId: Schema.String });
 
@@ -67,16 +68,17 @@ const makeReservationReadQueries = Effect.gen(
   function* makeReservationReadQueries() {
     const execute = yield* executor;
 
-    // A live Wish on a live Wishlist: its Owner, whether it is archived, and
-    // who reserved it.
+    // A live Wish on a live Wishlist: its Owner, whether it is archived, who
+    // reserved it, and whether the Wishlist's Audience holds `userId`.
     const liveWish = SqlSchema.findOneOption({
-      Request: Schema.String,
+      Request: ByUser,
       Result: Schema.Struct({
         archived: Schema.Boolean,
         ownerId: Schema.String,
         reserverId: Schema.NullOr(Schema.String),
+        seen: Schema.Boolean,
       }),
-      execute: (wishId) =>
+      execute: ({ userId, wishId }) =>
         execute(
           db
             .selectFrom("wishes")
@@ -86,6 +88,7 @@ const makeReservationReadQueries = Effect.gen(
               eb("wishes.archivedAt", "is not", null).as("archived"),
               "wishlists.ownerId",
               "reservations.userId as reserverId",
+              seenBy(userId)(eb).as("seen"),
             ])
             .where("wishes.id", "=", wishId)
             .where("wishes.deletedAt", "is", null)
@@ -118,7 +121,8 @@ const makeReservationReadQueries = Effect.gen(
     });
 
     return {
-      liveWish: (wishId: string) => liveWish(wishId).pipe(Effect.orDie),
+      liveWish: (byUser: typeof ByUser.Type) =>
+        liveWish(byUser).pipe(Effect.orDie),
       reservationOf: (byUser: typeof ByUser.Type) =>
         reservationOf(byUser).pipe(Effect.orDie),
     };

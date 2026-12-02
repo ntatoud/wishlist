@@ -32,6 +32,7 @@ const christmas = {
   id: "0196f0c4-0000-7000-8000-00000000000a",
   isPast: false,
   name: "Christmas",
+  sharedWithAllFriends: true,
 };
 
 const books = {
@@ -40,6 +41,7 @@ const books = {
   id: "0196f0c4-0000-7000-8000-00000000000b",
   isPast: false,
   name: "Books",
+  sharedWithAllFriends: true,
 };
 
 const housewarming = {
@@ -48,6 +50,7 @@ const housewarming = {
   id: "0196f0c4-0000-7000-8000-00000000000c",
   isPast: true,
   name: "Housewarming",
+  sharedWithAllFriends: true,
 };
 
 /** What the API answers: a Friend's Wishlists as JSON, or an error. */

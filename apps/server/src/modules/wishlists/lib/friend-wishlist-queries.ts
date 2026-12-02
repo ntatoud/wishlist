@@ -9,6 +9,10 @@ import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
+import {
+  seenBy,
+  sharedWithAllFriendsColumn,
+} from "#/modules/wishlists/lib/audience-queries.ts";
 import { inV1Order, isPast, todayUtc } from "#/modules/wishlists/lib/order.ts";
 import {
   eventDateColumn,
@@ -37,22 +41,32 @@ const visibleWishesQuery = (wishlistId: string) =>
     .orderBy("wishes.createdAt", "desc")
     .orderBy("wishes.id", "desc");
 
-/** The Owner whose Wishlists to read, on `today`, a `YYYY-MM-DD` date. */
-const OwnerOn = Schema.Struct({ ownerId: Schema.String, today: Schema.String });
+/** `viewerId`, reading the Wishlists of `ownerId`, a Friend of theirs. */
+const Viewer = Schema.Struct({
+  ownerId: Schema.String,
+  viewerId: Schema.String,
+});
+
+/** As `Viewer`, on `today`, a `YYYY-MM-DD` date. */
+const OwnerOn = Schema.Struct({ ...Viewer.fields, today: Schema.String });
+
+/** The live Wishlists of `ownerId` in `viewerId`'s Audience. */
+const seenWishlists = ({ ownerId, viewerId }: typeof OwnerOn.Type) =>
+  liveWishlists(ownerId).where(seenBy(viewerId));
 
 /**
- * The first live Wishlist of `ownerId` in V1's order on `today`: narrow it
- * with a `where`.
+ * The first Wishlist `viewerId` sees of `ownerId` in V1's order on `today`:
+ * narrow it with a `where`.
  */
-const firstHeader = ({ ownerId, today }: typeof OwnerOn.Type) =>
-  liveWishlists(ownerId)
-    .select(["id", "name", "currency"])
-    .$call(inV1Order(today))
+const firstHeader = (owner: typeof OwnerOn.Type) =>
+  seenWishlists(owner)
+    .select(["id", "name", "currency", sharedWithAllFriendsColumn])
+    .$call(inV1Order(owner.today))
     .limit(1);
 
 /**
- * The queries of a Friend's Wishlists: what any Friend of its Owner may read.
- * A SqlError, or a row that does not decode, is a defect.
+ * The queries of a Friend's Wishlists: those whose Audience holds the
+ * viewer, a Friend of their Owner. A SqlError, or a row that does not decode, is a defect.
  */
 export const makeFriendWishlistQueries = Effect.gen(
   function* makeFriendWishlistQueries() {
@@ -61,11 +75,18 @@ export const makeFriendWishlistQueries = Effect.gen(
     const liveWishlistsOf = SqlSchema.findAll({
       Request: OwnerOn,
       Result: FriendWishlistSummary,
-      execute: ({ ownerId, today }) =>
+      execute: (owner) =>
         execute(
-          liveWishlists(ownerId)
-            .select(["id", "name", "currency", eventDateColumn, isPast(today)])
-            .$call(inV1Order(today))
+          seenWishlists(owner)
+            .select([
+              "id",
+              "name",
+              "currency",
+              eventDateColumn,
+              isPast(owner.today),
+              sharedWithAllFriendsColumn,
+            ])
+            .$call(inV1Order(owner.today))
         ),
     });
 
@@ -97,22 +118,26 @@ export const makeFriendWishlistQueries = Effect.gen(
       execute: (wishlistId) => execute(visibleWishesQuery(wishlistId)),
     });
 
+    /** Runs `query` for the Wishlists `viewer.viewerId` sees, on today's date. */
+    const onToday = <A, E, R>(
+      viewer: typeof Viewer.Type,
+      query: (owner: typeof OwnerOn.Type) => Effect.Effect<A, E, R>
+    ) =>
+      todayUtc.pipe(
+        Effect.flatMap((today) => query({ ...viewer, today })),
+        Effect.orDie
+      );
+
     return {
-      firstLiveWishlistOf: (ownerId: string) =>
-        todayUtc.pipe(
-          Effect.flatMap((on) => firstLiveWishlistOf({ ownerId, today: on })),
-          Effect.orDie
-        ),
-      liveWishlistOf: (ownerId: string, id: string) =>
-        todayUtc.pipe(
-          Effect.flatMap((on) => liveWishlistOf({ id, ownerId, today: on })),
-          Effect.orDie
-        ),
-      liveWishlistsOf: (ownerId: string) =>
-        todayUtc.pipe(
-          Effect.flatMap((on) => liveWishlistsOf({ ownerId, today: on })),
-          Effect.orDie
-        ),
+      firstLiveWishlistOf: (viewer: typeof Viewer.Type) =>
+        onToday(viewer, firstLiveWishlistOf),
+      liveWishlistOf: ({
+        id,
+        ...viewer
+      }: typeof Viewer.Type & { readonly id: string }) =>
+        onToday(viewer, (owner) => liveWishlistOf({ ...owner, id })),
+      liveWishlistsOf: (viewer: typeof Viewer.Type) =>
+        onToday(viewer, liveWishlistsOf),
       visibleWishesOf: (wishlistId: string) =>
         visibleWishesOf(wishlistId).pipe(Effect.orDie),
     };

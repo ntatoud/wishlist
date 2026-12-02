@@ -1,8 +1,11 @@
 import { openAsBlob } from "node:fs";
 
 import { PgliteClient } from "@effect/sql-pglite";
-import { ConfigProvider, Effect, Layer } from "effect";
+import { ConfigProvider, Effect, Layer, Schema } from "effect";
 import { inject } from "vite-plus/test";
+
+import { InviteLink } from "@wishlist/contracts/friends/friend";
+import { HTTP_CREATED } from "@wishlist/contracts/http-status";
 
 import { DEV_USER_PASSWORD } from "#/modules/auth/index.ts";
 import { nameTransforms } from "#/modules/database/index.ts";
@@ -131,3 +134,78 @@ export const signInRequest = (body: {
     headers: browserHeaders,
     method: "POST",
   });
+
+const HTTP_OK = 200;
+
+/** What answers a test's requests: the app's web handler. */
+type Handler = (request: Request) => Promise<Response>;
+
+/** The password every User a test signs up with `signUpUser` holds. */
+export const TEST_PASSWORD = "correct horse battery";
+
+/** A User a test signed up, with their Session cookie. */
+export interface TestUser {
+  readonly cookie: string;
+  readonly email: string;
+  readonly handle: string;
+  readonly id: string;
+}
+
+const decodeUserId = Schema.decodeUnknownSync(
+  Schema.Struct({ id: Schema.String })
+);
+
+const decodeInviteLink = Schema.decodeUnknownSync(InviteLink);
+
+/** The response to `request`, or a throw when it answers another status. */
+const answered = async (handler: Handler, request: Request, status: number) => {
+  const response = await handler(request);
+
+  if (response.status !== status) {
+    throw new Error(
+      `${request.method} ${request.url} answered ${response.status}, not ${status}`
+    );
+  }
+
+  return response;
+};
+
+/** Signs up the User `handle`, named `displayName`, with `TEST_PASSWORD`. */
+export const signUpUser = async (
+  handler: Handler,
+  handle: string,
+  displayName = handle
+): Promise<TestUser> => {
+  const email = `${handle}@example.com`;
+
+  const response = await answered(
+    handler,
+    signUpRequest({ displayName, email, handle, password: TEST_PASSWORD }),
+    HTTP_CREATED
+  );
+
+  const { id } = decodeUserId(await response.json());
+
+  return { cookie: cookiesOf(response), email, handle, id };
+};
+
+/** Makes the two Users Friends: `invitee` accepts `inviter`'s invite link. */
+export const befriendUsers = async (
+  handler: Handler,
+  inviter: Pick<TestUser, "cookie">,
+  invitee: Pick<TestUser, "cookie">
+) => {
+  const link = await answered(
+    handler,
+    apiRequest("GET", "/friends/invite-link", inviter.cookie),
+    HTTP_OK
+  );
+
+  const { token } = decodeInviteLink(await link.json());
+
+  await answered(
+    handler,
+    apiRequest("POST", `/invites/${token}/accept`, invitee.cookie),
+    HTTP_OK
+  );
+};

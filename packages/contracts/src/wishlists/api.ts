@@ -293,7 +293,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       .annotateMerge(
         OpenApi.annotations({
           description:
-            "A Friend's first Wishlist in the order of `GET /friends/:handle/wishlists`, by their Handle in any letter case: its Owner, then its live Wishes not archived, newest first, each with its Reservation. `wishlist` is null while the Friend has none. 404 for a User who is not a Friend, the caller included.",
+            "A Friend's first Wishlist in the order of `GET /friends/:handle/wishlists`, among those whose Audience includes the caller, by their Handle in any letter case: its Owner, then its live Wishes not archived, newest first, each with its Reservation. `wishlist` is null while the caller sees none. Each Wishlist says only whether it is shared with all Friends. 404 for a User who is not a Friend, the caller included.",
         })
       )
   )
@@ -307,7 +307,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       .annotateMerge(
         OpenApi.annotations({
           description:
-            "A Friend, by their Handle in any letter case, and their live Wishlists: upcoming dated ones, soonest first; then undated ones, newest first; then past ones, most recent date first. A Wishlist is past once its event date is before today (UTC). 404 for a User who is not a Friend, the caller included.",
+            "A Friend, by their Handle in any letter case, and their live Wishlists whose Audience includes the caller, each saying only whether it is shared with all Friends: upcoming dated ones, soonest first; then undated ones, newest first; then past ones, most recent date first. A Wishlist is past once its event date is before today (UTC). 404 for a User who is not a Friend, the caller included.",
         })
       )
   )
@@ -325,7 +325,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       .annotateMerge(
         OpenApi.annotations({
           description:
-            "One live Wishlist of a Friend, by their Handle in any letter case: its Owner, then its live Wishes not archived, newest first, each with its Reservation. The same 404 for a User who is not a Friend, the caller included, and for a Wishlist deleted, unknown or another Owner's.",
+            "One live Wishlist of a Friend, by their Handle in any letter case: its Owner, then its live Wishes not archived, newest first, each with its Reservation. The same 404 for a User who is not a Friend, the caller included, and for a Wishlist deleted, unknown, another Owner's, or outside the caller's Audience.",
         })
       )
   )
@@ -345,7 +345,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       .annotateMerge(
         OpenApi.annotations({
           description:
-            "Reserves a Wish of a Friend, with an optional comment: trimmed, empty means none. 404 for a Wish that is not a Friend's live Wish; 403 for the caller's own; 409 when someone already reserved it, or when it is archived.",
+            "Reserves a Wish of a Friend, with an optional comment: trimmed, empty means none. 404 for a Wish that is not a Friend's live Wish, or whose Wishlist's Audience leaves out the caller; 403 for the caller's own; 409 when someone already reserved it, or when it is archived.",
         })
       )
   )
@@ -360,7 +360,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       .annotateMerge(
         OpenApi.annotations({
           description:
-            "Replaces the comment of the caller's Reservation of a Friend's Wish. 404 when the caller did not reserve it.",
+            "Replaces the comment of the caller's Reservation of a Friend's Wish. 404 when the caller did not reserve it, or once its Wishlist's Audience leaves them out.",
         })
       )
   )
@@ -373,7 +373,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       .annotateMerge(
         OpenApi.annotations({
           description:
-            "Cancels the caller's Reservation of a Friend's Wish. 404 when the caller did not reserve it; 409 once the Wish is archived.",
+            "Cancels the caller's Reservation of a Friend's Wish, even once its Wishlist's Audience leaves them out. 404 when the caller did not reserve it, the same 404 as an unknown Wish for one outside their Audience; 409 once the Wish is archived.",
         })
       )
   )

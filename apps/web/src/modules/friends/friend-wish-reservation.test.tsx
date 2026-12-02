@@ -73,6 +73,7 @@ const wishlistOf = (wishes: readonly Wish[]) => ({
     currency: "EUR",
     id: WISHLIST_ID,
     name: "Birthday",
+    sharedWithAllFriends: true,
     wishes,
   },
 });

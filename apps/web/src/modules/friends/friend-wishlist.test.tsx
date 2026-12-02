@@ -97,6 +97,7 @@ const withWishes = (
     currency: "EUR",
     id: WISHLIST_ID,
     name: "Birthday",
+    sharedWithAllFriends: true,
     wishes,
   },
 });

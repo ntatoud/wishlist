@@ -100,21 +100,32 @@ interface Deps {
 }
 
 /**
- * The live Wish `wishId` of a Friend of `userId`; the Owner's own is
- * `OwnWish`. With `hold`, the Friendship stays held until the
- * transaction ends.
+ * Who sees a Wish outside their Audience: nobody (`"audience"`), or only the
+ * Friend who reserved it before losing sight (`"reserver"`), to cancel it.
+ */
+type Sight = "audience" | "reserver";
+
+interface Lookup {
+  readonly userId: string;
+  readonly wishId: string;
+  /** Holds the Friendship until the transaction ends. */
+  readonly hold?: boolean;
+  readonly sight?: Sight;
+}
+
+/**
+ * The live Wish `wishId` of a Friend of `userId`, in sight as `sight` says
+ * (`"audience"` by default); the Owner's own is `OwnWish`. Any other Wish is
+ * not found, as if it did not exist.
  */
 const friendWish = Effect.fn(function* friendWish(
   { friends, queries }: Deps,
-  userId: string,
-  wishId: string,
-  hold?: boolean
+  { hold = false, sight = "audience", userId, wishId }: Lookup
 ) {
-  const areFriends =
-    hold === true ? friends.holdFriendship : friends.areFriends;
+  const areFriends = hold ? friends.holdFriendship : friends.areFriends;
 
   const wish = yield* queries
-    .liveWish(wishId)
+    .liveWish({ userId, wishId })
     .pipe(Effect.flatMap(Effect.fromOption(() => WishNotFound.make({}))));
 
   if (wish.ownerId === userId) {
@@ -125,15 +136,21 @@ const friendWish = Effect.fn(function* friendWish(
     return yield* Effect.fail(WishNotFound.make({}));
   }
 
+  const keptByReserver = sight === "reserver" && wish.reserverId === userId;
+
+  if (!(wish.seen || keptByReserver)) {
+    return yield* Effect.fail(WishNotFound.make({}));
+  }
+
   return wish;
 });
 
 /** As `friendWish`, but the Owner's own is not found: they reserved nothing. */
-const reservedWish = (deps: Deps, userId: string, wishId: string) =>
-  friendWish(deps, userId, wishId).pipe(
+const reservedWish = (deps: Deps, lookup: Lookup) =>
+  friendWish(deps, lookup).pipe(
     Effect.catchTag("OwnWish", () => Effect.fail(WishNotFound.make({}))),
     Effect.filterOrFail(
-      ({ reserverId }) => reserverId === userId,
+      ({ reserverId }) => reserverId === lookup.userId,
       () => ReservationNotFound.make({})
     )
   );
@@ -146,7 +163,7 @@ const reserve = Effect.fn("Reservations.reserve")(function* reserve(
   wishId: string,
   comment: string | null
 ) {
-  const wish = yield* friendWish(deps, userId, wishId, true);
+  const wish = yield* friendWish(deps, { hold: true, userId, wishId });
 
   if (wish.archived) {
     return yield* Effect.fail(WishArchived.make({}));
@@ -167,7 +184,7 @@ const editComment = Effect.fn("Reservations.editComment")(function* editComment(
   wishId: string,
   comment: string | null
 ) {
-  yield* reservedWish(deps, userId, wishId);
+  yield* reservedWish(deps, { userId, wishId });
 
   const updated = yield* deps.queries.updateComment({
     comment: kept(comment),
@@ -183,7 +200,8 @@ const cancel = Effect.fn("Reservations.cancel")(function* cancel(
   userId: string,
   wishId: string
 ) {
-  const wish = yield* reservedWish(deps, userId, wishId);
+  // The reserver cancels it even after losing sight of its Wishlist.
+  const wish = yield* reservedWish(deps, { sight: "reserver", userId, wishId });
 
   if (wish.archived) {
     return yield* Effect.fail(WishArchived.make({}));
