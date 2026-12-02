@@ -62,9 +62,7 @@ const Wishlists = ({ owner, wishlists }: Data) => (
               </span>
             )}
             {sharedWithAllFriends ? null : (
-              <span className="text-xs">
-                <NotSharedWithAll name={owner.displayName} />
-              </span>
+              <NotSharedWithAll className="text-xs" name={owner.displayName} />
             )}
           </span>
           <ChevronRightIcon

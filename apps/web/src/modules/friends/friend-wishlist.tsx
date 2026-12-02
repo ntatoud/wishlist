@@ -147,9 +147,7 @@ const FriendWishlistLoaded = ({
       title={title}
     >
       {wishlist.sharedWithAllFriends ? null : (
-        <p className="text-sm">
-          <NotSharedWithAll name={name} />
-        </p>
+        <NotSharedWithAll className="text-sm" name={name} />
       )}
       <Wishes
         currency={wishlist.currency}
