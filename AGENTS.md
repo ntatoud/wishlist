@@ -23,6 +23,8 @@ Read the matching file before changing code in that area; the factory's Review e
 
 `vpr fallow` fails on unused files, exports, types and dependencies, on any clone group and on a function over the complexity limits (`.fallowrc.jsonc`). Fix the finding: delete the dead code, or extract the shared code. Files no import reaches but a tool runs go in `supportEntry`. A suppression (`// fallow-ignore-next-line <kind> -- <reason>`) needs its reason, and fits only a clone whose shared form would lose its types.
 
+`vpr tolerated` (in `static`) checks every suppression (`oxlint-disable`, `fallow-ignore`, `@ts-ignore`, `@ts-nocheck`, `@ts-expect-error` outside tests) against `tolerated.ts`, per file and rule, and their total against its `LIMIT`. A new one goes in the list for review; a fix lowers the list and `LIMIT`. Never raise `LIMIT`: fix another suppression, or hand off for a human's sign-off.
+
 ## Code graph
 
 Before you grep for what calls, imports or depends on a symbol, ask the `graphify` MCP server: `get_neighbors` for its direct callers and callees, `affected` for everything a change to it reaches, `query_graph` for how two pieces connect. Its tools are deferred; load them in one call: `ToolSearch` with `select:mcp__graphify__get_neighbors,mcp__graphify__affected,mcp__graphify__query_graph`. Each answer gives `path:line`, so open only the files it names. Grep stays the tool for literal strings and config.
