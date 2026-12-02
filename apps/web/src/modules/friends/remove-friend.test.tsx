@@ -24,11 +24,13 @@ const alice = {
   id: "0196f0c4-0000-7000-8000-00000000a11c",
 };
 
+const WISHLIST_ID = "0196f0c4-0000-7000-8000-00000000000a";
+
 const friendWishlist = {
   owner: alice,
   wishlist: {
     currency: "EUR",
-    id: "0196f0c4-0000-7000-8000-00000000000a",
+    id: WISHLIST_ID,
     name: "Birthday",
     wishes: [],
   },
@@ -132,7 +134,10 @@ const cancelledLines = () =>
 describe("removing a Friend, warned by the count", () => {
   it("warns with the count of the User's own Reservations, then removes and leaves the Wishlist", async () => {
     const sent = serve({ reservations: 2 });
-    const router = await renderAt(() => <FriendWishlist handle="alice" />);
+
+    const router = await renderAt(() => (
+      <FriendWishlist handle="alice" wishlistId={WISHLIST_ID} />
+    ));
 
     await openRemoval();
 
@@ -178,7 +183,9 @@ describe("the warning of removing a Friend", () => {
     "lists what is cancelled for %i Reservation",
     async (reservations, lines) => {
       serve({ reservations });
-      await renderAt(() => <FriendWishlist handle="alice" />);
+      await renderAt(() => (
+        <FriendWishlist handle="alice" wishlistId={WISHLIST_ID} />
+      ));
 
       await openRemoval();
 
@@ -190,7 +197,9 @@ describe("the warning of removing a Friend", () => {
 describe("removing a Friend, cancelled", () => {
   it("removes nothing when the User cancels", async () => {
     const sent = serve({ reservations: 0 });
-    await renderAt(() => <FriendWishlist handle="alice" />);
+    await renderAt(() => (
+      <FriendWishlist handle="alice" wishlistId={WISHLIST_ID} />
+    ));
 
     await openRemoval();
     await dialog().getByRole("button", { name: "Cancel" }).click();
@@ -203,7 +212,9 @@ describe("removing a Friend, cancelled", () => {
 describe("removing a Friend, reopened or failed", () => {
   it("reads the count again on each opening, never showing the last one", async () => {
     serve({ reservations: 2 });
-    await renderAt(() => <FriendWishlist handle="alice" />);
+    await renderAt(() => (
+      <FriendWishlist handle="alice" wishlistId={WISHLIST_ID} />
+    ));
 
     await openRemoval();
     await expect
@@ -229,7 +240,9 @@ describe("removing a Friend, reopened or failed", () => {
       answer: { body: { message: "down" }, status: 500 },
       reservations: 0,
     });
-    await renderAt(() => <FriendWishlist handle="alice" />);
+    await renderAt(() => (
+      <FriendWishlist handle="alice" wishlistId={WISHLIST_ID} />
+    ));
 
     await openRemoval();
     await dialog().getByRole("button", { name: "Remove" }).click();

@@ -5,7 +5,7 @@ import { Schema } from "effect";
 import { FriendNotFound } from "@wishlist/contracts/friends/friend";
 import type {
   FriendWish,
-  FriendWishlist,
+  OpenedFriendWishlist,
 } from "@wishlist/contracts/wishlists/friend-wishlist";
 import {
   ReservationNotFound,
@@ -28,35 +28,34 @@ const isFriendNotFound = Schema.is(FriendNotFound);
 
 const MAX_RETRIES = 3;
 
-/** The query of a Friend's Wishlist by their Handle, for the page and its title alike. */
-export const friendWishlistQuery = (handle: string) =>
-  api.wishlists.friendWishlist.queryOptions({
+/** The query of a Friend and their Wishlists, by their Handle. */
+export const friendWishlistsQuery = (handle: string) =>
+  api.wishlists.friendWishlists.queryOptions({
     input: { params: { handle } },
     // A 404 stays a 404: only a failed request is worth another try.
     retry: (failures, error) =>
       !isFriendNotFound(error) && failures < MAX_RETRIES,
   });
 
-/**
- * The heading of a Friend's Wishlist: its name, under it whose it is. With no
- * Wishlist, whose it would be, under it their Handle.
- */
+/** The query of one of a Friend's Wishlists, for the page and its title alike. */
+export const friendWishlistQuery = (handle: string, wishlistId: string) =>
+  api.wishlists.openFriendWishlist.queryOptions({
+    input: { params: { handle, id: wishlistId } },
+    retry: (failures, error) =>
+      !isFriendNotFound(error) && failures < MAX_RETRIES,
+  });
+
+/** The heading of a Friend's Wishlist: its name, under it whose it is. */
 export const friendWishlistHeading = ({
   owner,
   wishlist,
-}: typeof FriendWishlist.Type) =>
-  wishlist === null
-    ? {
-        subtitle: m.common_handle({ handle: owner.handle }),
-        title: m.friends_wishlist_title({ name: owner.displayName }),
-      }
-    : {
-        subtitle: m.friends_wishlist_subtitle({
-          handle: owner.handle,
-          name: owner.displayName,
-        }),
-        title: wishlist.name,
-      };
+}: typeof OpenedFriendWishlist.Type) => ({
+  subtitle: m.friends_wishlist_subtitle({
+    handle: owner.handle,
+    name: owner.displayName,
+  }),
+  title: wishlist.name,
+});
 
 /**
  * Called once a Reservation mutation succeeds or is refused as stale, with
@@ -68,7 +67,9 @@ export const refetchReservations = async ({
   readonly client: QueryClient;
 }): Promise<void> => {
   await Promise.all([
-    client.invalidateQueries({ queryKey: api.wishlists.friendWishlist.key() }),
+    client.invalidateQueries({
+      queryKey: api.wishlists.openFriendWishlist.key(),
+    }),
     client.invalidateQueries({ queryKey: api.wishlists.reserved.key() }),
   ]);
 };

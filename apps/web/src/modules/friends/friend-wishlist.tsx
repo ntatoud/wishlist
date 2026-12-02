@@ -1,22 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { Schema } from "effect";
 import type { Option } from "effect";
-import { GiftIcon, UserXIcon } from "lucide-react";
+import { GiftIcon } from "lucide-react";
 import { useId } from "react";
 import type { ReactNode } from "react";
 
 import { FriendNotFound } from "@wishlist/contracts/friends/friend";
 import type {
-  FriendWishlist as FriendWishlistData,
   FriendWish,
+  OpenedFriendWishlist,
 } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
-import { buttonVariants } from "@wishlist/ui/button";
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -34,29 +32,10 @@ import {
   friendWishlistQuery,
   splitByReservation,
 } from "#/modules/friends/friend-wishes.ts";
+import { NotAFriend } from "#/modules/friends/not-a-friend.tsx";
 import { WishCardsSkeleton } from "#/modules/wishlists/wish-cards-skeleton.tsx";
 
 const isFriendNotFound = Schema.is(FriendNotFound);
-
-/** No User has this Handle, or they are not the User's Friend: the same page for both. */
-const NotAFriend = () => (
-  <Empty className="flex-1">
-    <EmptyHeader>
-      <EmptyMedia variant="icon">
-        <UserXIcon aria-hidden />
-      </EmptyMedia>
-      <EmptyTitle>{m.friends_wishlist_not_found_title()}</EmptyTitle>
-      <EmptyDescription>
-        {m.friends_wishlist_not_found_description()}
-      </EmptyDescription>
-    </EmptyHeader>
-    <EmptyContent>
-      <Link className={buttonVariants({ variant: "outline" })} to="/friends">
-        {m.friends_wishlist_not_found_back()}
-      </Link>
-    </EmptyContent>
-  </Empty>
-);
 
 const Notice = ({
   description,
@@ -178,7 +157,7 @@ const FriendWishlistLoaded = ({
   onRemoved,
   refreshError,
 }: {
-  readonly data: typeof FriendWishlistData.Type;
+  readonly data: typeof OpenedFriendWishlist.Type;
   readonly onRemoved: () => Promise<void>;
   readonly refreshError: Option.Option<unknown>;
 }) => {
@@ -197,19 +176,11 @@ const FriendWishlistLoaded = ({
         description={subtitle}
         title={title}
       />
-      {wishlist === null ? (
-        <Notice
-          description={m.friends_wishlist_none_description({ name })}
-          icon={<GiftIcon aria-hidden />}
-          title={m.friends_wishlist_none_title()}
-        />
-      ) : (
-        <Wishes
-          currency={wishlist.currency}
-          name={name}
-          wishes={wishlist.wishes}
-        />
-      )}
+      <Wishes
+        currency={wishlist.currency}
+        name={name}
+        wishes={wishlist.wishes}
+      />
     </div>
   );
 };
@@ -218,8 +189,14 @@ const FriendWishlistLoaded = ({
  * A Friend's Wishlist, read only: its Owner and name, with a menu to remove
  * them, then its Wishes, still available and already reserved.
  */
-export const FriendWishlist = ({ handle }: { readonly handle: string }) => {
-  const friendWishlist = useQuery(friendWishlistQuery(handle));
+export const FriendWishlist = ({
+  handle,
+  wishlistId,
+}: {
+  readonly handle: string;
+  readonly wishlistId: string;
+}) => {
+  const friendWishlist = useQuery(friendWishlistQuery(handle, wishlistId));
   const navigate = useNavigate();
 
   // Removed, the Friend's Wishlist is out of reach: back to the Friends.
