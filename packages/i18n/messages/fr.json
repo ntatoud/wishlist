@@ -198,6 +198,7 @@
   "reserved_refresh_failed": "Impossible d'actualiser vos réservations.",
   "reserved_group_wishlist": "Wishlist de {name}",
   "reserved_updated": "Modifiée depuis votre réservation",
+  "reserved_secret_wish": "Envie secrète",
   "reserved_on_wishlist": "Sur la wishlist {wishlist}",
   "reserved_archived_received": "{name} l'a reçue",
   "reserved_archived_already_have": "{name} l'a déjà",
