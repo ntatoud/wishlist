@@ -14,7 +14,6 @@ import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
-  ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@wishlist/ui/responsive-dialog";
@@ -167,10 +166,9 @@ export const ReservationDialog = ({
                 </field.Root>
               )}
             </form.AppField>
-            <form.Errors />
-            <ResponsiveDialogFooter>
+            <form.DialogFooter>
               <form.SubmitButton>{words.submit}</form.SubmitButton>
-            </ResponsiveDialogFooter>
+            </form.DialogFooter>
           </form.Root>
         </form.AppForm>
       </ResponsiveDialogContent>

@@ -558,7 +558,7 @@ describe("form.Root, a submit that failed", () => {
   });
 });
 
-/** A form that places its errors above its button, as a dialog does above its footer. */
+/** A form with a dialog's footer. */
 function PlacedErrorsForm({
   onSubmit,
 }: Readonly<{ onSubmit: () => Promise<void> }>): ReactElement {
@@ -578,15 +578,16 @@ function PlacedErrorsForm({
             </field.Root>
           )}
         </form.AppField>
-        <form.Errors />
-        <form.SubmitButton>Save</form.SubmitButton>
+        <form.DialogFooter>
+          <form.SubmitButton>Save</form.SubmitButton>
+        </form.DialogFooter>
       </form.Root>
     </form.AppForm>
   );
 }
 
-describe("form.Errors, the errors of a form placed by the form", () => {
-  it("shows why a submit failed where it is placed, before the button, and only there", async () => {
+describe("form.DialogFooter, a dialog's footer", () => {
+  it("shows why a submit failed above the footer, and only there", async () => {
     expect.hasAssertions();
 
     const onSubmit = vi

@@ -11,7 +11,7 @@ import { FormSubmitButton } from "#/form-submit-button.tsx";
 import { FormSwitchField } from "#/form-switch-field.tsx";
 import { FormTextField } from "#/form-text-field.tsx";
 import { FormTextareaField } from "#/form-textarea-field.tsx";
-import { Form, FormErrors } from "#/form.tsx";
+import { Form, FormDialogFooter } from "#/form.tsx";
 
 const fieldComponents = {
   Combobox: FormComboboxField,
@@ -32,7 +32,7 @@ export const { useAppForm } = createFormHook({
   fieldComponents,
   fieldContext,
   formComponents: {
-    Errors: FormErrors,
+    DialogFooter: FormDialogFooter,
     Root: Form,
     SubmitButton: FormSubmitButton,
   },

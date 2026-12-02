@@ -7,6 +7,12 @@ import vitest from "ultracite/oxlint/vitest";
 
 const jsPlugins = selectJsPlugins(["react-doctor"]);
 
+const relativeImport = {
+  group: ["./*", "../*"],
+  message:
+    "Use the #/ subpath import (package.json `imports`), not a relative path.",
+};
+
 export default defineConfig({
   env: core.env,
   extends: [core, vitest, jsPlugins, shadcn, antiSlop],
@@ -23,16 +29,26 @@ export default defineConfig({
       // `imports`) or another package's exports, never a relative path.
       files: ["apps/*/src/**", "packages/*/src/**"],
       rules: {
+        "no-restricted-imports": ["error", { patterns: [relativeImport] }],
+      },
+    },
+    {
+      // A form's dialog shows why its submit failed above the footer, which
+      // form.DialogFooter does (same rule, so it repeats the relative path).
+      files: ["apps/web/src/**"],
+      rules: {
         "no-restricted-imports": [
           "error",
           {
-            patterns: [
+            paths: [
               {
-                group: ["./*", "../*"],
+                importNames: ["ResponsiveDialogFooter"],
                 message:
-                  "Use the #/ subpath import (package.json `imports`), not a relative path.",
+                  "Use form.DialogFooter: it shows why a submit failed above the footer.",
+                name: "@wishlist/ui/responsive-dialog",
               },
             ],
+            patterns: [relativeImport],
           },
         ],
       },

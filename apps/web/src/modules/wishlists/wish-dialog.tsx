@@ -8,7 +8,6 @@ import { m } from "@wishlist/i18n/messages";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
-  ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@wishlist/ui/responsive-dialog";
@@ -151,10 +150,9 @@ export const WishDialog = ({
                 </field.Root>
               )}
             </form.AppField>
-            <form.Errors />
-            <ResponsiveDialogFooter>
+            <form.DialogFooter>
               <form.SubmitButton>{words.submit}</form.SubmitButton>
-            </ResponsiveDialogFooter>
+            </form.DialogFooter>
           </form.Root>
         </form.AppForm>
       </ResponsiveDialogContent>

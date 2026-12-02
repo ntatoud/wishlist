@@ -14,7 +14,6 @@ import { Button } from "@wishlist/ui/button";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
-  ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@wishlist/ui/responsive-dialog";
@@ -103,8 +102,7 @@ export const EventDateDialog = ({
                 </field.Root>
               )}
             </form.AppField>
-            <form.Errors />
-            <ResponsiveDialogFooter>
+            <form.DialogFooter>
               {wishlist.eventDate === null ? null : (
                 <form.Subscribe selector={(state) => state.isSubmitting}>
                   {(isSubmitting) => (
@@ -122,7 +120,7 @@ export const EventDateDialog = ({
               <form.SubmitButton>
                 {m.wishlists_event_date_save()}
               </form.SubmitButton>
-            </ResponsiveDialogFooter>
+            </form.DialogFooter>
           </form.Root>
         </form.AppForm>
       </ResponsiveDialogContent>

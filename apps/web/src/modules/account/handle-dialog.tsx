@@ -15,7 +15,6 @@ import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
-  ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@wishlist/ui/responsive-dialog";
@@ -102,10 +101,9 @@ export const HandleDialog = ({
                 </field.Root>
               )}
             </form.AppField>
-            <form.Errors />
-            <ResponsiveDialogFooter>
+            <form.DialogFooter>
               <form.SubmitButton>{m.account_handle_save()}</form.SubmitButton>
-            </ResponsiveDialogFooter>
+            </form.DialogFooter>
           </form.Root>
         </form.AppForm>
       </ResponsiveDialogContent>

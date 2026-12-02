@@ -18,7 +18,6 @@ import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
-  ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
   useResponsiveDialogController,
@@ -132,12 +131,11 @@ export const DeleteMeSetting = ({ handle }: { readonly handle: string }) => {
                   </field.Root>
                 )}
               </form.AppField>
-              <form.Errors />
-              <ResponsiveDialogFooter>
+              <form.DialogFooter>
                 <form.SubmitButton variant="destructive">
                   {m.account_delete_confirm()}
                 </form.SubmitButton>
-              </ResponsiveDialogFooter>
+              </form.DialogFooter>
             </form.Root>
           </form.AppForm>
         </ResponsiveDialogContent>

@@ -5,6 +5,8 @@ import { Effect } from "effect";
 import { createContext, use, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentProps, SubmitEvent, ReactElement } from "react";
 
+import { ResponsiveDialogFooter } from "@wishlist/ui/responsive-dialog";
+
 import { useFormContext } from "#/context.ts";
 import { ErrorMessages, ErrorText } from "#/field-control-error.tsx";
 import { FieldRefusedError } from "#/field-refused.ts";
@@ -24,17 +26,13 @@ function toFormMessages(error: ValidationError): (Message | undefined)[] {
 type FormApi = ReturnType<typeof useFormContext>;
 
 /** The messages of the form itself: why its last submit failed. */
-function useFormMessages(): (Message | undefined)[] {
+function FormMessages(): ReactElement | null {
   const form = useFormContext();
 
-  return useSelector(
+  const messages = useSelector(
     form.store,
     (state): ValidationError[] => state.errors
   ).flatMap((issue) => toFormMessages(issue));
-}
-
-function FormMessages(): ReactElement | null {
-  const messages = useFormMessages();
 
   return messages.length > 0 ? (
     <ErrorText>
@@ -43,27 +41,39 @@ function FormMessages(): ReactElement | null {
   ) : null;
 }
 
-/** Tells `form.Root` that `form.Errors` shows its errors, so it does not show them again at its end. */
-const PlaceErrors = createContext<(placed: boolean) => void>(() => {
+/** Where `FormErrors` reports that it is mounted, so `form.Root` does not show the errors again at its end. */
+const ErrorsPlacedContext = createContext<(placed: boolean) => void>(() => {
   // Outside a `form.Root`: nothing to tell.
 });
 
-/**
- * Where a form shows why its submit failed, when its end is the wrong place: above a dialog's
- * footer, so the message is not under the button. Without it, `form.Root` shows them at its end.
- */
-export function FormErrors(): ReactElement | null {
-  const place = use(PlaceErrors);
+/** Shows why the submit failed where it is mounted, in place of `form.Root`'s end. */
+function FormErrors(): ReactElement | null {
+  const reportErrorsPlaced = use(ErrorsPlacedContext);
 
   useLayoutEffect(() => {
-    place(true);
+    reportErrorsPlaced(true);
 
     return () => {
-      place(false);
+      reportErrorsPlaced(false);
     };
-  }, [place]);
+  }, [reportErrorsPlaced]);
 
   return <FormMessages />;
+}
+
+/**
+ * A dialog's footer, with why the submit failed just above it: at `form.Root`'s end, the message
+ * would sit under the button.
+ */
+export function FormDialogFooter(
+  props: ComponentProps<typeof ResponsiveDialogFooter>
+): ReactElement {
+  return (
+    <>
+      <FormErrors />
+      <ResponsiveDialogFooter {...props} />
+    </>
+  );
 }
 
 /** The text a screen reader says after a submit, dropped as soon as the values it was about change. */
@@ -218,7 +228,9 @@ export function Form({
   return (
     // The schema validates, with its own messages, so the browser's validation is off.
     <form ref={ref} id={id} className={className} noValidate onSubmit={submit}>
-      <PlaceErrors value={setErrorsPlaced}>{children}</PlaceErrors>
+      <ErrorsPlacedContext value={setErrorsPlaced}>
+        {children}
+      </ErrorsPlacedContext>
       {errorsPlaced ? null : <FormMessages />}
       <output className="sr-only">{announcer.text}</output>
     </form>
