@@ -5,15 +5,26 @@ import type { LucideIcon } from "lucide-react";
 import type { Audience } from "@wishlist/contracts/wishlists/audience";
 import { m } from "@wishlist/i18n/messages";
 
+/** `count` in words: the `one` message for 1, the `many` one otherwise. */
+const counted = (
+  count: number,
+  one: () => string,
+  many: (params: { count: number }) => string
+): string => (count === 1 ? one() : many({ count }));
+
 const circleCount = (count: number): string =>
-  count === 1
-    ? m.wishlists_audience_circles_one()
-    : m.wishlists_audience_circles_many({ count });
+  counted(
+    count,
+    m.wishlists_audience_circles_one,
+    m.wishlists_audience_circles_many
+  );
 
 const friendCount = (count: number): string =>
-  count === 1
-    ? m.wishlists_audience_friends_one()
-    : m.wishlists_audience_friends_many({ count });
+  counted(
+    count,
+    m.wishlists_audience_friends_one,
+    m.wishlists_audience_friends_many
+  );
 
 /** A Some in short: how many Circles and Friends it names, never who. */
 const someSummary = (circles: number, friends: number): string => {
