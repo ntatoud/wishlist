@@ -183,6 +183,33 @@ describe("a Friend's Wishlist, its Wishes", () => {
   });
 });
 
+describe("a Friend's Wishlist, its Audience", () => {
+  it("notes it is not shared with all of the Friend's Friends, naming nobody else", async () => {
+    const answer = withWishes([headphones]);
+    serve({
+      ...answer,
+      wishlist: { ...answer.wishlist, sharedWithAllFriends: false },
+    });
+
+    await renderWishlist();
+
+    await expect
+      .element(page.getByText("Not shared with all of Alice's Friends"))
+      .toBeVisible();
+  });
+
+  it("says nothing of its Audience when it is shared with all Friends", async () => {
+    serve(withWishes([headphones]));
+
+    await renderWishlist();
+
+    await expect.element(page.getByText("Headphones")).toBeVisible();
+    await expect
+      .element(page.getByText(/Not shared with all/u))
+      .not.toBeInTheDocument();
+  });
+});
+
 describe("a Friend's Wishlist, when there is nothing to show", () => {
   it("says so when the Wishlist has no Wish", async () => {
     serve(withWishes([]));

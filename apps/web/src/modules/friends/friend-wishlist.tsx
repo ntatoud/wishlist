@@ -24,6 +24,7 @@ import {
   useLeaveToFriends,
 } from "#/modules/friends/friend-wishes.ts";
 import { NotAFriend } from "#/modules/friends/not-a-friend.tsx";
+import { NotSharedWithAll } from "#/modules/friends/not-shared-with-all.tsx";
 import { Notice } from "#/modules/friends/notice.tsx";
 import { WishCardsSkeleton } from "#/modules/wishlists/wish-cards-skeleton.tsx";
 
@@ -145,6 +146,9 @@ const FriendWishlistLoaded = ({
       refreshFailed={m.friends_wishlist_refresh_failed()}
       title={title}
     >
+      {wishlist.sharedWithAllFriends ? null : (
+        <NotSharedWithAll className="text-sm" name={name} />
+      )}
       <Wishes
         currency={wishlist.currency}
         name={name}

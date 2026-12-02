@@ -142,6 +142,24 @@ describe("a Friend's Wishlists", () => {
       .toHaveAttribute("href", `/friends/alice/${housewarming.id}`);
   });
 
+  it("notes on a Wishlist's card when it is not shared with all of the Friend's Friends", async () => {
+    serve({
+      owner,
+      wishlists: [christmas, { ...books, sharedWithAllFriends: false }],
+    });
+
+    await renderWishlists();
+
+    const list = page.getByRole("list", { name: "Alice's Wishlists" });
+
+    await expect
+      .element(list.getByRole("link", { name: /Books/u }))
+      .toHaveTextContent("BooksNot shared with all of Alice's Friends");
+    await expect
+      .element(list.getByRole("link", { name: /Christmas/u }))
+      .not.toHaveTextContent("Not shared with all");
+  });
+
   it("keeps Remove Friend in reach", async () => {
     serve({ owner, wishlists: [books] });
 
