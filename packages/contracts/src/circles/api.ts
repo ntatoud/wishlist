@@ -17,11 +17,18 @@ import {
   CircleNotFound,
   MAX_CIRCLES,
 } from "#/circles/circle.ts";
+import { Friend, FriendNotFound } from "#/friends/friend.ts";
 import { HTTP_CONFLICT, HTTP_CREATED, HTTP_NOT_FOUND } from "#/http-status.ts";
 
 const params = { id: CircleId };
 
+const memberParams = { handle: Schema.String, id: CircleId };
+
 const notFound = CircleNotFound.pipe(HttpApiSchema.status(HTTP_NOT_FOUND));
+
+const friendNotFound = FriendNotFound.pipe(
+  HttpApiSchema.status(HTTP_NOT_FOUND)
+);
 
 const nameTaken = CircleNameTaken.pipe(HttpApiSchema.status(HTTP_CONFLICT));
 
@@ -83,10 +90,50 @@ export class CirclesApi extends HttpApiGroup.make("circles")
         })
       )
   )
+  .add(
+    HttpApiEndpoint.get("friends", "/circles/:id/friends", {
+      error: notFound,
+      params,
+      success: Schema.Array(Friend),
+    })
+      .annotate(RequiredPermission, "circles:read")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "The Friends in the Circle, by display name, each with the date they became Friends.",
+        })
+      )
+  )
+  .add(
+    HttpApiEndpoint.put("addFriend", "/circles/:id/friends/:handle", {
+      error: [notFound, friendNotFound],
+      params: memberParams,
+    })
+      .annotate(RequiredPermission, "circles:update")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Puts a Friend, by Handle in any letter case, in the Circle. A Friend already in it is no error. 404 when no User has that Handle or they are not a Friend.",
+        })
+      )
+  )
+  .add(
+    HttpApiEndpoint.delete("removeFriend", "/circles/:id/friends/:handle", {
+      error: [notFound, friendNotFound],
+      params: memberParams,
+    })
+      .annotate(RequiredPermission, "circles:update")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Takes a Friend, by Handle in any letter case, out of the Circle; they stay a Friend. A Friend not in it is no error. 404 when no User has that Handle or they are not a Friend.",
+        })
+      )
+  )
   .middleware(Authenticated)
   .annotateMerge(
     OpenApi.annotations({
       description:
-        "The signed-in User's Circles: named sets of their Friends, private to them. An id that is not one of the caller's Circles answers 404, whoever owns it; no endpoint tells a Friend which Circles they are in.",
+        "The signed-in User's Circles: named sets of their Friends, private to them. An id that is not one of the caller's Circles answers 404, whoever owns it. A Friend can be in several Circles or none, and starts in none; ending a Friendship takes each out of the other's Circles. No endpoint tells a Friend which Circles they are in.",
     })
   ) {}

@@ -1,4 +1,4 @@
-import { Effect, Schema } from "effect";
+import { Effect, Option, Schema } from "effect";
 import type { Cause } from "effect";
 import { SqlSchema } from "effect/sql";
 import type { SqlError } from "effect/sql";
@@ -119,6 +119,91 @@ const makeCircleWriteQueries = Effect.gen(function* makeCircleWriteQueries() {
   };
 });
 
+const Member = Schema.Struct({
+  circleId: Schema.String,
+  friendId: Schema.String,
+});
+
+/** The Owner's Circle with this id, if any. */
+const ownedCircle = ({ id, ownerId }: typeof OwnedBy.Type) =>
+  db
+    .selectFrom("circles")
+    .select("id")
+    .where("id", "=", id)
+    .where("ownerId", "=", ownerId);
+
+/** The queries of `circle_members`, who is in which Circle. */
+const makeMemberQueries = Effect.gen(function* makeMemberQueries() {
+  const execute = yield* executor;
+
+  const owned = SqlSchema.findOneOption({
+    Request: OwnedBy,
+    Result: Schema.Struct({ id: Schema.String }),
+    execute: (circle) => execute(ownedCircle(circle)),
+  });
+
+  // `for share`: a delete of the Circle waits until the transaction that
+  // read it ends, so the member's row never points at a deleted Circle.
+  const held = SqlSchema.findOneOption({
+    Request: OwnedBy,
+    Result: Schema.Struct({ id: Schema.String }),
+    execute: (circle) => execute(ownedCircle(circle).forShare()),
+  });
+
+  const friendIdsIn = SqlSchema.findAll({
+    Request: Schema.String,
+    Result: Schema.Struct({ friendId: Schema.String }),
+    execute: (circleId) =>
+      execute(
+        db
+          .selectFrom("circleMembers")
+          .select("friendId")
+          .where("circleId", "=", circleId)
+      ),
+  });
+
+  const insertMember = SqlSchema.void({
+    Request: Member,
+    execute: (member) =>
+      execute(
+        db
+          .insertInto("circleMembers")
+          .values(member)
+          .onConflict((conflict) =>
+            conflict.columns(["circleId", "friendId"]).doNothing()
+          )
+      ),
+  });
+
+  const deleteMember = SqlSchema.void({
+    Request: Member,
+    execute: ({ circleId, friendId }) =>
+      execute(
+        db
+          .deleteFrom("circleMembers")
+          .where("circleId", "=", circleId)
+          .where("friendId", "=", friendId)
+      ),
+  });
+
+  return {
+    deleteMember: (member: typeof Member.Type) =>
+      deleteMember(member).pipe(Effect.orDie),
+    friendIdsIn: (circleId: string) =>
+      friendIdsIn(circleId).pipe(
+        Effect.map((rows) => new Set(rows.map(({ friendId }) => friendId))),
+        Effect.orDie
+      ),
+    /** Whether the Owner holds the Circle, which stays until the transaction ends. */
+    holdCircle: (circle: typeof OwnedBy.Type) =>
+      held(circle).pipe(Effect.map(Option.isSome), Effect.orDie),
+    insertMember: (member: typeof Member.Type) =>
+      insertMember(member).pipe(Effect.orDie),
+    ownsCircle: (circle: typeof OwnedBy.Type) =>
+      owned(circle).pipe(Effect.map(Option.isSome), Effect.orDie),
+  };
+});
+
 /**
  * The queries of `circles`. Each one sees only the given Owner's Circles. A
  * SqlError, or a row that does not decode, is a defect, but the name an
@@ -128,5 +213,6 @@ export const makeCircleQueries = Effect.gen(function* makeCircleQueries() {
   return {
     ...(yield* makeCircleReadQueries),
     ...(yield* makeCircleWriteQueries),
+    ...(yield* makeMemberQueries),
   };
 });

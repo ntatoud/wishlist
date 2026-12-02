@@ -13,11 +13,21 @@ export const CirclesHandlers = HttpApiBuilder.group(
     const circles = yield* Circles;
 
     return handlers.handleAll({
+      addFriend: ({ params }) =>
+        CurrentUser.use(({ id }) =>
+          circles.addFriend(id, params.id, params.handle)
+        ),
       create: ({ payload }) =>
         CurrentUser.use(({ id }) => circles.create(id, payload.name)),
       delete: ({ params }) =>
         CurrentUser.use(({ id }) => circles.delete(id, params.id)),
+      friends: ({ params }) =>
+        CurrentUser.use(({ id }) => circles.friends(id, params.id)),
       list: () => CurrentUser.use(({ id }) => circles.list(id)),
+      removeFriend: ({ params }) =>
+        CurrentUser.use(({ id }) =>
+          circles.removeFriend(id, params.id, params.handle)
+        ),
       rename: ({ params, payload }) =>
         CurrentUser.use(({ id }) =>
           circles.rename(id, params.id, payload.name)
