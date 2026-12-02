@@ -3,7 +3,7 @@ import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { InviteLink } from "@wishlist/contracts/friends/friend";
-import { FriendWishlist } from "@wishlist/contracts/wishlists/friend-wishlist";
+import { OpenedFriendWishlist } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 
@@ -19,7 +19,7 @@ import {
 import type { ApiBody } from "#/modules/testing/index.ts";
 
 const decodeFriendWishlist = Schema.decodeUnknownSync(
-  Schema.toCodecJson(FriendWishlist)
+  Schema.toCodecJson(OpenedFriendWishlist)
 );
 
 const decodeWishlist = Schema.decodeUnknownSync(Schema.toCodecJson(Wishlist));
@@ -101,11 +101,17 @@ const addWish = async (cookie: string, wishlistId: string, body: ApiBody) => {
   return id;
 };
 
-const read = async (cookie: string | undefined, handle: string) =>
-  await handler(request("GET", `/friends/${handle}/wishlist`, cookie));
+const read = async (
+  cookie: string | undefined,
+  handle: string,
+  wishlistId: string
+) =>
+  await handler(
+    request("GET", `/friends/${handle}/wishlists/${wishlistId}`, cookie)
+  );
 
-const readOk = async (cookie: string, handle: string) => {
-  const response = await read(cookie, handle);
+const readOk = async (cookie: string, handle: string, wishlistId: string) => {
+  const response = await read(cookie, handle, wishlistId);
 
   expect(response.status).toBe(200);
 
@@ -113,8 +119,8 @@ const readOk = async (cookie: string, handle: string) => {
 };
 
 /** The status and error tag of a read. */
-const answerTo = async (cookie: string, handle: string) => {
-  const response = await read(cookie, handle);
+const answerTo = async (cookie: string, handle: string, wishlistId: string) => {
+  const response = await read(cookie, handle, wishlistId);
   const { _tag: tag } = decodeTagged(await response.json());
 
   return { status: response.status, tag };
@@ -139,7 +145,7 @@ const setUp = async () => {
   aliceWishlistId = await createWishlist(alice.cookie, "Birthday");
 };
 
-describe("/api/friends/:handle/wishlist", () => {
+describe("/api/friends/:handle/wishlists/:id", () => {
   beforeAll(setUp);
 
   it("gives a Friend the Owner's name, the Wishlist and its Wishes, newest first, none reserved", async () => {
@@ -153,7 +159,7 @@ describe("/api/friends/:handle/wishlist", () => {
 
     const book = await addWish(alice.cookie, aliceWishlistId, wish("A book"));
 
-    const seen = await readOk(bob.cookie, alice.handle);
+    const seen = await readOk(bob.cookie, alice.handle, aliceWishlistId);
 
     expect(seen.owner).toStrictEqual({
       displayName: "Alice",
@@ -166,12 +172,12 @@ describe("/api/friends/:handle/wishlist", () => {
       name: "Birthday",
     });
     expect(
-      seen.wishlist?.wishes.map(({ id, reservation }) => ({ id, reservation }))
+      seen.wishlist.wishes.map(({ id, reservation }) => ({ id, reservation }))
     ).toStrictEqual([
       { id: book, reservation: null },
       { id: bike, reservation: null },
     ]);
-    expect(seen.wishlist?.wishes[1]).toMatchObject({
+    expect(seen.wishlist.wishes[1]).toMatchObject({
       imageUrl: "https://example.com/bike.jpg",
       note: "The blue one",
       price: 25_000,
@@ -181,14 +187,18 @@ describe("/api/friends/:handle/wishlist", () => {
   });
 });
 
-describe("/api/friends/:handle/wishlist, who reads it", () => {
+describe("/api/friends/:handle/wishlists/:id, who reads it", () => {
   it("works both ways: the invitee is the inviter's Friend too", async () => {
-    const seen = await readOk(alice.cookie, bob.handle);
+    const bobWishlistId = await createWishlist(bob.cookie, "Housewarming");
 
-    expect(seen).toStrictEqual({
-      owner: { displayName: "Bob", handle: "bob", id: bob.id },
-      wishlist: null,
+    const seen = await readOk(alice.cookie, bob.handle, bobWishlistId);
+
+    expect(seen.owner).toStrictEqual({
+      displayName: "Bob",
+      handle: "bob",
+      id: bob.id,
     });
+    expect(seen.wishlist).toMatchObject({ id: bobWishlistId, wishes: [] });
   });
 
   it("leaves archived and deleted Wishes out", async () => {
@@ -206,8 +216,13 @@ describe("/api/friends/:handle/wishlist, who reads it", () => {
       statusOf("DELETE", `/wishes/${deleted}`, alice.cookie)
     ).resolves.toBe(204);
 
-    const { wishlist } = await readOk(bob.cookie, alice.handle);
-    const ids = wishlist?.wishes.map(({ id }) => id);
+    const { wishlist } = await readOk(
+      bob.cookie,
+      alice.handle,
+      aliceWishlistId
+    );
+
+    const ids = wishlist.wishes.map(({ id }) => id);
 
     expect(ids).toHaveLength(2);
     expect(ids).not.toContain(archived);
@@ -215,9 +230,9 @@ describe("/api/friends/:handle/wishlist, who reads it", () => {
   });
 });
 
-describe("/api/friends/:handle/wishlist, its Handle and Session", () => {
+describe("/api/friends/:handle/wishlists/:id, its Handle and Session", () => {
   it("reads a Handle in any letter case", async () => {
-    const seen = await readOk(bob.cookie, "ALICE");
+    const seen = await readOk(bob.cookie, "ALICE", aliceWishlistId);
 
     expect(seen.owner.id).toBe(alice.id);
   });
@@ -225,31 +240,31 @@ describe("/api/friends/:handle/wishlist, its Handle and Session", () => {
   it("answers the same 404 to a stranger, to the Owner, and for an unknown or malformed Handle", async () => {
     const notFound = { status: 404, tag: "FriendNotFound" };
 
-    await expect(answerTo(carol.cookie, alice.handle)).resolves.toStrictEqual(
-      notFound
-    );
-    await expect(answerTo(alice.cookie, alice.handle)).resolves.toStrictEqual(
-      notFound
-    );
-    await expect(answerTo(bob.cookie, NO_HANDLE)).resolves.toStrictEqual(
-      notFound
-    );
-    await expect(answerTo(bob.cookie, "not a handle!")).resolves.toStrictEqual(
-      notFound
-    );
+    await expect(
+      answerTo(carol.cookie, alice.handle, aliceWishlistId)
+    ).resolves.toStrictEqual(notFound);
+    await expect(
+      answerTo(alice.cookie, alice.handle, aliceWishlistId)
+    ).resolves.toStrictEqual(notFound);
+    await expect(
+      answerTo(bob.cookie, NO_HANDLE, aliceWishlistId)
+    ).resolves.toStrictEqual(notFound);
+    await expect(
+      answerTo(bob.cookie, "not a handle!", aliceWishlistId)
+    ).resolves.toStrictEqual(notFound);
   });
 
   it("answers 401 without a Session", async () => {
-    const response = await read(undefined, alice.handle);
+    const response = await read(undefined, alice.handle, aliceWishlistId);
 
     expect(response.status).toBe(401);
   });
 });
 
-describe("/api/friends/:handle/wishlist, a deleted Wishlist", () => {
+describe("/api/friends/:handle/wishlists/:id, a deleted Wishlist", () => {
   afterAll(dispose);
 
-  it("answers no Wishlist once the Friend's is deleted", async () => {
+  it("answers 404 once the Friend's Wishlist is deleted", async () => {
     const dave = await signUp("Dave");
     await befriend(dave.cookie, bob.cookie);
     const daveWishlistId = await createWishlist(dave.cookie, "Christmas");
@@ -259,8 +274,8 @@ describe("/api/friends/:handle/wishlist, a deleted Wishlist", () => {
       statusOf("DELETE", `/wishlists/${daveWishlistId}`, dave.cookie)
     ).resolves.toBe(204);
 
-    const { wishlist } = await readOk(bob.cookie, dave.handle);
-
-    expect(wishlist).toBeNull();
+    await expect(
+      answerTo(bob.cookie, dave.handle, daveWishlistId)
+    ).resolves.toStrictEqual({ status: 404, tag: "FriendNotFound" });
   });
 });

@@ -10,13 +10,13 @@ import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { FriendWishlist as FriendWishlistSchema } from "@wishlist/contracts/wishlists/friend-wishlist";
+import { OpenedFriendWishlist } from "@wishlist/contracts/wishlists/friend-wishlist";
 
 import { FriendWishlist } from "#/modules/friends/friend-wishlist.tsx";
 
 vi.setConfig({ testTimeout: 15_000 });
 
-const FriendWishlistJson = Schema.toCodecJson(FriendWishlistSchema);
+const FriendWishlistJson = Schema.toCodecJson(OpenedFriendWishlist);
 
 const FRIEND_ID = "0196f0c4-0000-7000-8000-00000000a11c";
 

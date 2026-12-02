@@ -78,18 +78,8 @@ const Viewer = Schema.Struct({
 const OwnerOn = Schema.Struct({ ...Viewer.fields, today: Schema.String });
 
 /** The live Wishlists of `ownerId` in `viewerId`'s Audience. */
-const seenWishlists = ({ ownerId, viewerId }: typeof OwnerOn.Type) =>
+const seenWishlists = ({ ownerId, viewerId }: typeof Viewer.Type) =>
   liveWishlists(ownerId).where(seenBy(viewerId));
-
-/**
- * The first Wishlist `viewerId` sees of `ownerId` in V1's order on `today`:
- * narrow it with a `where`.
- */
-const firstHeader = (owner: typeof OwnerOn.Type) =>
-  seenWishlists(owner)
-    .select(["id", "name", "currency", sharedWithAllFriendsColumn])
-    .$call(inV1Order(owner.today))
-    .limit(1);
 
 /**
  * The queries of a Friend's Wishlists: those whose Audience holds the
@@ -117,17 +107,15 @@ export const makeFriendWishlistQueries = Effect.gen(
         ),
     });
 
-    const firstLiveWishlistOf = SqlSchema.findOneOption({
-      Request: OwnerOn,
-      Result: FriendWishlistHeader,
-      execute: (owner) => execute(firstHeader(owner)),
-    });
-
     const liveWishlistOf = SqlSchema.findOneOption({
-      Request: Schema.Struct({ ...OwnerOn.fields, id: Schema.String }),
+      Request: Schema.Struct({ ...Viewer.fields, id: Schema.String }),
       Result: FriendWishlistHeader,
-      execute: ({ id, ...owner }) =>
-        execute(firstHeader(owner).where("id", "=", id)),
+      execute: ({ id, ...viewer }) =>
+        execute(
+          seenWishlists(viewer)
+            .select(["id", "name", "currency", sharedWithAllFriendsColumn])
+            .where("id", "=", id)
+        ),
     });
 
     // Neither deleted nor archived: an archived Wish has left the Wishlist.
@@ -166,13 +154,8 @@ export const makeFriendWishlistQueries = Effect.gen(
       );
 
     return {
-      firstLiveWishlistOf: (viewer: typeof Viewer.Type) =>
-        onToday(viewer, firstLiveWishlistOf),
-      liveWishlistOf: ({
-        id,
-        ...viewer
-      }: typeof Viewer.Type & { readonly id: string }) =>
-        onToday(viewer, (owner) => liveWishlistOf({ ...owner, id })),
+      liveWishlistOf: (viewer: typeof Viewer.Type & { readonly id: string }) =>
+        liveWishlistOf(viewer).pipe(Effect.orDie),
       liveWishlistsOf: (viewer: typeof Viewer.Type) =>
         onToday(viewer, liveWishlistsOf),
       secretWishesOf: (wishlistId: string) =>

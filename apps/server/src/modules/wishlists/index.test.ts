@@ -2,6 +2,7 @@ import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
+import { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 
 import { AppLayer } from "#/app.ts";
@@ -20,8 +21,8 @@ const decodeTagged = Schema.decodeUnknownSync(
   Schema.Struct({ _tag: Schema.String })
 );
 
-const decodeMine = Schema.decodeUnknownSync(
-  Schema.toCodecJson(Schema.NullOr(Wishlist))
+const decodeList = Schema.decodeUnknownSync(
+  Schema.toCodecJson(Schema.Array(ListedWishlist))
 );
 
 // What a client may send, valid or not.
@@ -48,7 +49,7 @@ const request = (
   return new Request(`${TEST_APP_URL}/api${path}`, init);
 };
 
-const mine = (cookie?: string) => request("GET", "/wishlists/mine", cookie);
+const list = (cookie?: string) => request("GET", "/wishlists", cookie);
 
 const create = (cookie: string | undefined, body: Body) =>
   request("POST", "/wishlists", cookie, body);
@@ -95,10 +96,11 @@ const signUp = async (): Promise<string> => {
   return cookiesOf(response);
 };
 
+/** The first of the User's live Wishlists, or `null` when they have none. */
 const myWishlist = async (session: string) => {
-  const response = await handler(mine(session));
+  const response = await handler(list(session));
 
-  return decodeMine(await response.json());
+  return decodeList(await response.json())[0] ?? null;
 };
 
 const statusOf = async (pending: Request): Promise<number> => {
@@ -128,13 +130,13 @@ const createMany = async (session: string, count: number) =>
   );
 
 describe("/api/wishlists", () => {
-  it("answers none when the User has no Wishlist, not an error", async () => {
+  it("answers an empty list when the User has no Wishlist, not an error", async () => {
     const session = await signUp();
 
-    const response = await handler(mine(session));
+    const response = await handler(list(session));
 
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toBeNull();
+    await expect(response.json()).resolves.toStrictEqual([]);
   });
 
   it("creates a Wishlist with its name trimmed, then answers it as mine", async () => {
@@ -424,7 +426,7 @@ describe("/api/wishlists, without a Session", () => {
   afterAll(dispose);
 
   it.each([
-    ["read", () => mine()],
+    ["read", () => list()],
     ["create", () => create(undefined, { currency: "EUR", name: "Birthday" })],
     [
       "rename",

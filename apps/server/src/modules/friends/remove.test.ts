@@ -7,7 +7,6 @@ import {
   FriendRemoval,
   InviteLink,
 } from "@wishlist/contracts/friends/friend";
-import { FriendWishlist } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 
@@ -19,14 +18,11 @@ import {
   signUpRequest,
   TestDatabase,
   TestEnv,
+  reservationSeenBy,
 } from "#/modules/testing/index.ts";
 
 const decodeFriends = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.Array(Friend))
-);
-
-const decodeFriendWishlist = Schema.decodeUnknownSync(
-  Schema.toCodecJson(FriendWishlist)
 );
 
 const decodeWishlist = Schema.decodeUnknownSync(Schema.toCodecJson(Wishlist));
@@ -136,17 +132,6 @@ const friendIdsOf = async (user: User) => {
   return decodeFriends(await response.json()).map(({ id }) => id);
 };
 
-/** The Reservation of `wishId` as `viewer` sees it on its Owner's Wishlist. */
-const seenBy = async (viewer: User, owner: User, wishId: string) => {
-  const response = await ok(
-    request("GET", `/friends/${owner.handle}/wishlist`, viewer.cookie)
-  );
-
-  const { wishlist } = decodeFriendWishlist(await response.json());
-
-  return wishlist?.wishes.find(({ id }) => id === wishId)?.reservation;
-};
-
 let alice: User;
 let bob: User;
 let carol: User;
@@ -245,7 +230,7 @@ describe("once Alice removes Bob", () => {
     await expect(friendIdsOf(bob)).resolves.not.toContain(alice.id);
 
     const wishlist = await handler(
-      request("GET", `/friends/${bob.handle}/wishlist`, alice.cookie)
+      request("GET", `/friends/${bob.handle}/wishlists`, alice.cookie)
     );
 
     expect(wishlist.status).toBe(404);
@@ -259,7 +244,9 @@ describe("once Alice removes Bob", () => {
   });
 
   it("keeps the Reservations of Bob's other Friends", async () => {
-    await expect(seenBy(carol, bob, kite)).resolves.toMatchObject({
+    await expect(
+      reservationSeenBy(handler, carol, bob.handle, kite)
+    ).resolves.toMatchObject({
       reserver: { id: carol.id },
     });
   });
@@ -273,12 +260,18 @@ describe("once Alice removes Bob", () => {
     await expect(removal(bob, alice)).resolves.toStrictEqual({
       reservations: 0,
     });
-    await expect(seenBy(alice, bob, bike)).resolves.toBeNull();
-    await expect(seenBy(bob, alice, mug)).resolves.toBeNull();
+    await expect(
+      reservationSeenBy(handler, alice, bob.handle, bike)
+    ).resolves.toBeNull();
+    await expect(
+      reservationSeenBy(handler, bob, alice.handle, mug)
+    ).resolves.toBeNull();
 
     await ok(request("DELETE", `/wishes/${book}/archive`, bob.cookie));
 
-    await expect(seenBy(alice, bob, book)).resolves.toBeNull();
+    await expect(
+      reservationSeenBy(handler, alice, bob.handle, book)
+    ).resolves.toBeNull();
   });
 });
 

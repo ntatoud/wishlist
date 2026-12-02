@@ -20,7 +20,6 @@ import { ArchivedWish, ArchiveWish } from "#/wishlists/archived-wish.ts";
 import { SetAudience } from "#/wishlists/audience.ts";
 import {
   FriendSecretWish,
-  FriendWishlist,
   FriendWishlistList,
   OpenedFriendWishlist,
 } from "#/wishlists/friend-wishlist.ts";
@@ -88,18 +87,6 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
         OpenApi.annotations({
           description:
             "The signed-in User's live Wishlists: upcoming ones, soonest event date first; then undated ones, newest first; then past ones, most recent event date first. A Wishlist is past once its event date is before today in UTC.",
-        })
-      )
-  )
-  .add(
-    HttpApiEndpoint.get("mine", "/wishlists/mine", {
-      success: Schema.NullOr(Wishlist),
-    })
-      .annotate(RequiredPermission, "wishlists:read")
-      .annotateMerge(
-        OpenApi.annotations({
-          description:
-            "The first of the signed-in User's Wishlists in the order of `GET /wishlists`, or `null` when they have none. Kept until the web moves to the list.",
         })
       )
   )
@@ -285,20 +272,6 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
         OpenApi.annotations({
           description:
             "The archived Wishes of the Wishlist, with their reason, most recently archived first.",
-        })
-      )
-  )
-  .add(
-    HttpApiEndpoint.get("friendWishlist", "/friends/:handle/wishlist", {
-      error: friendNotFound,
-      params: { handle: Schema.String },
-      success: FriendWishlist,
-    })
-      .annotate(RequiredPermission, "friend-wishlists:read")
-      .annotateMerge(
-        OpenApi.annotations({
-          description:
-            "A Friend's first Wishlist in the order of `GET /friends/:handle/wishlists`, among those whose Audience includes the caller, by their Handle in any letter case: its Owner, then its live Wishes not archived, newest first, each with its Reservation; apart from them, the Secret Wishes Friends added, each with who added it. `wishlist` is null while the caller sees none. Each Wishlist says only whether it is shared with all Friends. 404 for a User who is not a Friend, the caller included.",
         })
       )
   )

@@ -55,13 +55,10 @@ export const WishlistsHandlers = HttpApiBuilder.group(
         asUser((id) => secretWishes.edit(id, params.id, payload)),
       editWish: ({ params, payload }) =>
         asUser((id) => wishes.edit(id, params.id, payload)),
-      friendWishlist: ({ params }) =>
-        asUser((id) => friendWishlists.read(id, params.handle)),
       friendWishlists: ({ params }) =>
         asUser((id) => friendWishlists.list(id, params.handle)),
       history: ({ params }) => asUser((id) => wishes.archived(id, params.id)),
       list: () => asUser((id) => wishlists.list(id)),
-      mine: () => asUser((id) => wishlists.mine(id)),
       openFriendWishlist: ({ params }) =>
         asUser((id) => friendWishlists.open(id, params.handle, params.id)),
       rename: ({ params, payload }) =>

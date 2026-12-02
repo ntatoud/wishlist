@@ -3,7 +3,6 @@ import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { InviteLink } from "@wishlist/contracts/friends/friend";
-import { FriendWishlist } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 
@@ -15,12 +14,9 @@ import {
   signUpRequest,
   TestDatabase,
   TestEnv,
+  reservationSeenBy,
 } from "#/modules/testing/index.ts";
 import type { ApiBody } from "#/modules/testing/index.ts";
-
-const decodeFriendWishlist = Schema.decodeUnknownSync(
-  Schema.toCodecJson(FriendWishlist)
-);
 
 const decodeWishlist = Schema.decodeUnknownSync(Schema.toCodecJson(Wishlist));
 
@@ -135,19 +131,6 @@ const archive = async (wishId: string, reason: string) => {
   expect(response.status).toBe(200);
 };
 
-/** The Reservation of `wishId` as `viewer` sees it on its Owner's Wishlist. */
-const seenBy = async (viewer: User, owner: User, wishId: string) => {
-  const response = await handler(
-    request("GET", `/friends/${owner.handle}/wishlist`, viewer.cookie)
-  );
-
-  expect(response.status).toBe(200);
-
-  const { wishlist } = decodeFriendWishlist(await response.json());
-
-  return wishlist?.wishes.find(({ id }) => id === wishId)?.reservation;
-};
-
 let alice: User;
 let bob: User;
 let carol: User;
@@ -187,13 +170,17 @@ describe("/api/wishes/:id/reservation", () => {
       wishId: bike,
     });
 
-    await expect(seenBy(bob, alice, bike)).resolves.toStrictEqual({
+    await expect(
+      reservationSeenBy(handler, bob, alice.handle, bike)
+    ).resolves.toStrictEqual({
       comment: "Split with Sam",
       isMine: true,
       reserver: { displayName: "Bob", id: bob.id },
       updatedSinceReserved: false,
     });
-    await expect(seenBy(carol, alice, bike)).resolves.toStrictEqual({
+    await expect(
+      reservationSeenBy(handler, carol, alice.handle, bike)
+    ).resolves.toStrictEqual({
       comment: "Split with Sam",
       isMine: false,
       reserver: { displayName: "Bob", id: bob.id },
@@ -323,7 +310,9 @@ describe("/api/wishes/:id/reservation, editing the comment", () => {
       comment: "Blue",
       wishId: hat,
     });
-    await expect(seenBy(carol, alice, hat)).resolves.toMatchObject({
+    await expect(
+      reservationSeenBy(handler, carol, alice.handle, hat)
+    ).resolves.toMatchObject({
       comment: "Blue",
     });
 
@@ -345,7 +334,9 @@ describe("/api/wishes/:id/reservation, editing the comment", () => {
     await expect(
       refusal(await reservation("PUT", alice, cap, "Peek"))
     ).resolves.toStrictEqual({ status: 404, tag: "WishNotFound" });
-    await expect(seenBy(carol, alice, cap)).resolves.toMatchObject({
+    await expect(
+      reservationSeenBy(handler, carol, alice.handle, cap)
+    ).resolves.toMatchObject({
       comment: "Red",
     });
   });
@@ -363,7 +354,9 @@ describe("/api/wishes/:id/reservation, cancelling", () => {
     const cancelled = await reservation("DELETE", bob, tent);
 
     expect(cancelled.status).toBe(204);
-    await expect(seenBy(carol, alice, tent)).resolves.toBeNull();
+    await expect(
+      reservationSeenBy(handler, carol, alice.handle, tent)
+    ).resolves.toBeNull();
     await expect(
       refusal(await reservation("DELETE", bob, tent))
     ).resolves.toStrictEqual({ status: 404, tag: "ReservationNotFound" });
@@ -393,7 +386,7 @@ describe("/api/wishes/:id/reservation, the Owner's answers", () => {
     const ownerReads = async () =>
       await Promise.all(
         [
-          "/wishlists/mine",
+          "/wishlists",
           `/wishlists/${wishlistId}/wishes`,
           `/wishlists/${wishlistId}/history`,
         ].map(async (path) => {

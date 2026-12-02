@@ -2,7 +2,6 @@ import { Context, Effect, Layer, Option } from "effect";
 
 import { FriendNotFound } from "@wishlist/contracts/friends/friend";
 import type {
-  FriendWishlist,
   FriendWishlistHeader,
   FriendWishlistList,
   OpenedFriendWishlist,
@@ -26,10 +25,6 @@ type NotFound = typeof FriendNotFound.Type;
 export class FriendWishlists extends Context.Service<
   FriendWishlists,
   {
-    readonly read: (
-      userId: string,
-      handle: string
-    ) => Effect.Effect<typeof FriendWishlist.Type, NotFound>;
     readonly list: (
       userId: string,
       handle: string
@@ -79,20 +74,6 @@ export class FriendWishlists extends Context.Service<
         }
       );
 
-      const read = Effect.fn("FriendWishlists.read")(function* read(
-        userId: string,
-        handle: string
-      ) {
-        const owner = yield* ownerOf(userId, handle);
-
-        const first = yield* queries.firstLiveWishlistOf({
-          ownerId: owner.id,
-          viewerId: userId,
-        });
-
-        return { owner, wishlist: yield* withWishes(userId, first) };
-      });
-
       const list = Effect.fn("FriendWishlists.list")(function* list(
         userId: string,
         handle: string
@@ -131,7 +112,7 @@ export class FriendWishlists extends Context.Service<
         return { owner, wishlist };
       });
 
-      return FriendWishlists.of({ list, open, read });
+      return FriendWishlists.of({ list, open });
     })
   ).pipe(Layer.provide(Friends.layer));
 }
