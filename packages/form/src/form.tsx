@@ -2,8 +2,10 @@ import { useSelector } from "@tanstack/react-form";
 import type { AnyFieldApi, ValidationError } from "@tanstack/react-form";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { Effect } from "effect";
-import { useRef, useState } from "react";
+import { createContext, use, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentProps, SubmitEvent, ReactElement } from "react";
+
+import { ResponsiveDialogFooter } from "@wishlist/ui/responsive-dialog";
 
 import { useFormContext } from "#/context.ts";
 import { ErrorMessages, ErrorText } from "#/field-control-error.tsx";
@@ -22,6 +24,57 @@ function toFormMessages(error: ValidationError): (Message | undefined)[] {
 }
 
 type FormApi = ReturnType<typeof useFormContext>;
+
+/** The messages of the form itself: why its last submit failed. */
+function FormMessages(): ReactElement | null {
+  const form = useFormContext();
+
+  const messages = useSelector(
+    form.store,
+    (state): ValidationError[] => state.errors
+  ).flatMap((issue) => toFormMessages(issue));
+
+  return messages.length > 0 ? (
+    <ErrorText>
+      <ErrorMessages errors={messages} />
+    </ErrorText>
+  ) : null;
+}
+
+/** Where `FormErrors` reports that it is mounted, so `form.Root` does not show the errors again at its end. */
+const ErrorsPlacedContext = createContext<(placed: boolean) => void>(() => {
+  // Outside a `form.Root`: nothing to tell.
+});
+
+/** Shows why the submit failed where it is mounted, in place of `form.Root`'s end. */
+function FormErrors(): ReactElement | null {
+  const reportErrorsPlaced = use(ErrorsPlacedContext);
+
+  useLayoutEffect(() => {
+    reportErrorsPlaced(true);
+
+    return () => {
+      reportErrorsPlaced(false);
+    };
+  }, [reportErrorsPlaced]);
+
+  return <FormMessages />;
+}
+
+/**
+ * A dialog's footer, with why the submit failed just above it: at `form.Root`'s end, the message
+ * would sit under the button.
+ */
+export function FormDialogFooter(
+  props: ComponentProps<typeof ResponsiveDialogFooter>
+): ReactElement {
+  return (
+    <>
+      <FormErrors />
+      <ResponsiveDialogFooter {...props} />
+    </>
+  );
+}
 
 /** The text a screen reader says after a submit, dropped as soon as the values it was about change. */
 function useAnnouncer(form: FormApi) {
@@ -152,10 +205,7 @@ export function Form({
     { target: ref }
   );
 
-  const errors = useSelector(
-    form.store,
-    (state): ValidationError[] => state.errors
-  ).flatMap((issue) => toFormMessages(issue));
+  const [errorsPlaced, setErrorsPlaced] = useState(false);
 
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -178,12 +228,10 @@ export function Form({
   return (
     // The schema validates, with its own messages, so the browser's validation is off.
     <form ref={ref} id={id} className={className} noValidate onSubmit={submit}>
-      {children}
-      {errors.length > 0 && (
-        <ErrorText>
-          <ErrorMessages errors={errors} />
-        </ErrorText>
-      )}
+      <ErrorsPlacedContext value={setErrorsPlaced}>
+        {children}
+      </ErrorsPlacedContext>
+      {errorsPlaced ? null : <FormMessages />}
       <output className="sr-only">{announcer.text}</output>
     </form>
   );

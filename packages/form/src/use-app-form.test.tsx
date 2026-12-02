@@ -558,6 +558,65 @@ describe("form.Root, a submit that failed", () => {
   });
 });
 
+/** A form with a dialog's footer. */
+function PlacedErrorsForm({
+  onSubmit,
+}: Readonly<{ onSubmit: () => Promise<void> }>): ReactElement {
+  const form = useAppForm({
+    ...schemaFormOptions(Name, { name: "" }),
+    onSubmit,
+  });
+
+  return (
+    <form.AppForm>
+      <form.Root className="flex w-80 flex-col gap-2 p-4">
+        <form.AppField name="name">
+          {(field) => (
+            <field.Root>
+              <field.Label>Name</field.Label>
+              <field.Text />
+            </field.Root>
+          )}
+        </form.AppField>
+        <form.DialogFooter>
+          <form.SubmitButton>Save</form.SubmitButton>
+        </form.DialogFooter>
+      </form.Root>
+    </form.AppForm>
+  );
+}
+
+describe("form.DialogFooter, a dialog's footer", () => {
+  it("shows why a submit failed above the footer, and only there", async () => {
+    expect.hasAssertions();
+
+    const onSubmit = vi
+      .fn<() => Promise<void>>()
+      .mockRejectedValue(new SubmitFailedError("Could not save. Try again."));
+
+    await render(<PlacedErrorsForm onSubmit={onSubmit} />);
+    const save = page.getByRole("button", { name: "Save" });
+
+    await page.getByRole("textbox", { name: "Name" }).fill("Ada");
+    await save.click();
+
+    await expect
+      .element(page.getByRole("status"))
+      .toHaveTextContent("Could not save. Try again.");
+
+    const visible = page
+      .getByText("Could not save. Try again.")
+      .elements()
+      .filter((element) => element.tagName !== "OUTPUT");
+
+    expect(visible).toHaveLength(1);
+    expect(
+      visible[0]?.compareDocumentPosition(save.element()) ??
+        Node.DOCUMENT_POSITION_PRECEDING
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+});
+
 describe("form.Root, a refusal of one field", () => {
   it("shows a refusal of one field on that field, focuses it, and clears it on an edit", async () => {
     expect.hasAssertions();

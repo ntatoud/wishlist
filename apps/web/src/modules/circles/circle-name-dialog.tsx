@@ -18,7 +18,6 @@ import { m } from "@wishlist/i18n/messages";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
-  ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@wishlist/ui/responsive-dialog";
@@ -107,9 +106,9 @@ export const CircleNameDialog = ({
                 </field.Root>
               )}
             </form.AppField>
-            <ResponsiveDialogFooter>
+            <form.DialogFooter>
               <form.SubmitButton>{submitLabel}</form.SubmitButton>
-            </ResponsiveDialogFooter>
+            </form.DialogFooter>
           </form.Root>
         </form.AppForm>
       </ResponsiveDialogContent>

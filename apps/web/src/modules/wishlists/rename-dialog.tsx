@@ -8,7 +8,6 @@ import { m } from "@wishlist/i18n/messages";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
-  ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@wishlist/ui/responsive-dialog";
@@ -82,9 +81,9 @@ export const RenameDialog = ({
                 </field.Root>
               )}
             </form.AppField>
-            <ResponsiveDialogFooter>
+            <form.DialogFooter>
               <form.SubmitButton>{m.wishlists_rename()}</form.SubmitButton>
-            </ResponsiveDialogFooter>
+            </form.DialogFooter>
           </form.Root>
         </form.AppForm>
       </ResponsiveDialogContent>

@@ -9,7 +9,6 @@ import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
-  ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@wishlist/ui/responsive-dialog";
@@ -80,11 +79,11 @@ export const CurrencyDialog = ({
         <form.AppForm>
           <form.Root className="flex flex-col gap-6">
             <form.AppField name="currency">{renderCurrencyField}</form.AppField>
-            <ResponsiveDialogFooter>
+            <form.DialogFooter>
               <form.SubmitButton>
                 {m.wishlists_currency_submit()}
               </form.SubmitButton>
-            </ResponsiveDialogFooter>
+            </form.DialogFooter>
           </form.Root>
         </form.AppForm>
       </ResponsiveDialogContent>

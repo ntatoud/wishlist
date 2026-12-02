@@ -8,7 +8,6 @@ import { m } from "@wishlist/i18n/messages";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
-  ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@wishlist/ui/responsive-dialog";
@@ -81,11 +80,11 @@ export const DisplayNameDialog = ({
                 </field.Root>
               )}
             </form.AppField>
-            <ResponsiveDialogFooter>
+            <form.DialogFooter>
               <form.SubmitButton>
                 {m.account_display_name_save()}
               </form.SubmitButton>
-            </ResponsiveDialogFooter>
+            </form.DialogFooter>
           </form.Root>
         </form.AppForm>
       </ResponsiveDialogContent>
