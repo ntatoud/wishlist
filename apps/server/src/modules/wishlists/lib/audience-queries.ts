@@ -6,9 +6,17 @@ import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { countColumn, db, makeCountRows } from "#/modules/database/index.ts";
 
-/** The Audience of a Wishlist, as the Owner reads it. */
-export const audienceColumn = sql`CASE wishlists.audience
-  WHEN 'some' THEN json_build_object(
+/**
+ * The Audience of a Wishlist, as the Owner reads it. A Some that names nobody,
+ * as two racing deletes can leave it (ADR 0010), reads as Only me.
+ */
+export const audienceColumn = sql`CASE
+  WHEN wishlists.audience <> 'some' THEN
+    json_build_object('kind', wishlists.audience)
+  WHEN EXISTS (SELECT 1 FROM wishlist_audience_circles
+      WHERE wishlist_id = wishlists.id)
+    OR EXISTS (SELECT 1 FROM wishlist_audience_friends
+      WHERE wishlist_id = wishlists.id) THEN json_build_object(
     'kind', 'some',
     'circleIds', COALESCE(
       (SELECT json_agg(circle_id ORDER BY circle_id)
@@ -18,7 +26,7 @@ export const audienceColumn = sql`CASE wishlists.audience
       (SELECT json_agg(friend_id ORDER BY friend_id)
         FROM wishlist_audience_friends WHERE wishlist_id = wishlists.id),
       '[]'::json))
-  ELSE json_build_object('kind', wishlists.audience)
+  ELSE json_build_object('kind', 'only-me')
 END`.as("audience");
 
 // `in ()` is no valid SQL: naming none holds none.

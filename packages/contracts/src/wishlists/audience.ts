@@ -4,13 +4,16 @@ import { validationMessage } from "#/validation-message.ts";
 
 const Id = Schema.String.check(Schema.isUUID());
 
+/** The kinds of Audience, which the server stores as they are. */
+export const AudienceKind = Schema.Literals(["all-friends", "only-me", "some"]);
+
 /** Every Friend of the Owner sees the Wishlist: the default. */
 export const AllFriends = Schema.Struct({
-  kind: Schema.Literal("all-friends"),
+  kind: AudienceKind.pick(["all-friends"]),
 });
 
 /** Only the Owner sees the Wishlist. */
-export const OnlyMe = Schema.Struct({ kind: Schema.Literal("only-me") });
+export const OnlyMe = Schema.Struct({ kind: AudienceKind.pick(["only-me"]) });
 
 /**
  * The Friends in at least one of `circleIds`, the Owner's Circles, and the
@@ -19,7 +22,7 @@ export const OnlyMe = Schema.Struct({ kind: Schema.Literal("only-me") });
 export const Some = Schema.Struct({
   circleIds: Schema.Array(Id),
   friendIds: Schema.Array(Id),
-  kind: Schema.Literal("some"),
+  kind: AudienceKind.pick(["some"]),
 }).check(
   Schema.makeFilter(
     ({ circleIds, friendIds }) => circleIds.length + friendIds.length > 0,

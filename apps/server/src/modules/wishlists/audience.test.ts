@@ -1,5 +1,6 @@
-import { Layer, Schema } from "effect";
+import { Effect, Layer, ManagedRuntime, Schema } from "effect";
 import { HttpRouter } from "effect/http";
+import { SqlClient } from "effect/sql";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { Circle } from "@wishlist/contracts/circles/circle";
@@ -38,12 +39,29 @@ interface User {
   readonly id: string;
 }
 
+// One MemoMap: the app and `database` share one PGlite database, so a test
+// can leave a Some naming nobody, as two racing deletes can (ADR 0010).
+const memoMap = Layer.makeMemoMapUnsafe();
+
+const database = ManagedRuntime.make(TestDatabase, { memoMap });
+
 const { handler, dispose } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
     AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
-    { disableLogger: true }
+    { disableLogger: true, memoMap }
   )
 );
+
+/** Makes `wishlistId` a Some that names nobody, straight in the database. */
+const emptySome = async (wishlistId: string) => {
+  await database.runPromise(
+    Effect.gen(function* emptiesSome() {
+      const sql = yield* SqlClient.SqlClient;
+
+      yield* sql`UPDATE wishlists SET audience = 'some' WHERE id = ${wishlistId}`;
+    })
+  );
+};
 
 const ALL_FRIENDS = { kind: "all-friends" } as const;
 
@@ -167,6 +185,7 @@ describe("the Audience of a Wishlist", () => {
 
   afterAll(async () => {
     await dispose();
+    await database.dispose();
   });
 
   describe("POST /api/wishlists", () => {
@@ -366,6 +385,16 @@ describe("the Audience of a Wishlist", () => {
       );
       await expect(listedAudience(alice, shared.id)).resolves.toStrictEqual(
         some([], [carol.id])
+      );
+    });
+
+    it("reads as Only me when two racing deletes left it naming nobody", async () => {
+      const wishlist = await createWishlist(owner, ONLY_ME);
+
+      await emptySome(wishlist.id);
+
+      await expect(listedAudience(owner, wishlist.id)).resolves.toStrictEqual(
+        ONLY_ME
       );
     });
 

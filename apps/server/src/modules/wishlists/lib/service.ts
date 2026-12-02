@@ -115,17 +115,12 @@ export class Wishlists extends Context.Service<
         changes: typeof WishlistChanges.Type
       ) => queries.update({ id, ownerId }, changes).pipe(Effect.flatMap(found));
 
-      // Writes the Audience: the Circles and Friends of a Some, each the
-      // Owner's, or none for another kind, then the kind, and returns the
-      // Wishlist. The kind goes last: a Some read before its rows would name
-      // nobody. Runs in a transaction, on a Wishlist of the
-      // Owner's; the trigger reads the rows once it commits.
-      const writeAudience = Effect.fn("Wishlists.writeAudience")(
-        function* writeAudience(
-          ownerId: string,
-          wishlistId: string,
-          audience: typeof Audience.Type
-        ) {
+      // The Circles and Friends a Some names, each the Owner's and locked
+      // `for share`, or none for another kind. Taken before any Wishlist's
+      // lock: a Circle's delete or a Friendship's end locks them first, then
+      // the Wishlist, from the trigger; one order, so no deadlock.
+      const lockMembers = Effect.fn("Wishlists.lockMembers")(
+        function* lockMembers(ownerId: string, audience: typeof Audience.Type) {
           const circleIds = distinctIds(audience, "circleIds");
           const friendIds = distinctIds(audience, "friendIds");
 
@@ -143,13 +138,23 @@ export class Wishlists extends Context.Service<
             return yield* Effect.fail(FriendNotFound.make({}));
           }
 
-          yield* audiences.replace({ circleIds, friendIds, wishlistId });
-
-          return yield* update(ownerId, wishlistId, {
-            audience: audience.kind,
-          });
+          return { circleIds, friendIds };
         }
       );
+
+      // Writes the members, then the kind, and returns the Wishlist. The kind
+      // goes last: a Some read before its rows would name nobody.
+      const writeAudience = (
+        ownerId: string,
+        wishlistId: string,
+        kind: typeof Audience.Type.kind,
+        members: Effect.Success<ReturnType<typeof lockMembers>>
+      ) =>
+        audiences
+          .replace({ ...members, wishlistId })
+          .pipe(
+            Effect.andThen(update(ownerId, wishlistId, { audience: kind }))
+          );
 
       // Up to WISHLIST_LIMIT live Wishlists per User; a deleted one does not
       // count. The Owner's lock makes two racing creates count in turn.
@@ -157,6 +162,11 @@ export class Wishlists extends Context.Service<
         ownerId: string,
         { audience, ...input }: typeof NewWishlist.Type
       ) {
+        const members =
+          audience === undefined
+            ? undefined
+            : yield* lockMembers(ownerId, audience);
+
         yield* queries.lockOwner(ownerId);
 
         if ((yield* queries.countOf(ownerId)) >= WISHLIST_LIMIT) {
@@ -165,14 +175,17 @@ export class Wishlists extends Context.Service<
 
         const created = yield* queries.insert({ ...input, ownerId });
 
-        if (audience === undefined) {
+        if (audience === undefined || members === undefined) {
           return created;
         }
 
         // The Wishlist was just inserted: not finding it is a defect.
-        return yield* writeAudience(ownerId, created.id, audience).pipe(
-          Effect.catchTag("WishlistNotFound", Effect.die)
-        );
+        return yield* writeAudience(
+          ownerId,
+          created.id,
+          audience.kind,
+          members
+        ).pipe(Effect.catchTag("WishlistNotFound", Effect.die));
       }, inTransaction(sql));
 
       const setAudience = Effect.fn("Wishlists.setAudience")(
@@ -181,11 +194,13 @@ export class Wishlists extends Context.Service<
           id: string,
           audience: typeof Audience.Type
         ) {
+          const members = yield* lockMembers(ownerId, audience);
+
           if (!(yield* queries.lockOwned({ id, ownerId }))) {
             return yield* Effect.fail(WishlistNotFound.make({}));
           }
 
-          return yield* writeAudience(ownerId, id, audience);
+          return yield* writeAudience(ownerId, id, audience.kind, members);
         },
         inTransaction(sql)
       );

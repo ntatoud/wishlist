@@ -2,6 +2,7 @@ import { Effect, Option, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
 
+import { AudienceKind } from "@wishlist/contracts/wishlists/audience";
 import { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { executor } from "@wishlist/effect-kysely/kysely";
@@ -41,8 +42,6 @@ const NewRow = Schema.Struct({
   name: Schema.String,
   ownerId: Schema.String,
 });
-
-const AudienceKind = Schema.Literals(["all-friends", "only-me", "some"]);
 
 /** What a rename, a change of currency, of event date or of Audience writes. */
 export const WishlistChanges = Schema.Struct({
