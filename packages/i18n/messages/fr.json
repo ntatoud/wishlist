@@ -86,6 +86,7 @@
   "friends_wishlists_refresh_failed": "Impossible d'actualiser ces wishlists.",
   "friends_wishlists_empty_title": "Aucune wishlist à afficher",
   "friends_wishlists_empty_description": "{name} n'a aucune wishlist à vous montrer.",
+  "friends_wishlist_not_shared_with_all": "Pas partagée avec tou·tes les ami·es de {name}",
   "friends_wishlists_past": "Passée",
   "friends_wishlist_no_wishes_title": "Aucune envie pour l'instant",
   "friends_wishlist_no_wishes_description": "{name} n'a pas encore ajouté d'envie.",

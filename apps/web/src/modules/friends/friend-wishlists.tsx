@@ -18,6 +18,7 @@ import {
   friendWishlistsQuery,
   useLeaveToFriends,
 } from "#/modules/friends/friend-wishes.ts";
+import { NotSharedWithAll } from "#/modules/friends/not-shared-with-all.tsx";
 import { Notice } from "#/modules/friends/notice.tsx";
 
 const SKELETON_ROWS = [0, 1, 2] as const;
@@ -38,7 +39,7 @@ const Wishlists = ({ owner, wishlists }: Data) => (
     aria-label={m.friends_wishlists_label({ name: owner.displayName })}
     className="bg-card divide-y overflow-hidden rounded-2xl border"
   >
-    {wishlists.map(({ eventDate, id, isPast, name }) => (
+    {wishlists.map(({ eventDate, id, isPast, name, sharedWithAllFriends }) => (
       <li
         className="has-[a:hover]:bg-muted/60 has-[a:active]:bg-muted transition-colors"
         key={id}
@@ -58,6 +59,11 @@ const Wishlists = ({ owner, wishlists }: Data) => (
                     {m.friends_wishlists_past()}
                   </Badge>
                 ) : null}
+              </span>
+            )}
+            {sharedWithAllFriends ? null : (
+              <span className="text-xs">
+                <NotSharedWithAll name={owner.displayName} />
               </span>
             )}
           </span>
