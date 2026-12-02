@@ -11,6 +11,7 @@ import { OwnedWishlist } from "#/modules/wishlists/owned-wishlist.tsx";
 vi.setConfig({ testTimeout: 15_000 });
 
 const wishlist = Schema.decodeUnknownSync(Wishlist)({
+  audience: { kind: "all-friends" },
   createdAt: new Date(),
   currency: "EUR",
   eventDate: null,
