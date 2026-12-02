@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon, GiftIcon, PlusIcon } from "lucide-react";
 
 import type { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
-import { formatCalendarDate } from "@wishlist/i18n/format";
+import { formatDay } from "@wishlist/i18n/format";
 import { m } from "@wishlist/i18n/messages";
 import { matchListQuery } from "@wishlist/ui-state";
 import { Badge } from "@wishlist/ui/badge";
@@ -57,7 +57,7 @@ const WishlistItem = ({ wishlist }: { readonly wishlist: ListedWishlist }) => (
               className="text-muted-foreground text-xs"
               dateTime={wishlist.eventDate}
             >
-              {formatCalendarDate(wishlist.eventDate)}
+              {formatDay(wishlist.eventDate)}
             </time>
             {wishlist.isPast ? (
               <Badge variant="secondary">{m.wishlists_past()}</Badge>
