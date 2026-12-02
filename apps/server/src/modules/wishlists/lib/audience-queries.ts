@@ -1,33 +1,71 @@
 import { Effect, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
+import type { ExpressionBuilder, Kysely } from "kysely";
+import { jsonBuildObject } from "kysely/helpers/postgres";
 
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { countColumn, db, makeCountRows } from "#/modules/database/index.ts";
 
+type Tables = typeof db extends Kysely<infer Schema> ? Schema : never;
+
+type Wishlists = ExpressionBuilder<Tables, "wishlists">;
+
+const circleRows = (eb: Wishlists) =>
+  eb
+    .selectFrom("wishlistAudienceCircles")
+    .whereRef("wishlistAudienceCircles.wishlistId", "=", "wishlists.id");
+
+const friendRows = (eb: Wishlists) =>
+  eb
+    .selectFrom("wishlistAudienceFriends")
+    .whereRef("wishlistAudienceFriends.wishlistId", "=", "wishlists.id");
+
+const noIds = (eb: Wishlists) => eb.cast<string[]>(eb.val("[]"), "json");
+
 /**
- * The Audience of a Wishlist, as the Owner reads it. A Some that names nobody,
- * as two racing deletes can leave it (ADR 0010), reads as Only me.
+ * The Audience of a Wishlist, as the Owner reads it, ids sorted. A Some that
+ * names nobody, as two racing deletes can leave it (ADR 0010), reads as Only
+ * me.
  */
-export const audienceColumn = sql`CASE
-  WHEN wishlists.audience <> 'some' THEN
-    json_build_object('kind', wishlists.audience)
-  WHEN EXISTS (SELECT 1 FROM wishlist_audience_circles
-      WHERE wishlist_id = wishlists.id)
-    OR EXISTS (SELECT 1 FROM wishlist_audience_friends
-      WHERE wishlist_id = wishlists.id) THEN json_build_object(
-    'kind', 'some',
-    'circleIds', COALESCE(
-      (SELECT json_agg(circle_id ORDER BY circle_id)
-        FROM wishlist_audience_circles WHERE wishlist_id = wishlists.id),
-      '[]'::json),
-    'friendIds', COALESCE(
-      (SELECT json_agg(friend_id ORDER BY friend_id)
-        FROM wishlist_audience_friends WHERE wishlist_id = wishlists.id),
-      '[]'::json))
-  ELSE json_build_object('kind', 'only-me')
-END`.as("audience");
+export const audienceColumn = (eb: Wishlists) =>
+  eb
+    .case()
+    .when("wishlists.audience", "<>", "some")
+    .then(jsonBuildObject({ kind: eb.ref("wishlists.audience") }))
+    .when(
+      eb.or([
+        eb.exists(circleRows(eb).select("circleId")),
+        eb.exists(friendRows(eb).select("friendId")),
+      ])
+    )
+    .then(
+      jsonBuildObject({
+        circleIds: eb.fn.coalesce(
+          circleRows(eb).select((inner) =>
+            inner.fn
+              .agg<string[]>("json_agg", ["circleId"])
+              .orderBy("circleId")
+              .as("ids")
+          ),
+          noIds(eb)
+        ),
+        friendIds: eb.fn.coalesce(
+          friendRows(eb).select((inner) =>
+            inner.fn
+              .agg<string[]>("json_agg", ["friendId"])
+              .orderBy("friendId")
+              .as("ids")
+          ),
+          noIds(eb)
+        ),
+        kind: sql.lit("some"),
+      })
+    )
+    .else(jsonBuildObject({ kind: sql.lit("only-me") }))
+    .end()
+    .as("audience");
 
 // `in ()` is no valid SQL: naming none holds none.
 const zeroWhenEmpty = (
