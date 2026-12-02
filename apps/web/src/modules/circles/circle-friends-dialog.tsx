@@ -8,6 +8,7 @@ import type { Friend } from "@wishlist/contracts/friends/friend";
 import { FriendNotFound } from "@wishlist/contracts/friends/friend";
 import { m } from "@wishlist/i18n/messages";
 import { matchListQuery } from "@wishlist/ui-state";
+import { Avatar, AvatarFallback } from "@wishlist/ui/avatar";
 import { Button } from "@wishlist/ui/button";
 import {
   ResponsiveDialog,
@@ -73,7 +74,10 @@ const Members = ({
     className="bg-card divide-y overflow-hidden rounded-2xl border"
   >
     {friends.map((friend) => (
-      <li className="flex items-center gap-3 py-2 pr-2 pl-4" key={friend.id}>
+      <li className="flex items-center gap-3 py-2 pr-2 pl-3" key={friend.id}>
+        <Avatar aria-hidden>
+          <AvatarFallback>{friend.displayName.slice(0, 1)}</AvatarFallback>
+        </Avatar>
         <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
           <span className="truncate text-sm font-medium">
             {friend.displayName}

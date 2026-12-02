@@ -103,13 +103,17 @@ const renderList = async () => {
 
 const dialog = () => page.getByRole("dialog");
 
-/** The Friends listed in the open Circle, each as its text. */
+/** The Friends listed in the open Circle, each as its text, without the avatar. */
 const members = () =>
   dialog()
     .getByRole("list", { name: "Family" })
     .getByRole("listitem")
     .elements()
-    .map(({ textContent }) => textContent);
+    .map((item) =>
+      [...item.querySelectorAll(":scope > :not([aria-hidden])")]
+        .map(({ textContent }) => textContent)
+        .join("")
+    );
 
 const openFamily = async () => {
   await page.getByRole("button", { name: /^Family/u }).click();
