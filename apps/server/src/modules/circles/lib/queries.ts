@@ -7,7 +7,7 @@ import { sql } from "kysely";
 import { Circle, CircleNameTaken } from "@wishlist/contracts/circles/circle";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
-import { db, makeLockUser } from "#/modules/database/index.ts";
+import { db, makeCountOf, makeLockUser } from "#/modules/database/index.ts";
 
 // `count` is a bigint, which drivers answer as a string. A correlated
 // subquery, so an insert and an update return it too.
@@ -63,24 +63,10 @@ const makeCircleReadQueries = Effect.gen(function* makeCircleReadQueries() {
       ),
   });
 
-  const countOf = SqlSchema.findOne({
-    Request: Schema.String,
-    Result: Schema.Struct({ count: Schema.Int }),
-    execute: (ownerId) =>
-      execute(
-        db
-          .selectFrom("circles")
-          .select(sql<number>`count(*)::int`.as("count"))
-          .where("ownerId", "=", ownerId)
-      ),
-  });
-
   return {
-    countOf: (ownerId: string) =>
-      countOf(ownerId).pipe(
-        Effect.map(({ count }) => count),
-        Effect.orDie
-      ),
+    countOf: yield* makeCountOf((ownerId) =>
+      db.selectFrom("circles").where("ownerId", "=", ownerId)
+    ),
     listOf: (ownerId: string) => listOf(ownerId).pipe(Effect.orDie),
     lockOwner: yield* makeLockUser,
   };
