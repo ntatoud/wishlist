@@ -4,6 +4,7 @@ import { render } from "vitest-browser-react";
 
 import { ColorForm, OptionalColorForm } from "#/testing/color-form.tsx";
 import { ToggleForm } from "#/testing/toggle-form.tsx";
+import { ToppingsForm } from "#/testing/toppings-form.tsx";
 
 vi.setConfig({ testTimeout: 15_000 });
 
@@ -230,5 +231,53 @@ describe("field.Switch", () => {
     await expect
       .element(page.getByRole("switch", { name: "Newsletter" }))
       .toBeChecked();
+  });
+});
+
+describe("field.Checkboxes", () => {
+  it("names each box by its label, and describes it by its description", async () => {
+    expect.hasAssertions();
+
+    await render(<ToppingsForm initial={[]} onSubmit={vi.fn<() => void>()} />);
+    const box = page.getByRole("checkbox", { exact: true, name: "Olives" });
+
+    await expect.element(box).toHaveAccessibleDescription("Black, pitted.");
+  });
+
+  it("is a group named by its label, ticked where the value holds the option", async () => {
+    expect.hasAssertions();
+
+    await render(
+      <ToppingsForm initial={["olives"]} onSubmit={vi.fn<() => void>()} />
+    );
+    const group = page.getByRole("group", { name: "Toppings" });
+
+    await expect
+      .element(group.getByRole("checkbox", { name: "Olives" }))
+      .toBeChecked();
+    await expect
+      .element(group.getByRole("checkbox", { name: "Cheese" }))
+      .not.toBeChecked();
+  });
+
+  it("submits the values ticked, in the order of the options", async () => {
+    expect.hasAssertions();
+
+    const submitted: (readonly string[])[] = [];
+    await render(
+      <ToppingsForm
+        initial={["olives"]}
+        onSubmit={(toppings) => {
+          submitted.push(toppings);
+        }}
+      />
+    );
+
+    await page.getByRole("checkbox", { name: "Peppers" }).click();
+    await page.getByText("Cheese", { exact: true }).click();
+    await page.getByRole("checkbox", { name: "Olives" }).click();
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect.poll(() => submitted).toStrictEqual([["cheese", "peppers"]]);
   });
 });

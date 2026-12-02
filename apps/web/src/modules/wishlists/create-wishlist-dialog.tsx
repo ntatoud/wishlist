@@ -20,7 +20,6 @@ import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
-  ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@wishlist/ui/responsive-dialog";
@@ -132,11 +131,11 @@ export const CreateWishlistDialog = ({
                 </field.Root>
               )}
             </form.AppField>
-            <ResponsiveDialogFooter>
+            <form.DialogFooter>
               <form.SubmitButton>
                 {m.wishlists_create_submit()}
               </form.SubmitButton>
-            </ResponsiveDialogFooter>
+            </form.DialogFooter>
           </form.Root>
         </form.AppForm>
       </ResponsiveDialogContent>

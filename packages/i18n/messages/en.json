@@ -387,5 +387,19 @@
   "circles_empty_description": "A Circle gathers some of your Friends, like Family or Colleagues, so you can share a Wishlist with them alone. Only you see your Circles.",
   "circles_load_failed": "Could not load your Circles.",
   "circles_loading": "Loading your Circles…",
-  "circles_refresh_failed": "Could not refresh your Circles."
+  "circles_refresh_failed": "Could not refresh your Circles.",
+  "friends_circles": "Circles",
+  "friends_circles_title": "{name}'s Circles",
+  "friends_circles_description": "Only you see which Circles {name} is in.",
+  "friends_circles_save": "Save",
+  "friends_circles_saved": "{name}'s Circles are saved.",
+  "friends_circles_failed": "Could not save {name}'s Circles. Try again.",
+  "friends_circles_none": "You have no Circle yet.",
+  "circles_members_description": "Only you see who is in {name}.",
+  "circles_members_empty": "No Friend in {name} yet. Add one from a Friend's menu.",
+  "circles_members_remove": "Remove {name} from {circle}",
+  "circles_members_removed": "{name} is out of {circle}.",
+  "circles_members_remove_failed": "Could not remove {name} from {circle}. Try again.",
+  "circles_members_load_failed": "Could not load who is in {name}.",
+  "circles_members_loading": "Loading who is in {name}…"
 }

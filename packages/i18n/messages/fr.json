@@ -387,5 +387,19 @@
   "circles_empty_description": "Un cercle réunit certain·es de vos ami·es, comme Famille ou Collègues, pour leur partager une wishlist à elles et eux seul·es. Vous seul·e voyez vos cercles.",
   "circles_load_failed": "Impossible de charger vos cercles.",
   "circles_loading": "Chargement de vos cercles…",
-  "circles_refresh_failed": "Impossible d'actualiser vos cercles."
+  "circles_refresh_failed": "Impossible d'actualiser vos cercles.",
+  "friends_circles": "Cercles",
+  "friends_circles_title": "Cercles de {name}",
+  "friends_circles_description": "Vous seul·e voyez dans quels cercles est {name}.",
+  "friends_circles_save": "Enregistrer",
+  "friends_circles_saved": "Les cercles de {name} sont enregistrés.",
+  "friends_circles_failed": "Impossible d'enregistrer les cercles de {name}. Réessayez.",
+  "friends_circles_none": "Vous n'avez pas encore de cercle.",
+  "circles_members_description": "Vous seul·e voyez qui fait partie de {name}.",
+  "circles_members_empty": "Pas encore d'ami·e dans {name}. Ajoutez-en depuis le menu d'un·e ami·e.",
+  "circles_members_remove": "Retirer {name} de {circle}",
+  "circles_members_removed": "{name} ne fait plus partie de {circle}.",
+  "circles_members_remove_failed": "Impossible de retirer {name} de {circle}. Réessayez.",
+  "circles_members_load_failed": "Impossible de charger qui fait partie de {name}.",
+  "circles_members_loading": "Chargement des membres de {name}…"
 }

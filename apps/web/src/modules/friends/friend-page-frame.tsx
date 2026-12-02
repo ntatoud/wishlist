@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { FriendMenu } from "#/modules/friends/friend-menu.tsx";
-import type { RemovedFriend } from "#/modules/friends/remove-friend-dialog.tsx";
+import type { NamedFriend } from "#/modules/friends/named-friend.ts";
 
 /**
  * A Friend's page once loaded: a failed refresh, then its header, with a way
@@ -25,7 +25,7 @@ export const FriendPageFrame = ({
   readonly back: ReactNode;
   readonly children: ReactNode;
   readonly description: string;
-  readonly friend: RemovedFriend;
+  readonly friend: NamedFriend;
   readonly onRemoved: () => Promise<void>;
   readonly refreshError: Option.Option<unknown>;
   /** What the alert says when a refresh fails. */
