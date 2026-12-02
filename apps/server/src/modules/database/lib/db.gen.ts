@@ -143,7 +143,18 @@ export interface Wishes {
   wishlistId: string;
 }
 
+export interface WishlistAudienceCircles {
+  circleId: string;
+  wishlistId: string;
+}
+
+export interface WishlistAudienceFriends {
+  friendId: string;
+  wishlistId: string;
+}
+
 export interface Wishlists {
+  audience: Generated<string>;
   createdAt: Generated<Timestamp>;
   currency: Generated<string>;
   deletedAt: Timestamp | null;
@@ -168,5 +179,7 @@ export interface DB {
   reservations: Reservations;
   users: Users;
   wishes: Wishes;
+  wishlistAudienceCircles: WishlistAudienceCircles;
+  wishlistAudienceFriends: WishlistAudienceFriends;
   wishlists: Wishlists;
 }

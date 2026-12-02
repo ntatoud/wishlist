@@ -1,6 +1,9 @@
 import { Context, Effect, Layer, Option } from "effect";
 import { SqlClient } from "effect/sql";
 
+import { CircleNotFound } from "@wishlist/contracts/circles/circle";
+import { FriendNotFound } from "@wishlist/contracts/friends/friend";
+import type { Audience } from "@wishlist/contracts/wishlists/audience";
 import type { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
 import {
   WISHLIST_LIMIT,
@@ -13,11 +16,15 @@ import type {
 } from "@wishlist/contracts/wishlists/wishlist";
 
 import { inTransaction } from "#/modules/database/index.ts";
+import { makeAudienceQueries } from "#/modules/wishlists/lib/audience-queries.ts";
 import { todayUtc } from "#/modules/wishlists/lib/order.ts";
 import { makeWishlistQueries } from "#/modules/wishlists/lib/queries.ts";
 import type { WishlistChanges } from "#/modules/wishlists/lib/queries.ts";
 
 type NotFound = typeof WishlistNotFound.Type;
+
+/** A Some named a Circle or a User that is not the Owner's. */
+type AudienceRefused = typeof CircleNotFound.Type | typeof FriendNotFound.Type;
 
 const found = Effect.fromOption(() => WishlistNotFound.make({}));
 
@@ -35,7 +42,10 @@ export class Wishlists extends Context.Service<
     readonly create: (
       ownerId: string,
       input: typeof NewWishlist.Type
-    ) => Effect.Effect<Wishlist, typeof WishlistLimitReached.Type>;
+    ) => Effect.Effect<
+      Wishlist,
+      typeof WishlistLimitReached.Type | AudienceRefused
+    >;
     readonly rename: (
       ownerId: string,
       id: string,
@@ -51,6 +61,11 @@ export class Wishlists extends Context.Service<
       id: string,
       eventDate: string | null
     ) => Effect.Effect<Wishlist, NotFound>;
+    readonly setAudience: (
+      ownerId: string,
+      id: string,
+      audience: typeof Audience.Type
+    ) => Effect.Effect<Wishlist, NotFound | AudienceRefused>;
     readonly delete: (
       ownerId: string,
       id: string
@@ -61,6 +76,7 @@ export class Wishlists extends Context.Service<
     Wishlists,
     Effect.gen(function* layer() {
       const queries = yield* makeWishlistQueries;
+      const audiences = yield* makeAudienceQueries;
       const sql = yield* SqlClient.SqlClient;
 
       const firstOf = (ownerId: string) =>
@@ -81,11 +97,55 @@ export class Wishlists extends Context.Service<
           Effect.withSpan("Wishlists.list")
         );
 
+      const update = (
+        ownerId: string,
+        id: string,
+        changes: typeof WishlistChanges.Type
+      ) => queries.update({ id, ownerId }, changes).pipe(Effect.flatMap(found));
+
+      // Names the Circles and Friends of a Some, each the Owner's, or none
+      // for another kind, then writes the kind: a Some read before its rows
+      // would name nobody. Runs in a transaction, on a Wishlist of the
+      // Owner's; the trigger reads the rows once it commits.
+      const nameMembers = Effect.fn("Wishlists.nameMembers")(
+        function* nameMembers(
+          ownerId: string,
+          wishlistId: string,
+          audience: typeof Audience.Type
+        ) {
+          const circleIds =
+            audience.kind === "some" ? [...new Set(audience.circleIds)] : [];
+
+          const friendIds =
+            audience.kind === "some" ? [...new Set(audience.friendIds)] : [];
+
+          if (
+            (yield* audiences.heldCircles(ownerId, circleIds)) <
+            circleIds.length
+          ) {
+            return yield* Effect.fail(CircleNotFound.make({}));
+          }
+
+          if (
+            (yield* audiences.heldFriends(ownerId, friendIds)) <
+            friendIds.length
+          ) {
+            return yield* Effect.fail(FriendNotFound.make({}));
+          }
+
+          yield* audiences.replace({ circleIds, friendIds, wishlistId });
+
+          return yield* update(ownerId, wishlistId, {
+            audience: audience.kind,
+          });
+        }
+      );
+
       // Up to WISHLIST_LIMIT live Wishlists per User; a deleted one does not
       // count. The Owner's lock makes two racing creates count in turn.
       const create = Effect.fn("Wishlists.create")(function* create(
         ownerId: string,
-        input: typeof NewWishlist.Type
+        { audience, ...input }: typeof NewWishlist.Type
       ) {
         yield* queries.lockOwner(ownerId);
 
@@ -93,14 +153,32 @@ export class Wishlists extends Context.Service<
           return yield* Effect.fail(WishlistLimitReached.make({}));
         }
 
-        return yield* queries.insert({ ...input, ownerId });
+        const created = yield* queries.insert({ ...input, ownerId });
+
+        if (audience === undefined) {
+          return created;
+        }
+
+        // The Wishlist was just inserted: not finding it is a defect.
+        return yield* nameMembers(ownerId, created.id, audience).pipe(
+          Effect.catchTag("WishlistNotFound", Effect.die)
+        );
       }, inTransaction(sql));
 
-      const update = (
-        ownerId: string,
-        id: string,
-        changes: typeof WishlistChanges.Type
-      ) => queries.update({ id, ownerId }, changes).pipe(Effect.flatMap(found));
+      const setAudience = Effect.fn("Wishlists.setAudience")(
+        function* setAudience(
+          ownerId: string,
+          id: string,
+          audience: typeof Audience.Type
+        ) {
+          if (!(yield* queries.lockOwned({ id, ownerId }))) {
+            return yield* Effect.fail(WishlistNotFound.make({}));
+          }
+
+          return yield* nameMembers(ownerId, id, audience);
+        },
+        inTransaction(sql)
+      );
 
       return Wishlists.of({
         changeCurrency: (ownerId, id, currency) =>
@@ -122,6 +200,7 @@ export class Wishlists extends Context.Service<
           update(ownerId, id, { name }).pipe(
             Effect.withSpan("Wishlists.rename")
           ),
+        setAudience,
         setEventDate: (ownerId, id, eventDate) =>
           update(ownerId, id, { eventDate }).pipe(
             Effect.withSpan("Wishlists.setEventDate")

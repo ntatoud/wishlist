@@ -86,7 +86,7 @@ export class CirclesApi extends HttpApiGroup.make("circles")
       .annotateMerge(
         OpenApi.annotations({
           description:
-            "Deletes the Circle. Its Friends stay the caller's Friends.",
+            "Deletes the Circle and takes it out of every Audience: a Some left naming nobody becomes Only me. Its Friends stay the caller's Friends.",
         })
       )
   )

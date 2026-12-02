@@ -54,8 +54,8 @@ export const browserHeaders = {
   "x-effect-auth-csrf": "1",
 };
 
-/** A JSON body the tests send: flat fields. */
-export type ApiBody = Readonly<Record<string, string | number | null>>;
+/** A JSON body the tests send. */
+export type ApiBody = Readonly<Record<string, unknown>>;
 
 /**
  * A request to the API as the web app sends it: `method` on `/api<path>`,

@@ -10,6 +10,7 @@ import { createReservations } from "#/modules/database/lib/migrations/0006-creat
 import { createFeatureFlags } from "#/modules/database/lib/migrations/0007-create-feature-flags.ts";
 import { addWishlistEventDate } from "#/modules/database/lib/migrations/0008-add-wishlist-event-date.ts";
 import { createCircles } from "#/modules/database/lib/migrations/0009-create-circles.ts";
+import { addWishlistAudience } from "#/modules/database/lib/migrations/0010-add-wishlist-audience.ts";
 
 // Listed by hand, not read from the file system: the server is bundled into the
 // web app, where the migration files do not exist at runtime. A key is
@@ -24,6 +25,7 @@ export const migrations = Migrator.fromRecord({
   "0007_create_feature_flags": createFeatureFlags,
   "0008_add_wishlist_event_date": addWishlistEventDate,
   "0009_create_circles": createCircles,
+  "0010_add_wishlist_audience": addWishlistAudience,
 });
 
 const runMigrations = Migrator.make({});

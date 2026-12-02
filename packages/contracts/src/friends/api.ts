@@ -75,7 +75,7 @@ export class FriendsApi extends HttpApiGroup.make("friends")
       .annotateMerge(
         OpenApi.annotations({
           description:
-            "Ends the Friendship with a Friend, cancels every Reservation across it, both ways, archived and deleted Wishes included, and takes each out of the other's Circles, in one transaction. The Friend gets no message. 404 as for reading a Friend.",
+            "Ends the Friendship with a Friend, cancels every Reservation across it, both ways, archived and deleted Wishes included, and takes each out of the other's Circles and out of the Audiences of the other's Wishlists, in one transaction: a Some left naming nobody becomes Only me. The Friend gets no message. 404 as for reading a Friend.",
         })
       )
   )

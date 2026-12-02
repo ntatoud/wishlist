@@ -259,6 +259,7 @@
   "validation_wishlist_name_required": "Saisissez un nom.",
   "validation_wishlist_name_too_long": "Pas plus de {max} caractères.",
   "validation_wishlist_name_forbidden_character": "Retirez le caractère invisible.",
+  "validation_audience_empty": "Choisissez au moins un cercle ou un·e ami·e.",
   "validation_circle_name_required": "Saisissez un nom.",
   "validation_circle_name_too_long": "Pas plus de {max} caractères.",
   "validation_circle_name_forbidden_character": "Retirez le caractère invisible.",

@@ -6,6 +6,7 @@ import type { Schema } from "effect";
  * and the web app words it in the current Language (ADR 0004).
  */
 export interface ValidationMessages {
+  readonly validation_audience_empty: undefined;
   readonly validation_circle_name_forbidden_character: undefined;
   readonly validation_circle_name_required: undefined;
   readonly validation_circle_name_too_long: { readonly max: number };

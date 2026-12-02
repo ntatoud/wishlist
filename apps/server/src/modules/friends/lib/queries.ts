@@ -225,7 +225,34 @@ const makeFriendshipQueries = Effect.gen(function* makeFriendshipQueries() {
       ),
   });
 
+  // Both ways: each Friend out of every Audience of the other's Wishlists,
+  // deleted ones included. The trigger turns a Some left empty into Only me.
+  const deleteAudiencesBetween = SqlSchema.void({
+    Request: Pair,
+    execute: ({ firstUserId, secondUserId }) =>
+      execute(
+        db
+          .deleteFrom("wishlistAudienceFriends")
+          .using("wishlists")
+          .whereRef("wishlists.id", "=", "wishlistAudienceFriends.wishlistId")
+          .where((eb) =>
+            eb.or([
+              eb.and([
+                eb("wishlists.ownerId", "=", firstUserId),
+                eb("wishlistAudienceFriends.friendId", "=", secondUserId),
+              ]),
+              eb.and([
+                eb("wishlists.ownerId", "=", secondUserId),
+                eb("wishlistAudienceFriends.friendId", "=", firstUserId),
+              ]),
+            ])
+          )
+      ),
+  });
+
   return {
+    deleteAudiencesBetween: (pair: typeof Pair.Type) =>
+      deleteAudiencesBetween(pair).pipe(Effect.orDie),
     deleteCircleMembersBetween: (pair: typeof Pair.Type) =>
       deleteCircleMembersBetween(pair).pipe(Effect.orDie),
     deleteFriendship: (pair: typeof Pair.Type) =>
