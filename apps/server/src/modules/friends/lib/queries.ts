@@ -189,7 +189,45 @@ const makeFriendshipQueries = Effect.gen(function* makeFriendshipQueries() {
       ),
   });
 
+  // Both ways: each out of the other's Circles.
+  const deleteCircleMembersBetween = SqlSchema.void({
+    Request: Pair,
+    execute: ({ firstUserId, secondUserId }) =>
+      execute(
+        db
+          .deleteFrom("circleMembers")
+          .where((eb) =>
+            eb.or([
+              eb.and([
+                eb("friendId", "=", secondUserId),
+                eb(
+                  "circleId",
+                  "in",
+                  db
+                    .selectFrom("circles")
+                    .select("id")
+                    .where("ownerId", "=", firstUserId)
+                ),
+              ]),
+              eb.and([
+                eb("friendId", "=", firstUserId),
+                eb(
+                  "circleId",
+                  "in",
+                  db
+                    .selectFrom("circles")
+                    .select("id")
+                    .where("ownerId", "=", secondUserId)
+                ),
+              ]),
+            ])
+          )
+      ),
+  });
+
   return {
+    deleteCircleMembersBetween: (pair: typeof Pair.Type) =>
+      deleteCircleMembersBetween(pair).pipe(Effect.orDie),
     deleteFriendship: (pair: typeof Pair.Type) =>
       deleteFriendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
     insertFriendship: (pair: typeof Pair.Type) =>

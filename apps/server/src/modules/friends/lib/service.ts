@@ -116,8 +116,9 @@ const removal = Effect.fn("Friends.removal")(function* removal(
   });
 });
 
-// The Friendship goes first: once it is gone, no new Reservation across
-// it is let through, and the delete that follows takes every one left.
+// The Friendship goes first: once it is gone, no new Reservation or Circle
+// member across it is let through, and the deletes that follow take every
+// one left.
 const remove = Effect.fn("Friends.remove")(function* remove(
   queries: Queries,
   userId: string,
@@ -130,6 +131,8 @@ const remove = Effect.fn("Friends.remove")(function* remove(
     return yield* Effect.fail(FriendNotFound.make({}));
   }
 
+  yield* queries.deleteCircleMembersBetween(pair);
+
   return yield* queries.deleteReservationsBetween(pair);
 });
 
@@ -137,7 +140,8 @@ const remove = Effect.fn("Friends.remove")(function* remove(
  * Friends and Invite links. Accepting a link makes both Users Friends at once:
  * sending it was the inviter's consent. Already Friends is no error, and a
  * User's own link creates nothing. Either Friend ends the Friendship, which
- * cancels every Reservation across it, both ways.
+ * cancels every Reservation across it and takes each out of the other's
+ * Circles, both ways.
  */
 export class Friends extends Context.Service<
   Friends,
