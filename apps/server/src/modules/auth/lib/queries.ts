@@ -146,7 +146,20 @@ const makeUserWriteQueries = Effect.gen(function* makeUserWriteQueries() {
       ),
   });
 
+  // Every row that references the User goes with it (`on delete cascade`):
+  // Friendships, Wishlists with their Wishes and the Reservations on them,
+  // the User's own Reservations, and yielded's rows but one. A pending
+  // sign-in step names its subject by text, with no key, so it goes first.
+  const deleteUser = SqlSchema.void({
+    Request: Schema.String,
+    execute: (id) =>
+      execute(db.deleteFrom("authPending").where("subjectId", "=", id)).pipe(
+        Effect.andThen(execute(db.deleteFrom("users").where("id", "=", id)))
+      ),
+  });
+
   return {
+    deleteUser: (id: string) => deleteUser(id).pipe(Effect.orDie),
     insertUser,
     newUserId: newUserId(undefined).pipe(
       Effect.map(({ id }) => id),

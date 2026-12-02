@@ -1,7 +1,9 @@
 import type { Auth } from "@yielded/auth";
 import { Context, Effect, Layer, Option } from "effect";
+import { SqlClient } from "effect/sql";
 
 import type { User } from "@wishlist/contracts/auth/current-user";
+import { WrongPassword } from "@wishlist/contracts/auth/delete-me";
 import { DevSignInUnavailable } from "@wishlist/contracts/auth/dev-sign-in";
 import { EmailAlreadyUsed } from "@wishlist/contracts/auth/email-already-used";
 import { SignInRefused } from "@wishlist/contracts/auth/sign-in";
@@ -15,6 +17,7 @@ import { AppAuth } from "#/modules/auth/lib/auth.ts";
 import { DEV_USER_PASSWORD } from "#/modules/auth/lib/dev-users.ts";
 import { makeUserQueries } from "#/modules/auth/lib/queries.ts";
 import { isReservedHandle } from "#/modules/auth/lib/reserved-handles.ts";
+import { inTransaction } from "#/modules/database/index.ts";
 
 type Queries = Effect.Success<typeof makeUserQueries>;
 
@@ -140,6 +143,31 @@ const signIn = Effect.fn("Users.signIn")(function* signIn(
     );
 });
 
+// yielded has no check of a password alone: a Sign-in is one, and its Session
+// ends with the others. Sign-out runs last, on the Session of the request,
+// already gone: it clears the cookie.
+const deleteMe = Effect.fn("Users.deleteMe")(function* deleteMe(
+  queries: Queries,
+  auth: AuthClient,
+  sql: SqlClient.SqlClient,
+  user: Pick<typeof User.Type, "email" | "id">,
+  password: string
+) {
+  yield* auth
+    .signIn({ email: user.email, password })
+    .pipe(
+      Effect.catch((error) =>
+        error._tag === "PasswordRejected"
+          ? Effect.fail(WrongPassword.make({}))
+          : Effect.die(error)
+      )
+    );
+
+  yield* queries.deleteUser(user.id).pipe(inTransaction(sql));
+
+  yield* auth.signOut.pipe(Effect.orDie);
+});
+
 // Refused outside development; a failed sign-in means the User was not
 // seeded, or their password changed.
 const devSignIn = Effect.fn("Users.devSignIn")(function* devSignIn(
@@ -169,6 +197,9 @@ const devSignIn = Effect.fn("Users.devSignIn")(function* devSignIn(
  * Handle is first read as its User's email. Every refusal is the same
  * SignInRefused.
  *
+ * Deleting oneself takes the User's password again, then deletes the User and
+ * everything of theirs in one transaction.
+ *
  * Dev sign-in, in development only, signs in as a User of `pnpm db:seed` with
  * their shared password.
  *
@@ -191,6 +222,10 @@ export class Users extends Context.Service<
     readonly signIn: (
       input: typeof SignInInput.Type
     ) => Effect.Effect<void, typeof SignInRefused.Type, Auth.AuthRequest>;
+    readonly deleteMe: (
+      user: Pick<typeof User.Type, "email" | "id">,
+      password: string
+    ) => Effect.Effect<void, typeof WrongPassword.Type, Auth.AuthRequest>;
     readonly devSignIn: (
       email: string
     ) => Effect.Effect<
@@ -214,6 +249,7 @@ export class Users extends Context.Service<
       const queries = yield* makeUserQueries;
       const auth = yield* AppAuth;
       const devTools = yield* DevTools;
+      const sql = yield* SqlClient.SqlClient;
 
       return Users.of({
         changeDisplayName: (id, displayName) =>
@@ -221,6 +257,8 @@ export class Users extends Context.Service<
             .setDisplayName(id, displayName)
             .pipe(Effect.withSpan("Users.changeDisplayName")),
         changeHandle: (id, handle) => changeHandle(queries, id, handle),
+        deleteMe: (user, password) =>
+          deleteMe(queries, auth, sql, user, password),
         devSignIn: (email) => devSignIn(auth, devTools, email),
         signIn: (input) => signIn(queries, auth, input),
         signUp: (input) => signUp(queries, auth, input),

@@ -8,6 +8,7 @@ import {
 import { Authenticated } from "#/auth/authenticated.ts";
 import { ChangeDisplayName } from "#/auth/change-display-name.ts";
 import { User } from "#/auth/current-user.ts";
+import { DeleteMeInput, WrongPassword } from "#/auth/delete-me.ts";
 import { DevSignInInput, DevSignInUnavailable } from "#/auth/dev-sign-in.ts";
 import { EmailAlreadyUsed } from "#/auth/email-already-used.ts";
 import { RequiredPermission } from "#/auth/permissions.ts";
@@ -16,6 +17,7 @@ import { SignedUpUser, SignUpInput } from "#/auth/sign-up.ts";
 import {
   HTTP_CONFLICT,
   HTTP_CREATED,
+  HTTP_FORBIDDEN,
   HTTP_NOT_FOUND,
   HTTP_UNAUTHORIZED,
 } from "#/http-status.ts";
@@ -71,6 +73,20 @@ export class AppAuthApi extends HttpApiGroup.make("auth")
         OpenApi.annotations({
           description:
             "Changes the signed-in User's display name, under Sign-up's rules, and answers the User. 400 when the name breaks them; 401 without a Session.",
+        })
+      )
+  )
+  .add(
+    HttpApiEndpoint.post("deleteMe", "/auth/me/delete", {
+      error: WrongPassword.pipe(HttpApiSchema.status(HTTP_FORBIDDEN)),
+      payload: DeleteMeInput,
+    })
+      .annotate(RequiredPermission, "me:delete")
+      .middleware(Authenticated)
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Deletes the signed-in User and everything of theirs, in one transaction: their Friendships (with every Reservation across them, both ways), their Wishlists with their Wishes and the Reservations on them, their Invite link and every Session. Their Handle and email become free. Clears the Session cookie. 403 WrongPassword, changing nothing, when the password is not theirs; 401 without a Session.",
         })
       )
   )
