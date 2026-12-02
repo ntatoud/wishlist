@@ -7,10 +7,11 @@ import { FriendMenu } from "#/modules/friends/friend-menu.tsx";
 import type { RemovedFriend } from "#/modules/friends/remove-friend-dialog.tsx";
 
 /**
- * A Friend's page once loaded: a failed refresh, then its header with the
- * menu to remove the Friend, then `children`.
+ * A Friend's page once loaded: a link back up, if any, a failed refresh, then
+ * its header with the menu to remove the Friend, then `children`.
  */
 export const FriendPageFrame = ({
+  back,
   children,
   description,
   friend,
@@ -19,6 +20,8 @@ export const FriendPageFrame = ({
   refreshFailed,
   title,
 }: {
+  /** A link to the page above this one. */
+  readonly back?: ReactNode;
   readonly children: ReactNode;
   readonly description: string;
   readonly friend: RemovedFriend;
@@ -29,6 +32,7 @@ export const FriendPageFrame = ({
   readonly title: string;
 }) => (
   <div className="flex flex-col gap-6">
+    {back}
     <RefreshFailedAlert error={refreshError} message={refreshFailed} />
     <PageHeader
       action={<FriendMenu edge friend={friend} onRemoved={onRemoved} />}

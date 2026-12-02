@@ -137,6 +137,16 @@ describe("a Friend's Wishlist, its Wishes", () => {
       .toBeVisible();
   });
 
+  it("links back to the Friend's Wishlists", async () => {
+    serve(withWishes([headphones]));
+
+    await renderWishlist();
+
+    await expect
+      .element(page.getByRole("link", { name: "Alice's Wishlists" }))
+      .toHaveAttribute("href", "/friends/alice");
+  });
+
   it("shows available and reserved Wishes in their own section", async () => {
     serve(withWishes([headphones, teapot, novel]));
 
@@ -183,7 +193,7 @@ describe("a Friend's Wishlist, when there is nothing to show", () => {
       .toBeVisible();
   });
 
-  it("tells a User who is not a Friend that the Wishlist is not available", async () => {
+  it("shows the same not-found state to a stranger and for a Wishlist unknown, deleted, another Owner's or hidden", async () => {
     serve({ _tag: "FriendNotFound" }, 404);
 
     await renderWishlist();

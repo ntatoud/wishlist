@@ -74,6 +74,7 @@
   "friends_removed": "{name} is no longer your Friend.",
   "friends_remove_failed": "Could not remove {name}. Try again.",
   "friends_wishlist_subtitle": "{name}'s Wishlist (@{handle})",
+  "friends_wishlist_back": "{name}'s Wishlists",
   "friends_wishlist_load_failed": "Could not load this Wishlist.",
   "friends_wishlist_loading": "Loading the Wishlist…",
   "friends_wishlist_refresh_failed": "Could not refresh this Wishlist.",
