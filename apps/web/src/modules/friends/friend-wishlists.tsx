@@ -10,10 +10,8 @@ import { matchQuery } from "@wishlist/ui-state";
 import { Badge } from "@wishlist/ui/badge";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
-import { PageHeader } from "#/modules/app/page-header.tsx";
-import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { FriendLoadError } from "#/modules/friends/friend-load-error.tsx";
-import { FriendMenu } from "#/modules/friends/friend-menu.tsx";
+import { FriendPageFrame } from "#/modules/friends/friend-page-frame.tsx";
 import { FriendPagePending } from "#/modules/friends/friend-page-pending.tsx";
 import {
   friendWishlistsQuery,
@@ -97,22 +95,20 @@ const FriendWishlistsLoaded = ({
   const { owner, wishlists } = data;
 
   return (
-    <div className="flex flex-col gap-6">
-      <RefreshFailedAlert
-        error={refreshError}
-        message={m.friends_wishlists_refresh_failed()}
-      />
-      <PageHeader
-        action={<FriendMenu edge friend={owner} onRemoved={onRemoved} />}
-        description={m.common_handle({ handle: owner.handle })}
-        title={owner.displayName}
-      />
+    <FriendPageFrame
+      description={m.common_handle({ handle: owner.handle })}
+      friend={owner}
+      onRemoved={onRemoved}
+      refreshError={refreshError}
+      refreshFailed={m.friends_wishlists_refresh_failed()}
+      title={owner.displayName}
+    >
       {wishlists.length === 0 ? (
         <NoWishlists name={owner.displayName} />
       ) : (
         <Wishlists owner={owner} wishlists={wishlists} />
       )}
-    </div>
+    </FriendPageFrame>
   );
 };
 

@@ -50,6 +50,7 @@ export const friendWishlistQuery = (handle: string, wishlistId: string) =>
   api.wishlists.openFriendWishlist.queryOptions({
     enabled: isWishlistId(wishlistId),
     input: { params: { handle, id: wishlistId } },
+    // A 404 stays a 404: only a failed request is worth another try.
     retry: (failures, error) =>
       !isFriendNotFound(error) && failures < MAX_RETRIES,
   });

@@ -11,10 +11,8 @@ import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
-import { PageHeader } from "#/modules/app/page-header.tsx";
-import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { FriendLoadError } from "#/modules/friends/friend-load-error.tsx";
-import { FriendMenu } from "#/modules/friends/friend-menu.tsx";
+import { FriendPageFrame } from "#/modules/friends/friend-page-frame.tsx";
 import { FriendPagePending } from "#/modules/friends/friend-page-pending.tsx";
 import { FriendWishCard } from "#/modules/friends/friend-wish-card.tsx";
 import {
@@ -131,22 +129,20 @@ const FriendWishlistLoaded = ({
   const { subtitle, title } = friendWishlistHeading(data);
 
   return (
-    <div className="flex flex-col gap-6">
-      <RefreshFailedAlert
-        error={refreshError}
-        message={m.friends_wishlist_refresh_failed()}
-      />
-      <PageHeader
-        action={<FriendMenu edge friend={owner} onRemoved={onRemoved} />}
-        description={subtitle}
-        title={title}
-      />
+    <FriendPageFrame
+      description={subtitle}
+      friend={owner}
+      onRemoved={onRemoved}
+      refreshError={refreshError}
+      refreshFailed={m.friends_wishlist_refresh_failed()}
+      title={title}
+    >
       <Wishes
         currency={wishlist.currency}
         name={name}
         wishes={wishlist.wishes}
       />
-    </div>
+    </FriendPageFrame>
   );
 };
 
