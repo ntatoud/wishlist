@@ -157,7 +157,7 @@ describe("a Friend's Wishlists", () => {
       .toHaveTextContent("BooksNot shared with all of Alice's Friends");
     await expect
       .element(list.getByRole("link", { name: /Christmas/u }))
-      .not.toHaveTextContent(/Not shared with all/u);
+      .not.toHaveTextContent("Not shared with all");
   });
 
   it("keeps Remove Friend in reach", async () => {
