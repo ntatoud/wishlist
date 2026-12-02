@@ -1,6 +1,7 @@
 import { createFormHook } from "@tanstack/react-form";
 
 import { fieldContext, formContext } from "#/context.ts";
+import { FormCheckboxesField } from "#/form-checkboxes-field.tsx";
 import { FormComboboxField } from "#/form-combobox-field.tsx";
 import { FormDescription } from "#/form-description.tsx";
 import { FormField } from "#/form-field.tsx";
@@ -14,6 +15,7 @@ import { FormTextareaField } from "#/form-textarea-field.tsx";
 import { Form, FormDialogFooter } from "#/form.tsx";
 
 const fieldComponents = {
+  Checkboxes: FormCheckboxesField,
   Combobox: FormComboboxField,
   Description: FormDescription,
   Label: FormLabel,
