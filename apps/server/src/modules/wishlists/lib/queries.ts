@@ -6,7 +6,7 @@ import { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
-import { db, makeLockUser } from "#/modules/database/index.ts";
+import { db, makeCountOf, makeLockUser } from "#/modules/database/index.ts";
 import { inV1Order, isPast } from "#/modules/wishlists/lib/order.ts";
 
 // The driver reads a `date` as a Date at local midnight, which another time
@@ -84,22 +84,8 @@ const makeWishlistReadQueries = Effect.gen(function* makeWishlistReadQueries() {
       ),
   });
 
-  const countOf = SqlSchema.findOne({
-    Request: Schema.String,
-    Result: Schema.Struct({ count: Schema.Int }),
-    execute: (ownerId) =>
-      execute(
-        // `count` is a bigint, which the driver reads as text.
-        liveWishlists(ownerId).select(sql<number>`count(*)::int`.as("count"))
-      ),
-  });
-
   return {
-    countOf: (ownerId: string) =>
-      countOf(ownerId).pipe(
-        Effect.map(({ count }) => count),
-        Effect.orDie
-      ),
+    countOf: yield* makeCountOf(liveWishlists),
     firstOf: (owner: typeof OwnerOn.Type) => firstOf(owner).pipe(Effect.orDie),
     listOf: (owner: typeof OwnerOn.Type) => listOf(owner).pipe(Effect.orDie),
     lockOwner: yield* makeLockUser,

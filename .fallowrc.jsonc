@@ -4,6 +4,8 @@
   "supportEntry": [
     // `vpr callers` runs it: the symbols a PR's Callers section lists.
     "factory/callers.ts",
+    // `vpr tolerated` runs it, in `static`: the suppressions against `tolerated.ts`.
+    "scripts/check-tolerated.ts",
     // `apps/web/scripts/build-deploy-preview.sh` runs it (ADR 0006).
     "apps/server/src/reset-preview-main.ts",
     // Neon's config, read by `neon` (ADR 0007).

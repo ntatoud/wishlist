@@ -16,8 +16,9 @@
     "test": "vp run --no-cache -r --parallel test --changed origin/main",
     "test:all": "vp run -r --parallel test",
     "typecheck": "vp run -r typecheck",
-    "static": "vp run @wishlist/i18n#compile && effect-tsgo vp check && vp run fallow && vp run -r typecheck && vp run -r build",
+    "static": "vp run @wishlist/i18n#compile && effect-tsgo vp check && vp run fallow && vp run tolerated && vp run -r typecheck && vp run -r build",
     "fallow": "fallow --fail-on-issues",
+    "tolerated": "node scripts/check-tolerated.ts",
     "callers": "graphify update . >/dev/null && node factory/callers.ts",
     "ready": "vp run static && vp run test",
     "fix": "ultracite fix"

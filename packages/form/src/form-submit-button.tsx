@@ -19,9 +19,10 @@ export function FormSubmitButton({
   className,
   children,
   form: formId,
+  variant,
 }: { size?: Size } & Pick<
   ComponentProps<typeof Button>,
-  "children" | "className" | "form"
+  "children" | "className" | "form" | "variant"
 >): ReactElement {
   const form = useFormContext();
   const isSubmitting = useSelector(form.store, (state) => state.isSubmitting);
@@ -36,6 +37,7 @@ export function FormSubmitButton({
       )}
       type="submit"
       size={buttonSize[size]}
+      variant={variant}
       disabled={isSubmitting}
       focusableWhenDisabled
     >

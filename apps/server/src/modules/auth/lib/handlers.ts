@@ -23,6 +23,10 @@ export const AppAuthHandlers = HttpApiBuilder.group(
         Effect.service(CurrentUser).pipe(
           Effect.flatMap(({ id }) => users.changeHandle(id, payload.handle))
         ),
+      deleteMe: ({ payload }) =>
+        Effect.service(CurrentUser).pipe(
+          Effect.flatMap((user) => users.deleteMe(user, payload.password))
+        ),
       devSignIn: ({ payload }) => users.devSignIn(payload.email),
       me: () => Effect.service(CurrentUser),
       signIn: ({ payload }) => users.signIn(payload),

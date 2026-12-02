@@ -22,13 +22,17 @@ export const Login = Schema.String.pipe(
   Schema.isMaxLength(LOGIN_MAX_LENGTH)
 );
 
-// No length rule: it would hint at the password policy before the API says the
-// password is wrong.
+/**
+ * A password the User types to prove who they are. No length rule: it would
+ * hint at the password policy before the API says the password is wrong.
+ */
+export const CurrentPassword = Schema.String.check(
+  Schema.isNonEmpty(validationMessage("validation_current_password_required"))
+);
+
 export const SignInInput = Schema.Struct({
   login: Login,
-  password: Schema.String.check(
-    Schema.isNonEmpty(validationMessage("validation_current_password_required"))
-  ),
+  password: CurrentPassword,
 });
 
 /**

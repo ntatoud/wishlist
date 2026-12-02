@@ -202,8 +202,11 @@ describe("the Account page, its display name", () => {
     await page.getByRole("textbox", { name: "Display name" }).fill("Ada King");
     await page.getByRole("button", { name: "Save" }).click();
 
+    // The visible error, ahead of the form's screen-reader <output>, which says it a frame later.
     await expect
-      .element(page.getByText("Could not change your display name. Try again."))
+      .element(
+        page.getByText("Could not change your display name. Try again.").first()
+      )
       .toBeVisible();
   });
 });
