@@ -43,6 +43,7 @@ import {
   Rename,
   SetEventDate,
   Wishlist,
+  WISHLIST_LIMIT,
   WishlistId,
   WishlistLimitReached,
   WishlistNotFound,
@@ -100,8 +101,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       .annotate(RequiredPermission, "wishlists:create")
       .annotateMerge(
         OpenApi.annotations({
-          description:
-            "Creates a Wishlist of the signed-in User. 409 when they already have 20 live Wishlists, the most a User may own; a deleted one does not count.",
+          description: `Creates a Wishlist of the signed-in User. 409 when they already have ${WISHLIST_LIMIT} live Wishlists, the most a User may own; a deleted one does not count.`,
         })
       )
   )
