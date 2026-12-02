@@ -13,7 +13,6 @@ import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
-  ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@wishlist/ui/responsive-dialog";
@@ -157,9 +156,9 @@ const MembershipsForm = ({
             </field.Root>
           )}
         </form.AppField>
-        <ResponsiveDialogFooter>
+        <form.DialogFooter>
           <form.SubmitButton>{m.friends_circles_save()}</form.SubmitButton>
-        </ResponsiveDialogFooter>
+        </form.DialogFooter>
       </form.Root>
     </form.AppForm>
   );
