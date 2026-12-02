@@ -80,6 +80,20 @@ export interface AuthSessions {
   subjectId: string;
 }
 
+export interface CircleMembers {
+  circleId: string;
+  createdAt: Generated<Timestamp>;
+  friendId: string;
+}
+
+export interface Circles {
+  createdAt: Generated<Timestamp>;
+  id: Generated<string>;
+  name: string;
+  ownerId: string;
+  updatedAt: Generated<Timestamp>;
+}
+
 export interface FeatureFlags {
   enabled: boolean;
   name: string;
@@ -147,6 +161,8 @@ export interface DB {
   authPending: AuthPending;
   authProofs: AuthProofs;
   authSessions: AuthSessions;
+  circleMembers: CircleMembers;
+  circles: Circles;
   featureFlags: FeatureFlags;
   friendships: Friendships;
   reservations: Reservations;

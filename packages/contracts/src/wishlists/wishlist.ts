@@ -1,5 +1,6 @@
-import { Schema, SchemaTransformation } from "effect";
+import { Schema } from "effect";
 
+import { nameOf } from "#/name.ts";
 import { validationMessage } from "#/validation-message.ts";
 
 export const NAME_MAX_LENGTH = 100;
@@ -15,22 +16,11 @@ export const CURRENCIES: readonly string[] = Intl.supportedValuesOf("currency");
 const knownCurrencies = new Set(CURRENCIES);
 
 /** The name of a Wishlist: trimmed, 1 to 100 characters. */
-export const WishlistName = Schema.String.pipe(
-  Schema.decode(SchemaTransformation.trim())
-).check(
-  Schema.isNonEmpty(validationMessage("validation_wishlist_name_required")),
-  Schema.isMaxLength(
-    NAME_MAX_LENGTH,
-    validationMessage("validation_wishlist_name_too_long", {
-      max: NAME_MAX_LENGTH,
-    })
-  ),
-  // Postgres refuses a NUL in `text`: refused here, it answers 400, not 500.
-  Schema.makeFilter(
-    (value: string) => !value.includes("\u0000"),
-    validationMessage("validation_wishlist_name_forbidden_character")
-  )
-);
+export const WishlistName = nameOf(NAME_MAX_LENGTH, {
+  forbiddenCharacter: "validation_wishlist_name_forbidden_character",
+  required: "validation_wishlist_name_required",
+  tooLong: "validation_wishlist_name_too_long",
+});
 
 /**
  * The currency of a Wishlist's prices, an ISO 4217 code. Changing it relabels
@@ -100,9 +90,12 @@ export const SetEventDate = Schema.Struct({
 /** The id of a Wishlist in a path: a UUID, or 400. */
 export const WishlistId = Schema.String.check(Schema.isUUID());
 
+/** The most live Wishlists a User may own; a deleted one does not count. */
+export const WISHLIST_LIMIT = 20;
+
 /**
- * Create refused: the User already has a live Wishlist (one per User in V0).
- * A deleted one does not count.
+ * Create refused: the User already has `WISHLIST_LIMIT` live Wishlists. A
+ * deleted one does not count.
  */
 export const WishlistLimitReached = Schema.TaggedStruct(
   "WishlistLimitReached",

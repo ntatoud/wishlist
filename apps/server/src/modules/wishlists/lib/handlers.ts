@@ -23,7 +23,7 @@ export const WishlistsHandlers = HttpApiBuilder.group(
     const reservations = yield* Reservations;
 
     // Every handler acts as the signed-in User, on their own Wishlists and
-    // Wishes only, but `friendWishlist` and the Reservations, which act on a
+    // Wishes only, but the Friend's Wishlists and the Reservations, which act on a
     // Friend's.
     return handlers.handleAll({
       addWish: ({ params, payload }) =>
@@ -49,9 +49,13 @@ export const WishlistsHandlers = HttpApiBuilder.group(
         asUser((id) => wishes.edit(id, params.id, payload)),
       friendWishlist: ({ params }) =>
         asUser((id) => friendWishlists.read(id, params.handle)),
+      friendWishlists: ({ params }) =>
+        asUser((id) => friendWishlists.list(id, params.handle)),
       history: ({ params }) => asUser((id) => wishes.archived(id, params.id)),
       list: () => asUser((id) => wishlists.list(id)),
       mine: () => asUser((id) => wishlists.mine(id)),
+      openFriendWishlist: ({ params }) =>
+        asUser((id) => friendWishlists.open(id, params.handle, params.id)),
       rename: ({ params, payload }) =>
         asUser((id) => wishlists.rename(id, params.id, payload.name)),
       reserveWish: ({ params, payload }) =>

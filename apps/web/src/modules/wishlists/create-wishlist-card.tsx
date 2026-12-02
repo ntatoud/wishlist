@@ -4,6 +4,7 @@ import { Effect, Schema } from "effect";
 import {
   DEFAULT_CURRENCY,
   NewWishlist,
+  WISHLIST_LIMIT,
   WishlistLimitReached,
 } from "@wishlist/contracts/wishlists/wishlist";
 import {
@@ -54,7 +55,7 @@ export const CreateWishlistCard = () => {
           catch: (error) =>
             new SubmitFailedError(
               isLimitReached(error)
-                ? m.wishlists_limit_reached()
+                ? m.wishlists_limit_reached({ limit: WISHLIST_LIMIT })
                 : m.wishlists_create_failed(),
               { cause: error }
             ),

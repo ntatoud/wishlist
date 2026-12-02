@@ -6,21 +6,25 @@ import { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
-import { db } from "#/modules/database/index.ts";
+import { db, makeLockUser } from "#/modules/database/index.ts";
 import { inV1Order, isPast } from "#/modules/wishlists/lib/order.ts";
 
 // The driver reads a `date` as a Date at local midnight, which another time
 // zone shifts by a day: Postgres prints it as text instead.
+export const eventDateColumn = sql<
+  string | null
+>`to_char(event_date, 'YYYY-MM-DD')`.as("eventDate");
+
 const columns = [
   "id",
   "name",
   "currency",
   "createdAt",
-  sql<string | null>`to_char(event_date, 'YYYY-MM-DD')`.as("eventDate"),
+  eventDateColumn,
 ] as const;
 
 /** The live (not deleted) Wishlists of `ownerId`. */
-const live = (ownerId: string) =>
+export const liveWishlists = (ownerId: string) =>
   db
     .selectFrom("wishlists")
     .where("ownerId", "=", ownerId)
@@ -65,7 +69,7 @@ const makeWishlistReadQueries = Effect.gen(function* makeWishlistReadQueries() {
     Result: ListedWishlist,
     execute: ({ ownerId, today }) =>
       execute(
-        live(ownerId)
+        liveWishlists(ownerId)
           .select([...columns, isPast(today)])
           .$call(inV1Order(today))
       ),
@@ -75,27 +79,30 @@ const makeWishlistReadQueries = Effect.gen(function* makeWishlistReadQueries() {
     Request: OwnerOn,
     Result: Wishlist,
     execute: ({ ownerId, today }) =>
-      execute(live(ownerId).select(columns).$call(inV1Order(today)).limit(1)),
+      execute(
+        liveWishlists(ownerId).select(columns).$call(inV1Order(today)).limit(1)
+      ),
   });
 
-  // Holds the Owner's row until the transaction ends, so two creates of one
-  // User run one after the other and the second sees the first's Wishlist.
-  const lockOwner = SqlSchema.void({
+  const countOf = SqlSchema.findOne({
     Request: Schema.String,
+    Result: Schema.Struct({ count: Schema.Int }),
     execute: (ownerId) =>
       execute(
-        db
-          .selectFrom("users")
-          .select("id")
-          .where("id", "=", ownerId)
-          .forUpdate()
+        // `count` is a bigint, which the driver reads as text.
+        liveWishlists(ownerId).select(sql<number>`count(*)::int`.as("count"))
       ),
   });
 
   return {
+    countOf: (ownerId: string) =>
+      countOf(ownerId).pipe(
+        Effect.map(({ count }) => count),
+        Effect.orDie
+      ),
     firstOf: (owner: typeof OwnerOn.Type) => firstOf(owner).pipe(Effect.orDie),
     listOf: (owner: typeof OwnerOn.Type) => listOf(owner).pipe(Effect.orDie),
-    lockOwner: (ownerId: string) => lockOwner(ownerId).pipe(Effect.orDie),
+    lockOwner: yield* makeLockUser,
   };
 });
 

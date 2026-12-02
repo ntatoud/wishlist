@@ -16,7 +16,11 @@ import {
   HTTP_NOT_FOUND,
 } from "#/http-status.ts";
 import { ArchivedWish, ArchiveWish } from "#/wishlists/archived-wish.ts";
-import { FriendWishlist } from "#/wishlists/friend-wishlist.ts";
+import {
+  FriendWishlist,
+  FriendWishlistList,
+  OpenedFriendWishlist,
+} from "#/wishlists/friend-wishlist.ts";
 import { ListedWishlist } from "#/wishlists/listed-wishlist.ts";
 import {
   MyReservation,
@@ -39,6 +43,7 @@ import {
   Rename,
   SetEventDate,
   Wishlist,
+  WISHLIST_LIMIT,
   WishlistId,
   WishlistLimitReached,
   WishlistNotFound,
@@ -49,6 +54,10 @@ const params = { id: WishlistId };
 const notFound = WishlistNotFound.pipe(HttpApiSchema.status(HTTP_NOT_FOUND));
 
 const wishParams = { id: WishId };
+
+const friendNotFound = FriendNotFound.pipe(
+  HttpApiSchema.status(HTTP_NOT_FOUND)
+);
 
 const wishNotFound = WishNotFound.pipe(HttpApiSchema.status(HTTP_NOT_FOUND));
 
@@ -92,8 +101,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       .annotate(RequiredPermission, "wishlists:create")
       .annotateMerge(
         OpenApi.annotations({
-          description:
-            "Creates the signed-in User's Wishlist. 409 when they already have one: one live Wishlist per User; a deleted one does not count.",
+          description: `Creates a Wishlist of the signed-in User. 409 when they already have ${WISHLIST_LIMIT} live Wishlists, the most a User may own; a deleted one does not count.`,
         })
       )
   )
@@ -252,7 +260,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
   )
   .add(
     HttpApiEndpoint.get("friendWishlist", "/friends/:handle/wishlist", {
-      error: FriendNotFound.pipe(HttpApiSchema.status(HTTP_NOT_FOUND)),
+      error: friendNotFound,
       params: { handle: Schema.String },
       success: FriendWishlist,
     })
@@ -260,7 +268,39 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       .annotateMerge(
         OpenApi.annotations({
           description:
-            "A Friend's Wishlist, by their Handle in any letter case: its Owner, then its live Wishes not archived, newest first, each with its Reservation. `wishlist` is null while the Friend has none. 404 for a User who is not a Friend, the caller included.",
+            "A Friend's first Wishlist in the order of `GET /friends/:handle/wishlists`, by their Handle in any letter case: its Owner, then its live Wishes not archived, newest first, each with its Reservation. `wishlist` is null while the Friend has none. 404 for a User who is not a Friend, the caller included.",
+        })
+      )
+  )
+  .add(
+    HttpApiEndpoint.get("friendWishlists", "/friends/:handle/wishlists", {
+      error: friendNotFound,
+      params: { handle: Schema.String },
+      success: FriendWishlistList,
+    })
+      .annotate(RequiredPermission, "friend-wishlists:read")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "A Friend, by their Handle in any letter case, and their live Wishlists: upcoming dated ones, soonest first; then undated ones, newest first; then past ones, most recent date first. A Wishlist is past once its event date is before today (UTC). 404 for a User who is not a Friend, the caller included.",
+        })
+      )
+  )
+  .add(
+    HttpApiEndpoint.get(
+      "openFriendWishlist",
+      "/friends/:handle/wishlists/:id",
+      {
+        error: friendNotFound,
+        params: { handle: Schema.String, id: WishlistId },
+        success: OpenedFriendWishlist,
+      }
+    )
+      .annotate(RequiredPermission, "friend-wishlists:read")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "One live Wishlist of a Friend, by their Handle in any letter case: its Owner, then its live Wishes not archived, newest first, each with its Reservation. The same 404 for a User who is not a Friend, the caller included, and for a Wishlist deleted, unknown or another Owner's.",
         })
       )
   )

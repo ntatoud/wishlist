@@ -1,8 +1,9 @@
-import { Context, DateTime, Effect, Layer, Option } from "effect";
+import { Context, Effect, Layer, Option } from "effect";
 import { SqlClient } from "effect/sql";
 
 import type { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
 import {
+  WISHLIST_LIMIT,
   WishlistLimitReached,
   WishlistNotFound,
 } from "@wishlist/contracts/wishlists/wishlist";
@@ -12,15 +13,13 @@ import type {
 } from "@wishlist/contracts/wishlists/wishlist";
 
 import { inTransaction } from "#/modules/database/index.ts";
+import { todayUtc } from "#/modules/wishlists/lib/order.ts";
 import { makeWishlistQueries } from "#/modules/wishlists/lib/queries.ts";
 import type { WishlistChanges } from "#/modules/wishlists/lib/queries.ts";
 
 type NotFound = typeof WishlistNotFound.Type;
 
 const found = Effect.fromOption(() => WishlistNotFound.make({}));
-
-/** The server's current date in UTC, `YYYY-MM-DD`. */
-const today = DateTime.now.pipe(Effect.map(DateTime.formatIsoDateUtc));
 
 /**
  * The Wishlists of their Owner. Every action takes the Owner's id and touches
@@ -65,7 +64,7 @@ export class Wishlists extends Context.Service<
       const sql = yield* SqlClient.SqlClient;
 
       const firstOf = (ownerId: string) =>
-        today.pipe(
+        todayUtc.pipe(
           Effect.flatMap((on) => queries.firstOf({ ownerId, today: on }))
         );
 
@@ -77,20 +76,20 @@ export class Wishlists extends Context.Service<
         );
 
       const list = (ownerId: string) =>
-        today.pipe(
+        todayUtc.pipe(
           Effect.flatMap((on) => queries.listOf({ ownerId, today: on })),
           Effect.withSpan("Wishlists.list")
         );
 
-      // One live Wishlist per User in V0: the check, not a unique key, holds
-      // it, so V1 lifts it here. A deleted Wishlist does not count.
+      // Up to WISHLIST_LIMIT live Wishlists per User; a deleted one does not
+      // count. The Owner's lock makes two racing creates count in turn.
       const create = Effect.fn("Wishlists.create")(function* create(
         ownerId: string,
         input: typeof NewWishlist.Type
       ) {
         yield* queries.lockOwner(ownerId);
 
-        if (Option.isSome(yield* firstOf(ownerId))) {
+        if ((yield* queries.countOf(ownerId)) >= WISHLIST_LIMIT) {
           return yield* Effect.fail(WishlistLimitReached.make({}));
         }
 

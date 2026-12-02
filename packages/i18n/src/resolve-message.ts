@@ -15,6 +15,10 @@ type ValidationWording = {
 
 // A key a contract names and the catalog lacks fails the type check here.
 const validationWording: ValidationWording = {
+  validation_circle_name_forbidden_character:
+    m.validation_circle_name_forbidden_character,
+  validation_circle_name_required: m.validation_circle_name_required,
+  validation_circle_name_too_long: m.validation_circle_name_too_long,
   validation_currency_invalid: m.validation_currency_invalid,
   validation_current_password_required: m.validation_current_password_required,
   validation_display_name_required: m.validation_display_name_required,
