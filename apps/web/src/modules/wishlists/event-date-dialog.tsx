@@ -103,6 +103,7 @@ export const EventDateDialog = ({
                 </field.Root>
               )}
             </form.AppField>
+            <form.Errors />
             <ResponsiveDialogFooter>
               {wishlist.eventDate === null ? null : (
                 <form.Subscribe selector={(state) => state.isSubmitting}>
