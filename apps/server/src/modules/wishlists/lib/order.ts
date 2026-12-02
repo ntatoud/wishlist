@@ -1,3 +1,4 @@
+import { DateTime, Effect } from "effect";
 import { sql } from "kysely";
 import type { Kysely, SelectQueryBuilder } from "kysely";
 
@@ -7,6 +8,11 @@ type Tables = typeof db extends Kysely<infer Schema> ? Schema : never;
 
 /** A query of `wishlists`, whatever it selects. */
 type WishlistsQuery<Row> = SelectQueryBuilder<Tables, "wishlists", Row>;
+
+/** The server's current date in UTC, `YYYY-MM-DD`: the `today` of the order. */
+export const todayUtc = DateTime.now.pipe(
+  Effect.map(DateTime.formatIsoDateUtc)
+);
 
 const eventDate = sql.ref("wishlists.eventDate");
 

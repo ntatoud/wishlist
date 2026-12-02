@@ -9,13 +9,13 @@ import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
-import { eventDateColumn } from "#/modules/wishlists/lib/queries.ts";
+import { inV1Order, isPast, todayUtc } from "#/modules/wishlists/lib/order.ts";
+import {
+  eventDateColumn,
+  liveWishlists,
+} from "#/modules/wishlists/lib/queries.ts";
 import { updatedSinceReserved } from "#/modules/wishlists/lib/reservation-queries.ts";
 import { wishColumns } from "#/modules/wishlists/lib/wish-queries.ts";
-import {
-  isPast,
-  liveWishlistsInOrder,
-} from "#/modules/wishlists/lib/wishlist-order.ts";
 
 /** The Wishes of `wishlistId` a Friend sees, each with its Reservation. */
 const visibleWishesQuery = (wishlistId: string) =>
@@ -37,9 +37,18 @@ const visibleWishesQuery = (wishlistId: string) =>
     .orderBy("wishes.createdAt", "desc")
     .orderBy("wishes.id", "desc");
 
-/** The first live Wishlist of `ownerId` in the order of the list: narrow it with a `where`. */
-const firstHeader = (ownerId: string) =>
-  liveWishlistsInOrder(ownerId).select(["id", "name", "currency"]).limit(1);
+/** The Owner whose Wishlists to read, on `today`, a `YYYY-MM-DD` date. */
+const OwnerOn = Schema.Struct({ ownerId: Schema.String, today: Schema.String });
+
+/**
+ * The first live Wishlist of `ownerId` in V1's order on `today`: narrow it
+ * with a `where`.
+ */
+const firstHeader = ({ ownerId, today }: typeof OwnerOn.Type) =>
+  liveWishlists(ownerId)
+    .select(["id", "name", "currency"])
+    .$call(inV1Order(today))
+    .limit(1);
 
 /**
  * The queries of a Friend's Wishlists: what any Friend of its Owner may read.
@@ -50,31 +59,27 @@ export const makeFriendWishlistQueries = Effect.gen(
     const execute = yield* executor;
 
     const liveWishlistsOf = SqlSchema.findAll({
-      Request: Schema.String,
+      Request: OwnerOn,
       Result: FriendWishlistSummary,
-      execute: (ownerId) =>
+      execute: ({ ownerId, today }) =>
         execute(
-          liveWishlistsInOrder(ownerId).select([
-            "id",
-            "name",
-            "currency",
-            eventDateColumn,
-            isPast,
-          ])
+          liveWishlists(ownerId)
+            .select(["id", "name", "currency", eventDateColumn, isPast(today)])
+            .$call(inV1Order(today))
         ),
     });
 
     const firstLiveWishlistOf = SqlSchema.findOneOption({
-      Request: Schema.String,
+      Request: OwnerOn,
       Result: FriendWishlistHeader,
-      execute: (ownerId) => execute(firstHeader(ownerId)),
+      execute: (owner) => execute(firstHeader(owner)),
     });
 
     const liveWishlistOf = SqlSchema.findOneOption({
-      Request: Schema.Struct({ id: Schema.String, ownerId: Schema.String }),
+      Request: Schema.Struct({ ...OwnerOn.fields, id: Schema.String }),
       Result: FriendWishlistHeader,
-      execute: ({ id, ownerId }) =>
-        execute(firstHeader(ownerId).where("id", "=", id)),
+      execute: ({ id, ...owner }) =>
+        execute(firstHeader(owner).where("id", "=", id)),
     });
 
     // Neither deleted nor archived: an archived Wish has left the Wishlist.
@@ -94,11 +99,20 @@ export const makeFriendWishlistQueries = Effect.gen(
 
     return {
       firstLiveWishlistOf: (ownerId: string) =>
-        firstLiveWishlistOf(ownerId).pipe(Effect.orDie),
+        todayUtc.pipe(
+          Effect.flatMap((on) => firstLiveWishlistOf({ ownerId, today: on })),
+          Effect.orDie
+        ),
       liveWishlistOf: (ownerId: string, id: string) =>
-        liveWishlistOf({ id, ownerId }).pipe(Effect.orDie),
+        todayUtc.pipe(
+          Effect.flatMap((on) => liveWishlistOf({ id, ownerId, today: on })),
+          Effect.orDie
+        ),
       liveWishlistsOf: (ownerId: string) =>
-        liveWishlistsOf(ownerId).pipe(Effect.orDie),
+        todayUtc.pipe(
+          Effect.flatMap((on) => liveWishlistsOf({ ownerId, today: on })),
+          Effect.orDie
+        ),
       visibleWishesOf: (wishlistId: string) =>
         visibleWishesOf(wishlistId).pipe(Effect.orDie),
     };
