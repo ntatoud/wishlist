@@ -22,7 +22,7 @@ export interface SecretWishTarget {
   readonly wishlistId: string;
 }
 
-const useSecretWishSubmit = (
+const useSecretWishForm = (
   target: SecretWishTarget,
   wish: typeof FriendSecretWish.Type | null,
   controller: ResponsiveDialogController
@@ -49,19 +49,38 @@ const useSecretWishSubmit = (
     })
   );
 
-  return async ({ giving, payload }: WishSubmission) => {
-    await (wish === null
-      ? orSubmitFailed(
+  // One branch picks the request, the choice and the words together.
+  if (wish === null) {
+    return {
+      offerGiving: true,
+      submit: async ({ giving, payload }: WishSubmission) => {
+        await orSubmitFailed(
           add.mutateAsync({
             params: { handle: target.handle, id: target.wishlistId },
             payload: { ...payload, reserve: giving },
           }),
           m.friends_secret_wish_add_failed()
-        )
-      : orSubmitFailed(
-          edit.mutateAsync({ params: { id: wish.id }, payload }),
-          m.friends_secret_wish_edit_failed()
-        ));
+        );
+      },
+      words: {
+        submit: m.wishes_add_submit(),
+        title: m.friends_secret_wish_add(),
+      },
+    };
+  }
+
+  return {
+    offerGiving: false,
+    submit: async ({ payload }: WishSubmission) => {
+      await orSubmitFailed(
+        edit.mutateAsync({ params: { id: wish.id }, payload }),
+        m.friends_secret_wish_edit_failed()
+      );
+    },
+    words: {
+      submit: m.wishes_edit_submit(),
+      title: m.friends_secret_wish_edit_title(),
+    },
   };
 };
 
@@ -80,28 +99,24 @@ export const SecretWishDialog = ({
   readonly target: SecretWishTarget;
   readonly wish: typeof FriendSecretWish.Type | null;
 }) => {
-  const submit = useSecretWishSubmit(target, wish, controller);
+  const { offerGiving, submit, words } = useSecretWishForm(
+    target,
+    wish,
+    controller
+  );
 
   return (
     <WishFormDialog
       controller={controller}
       currency={target.currency}
-      offerGiving={wish === null}
+      offerGiving={offerGiving}
       onSubmit={submit}
       wish={wish}
       words={{
         description: m.friends_secret_wish_add_description({
           name: target.ownerName,
         }),
-        ...(wish === null
-          ? {
-              submit: m.wishes_add_submit(),
-              title: m.friends_secret_wish_add(),
-            }
-          : {
-              submit: m.wishes_edit_submit(),
-              title: m.friends_secret_wish_edit_title(),
-            }),
+        ...words,
       }}
     />
   );

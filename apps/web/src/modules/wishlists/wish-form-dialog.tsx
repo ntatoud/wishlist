@@ -21,12 +21,14 @@ import type { WishContent } from "#/modules/wishlists/wish-form.ts";
 /** Whether the Friend adding a Secret Wish gives it, or leaves it free. */
 const Giving = Schema.Literals(["give", "inform"]);
 
+const [GIVE, INFORM] = Giving.literals;
+
 const formSchema = (currency: string) =>
   Schema.Struct({ ...wishFormSchema(currency).fields, giving: Giving });
 
 const formValues = (wish: WishContent | null, currency: string) => ({
   ...wishFormValues(wish, currency),
-  giving: "give" as const,
+  giving: GIVE,
 });
 
 /** What the form submits: a Wish's fields, and whether the caller gives it. */
@@ -59,7 +61,7 @@ const useWishForm = ({
     onSubmit: async ({ value }) => {
       const { giving, ...payload } = decode(value);
 
-      await onSubmit({ giving: giving === "give", payload });
+      await onSubmit({ giving: giving === GIVE, payload });
     },
   });
 };
@@ -177,11 +179,11 @@ export const WishFormDialog = ({
                       options={[
                         {
                           label: m.friends_secret_wish_giving(),
-                          value: "give",
+                          value: GIVE,
                         },
                         {
                           label: m.friends_secret_wish_informing(),
-                          value: "inform",
+                          value: INFORM,
                         },
                       ]}
                     />
