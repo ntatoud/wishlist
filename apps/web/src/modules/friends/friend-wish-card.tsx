@@ -1,5 +1,6 @@
 import { EllipsisIcon, PencilIcon, XIcon } from "lucide-react";
 import { useId } from "react";
+import type { ReactNode } from "react";
 
 import type { FriendWish } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { m } from "@wishlist/i18n/messages";
@@ -12,6 +13,9 @@ import { useCancelReservation } from "#/modules/friends/friend-wishes.ts";
 import { ReservationDialog } from "#/modules/friends/reservation-dialog.tsx";
 import { UpdatedSinceReserved } from "#/modules/reserved/updated-since-reserved.tsx";
 import { WishCardBody } from "#/modules/wishlists/wish-card-body.tsx";
+
+/** A Friend's Wish, or a Secret Wish: what the card shows of either. */
+type CardWish = Omit<FriendWish, "brand">;
 
 /** Who reserved the Wish, the caller named "you". */
 const reservedBy = (reservation: NonNullable<FriendWish["reservation"]>) =>
@@ -59,7 +63,7 @@ const MyReservation = ({
 }: {
   readonly comment: string | null;
   readonly ownerName: string;
-  readonly wish: FriendWish;
+  readonly wish: CardWish;
 }) => {
   // The item opens the dialog, rendered outside the menu, through its
   // controller (ui-sdk: "Opening from a Menu Item").
@@ -115,7 +119,7 @@ const ReservationComment = ({
 }: {
   readonly ownerName: string;
   readonly reservation: NonNullable<FriendWish["reservation"]>;
-  readonly wish: FriendWish;
+  readonly wish: CardWish;
 }) => {
   if (reservation.isMine) {
     return (
@@ -149,7 +153,7 @@ const ReserveButton = ({
   wish,
 }: {
   readonly ownerName: string;
-  readonly wish: FriendWish;
+  readonly wish: CardWish;
 }) => {
   const dialog = useResponsiveDialogController();
 
@@ -177,16 +181,21 @@ const ReserveButton = ({
 /**
  * A Wish of a Friend's Wishlist as a card: its content, and, once reserved,
  * a badge of who reserved it and their comment, the trigger of a menu on my
- * own; available, a button to reserve it.
+ * own; available, a button to reserve it. `byline` goes under its content,
+ * `actions` in the corner of its image, above the link of the card.
  */
 export const FriendWishCard = ({
+  actions,
+  byline,
   currency,
   ownerName,
   wish,
 }: {
+  readonly actions?: ReactNode;
+  readonly byline?: ReactNode;
   readonly currency: string;
   readonly ownerName: string;
-  readonly wish: FriendWish;
+  readonly wish: CardWish;
 }) => {
   const titleId = useId();
 
@@ -202,6 +211,7 @@ export const FriendWishCard = ({
           titleId={titleId}
           wish={wish}
         >
+          {byline}
           {wish.reservation !== null && (
             <ReservationComment
               ownerName={ownerName}
@@ -213,6 +223,7 @@ export const FriendWishCard = ({
         {wish.reservation !== null && (
           <ReservationBadge reservation={wish.reservation} />
         )}
+        {actions}
         {wish.reservation === null && (
           <ReserveButton ownerName={ownerName} wish={wish} />
         )}
