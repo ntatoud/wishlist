@@ -1,6 +1,5 @@
-import { Effect, Layer, ManagedRuntime, Schema } from "effect";
+import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
-import { SqlClient } from "effect/sql";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { Circle } from "@wishlist/contracts/circles/circle";
@@ -30,19 +29,14 @@ const decodeTag = Schema.decodeUnknownSync(
 
 interface User {
   readonly cookie: string;
+  readonly handle: string;
   readonly id: string;
 }
-
-// One MemoMap: the app and `database` share one PGlite database, so a test
-// can put a Friend in a Circle before the endpoints that do it exist.
-const memoMap = Layer.makeMemoMapUnsafe();
-
-const database = ManagedRuntime.make(TestDatabase, { memoMap });
 
 const { handler, dispose } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
     AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
-    { disableLogger: true, memoMap }
+    { disableLogger: true }
   )
 );
 
@@ -50,11 +44,13 @@ let users = 0;
 
 const signUp = async (): Promise<User> => {
   users += 1;
+  const handle = `circle_owner_${users}`;
 
   const response = await handler(
     signUpRequest({
       displayName: `Owner ${users}`,
       email: `owner${users}@example.com`,
+      handle,
       password: "correct horse battery",
     })
   );
@@ -63,7 +59,7 @@ const signUp = async (): Promise<User> => {
 
   const { id } = decodeId(await response.json());
 
-  return { cookie: cookiesOf(response), id };
+  return { cookie: cookiesOf(response), handle, id };
 };
 
 const list = async (owner: User) => {
@@ -108,16 +104,16 @@ const statusOf = async (response: Promise<Response>) => {
 
 const byNumber = (left: number, right: number) => left - right;
 
-/** Puts `friend` in `circleId` straight in the database. */
-const addMember = async (circleId: string, friend: User) => {
-  await database.runPromise(
-    Effect.gen(function* insertMember() {
-      const sql = yield* SqlClient.SqlClient;
-
-      yield* sql`INSERT INTO circle_members (circle_id, friend_id)
-        VALUES (${circleId}, ${friend.id})`;
-    })
+const addMember = async (owner: User, circleId: string, friend: User) => {
+  const response = await handler(
+    request(
+      "PUT",
+      `/circles/${circleId}/friends/${friend.handle}`,
+      owner.cookie
+    )
   );
+
+  expect(response.status).toBe(204);
 };
 
 const befriend = async (inviter: User, invitee: User) => {
@@ -139,11 +135,10 @@ const UNKNOWN_ID = "0190a0a0-0000-7000-8000-000000000000";
 describe("/api/circles", () => {
   afterAll(async () => {
     await dispose();
-    await database.dispose();
   });
 
   describe("GET and POST /api/circles", () => {
-    let owner: User = { cookie: "", id: "" };
+    let owner: User = { cookie: "", handle: "", id: "" };
 
     beforeAll(async () => {
       owner = await signUp();
@@ -235,7 +230,7 @@ describe("/api/circles", () => {
   });
 
   describe("20 Circles per Owner", () => {
-    let owner: User = { cookie: "", id: "" };
+    let owner: User = { cookie: "", handle: "", id: "" };
 
     beforeAll(async () => {
       owner = await signUp();
@@ -279,7 +274,7 @@ describe("/api/circles", () => {
   });
 
   describe("PUT /api/circles/:id/name", () => {
-    let owner: User = { cookie: "", id: "" };
+    let owner: User = { cookie: "", handle: "", id: "" };
 
     beforeAll(async () => {
       owner = await signUp();
@@ -349,7 +344,7 @@ describe("/api/circles", () => {
   });
 
   describe("DELETE /api/circles/:id", () => {
-    let owner: User = { cookie: "", id: "" };
+    let owner: User = { cookie: "", handle: "", id: "" };
 
     beforeAll(async () => {
       owner = await signUp();
@@ -375,9 +370,9 @@ describe("/api/circles", () => {
   });
 
   describe("A Circle and its Friends", () => {
-    let owner: User = { cookie: "", id: "" };
-    let friend: User = { cookie: "", id: "" };
-    let other: User = { cookie: "", id: "" };
+    let owner: User = { cookie: "", handle: "", id: "" };
+    let friend: User = { cookie: "", handle: "", id: "" };
+    let other: User = { cookie: "", handle: "", id: "" };
 
     let circle = decodeCircle({
       createdAt: new Date().toISOString(),
@@ -395,8 +390,8 @@ describe("/api/circles", () => {
       await befriend(owner, other);
 
       circle = await createCircle(owner, "Secret Santa");
-      await addMember(circle.id, friend);
-      await addMember(circle.id, other);
+      await addMember(owner, circle.id, friend);
+      await addMember(owner, circle.id, other);
     });
 
     it("lists each Circle with how many Friends it holds", async () => {
