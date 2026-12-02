@@ -284,10 +284,10 @@ const makeFriendshipQueries = Effect.gen(function* makeFriendshipQueries() {
       deleteAudiencesBetween(pair).pipe(Effect.orDie),
     deleteCircleMembersBetween: (pair: typeof Pair.Type) =>
       deleteCircleMembersBetween(pair).pipe(Effect.orDie),
-    deleteSecretWishesBetween: (pair: typeof Pair.Type) =>
-      deleteSecretWishesBetween(pair).pipe(Effect.orDie),
     deleteFriendship: (pair: typeof Pair.Type) =>
       deleteFriendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
+    deleteSecretWishesBetween: (pair: typeof Pair.Type) =>
+      deleteSecretWishesBetween(pair).pipe(Effect.orDie),
     insertFriendship: (pair: typeof Pair.Type) =>
       insertFriendship(pair).pipe(Effect.orDie),
   };

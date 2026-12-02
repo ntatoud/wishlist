@@ -12,6 +12,7 @@ import { addWishlistEventDate } from "#/modules/database/lib/migrations/0008-add
 import { createCircles } from "#/modules/database/lib/migrations/0009-create-circles.ts";
 import { addWishlistAudience } from "#/modules/database/lib/migrations/0010-add-wishlist-audience.ts";
 import { addSecretWishes } from "#/modules/database/lib/migrations/0011-add-secret-wishes.ts";
+import { keepSecretWishesOfDeletedUsers } from "#/modules/database/lib/migrations/0012-keep-secret-wishes-of-deleted-users.ts";
 
 // Listed by hand, not read from the file system: the server is bundled into the
 // web app, where the migration files do not exist at runtime. A key is
@@ -28,6 +29,7 @@ export const migrations = Migrator.fromRecord({
   "0009_create_circles": createCircles,
   "0010_add_wishlist_audience": addWishlistAudience,
   "0011_add_secret_wishes": addSecretWishes,
+  "0012_keep_secret_wishes_of_deleted_users": keepSecretWishesOfDeletedUsers,
 });
 
 const runMigrations = Migrator.make({});
