@@ -82,6 +82,7 @@ export const RenameDialog = ({
                 </field.Root>
               )}
             </form.AppField>
+            <form.Errors />
             <ResponsiveDialogFooter>
               <form.SubmitButton>{m.wishlists_rename()}</form.SubmitButton>
             </ResponsiveDialogFooter>

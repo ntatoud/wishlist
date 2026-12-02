@@ -132,6 +132,7 @@ export const DeleteMeSetting = ({ handle }: { readonly handle: string }) => {
                   </field.Root>
                 )}
               </form.AppField>
+              <form.Errors />
               <ResponsiveDialogFooter>
                 <form.SubmitButton variant="destructive">
                   {m.account_delete_confirm()}

@@ -132,6 +132,7 @@ export const CreateWishlistDialog = ({
                 </field.Root>
               )}
             </form.AppField>
+            <form.Errors />
             <ResponsiveDialogFooter>
               <form.SubmitButton>
                 {m.wishlists_create_submit()}

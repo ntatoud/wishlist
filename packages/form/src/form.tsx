@@ -2,7 +2,7 @@ import { useSelector } from "@tanstack/react-form";
 import type { AnyFieldApi, ValidationError } from "@tanstack/react-form";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { Effect } from "effect";
-import { useRef, useState } from "react";
+import { createContext, use, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentProps, SubmitEvent, ReactElement } from "react";
 
 import { useFormContext } from "#/context.ts";
@@ -22,6 +22,49 @@ function toFormMessages(error: ValidationError): (Message | undefined)[] {
 }
 
 type FormApi = ReturnType<typeof useFormContext>;
+
+/** The messages of the form itself: why its last submit failed. */
+function useFormMessages(): (Message | undefined)[] {
+  const form = useFormContext();
+
+  return useSelector(
+    form.store,
+    (state): ValidationError[] => state.errors
+  ).flatMap((issue) => toFormMessages(issue));
+}
+
+function FormMessages(): ReactElement | null {
+  const messages = useFormMessages();
+
+  return messages.length > 0 ? (
+    <ErrorText>
+      <ErrorMessages errors={messages} />
+    </ErrorText>
+  ) : null;
+}
+
+/** Tells `form.Root` that `form.Errors` shows its errors, so it does not show them again at its end. */
+const PlaceErrors = createContext<(placed: boolean) => void>(() => {
+  // Outside a `form.Root`: nothing to tell.
+});
+
+/**
+ * Where a form shows why its submit failed, when its end is the wrong place: above a dialog's
+ * footer, so the message is not under the button. Without it, `form.Root` shows them at its end.
+ */
+export function FormErrors(): ReactElement | null {
+  const place = use(PlaceErrors);
+
+  useLayoutEffect(() => {
+    place(true);
+
+    return () => {
+      place(false);
+    };
+  }, [place]);
+
+  return <FormMessages />;
+}
 
 /** The text a screen reader says after a submit, dropped as soon as the values it was about change. */
 function useAnnouncer(form: FormApi) {
@@ -152,10 +195,7 @@ export function Form({
     { target: ref }
   );
 
-  const errors = useSelector(
-    form.store,
-    (state): ValidationError[] => state.errors
-  ).flatMap((issue) => toFormMessages(issue));
+  const [errorsPlaced, setErrorsPlaced] = useState(false);
 
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -178,12 +218,8 @@ export function Form({
   return (
     // The schema validates, with its own messages, so the browser's validation is off.
     <form ref={ref} id={id} className={className} noValidate onSubmit={submit}>
-      {children}
-      {errors.length > 0 && (
-        <ErrorText>
-          <ErrorMessages errors={errors} />
-        </ErrorText>
-      )}
+      <PlaceErrors value={setErrorsPlaced}>{children}</PlaceErrors>
+      {errorsPlaced ? null : <FormMessages />}
       <output className="sr-only">{announcer.text}</output>
     </form>
   );
