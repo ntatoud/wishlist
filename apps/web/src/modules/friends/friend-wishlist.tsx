@@ -191,9 +191,10 @@ export const FriendWishlist = ({
 }: {
   readonly handle: string;
   readonly wishlistId: string;
-}) =>
-  isWishlistId(wishlistId) ? (
-    <OpenFriendWishlist handle={handle} wishlistId={wishlistId} />
-  ) : (
-    <NotAFriend />
-  );
+}) => {
+  if (!isWishlistId(wishlistId)) {
+    return <NotAFriend />;
+  }
+
+  return <OpenFriendWishlist handle={handle} wishlistId={wishlistId} />;
+};

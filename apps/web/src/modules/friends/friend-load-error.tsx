@@ -21,9 +21,12 @@ export const FriendLoadError = ({
   readonly isRetrying: boolean;
   readonly message: string;
   readonly onRetry: () => Promise<void>;
-}) =>
-  isFriendNotFound(error) ? (
-    <NotAFriend />
-  ) : (
+}) => {
+  if (isFriendNotFound(error)) {
+    return <NotAFriend />;
+  }
+
+  return (
     <RetryAlert isRetrying={isRetrying} message={message} onRetry={onRetry} />
   );
+};
