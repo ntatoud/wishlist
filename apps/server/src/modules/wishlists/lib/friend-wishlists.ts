@@ -50,8 +50,8 @@ const friendWish = (
 /**
  * A Friend's Wishlists, as the caller sees them: only a Friend reads them, so
  * another User, the Owner included, is not found. So is a Wishlist that is
- * deleted, unknown or another Owner's, with the same error: the caller cannot
- * tell these cases apart.
+ * deleted, unknown, another Owner's or outside the caller's Audience, with the
+ * same error: the caller cannot tell these cases apart.
  */
 export class FriendWishlists extends Context.Service<
   FriendWishlists,
@@ -111,7 +111,7 @@ export class FriendWishlists extends Context.Service<
       ) {
         const owner = yield* ownerOf(userId, handle);
 
-        const first = yield* queries.firstLiveWishlistOf(owner.id);
+        const first = yield* queries.firstLiveWishlistOf(userId, owner.id);
 
         return { owner, wishlist: yield* withWishes(userId, first) };
       });
@@ -122,7 +122,10 @@ export class FriendWishlists extends Context.Service<
       ) {
         const owner = yield* ownerOf(userId, handle);
 
-        return { owner, wishlists: yield* queries.liveWishlistsOf(owner.id) };
+        return {
+          owner,
+          wishlists: yield* queries.liveWishlistsOf(userId, owner.id),
+        };
       });
 
       const open = Effect.fn("FriendWishlists.open")(function* open(
@@ -134,7 +137,7 @@ export class FriendWishlists extends Context.Service<
 
         const wishlist = yield* withWishes(
           userId,
-          yield* queries.liveWishlistOf(owner.id, id)
+          yield* queries.liveWishlistOf(userId, owner.id, id)
         );
 
         if (wishlist === null) {

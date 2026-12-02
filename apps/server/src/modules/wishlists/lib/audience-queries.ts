@@ -67,6 +67,40 @@ export const audienceColumn = (eb: Wishlists) =>
     .end()
     .as("audience");
 
+/**
+ * Whether `viewerId`, a Friend of the Owner, is in the Wishlist's Audience:
+ * All Friends, or a Some naming them or one of their Circles. Only me, and a
+ * Some naming nobody (ADR 0010), let no Friend in.
+ */
+export const seenBy = (viewerId: string) => (eb: Wishlists) =>
+  eb.or([
+    eb("wishlists.audience", "=", "all-friends"),
+    eb.and([
+      eb("wishlists.audience", "=", "some"),
+      eb.or([
+        eb.exists(
+          friendRows(eb)
+            .select("friendId")
+            .where("wishlistAudienceFriends.friendId", "=", viewerId)
+        ),
+        eb.exists(
+          circleRows(eb)
+            .innerJoin(
+              "circleMembers",
+              "circleMembers.circleId",
+              "wishlistAudienceCircles.circleId"
+            )
+            .select("circleMembers.friendId")
+            .where("circleMembers.friendId", "=", viewerId)
+        ),
+      ]),
+    ]),
+  ]);
+
+/** All a Friend learns of a Wishlist's Audience: whether it is All Friends. */
+export const sharedWithAllFriendsColumn = (eb: Wishlists) =>
+  eb("wishlists.audience", "=", "all-friends").as("sharedWithAllFriends");
+
 // `in ()` is no valid SQL: naming none holds none.
 const zeroWhenEmpty = (
   ids: readonly string[],

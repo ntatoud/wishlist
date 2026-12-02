@@ -100,8 +100,8 @@ interface Deps {
 }
 
 /**
- * The live Wish `wishId` of a Friend of `userId`; the Owner's own is
- * `OwnWish`. With `hold`, the Friendship stays held until the
+ * The live Wish `wishId` of a Friend of `userId`, seen or not; the Owner's
+ * own is `OwnWish`. With `hold`, the Friendship stays held until the
  * transaction ends.
  */
 const friendWish = Effect.fn(function* friendWish(
@@ -114,7 +114,7 @@ const friendWish = Effect.fn(function* friendWish(
     hold === true ? friends.holdFriendship : friends.areFriends;
 
   const wish = yield* queries
-    .liveWish(wishId)
+    .liveWish({ userId, wishId })
     .pipe(Effect.flatMap(Effect.fromOption(() => WishNotFound.make({}))));
 
   if (wish.ownerId === userId) {
@@ -128,7 +128,23 @@ const friendWish = Effect.fn(function* friendWish(
   return wish;
 });
 
-/** As `friendWish`, but the Owner's own is not found: they reserved nothing. */
+/**
+ * Only a Wish whose Wishlist's Audience holds the caller: any other is not
+ * found, as if it did not exist.
+ */
+const inSight = <A extends { readonly seen: boolean }, E, R>(
+  wish: Effect.Effect<A, E, R>
+) =>
+  Effect.filterOrFail(
+    wish,
+    ({ seen }) => seen,
+    () => WishNotFound.make({})
+  );
+
+/**
+ * As `friendWish`, but the Owner's own is not found: they reserved nothing.
+ * The reserver keeps it after losing sight of its Wishlist.
+ */
 const reservedWish = (deps: Deps, userId: string, wishId: string) =>
   friendWish(deps, userId, wishId).pipe(
     Effect.catchTag("OwnWish", () => Effect.fail(WishNotFound.make({}))),
@@ -146,7 +162,7 @@ const reserve = Effect.fn("Reservations.reserve")(function* reserve(
   wishId: string,
   comment: string | null
 ) {
-  const wish = yield* friendWish(deps, userId, wishId, true);
+  const wish = yield* friendWish(deps, userId, wishId, true).pipe(inSight);
 
   if (wish.archived) {
     return yield* Effect.fail(WishArchived.make({}));
@@ -167,7 +183,7 @@ const editComment = Effect.fn("Reservations.editComment")(function* editComment(
   wishId: string,
   comment: string | null
 ) {
-  yield* reservedWish(deps, userId, wishId);
+  yield* reservedWish(deps, userId, wishId).pipe(inSight);
 
   const updated = yield* deps.queries.updateComment({
     comment: kept(comment),

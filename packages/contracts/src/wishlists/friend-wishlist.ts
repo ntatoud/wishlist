@@ -34,11 +34,16 @@ const WishlistOwner = Schema.Struct({
   id: Schema.String,
 });
 
-/** What a Friend sees of each of their Wishlists, open or listed. */
+/**
+ * What a Friend sees of each of their Wishlists, open or listed.
+ * `sharedWithAllFriends` is all a Friend learns of its Audience: no Circle,
+ * and nobody else in it, is ever named.
+ */
 export const FriendWishlistHeader = Schema.Struct({
   currency: Schema.String,
   id: Schema.String,
   name: Schema.String,
+  sharedWithAllFriends: Schema.Boolean,
 });
 
 /** A Friend's Wishlist with its live, non-archived Wishes, newest first. */
