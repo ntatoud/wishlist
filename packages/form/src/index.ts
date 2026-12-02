@@ -8,6 +8,6 @@ export { optionalText } from "#/optional-text.ts";
 
 export { orSubmitFailed, SubmitFailedError } from "#/submit-failed.ts";
 
-export { useAppForm } from "#/use-app-form.ts";
+export { useAppForm, withFieldGroup } from "#/use-app-form.ts";
 
 export type { FieldComponents } from "#/use-app-form.ts";

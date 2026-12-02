@@ -4,6 +4,7 @@ import {
   EllipsisIcon,
   PencilIcon,
   Trash2Icon,
+  UsersIcon,
 } from "lucide-react";
 
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
@@ -19,6 +20,7 @@ import {
 } from "@wishlist/ui/menu";
 import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
+import { AudienceDialog } from "#/modules/wishlists/audience-dialog.tsx";
 import { CurrencyDialog } from "#/modules/wishlists/currency-dialog.tsx";
 import { DeleteDialog } from "#/modules/wishlists/delete-dialog.tsx";
 import { EventDateDialog } from "#/modules/wishlists/event-date-dialog.tsx";
@@ -27,13 +29,17 @@ import { RenameDialog } from "#/modules/wishlists/rename-dialog.tsx";
 // From the edge of the 36px icon button to its 16px dots: the menu ends level with the dots, not the padding.
 const DOTS_INSET = 10;
 
-/** Rename, set the event date of, change the currency of, and delete the Wishlist. */
+/**
+ * Rename, set the event date of, change the currency of, choose who sees, and
+ * delete the Wishlist.
+ */
 export const WishlistMenu = ({ wishlist }: { readonly wishlist: Wishlist }) => {
   // Each item opens its dialog, rendered outside the menu, through the
   // dialog's controller (ui-sdk: "Opening from a Menu Item").
   const rename = useResponsiveDialogController();
   const eventDate = useResponsiveDialogController();
   const currency = useResponsiveDialogController();
+  const audience = useResponsiveDialogController();
   const remove = useAlertDialogController();
 
   return (
@@ -69,6 +75,10 @@ export const WishlistMenu = ({ wishlist }: { readonly wishlist: Wishlist }) => {
             <CoinsIcon aria-hidden />
             {m.wishlists_change_currency()}
           </MenuItem>
+          <MenuItem onSelect={async () => await audience.open()}>
+            <UsersIcon aria-hidden />
+            {m.wishlists_audience_label()}
+          </MenuItem>
           <MenuSeparator />
           <MenuItem destructive onSelect={async () => await remove.open()}>
             <Trash2Icon aria-hidden />
@@ -79,6 +89,7 @@ export const WishlistMenu = ({ wishlist }: { readonly wishlist: Wishlist }) => {
       <RenameDialog controller={rename} wishlist={wishlist} />
       <EventDateDialog controller={eventDate} wishlist={wishlist} />
       <CurrencyDialog controller={currency} wishlist={wishlist} />
+      <AudienceDialog controller={audience} wishlist={wishlist} />
       <DeleteDialog controller={remove} wishlist={wishlist} />
     </>
   );

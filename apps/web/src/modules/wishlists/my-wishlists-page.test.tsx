@@ -145,7 +145,7 @@ const submitCreate = async () => {
 };
 
 describe("My Wishlists, listed", () => {
-  it("lists each Wishlist in the order the server gives, its event date when set, and marks a past one", async () => {
+  it("lists each Wishlist in the order the server gives, its event date when set, marks a past one, and says who sees it", async () => {
     serve([christmas, birthday, wedding]);
 
     await renderPage();
@@ -163,9 +163,9 @@ describe("My Wishlists, listed", () => {
           .map((item) => item.textContent)
       )
       .toStrictEqual([
-        "ChristmasDec 25, 2026",
-        "Birthday",
-        "WeddingJun 13, 2026Past",
+        "ChristmasDec 25, 2026All Friends",
+        "BirthdayAll Friends",
+        "WeddingJun 13, 2026PastAll Friends",
       ]);
   });
 
@@ -208,7 +208,12 @@ describe("My Wishlists, creating one", () => {
     await expect.element(page.getByText("One Wishlist")).toBeVisible();
     expect(router.state.location.pathname).toBe(`/wishlists/${CREATED_ID}`);
     expect(created).toStrictEqual([
-      { currency: "EUR", eventDate: null, name: "Housewarming" },
+      {
+        audience: { kind: "all-friends" },
+        currency: "EUR",
+        eventDate: null,
+        name: "Housewarming",
+      },
     ]);
   });
 
@@ -225,7 +230,12 @@ describe("My Wishlists, creating one", () => {
     await expect.element(page.getByText("One Wishlist")).toBeVisible();
     expect(router.state.location.pathname).toBe(`/wishlists/${CREATED_ID}`);
     expect(created).toStrictEqual([
-      { currency: "EUR", eventDate: "2026-12-25", name: "Christmas" },
+      {
+        audience: { kind: "all-friends" },
+        currency: "EUR",
+        eventDate: "2026-12-25",
+        name: "Christmas",
+      },
     ]);
   });
 
