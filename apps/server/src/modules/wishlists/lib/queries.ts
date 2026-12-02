@@ -6,7 +6,7 @@ import { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
-import { db } from "#/modules/database/index.ts";
+import { db, makeLockUser } from "#/modules/database/index.ts";
 import { inV1Order, isPast } from "#/modules/wishlists/lib/order.ts";
 
 // The driver reads a `date` as a Date at local midnight, which another time
@@ -94,20 +94,6 @@ const makeWishlistReadQueries = Effect.gen(function* makeWishlistReadQueries() {
       ),
   });
 
-  // Holds the Owner's row until the transaction ends, so two creates of one
-  // User run one after the other and the second sees the first's Wishlist.
-  const lockOwner = SqlSchema.void({
-    Request: Schema.String,
-    execute: (ownerId) =>
-      execute(
-        db
-          .selectFrom("users")
-          .select("id")
-          .where("id", "=", ownerId)
-          .forUpdate()
-      ),
-  });
-
   return {
     countOf: (ownerId: string) =>
       countOf(ownerId).pipe(
@@ -116,7 +102,7 @@ const makeWishlistReadQueries = Effect.gen(function* makeWishlistReadQueries() {
       ),
     firstOf: (owner: typeof OwnerOn.Type) => firstOf(owner).pipe(Effect.orDie),
     listOf: (owner: typeof OwnerOn.Type) => listOf(owner).pipe(Effect.orDie),
-    lockOwner: (ownerId: string) => lockOwner(ownerId).pipe(Effect.orDie),
+    lockOwner: yield* makeLockUser,
   };
 });
 

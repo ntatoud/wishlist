@@ -9,6 +9,7 @@ import {
   AuthModule,
   withAuth,
 } from "#/modules/auth/index.ts";
+import { CirclesModule } from "#/modules/circles/index.ts";
 import { FeatureFlagsModule } from "#/modules/feature-flags/index.ts";
 import { FriendsModule } from "#/modules/friends/index.ts";
 import { SystemModule } from "#/modules/system/index.ts";
@@ -24,6 +25,7 @@ const ApiRoutes = HttpApiBuilder.layer(Api, {
     AuthModule,
     UsersModule,
     FriendsModule,
+    CirclesModule,
     FeatureFlagsModule,
   ]),
   // The middleware of every endpoint only a signed-in User reaches.
