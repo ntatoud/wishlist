@@ -21,10 +21,13 @@ concurrency:
 # Only pushes to main save the task and test caches: a pull request's entry
 # could serve no other pull request, and would evict main's. A failed task is
 # never cached, so a failed run still saves the rest.
+# The jobs run on Blacksmith. When its limit is reached, set the repository
+# variable `CI_RUNNER` to `ubuntu-latest` to run them on GitHub's runners, and
+# delete it to switch back. `Ready` only reads results, so it stays on GitHub.
 jobs:
   static:
     name: Static
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
@@ -51,7 +54,7 @@ jobs:
   # takes its share of every package: a file runs in exactly one shard.
   browser-tests:
     name: Browser tests (${{ matrix.shard }}/3)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -142,7 +145,7 @@ jobs:
   # without browser tests.
   node-tests:
     name: Node tests
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
