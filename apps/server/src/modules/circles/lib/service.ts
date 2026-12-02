@@ -27,8 +27,13 @@ type Queries = Effect.Success<typeof makeCircleQueries>;
 
 const found = Effect.fromOption(() => CircleNotFound.make({}));
 
-const owned = (held: boolean) =>
-  held ? Effect.void : Effect.fail(CircleNotFound.make({}));
+/** Fails with `CircleNotFound` when `isOwned` answers false. */
+const requireOwnedCircle = (isOwned: Effect.Effect<boolean>) =>
+  isOwned.pipe(
+    Effect.flatMap((owns) =>
+      owns ? Effect.void : Effect.fail(CircleNotFound.make({}))
+    )
+  );
 
 const friendsIn = Effect.fn("Circles.friends")(function* friendsIn(
   queries: Queries,
@@ -36,7 +41,7 @@ const friendsIn = Effect.fn("Circles.friends")(function* friendsIn(
   ownerId: string,
   id: string
 ) {
-  yield* owned(yield* queries.ownsCircle({ id, ownerId }));
+  yield* requireOwnedCircle(queries.ownsCircle({ id, ownerId }));
 
   const members = yield* queries.friendIdsIn(id);
 
@@ -54,7 +59,7 @@ const addFriend = Effect.fn("Circles.addFriend")(function* addFriend(
   id: string,
   handle: string
 ) {
-  yield* owned(yield* queries.holdCircle({ id, ownerId }));
+  yield* requireOwnedCircle(queries.holdCircle({ id, ownerId }));
 
   const friend = yield* friends.friend(ownerId, handle);
 
@@ -72,7 +77,7 @@ const removeFriend = Effect.fn("Circles.removeFriend")(function* removeFriend(
   id: string,
   handle: string
 ) {
-  yield* owned(yield* queries.ownsCircle({ id, ownerId }));
+  yield* requireOwnedCircle(queries.ownsCircle({ id, ownerId }));
 
   const friend = yield* friends.friend(ownerId, handle);
 
