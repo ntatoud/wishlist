@@ -181,6 +181,15 @@ describe("the Circles page, its list", () => {
       ]);
   });
 
+  it("links back to the Friends", async () => {
+    serve({ circles: [] });
+    await renderPage();
+
+    await expect
+      .element(page.getByRole("link", { name: "Back to Friends" }))
+      .toHaveAttribute("href", "/friends");
+  });
+
   it("explains what a Circle is for when there is none, and creates the first", async () => {
     const sent = serve({ circles: [] });
     await renderPage();

@@ -11,6 +11,7 @@ import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
+import { BackButton } from "#/modules/app/back-button.tsx";
 import { FriendLoadError } from "#/modules/friends/friend-load-error.tsx";
 import { FriendPageFrame } from "#/modules/friends/friend-page-frame.tsx";
 import { FriendPagePending } from "#/modules/friends/friend-page-pending.tsx";
@@ -130,6 +131,13 @@ const FriendWishlistLoaded = ({
 
   return (
     <FriendPageFrame
+      back={
+        <BackButton
+          label={m.friends_wishlist_back({ name })}
+          params={{ handle: owner.handle }}
+          to="/friends/$handle"
+        />
+      }
       description={subtitle}
       friend={owner}
       onRemoved={onRemoved}

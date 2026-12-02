@@ -10,6 +10,7 @@ import { matchQuery } from "@wishlist/ui-state";
 import { Badge } from "@wishlist/ui/badge";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
+import { BackButton } from "#/modules/app/back-button.tsx";
 import { FriendLoadError } from "#/modules/friends/friend-load-error.tsx";
 import { FriendPageFrame } from "#/modules/friends/friend-page-frame.tsx";
 import { FriendPagePending } from "#/modules/friends/friend-page-pending.tsx";
@@ -96,6 +97,7 @@ const FriendWishlistsLoaded = ({
 
   return (
     <FriendPageFrame
+      back={<BackButton label={m.friends_back()} to="/friends" />}
       description={m.common_handle({ handle: owner.handle })}
       friend={owner}
       onRemoved={onRemoved}
