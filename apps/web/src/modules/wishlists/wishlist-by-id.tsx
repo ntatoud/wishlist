@@ -5,13 +5,13 @@ import type { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishli
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
-import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
 import { DeadEnd } from "#/modules/app/dead-end.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { OwnedWishlist } from "#/modules/wishlists/owned-wishlist.tsx";
+import { WishlistPending } from "#/modules/wishlists/wishlist-pending.tsx";
 
 /** The Wishlist of `id` among `wishlists`, as the Owner's page reads it. */
 const findWishlist = (
@@ -53,13 +53,7 @@ export const WishlistById = ({ id }: { readonly id: string }) => {
         onRetry={retry}
       />
     ),
-    // The skeleton is hidden from a screen reader, which hears the status instead.
-    Pending: () => (
-      <>
-        <output className="sr-only">{m.wishlists_loading()}</output>
-        <Skeleton aria-hidden="true" className="h-9 w-1/2" />
-      </>
-    ),
+    Pending: () => <WishlistPending />,
     Success: ({ data, refreshError }) =>
       data === null ? (
         <DeadEnd
