@@ -5,7 +5,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { InviteLink } from "@wishlist/contracts/friends/friend";
 import {
-  FriendWishlist,
   FriendWishlistList,
   OpenedFriendWishlist,
 } from "@wishlist/contracts/wishlists/friend-wishlist";
@@ -28,10 +27,6 @@ const decodeList = Schema.decodeUnknownSync(
 
 const decodeOpened = Schema.decodeUnknownSync(
   Schema.toCodecJson(OpenedFriendWishlist)
-);
-
-const decodeFirst = Schema.decodeUnknownSync(
-  Schema.toCodecJson(FriendWishlist)
 );
 
 const decodeTagged = Schema.decodeUnknownSync(
@@ -282,6 +277,11 @@ describe("/api/friends/:handle/wishlists", () => {
 });
 
 describe("/api/friends/:handle/wishlists/:id", () => {
+  afterAll(async () => {
+    await dispose();
+    await database.dispose();
+  });
+
   it("gives a Friend one Wishlist with its Wishes and Reservations", async () => {
     const added = await handler(
       request("POST", `/wishlists/${wishlists.upcoming}/wishes`, alice.cookie, {
@@ -364,22 +364,5 @@ describe("/api/friends/:handle/wishlists/:id", () => {
     );
 
     expect(answers).toStrictEqual(paths.map(() => NOT_FOUND));
-  });
-});
-
-describe("/api/friends/:handle/wishlist, several Wishlists", () => {
-  afterAll(async () => {
-    await dispose();
-    await database.dispose();
-  });
-
-  it("answers the first Wishlist in the order of the list", async () => {
-    const response = await get(bob.cookie, `/friends/${alice.handle}/wishlist`);
-
-    expect(response.status).toBe(200);
-
-    const { wishlist } = decodeFirst(await response.json());
-
-    expect(wishlist?.id).toBe(wishlists.today);
   });
 });

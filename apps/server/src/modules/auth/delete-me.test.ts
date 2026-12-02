@@ -3,7 +3,6 @@ import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { Friend } from "@wishlist/contracts/friends/friend";
-import { FriendWishlist } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 
@@ -19,6 +18,7 @@ import {
   TEST_PASSWORD,
   TestDatabase,
   TestEnv,
+  reservationSeenBy,
 } from "#/modules/testing/index.ts";
 import type { TestUser } from "#/modules/testing/index.ts";
 
@@ -28,10 +28,6 @@ const decodeWishId = Schema.decodeUnknownSync(Schema.toCodecJson(OwnedWish));
 
 const decodeFriends = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.Array(Friend))
-);
-
-const decodeShared = Schema.decodeUnknownSync(
-  Schema.toCodecJson(FriendWishlist)
 );
 
 const { handler, dispose } = lazyWebHandler(() =>
@@ -104,22 +100,6 @@ const friendHandlesOf = async (member: TestUser) => {
   );
 
   return decodeFriends(await response.json()).map(({ handle }) => handle);
-};
-
-/** Who reserved `wishId`, as `viewer`, a Friend of `owner`, sees it. */
-const reserverSeenBy = async (
-  viewer: TestUser,
-  owner: TestUser,
-  wishId: string
-) => {
-  const response = await expectStatus(
-    apiRequest("GET", `/friends/${owner.handle}/wishlist`, viewer.cookie),
-    200
-  );
-
-  const { wishlist } = decodeShared(await response.json());
-
-  return wishlist?.wishes.find(({ id }) => id === wishId)?.reservation;
 };
 
 describe("deleting oneself with a wrong password", () => {
@@ -221,8 +201,12 @@ describe("once Ann deletes herself", () => {
   });
 
   it("cancels her Reservations on her Friends' Wishes, and keeps others'", async () => {
-    await expect(reserverSeenBy(cal, ben, bike)).resolves.toBeNull();
-    await expect(reserverSeenBy(cal, ben, kite)).resolves.toMatchObject({
+    await expect(
+      reservationSeenBy(handler, cal, ben.handle, bike)
+    ).resolves.toBeNull();
+    await expect(
+      reservationSeenBy(handler, cal, ben.handle, kite)
+    ).resolves.toMatchObject({
       reserver: { id: cal.id },
     });
   });

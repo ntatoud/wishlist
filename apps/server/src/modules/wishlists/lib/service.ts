@@ -1,4 +1,4 @@
-import { Context, Effect, Layer, Option } from "effect";
+import { Context, Effect, Layer } from "effect";
 import { SqlClient } from "effect/sql";
 
 import { CircleNotFound } from "@wishlist/contracts/circles/circle";
@@ -50,7 +50,6 @@ export class Wishlists extends Context.Service<
     readonly list: (
       ownerId: string
     ) => Effect.Effect<readonly ListedWishlist[]>;
-    readonly mine: (ownerId: string) => Effect.Effect<Wishlist | null>;
     readonly create: (
       ownerId: string,
       input: typeof NewWishlist.Type
@@ -90,18 +89,6 @@ export class Wishlists extends Context.Service<
       const queries = yield* makeWishlistQueries;
       const audiences = yield* makeAudienceQueries;
       const sql = yield* SqlClient.SqlClient;
-
-      const firstOf = (ownerId: string) =>
-        todayUtc.pipe(
-          Effect.flatMap((on) => queries.firstOf({ ownerId, today: on }))
-        );
-
-      // Until the web moves to the list: the first Wishlist in its order.
-      const mine = (ownerId: string) =>
-        firstOf(ownerId).pipe(
-          Effect.map(Option.getOrNull),
-          Effect.withSpan("Wishlists.mine")
-        );
 
       const list = (ownerId: string) =>
         todayUtc.pipe(
@@ -220,7 +207,6 @@ export class Wishlists extends Context.Service<
               Effect.withSpan("Wishlists.delete")
             ),
         list,
-        mine,
         rename: (ownerId, id, name) =>
           update(ownerId, id, { name }).pipe(
             Effect.withSpan("Wishlists.rename")

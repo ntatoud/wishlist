@@ -4,7 +4,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { Circle } from "@wishlist/contracts/circles/circle";
 import {
-  FriendWishlist,
   FriendWishlistList,
   OpenedFriendWishlist,
 } from "@wishlist/contracts/wishlists/friend-wishlist";
@@ -29,10 +28,6 @@ const decodeList = Schema.decodeUnknownSync(
 
 const decodeOpened = Schema.decodeUnknownSync(
   Schema.toCodecJson(OpenedFriendWishlist)
-);
-
-const decodeFirst = Schema.decodeUnknownSync(
-  Schema.toCodecJson(FriendWishlist)
 );
 
 const decodeReserved = Schema.decodeUnknownSync(
@@ -317,38 +312,6 @@ describe("a Friend sees only the Wishlists in their Audience", () => {
       expect(answers).toStrictEqual(
         paths.map(() => ({ status: 404, tag: "FriendNotFound" }))
       );
-    });
-  });
-
-  describe("GET /api/friends/:handle/wishlist", () => {
-    it("answers the first Wishlist within the Friend's Audience", async () => {
-      const lonely = await join();
-
-      await makeFriends(lonely, outsider);
-      await wishlistFor(lonely, "Hidden", ONLY_ME);
-
-      const first = decodeFirst(
-        await expectStatus(
-          await call(outsider, "GET", `/friends/${lonely.handle}/wishlist`),
-          200
-        )
-      );
-
-      expect(first.wishlist).toBeNull();
-
-      const shown = await wishlistFor(lonely, "Shown", ALL_FRIENDS);
-
-      const next = decodeFirst(
-        await expectStatus(
-          await call(outsider, "GET", `/friends/${lonely.handle}/wishlist`),
-          200
-        )
-      );
-
-      expect(next.wishlist).toMatchObject({
-        id: shown.id,
-        sharedWithAllFriends: true,
-      });
     });
   });
 

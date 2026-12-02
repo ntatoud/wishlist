@@ -6,6 +6,10 @@ import { inject } from "vite-plus/test";
 
 import { InviteLink } from "@wishlist/contracts/friends/friend";
 import { HTTP_CREATED } from "@wishlist/contracts/http-status";
+import {
+  FriendWishlistList,
+  OpenedFriendWishlist,
+} from "@wishlist/contracts/wishlists/friend-wishlist";
 
 import { DEV_USER_PASSWORD } from "#/modules/auth/index.ts";
 import { nameTransforms } from "#/modules/database/index.ts";
@@ -208,4 +212,48 @@ export const befriendUsers = async (
     apiRequest("POST", `/invites/${token}/accept`, invitee.cookie),
     HTTP_OK
   );
+};
+
+const decodeFriendWishlists = Schema.decodeUnknownSync(
+  Schema.toCodecJson(FriendWishlistList)
+);
+
+const decodeOpenedFriendWishlist = Schema.decodeUnknownSync(
+  Schema.toCodecJson(OpenedFriendWishlist)
+);
+
+/**
+ * The Reservation of `wishId` as `viewer`, a Friend of the User `handle`,
+ * sees it among that User's Wishlists: `undefined` when no Wishlist they see
+ * holds the Wish.
+ */
+export const reservationSeenBy = async (
+  handler: Handler,
+  viewer: Pick<TestUser, "cookie">,
+  handle: string,
+  wishId: string
+) => {
+  const list = await answered(
+    handler,
+    apiRequest("GET", `/friends/${handle}/wishlists`, viewer.cookie),
+    HTTP_OK
+  );
+
+  const { wishlists } = decodeFriendWishlists(await list.json());
+
+  const opened = await Promise.all(
+    wishlists.map(async ({ id }) => {
+      const response = await answered(
+        handler,
+        apiRequest("GET", `/friends/${handle}/wishlists/${id}`, viewer.cookie),
+        HTTP_OK
+      );
+
+      return decodeOpenedFriendWishlist(await response.json());
+    })
+  );
+
+  return opened
+    .flatMap(({ wishlist }) => wishlist.wishes)
+    .find(({ id }) => id === wishId)?.reservation;
 };

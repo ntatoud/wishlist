@@ -79,18 +79,8 @@ const makeWishlistReadQueries = Effect.gen(function* makeWishlistReadQueries() {
       ),
   });
 
-  const firstOf = SqlSchema.findOneOption({
-    Request: OwnerOn,
-    Result: Wishlist,
-    execute: ({ ownerId, today }) =>
-      execute(
-        liveWishlists(ownerId).select(columns).$call(inV1Order(today)).limit(1)
-      ),
-  });
-
   return {
     countOf: yield* makeCountOf(liveWishlists),
-    firstOf: (owner: typeof OwnerOn.Type) => firstOf(owner).pipe(Effect.orDie),
     listOf: (owner: typeof OwnerOn.Type) => listOf(owner).pipe(Effect.orDie),
     lockOwner: yield* makeLockUser,
   };

@@ -67,15 +67,6 @@ const OpenWishlist = Schema.Struct({
   wishes: Schema.Array(FriendWish),
 });
 
-/**
- * A Friend's first Wishlist in the order of `FriendWishlistList`, with its Owner;
- * `wishlist` is `null` while the Friend has no live Wishlist.
- */
-export const FriendWishlist = Schema.Struct({
-  owner: WishlistOwner,
-  wishlist: Schema.NullOr(OpenWishlist),
-});
-
 /** One of a Friend's Wishlists, opened: its Owner, and it with its Wishes. */
 export const OpenedFriendWishlist = Schema.Struct({
   owner: WishlistOwner,

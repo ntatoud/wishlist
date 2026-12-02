@@ -4,7 +4,6 @@ import { SqlClient } from "effect/sql";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
-import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 
 import { AppLayer } from "#/app.ts";
 import {
@@ -18,10 +17,6 @@ import {
 
 const decodeList = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.Array(ListedWishlist))
-);
-
-const decodeMine = Schema.decodeUnknownSync(
-  Schema.toCodecJson(Schema.NullOr(Wishlist))
 );
 
 // One memo map: the handler and `database` share one PGlite database, so a
@@ -212,22 +207,6 @@ describe("GET /api/wishlists", () => {
     await seed(other, { name: "Not mine" });
 
     expect(namesOf(await list(caller))).toStrictEqual(["Live"]);
-  });
-
-  it("answers the first in this order as mine", async () => {
-    const caller = await signUp();
-
-    await seed(caller, {
-      createdAt: "2020-01-01T00:00:00Z",
-      name: "Undated, oldest",
-    });
-    await seed(caller, { eventDate: utcDate(5), name: "Upcoming" });
-
-    const response = await handler(
-      apiRequest("GET", "/wishlists/mine", caller.session)
-    );
-
-    expect(decodeMine(await response.json())?.name).toBe("Upcoming");
   });
 
   it("refuses a caller with no Session", async () => {

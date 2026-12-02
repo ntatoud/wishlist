@@ -3,7 +3,6 @@ import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { InviteLink } from "@wishlist/contracts/friends/friend";
-import { FriendWishlist } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { ReservedGroup } from "@wishlist/contracts/wishlists/reserved";
 import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
@@ -17,14 +16,11 @@ import {
   TEST_APP_URL,
   TestDatabase,
   TestEnv,
+  reservationSeenBy,
 } from "#/modules/testing/index.ts";
 
 const decodeReserved = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.Array(ReservedGroup))
-);
-
-const decodeFriendWishlist = Schema.decodeUnknownSync(
-  Schema.toCodecJson(FriendWishlist)
 );
 
 const decodeWishlist = Schema.decodeUnknownSync(Schema.toCodecJson(Wishlist));
@@ -195,19 +191,6 @@ const entry = async (user: User, wishId: string) => {
 const dismiss = async (user: User, wishId: string) =>
   await handler(request("DELETE", `/reservations/${wishId}`, user.cookie));
 
-/** My Reservation of `wishId` as `viewer` sees it on its Owner's Wishlist. */
-const seenBy = async (viewer: User, owner: User, wishId: string) => {
-  const response = await handler(
-    request("GET", `/friends/${owner.handle}/wishlist`, viewer.cookie)
-  );
-
-  expect(response.status).toBe(200);
-
-  const { wishlist } = decodeFriendWishlist(await response.json());
-
-  return wishlist?.wishes.find(({ id }) => id === wishId)?.reservation;
-};
-
 let alice: User;
 let bob: User;
 let carol: User;
@@ -310,7 +293,9 @@ describe("/api/reservations, whose Reservations show", () => {
     await expect(entry(bob, bike)).resolves.toMatchObject({
       updatedSinceReserved: false,
     });
-    await expect(seenBy(bob, alice, bike)).resolves.toMatchObject({
+    await expect(
+      reservationSeenBy(handler, bob, alice.handle, bike)
+    ).resolves.toMatchObject({
       updatedSinceReserved: false,
     });
 
@@ -320,12 +305,16 @@ describe("/api/reservations, whose Reservations show", () => {
       title: "A red bike",
       updatedSinceReserved: true,
     });
-    await expect(seenBy(bob, alice, bike)).resolves.toMatchObject({
+    await expect(
+      reservationSeenBy(handler, bob, alice.handle, bike)
+    ).resolves.toMatchObject({
       isMine: true,
       updatedSinceReserved: true,
     });
     // Another Friend's view of my Reservation never carries the flag.
-    await expect(seenBy(carol, alice, bike)).resolves.toMatchObject({
+    await expect(
+      reservationSeenBy(handler, carol, alice.handle, bike)
+    ).resolves.toMatchObject({
       isMine: false,
       updatedSinceReserved: false,
     });
@@ -350,7 +339,9 @@ describe("/api/reservations, an archived Wish", () => {
     await expect(entry(bob, tent)).resolves.toMatchObject({
       state: { _tag: "Active" },
     });
-    await expect(seenBy(carol, alice, tent)).resolves.toMatchObject({
+    await expect(
+      reservationSeenBy(handler, carol, alice.handle, tent)
+    ).resolves.toMatchObject({
       reserver: { displayName: "Bob", id: bob.id },
     });
 
