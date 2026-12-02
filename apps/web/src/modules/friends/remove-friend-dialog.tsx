@@ -20,6 +20,7 @@ import { Button } from "@wishlist/ui/button";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
+import { refetchCircles } from "#/modules/circles/refetch-circles.ts";
 import { friendWishlistsQuery } from "#/modules/friends/friend-wishes.ts";
 import type { NamedFriend } from "#/modules/friends/named-friend.ts";
 
@@ -57,6 +58,8 @@ const useRemoveFriend = (
       queryKey: api.wishlists.openFriendWishlist.key(),
     });
     await client.invalidateQueries({ queryKey: api.friends.list.key() });
+    // The server took them out of every Circle.
+    await refetchCircles({ client });
   };
 
   return useMutation(

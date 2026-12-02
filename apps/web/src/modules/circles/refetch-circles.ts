@@ -22,7 +22,7 @@ export const refetchCirclesOnSettled = {
   // Only the context matters: the data, error, variables and result are
   // whatever the mutation's are.
   onSettled: async (
-    ...settled: readonly [
+    ...[_data, _error, _variables, _result, context]: readonly [
       unknown,
       unknown,
       unknown,
@@ -30,6 +30,6 @@ export const refetchCirclesOnSettled = {
       { readonly client: QueryClient },
     ]
   ) => {
-    await refetchCircles(settled[4]);
+    await refetchCircles(context);
   },
 };

@@ -13,6 +13,7 @@ import { render } from "vitest-browser-react";
 
 import { Toaster } from "@wishlist/ui/toast";
 
+import { api } from "#/lib/api.ts";
 import { FriendWishlist } from "#/modules/friends/friend-wishlist.tsx";
 import { FriendsList } from "#/modules/friends/friends-list.tsx";
 
@@ -93,7 +94,10 @@ const serve = ({
 };
 
 /** `page` at `/`, and the Friends list at `/friends`. */
-const renderAt = async (component: () => React.ReactNode) => {
+const renderAt = async (
+  component: () => React.ReactNode,
+  client = new QueryClient()
+) => {
   const root = createRootRoute({ component: Outlet });
 
   const router = createRouter({
@@ -109,7 +113,7 @@ const renderAt = async (component: () => React.ReactNode) => {
   });
 
   await render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <RouterProvider router={router} />
       <Toaster />
     </QueryClientProvider>
@@ -268,5 +272,25 @@ describe("removing a Friend, reopened or failed", () => {
     expect(sent).toStrictEqual([
       { method: "DELETE", path: "/api/friends/alice" },
     ]);
+  });
+});
+
+describe("removing a Friend, and the Circles", () => {
+  it("reads the Circles again: the server took the Friend out of each", async () => {
+    serve({ reservations: 0 });
+    const client = new QueryClient();
+    client.setQueryData(api.circles.list.key({ type: "query" }), []);
+    await renderAt(() => <FriendsList />, client);
+
+    await openRemoval();
+    await dialog().getByRole("button", { name: "Remove" }).click();
+
+    await expect
+      .element(page.getByText("Alice is no longer your Friend."))
+      .toBeVisible();
+    expect(
+      client.getQueryState(api.circles.list.key({ type: "query" }))
+        ?.isInvalidated
+    ).toBeTruthy();
   });
 });
