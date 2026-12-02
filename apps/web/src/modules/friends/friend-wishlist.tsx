@@ -10,6 +10,7 @@ import type {
 } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
+import { buttonVariants } from "@wishlist/ui/button";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { FriendLoadError } from "#/modules/friends/friend-load-error.tsx";
@@ -107,17 +108,21 @@ const Wishes = ({
   );
 };
 
-/** The link back to the Friend's Wishlists, above the heading. */
+/** The link back to the Friend's Wishlists: a chevron, named for screen readers. */
 const BackToWishlists = ({
   owner,
 }: Pick<typeof OpenedFriendWishlist.Type, "owner">) => (
   <Link
-    className="hit-area text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 relative -ml-1 inline-flex items-center gap-1 self-start rounded-sm text-sm font-medium transition-colors outline-none focus-visible:ring-3"
+    aria-label={m.friends_wishlist_back({ name: owner.displayName })}
+    className={buttonVariants({
+      className: "-ml-2",
+      size: "icon-sm",
+      variant: "ghost",
+    })}
     params={{ handle: owner.handle }}
     to="/friends/$handle"
   >
-    <ChevronLeftIcon aria-hidden className="size-4" />
-    {m.friends_wishlist_back({ name: owner.displayName })}
+    <ChevronLeftIcon aria-hidden className="size-5" />
   </Link>
 );
 
