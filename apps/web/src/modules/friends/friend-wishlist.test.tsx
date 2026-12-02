@@ -22,6 +22,8 @@ const FRIEND_ID = "0196f0c4-0000-7000-8000-00000000a11c";
 
 const HANDLE = "alice";
 
+const WISHLIST_ID = "0196f0c4-0000-7000-8000-00000000000a";
+
 const owner = { displayName: "Alice", handle: HANDLE, id: FRIEND_ID };
 
 const headphones = {
@@ -93,18 +95,20 @@ const withWishes = (
   owner,
   wishlist: {
     currency: "EUR",
-    id: "0196f0c4-0000-7000-8000-00000000000a",
+    id: WISHLIST_ID,
     name: "Birthday",
     wishes,
   },
 });
 
 // A router around it, for the link back to Friends. No delay before a retry.
-const renderWishlist = async () => {
+const renderWishlist = async (wishlistId = WISHLIST_ID) => {
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: ["/"] }),
     routeTree: createRootRoute({
-      component: () => <FriendWishlist handle={HANDLE} />,
+      component: () => (
+        <FriendWishlist handle={HANDLE} wishlistId={wishlistId} />
+      ),
     }),
   });
 
@@ -169,22 +173,6 @@ describe("a Friend's Wishlist, its Wishes", () => {
 });
 
 describe("a Friend's Wishlist, when there is nothing to show", () => {
-  it("says so when the Friend has no Wishlist, with no error", async () => {
-    serve({ owner, wishlist: null });
-
-    await renderWishlist();
-
-    await expect
-      .element(page.getByRole("heading", { level: 1 }))
-      .toHaveTextContent("Alice's Wishlist");
-    await expect.element(page.getByText("@alice")).toBeVisible();
-    await expect.element(page.getByText("No Wishlist yet")).toBeVisible();
-    await expect
-      .element(page.getByText("Alice has not made a Wishlist yet."))
-      .toBeVisible();
-    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
-  });
-
   it("says so when the Wishlist has no Wish", async () => {
     serve(withWishes([]));
 
@@ -209,6 +197,15 @@ describe("a Friend's Wishlist, when there is nothing to show", () => {
       .toHaveAttribute("href", "/friends");
     // A 404 is not tried again.
     expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it("tells the same when the Wishlist id in the URL is malformed, without asking the API", async () => {
+    serve(withWishes([]));
+
+    await renderWishlist("abc");
+
+    await expect.element(page.getByText("No Friend here")).toBeVisible();
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("offers to try again when the load fails", async () => {

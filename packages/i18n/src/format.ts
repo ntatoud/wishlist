@@ -22,6 +22,19 @@ const dateFormats: Readonly<Record<Locale, Intl.DateTimeFormat>> = {
   fr: dateFormatOf("fr"),
 };
 
+// A calendar day is read and written in UTC, so no time zone moves it to the day before.
+const dayFormatOf = (locale: Locale): Intl.DateTimeFormat =>
+  new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+
+const dayFormats: Readonly<Record<Locale, Intl.DateTimeFormat>> = {
+  en: dayFormatOf("en"),
+  fr: dayFormatOf("fr"),
+};
+
+/** A calendar day kept as `YYYY-MM-DD`, as people write it in the current Language: "Dec 25, 2026", "25 déc. 2026". */
+export const formatDay = (day: string): string =>
+  dayFormats[getLocale()].format(new Date(`${day}T00:00:00Z`));
+
 const DECIMAL_BASE = 10;
 
 /** A day, without its time, as people write it in the current Language: "Nov 30, 2026", "30 nov. 2026". */

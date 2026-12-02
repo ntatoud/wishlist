@@ -1,11 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { Schema } from "effect";
 
 import { FriendNotFound } from "@wishlist/contracts/friends/friend";
 import type {
   FriendWish,
-  FriendWishlist,
+  OpenedFriendWishlist,
 } from "@wishlist/contracts/wishlists/friend-wishlist";
 import {
   ReservationNotFound,
@@ -13,6 +14,7 @@ import {
   WishArchived,
 } from "@wishlist/contracts/wishlists/reservation";
 import { WishNotFound } from "@wishlist/contracts/wishlists/wish";
+import { WishlistId } from "@wishlist/contracts/wishlists/wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { toast } from "@wishlist/ui/toast";
 
@@ -28,9 +30,9 @@ const isFriendNotFound = Schema.is(FriendNotFound);
 
 const MAX_RETRIES = 3;
 
-/** The query of a Friend's Wishlist by their Handle, for the page and its title alike. */
-export const friendWishlistQuery = (handle: string) =>
-  api.wishlists.friendWishlist.queryOptions({
+/** The query of a Friend and their Wishlists, by their Handle. */
+export const friendWishlistsQuery = (handle: string) =>
+  api.wishlists.friendWishlists.queryOptions({
     input: { params: { handle } },
     // A 404 stays a 404: only a failed request is worth another try.
     retry: (failures, error) =>
@@ -38,25 +40,41 @@ export const friendWishlistQuery = (handle: string) =>
   });
 
 /**
- * The heading of a Friend's Wishlist: its name, under it whose it is. With no
- * Wishlist, whose it would be, under it their Handle.
+ * Whether a Wishlist id from the URL can name one. One that cannot is not
+ * asked for: the client would refuse to encode it, never a 404.
  */
+export const isWishlistId = Schema.is(WishlistId);
+
+/** The query of one of a Friend's Wishlists, for the page and its title alike. */
+export const friendWishlistQuery = (handle: string, wishlistId: string) =>
+  api.wishlists.openFriendWishlist.queryOptions({
+    enabled: isWishlistId(wishlistId),
+    input: { params: { handle, id: wishlistId } },
+    // A 404 stays a 404: only a failed request is worth another try.
+    retry: (failures, error) =>
+      !isFriendNotFound(error) && failures < MAX_RETRIES,
+  });
+
+/** The heading of a Friend's Wishlist: its name, under it whose it is. */
 export const friendWishlistHeading = ({
   owner,
   wishlist,
-}: typeof FriendWishlist.Type) =>
-  wishlist === null
-    ? {
-        subtitle: m.common_handle({ handle: owner.handle }),
-        title: m.friends_wishlist_title({ name: owner.displayName }),
-      }
-    : {
-        subtitle: m.friends_wishlist_subtitle({
-          handle: owner.handle,
-          name: owner.displayName,
-        }),
-        title: wishlist.name,
-      };
+}: typeof OpenedFriendWishlist.Type) => ({
+  subtitle: m.friends_wishlist_subtitle({
+    handle: owner.handle,
+    name: owner.displayName,
+  }),
+  title: wishlist.name,
+});
+
+/** Leaves a Friend's page for the Friends, once they are removed and it is out of reach. */
+export const useLeaveToFriends = () => {
+  const navigate = useNavigate();
+
+  return async () => {
+    await navigate({ to: "/friends" });
+  };
+};
 
 /**
  * Called once a Reservation mutation succeeds or is refused as stale, with
@@ -68,7 +86,9 @@ export const refetchReservations = async ({
   readonly client: QueryClient;
 }): Promise<void> => {
   await Promise.all([
-    client.invalidateQueries({ queryKey: api.wishlists.friendWishlist.key() }),
+    client.invalidateQueries({
+      queryKey: api.wishlists.openFriendWishlist.key(),
+    }),
     client.invalidateQueries({ queryKey: api.wishlists.reserved.key() }),
   ]);
 };

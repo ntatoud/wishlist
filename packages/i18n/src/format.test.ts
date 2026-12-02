@@ -4,6 +4,7 @@ import {
   currencyFractionDigits,
   currencyName,
   formatDate,
+  formatDay,
   formatDateTime,
   formatPrice,
 } from "#/format.ts";
@@ -81,6 +82,16 @@ describe("the formats of the current Language", () => {
     await expect(formattedIn("fr", () => formatDate(date))).resolves.toBe(
       "30 nov. 2026"
     );
+  });
+
+  it("write a calendar day the same in every time zone", async () => {
+    // A day has no time zone: 1 January stays 1 January west of UTC too.
+    await expect(
+      formattedIn("en", () => formatDay("2026-01-01"))
+    ).resolves.toBe("Jan 1, 2026");
+    await expect(
+      formattedIn("fr", () => formatDay("2026-12-25"))
+    ).resolves.toBe("25 déc. 2026");
   });
 });
 

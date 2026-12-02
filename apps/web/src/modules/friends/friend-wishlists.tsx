@@ -1,0 +1,145 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import type { Option } from "effect";
+import { ChevronRightIcon, GiftIcon } from "lucide-react";
+
+import type { FriendWishlistList } from "@wishlist/contracts/wishlists/friend-wishlist";
+import { formatDay } from "@wishlist/i18n/format";
+import { m } from "@wishlist/i18n/messages";
+import { matchQuery } from "@wishlist/ui-state";
+import { Badge } from "@wishlist/ui/badge";
+import { Skeleton } from "@wishlist/ui/skeleton";
+
+import { FriendLoadError } from "#/modules/friends/friend-load-error.tsx";
+import { FriendPageFrame } from "#/modules/friends/friend-page-frame.tsx";
+import { FriendPagePending } from "#/modules/friends/friend-page-pending.tsx";
+import {
+  friendWishlistsQuery,
+  useLeaveToFriends,
+} from "#/modules/friends/friend-wishes.ts";
+import { Notice } from "#/modules/friends/notice.tsx";
+
+const SKELETON_ROWS = [0, 1, 2] as const;
+
+type Data = typeof FriendWishlistList.Type;
+
+// Whether hidden ones exist stays unsaid: an Audience must not leak.
+const NoWishlists = ({ name }: { readonly name: string }) => (
+  <Notice
+    description={m.friends_wishlists_empty_description({ name })}
+    icon={<GiftIcon aria-hidden />}
+    title={m.friends_wishlists_empty_title()}
+  />
+);
+
+const Wishlists = ({ owner, wishlists }: Data) => (
+  <ul
+    aria-label={m.friends_wishlists_label({ name: owner.displayName })}
+    className="bg-card divide-y overflow-hidden rounded-2xl border"
+  >
+    {wishlists.map(({ eventDate, id, isPast, name }) => (
+      <li
+        className="has-[a:hover]:bg-muted/60 has-[a:active]:bg-muted transition-colors"
+        key={id}
+      >
+        <Link
+          className="group focus-visible:ring-ring/50 flex min-w-0 items-center gap-3 px-4 py-3 outline-none focus-visible:ring-3 focus-visible:ring-inset"
+          params={{ handle: owner.handle, wishlistId: id }}
+          to="/friends/$handle/$wishlistId"
+        >
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="truncate text-sm font-medium">{name}</span>
+            {eventDate === null ? null : (
+              <span className="text-muted-foreground flex items-center gap-2 text-xs">
+                <time dateTime={eventDate}>{formatDay(eventDate)}</time>
+                {isPast ? (
+                  <Badge variant="secondary">
+                    {m.friends_wishlists_past()}
+                  </Badge>
+                ) : null}
+              </span>
+            )}
+          </span>
+          <ChevronRightIcon
+            aria-hidden
+            className="text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+          />
+        </Link>
+      </li>
+    ))}
+  </ul>
+);
+
+const FriendWishlistsPending = () => (
+  <FriendPagePending label={m.friends_wishlists_loading()}>
+    <ul className="bg-card divide-y overflow-hidden rounded-2xl border">
+      {SKELETON_ROWS.map((row) => (
+        <li className="flex h-16 flex-col justify-center gap-2 px-4" key={row}>
+          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="h-3 w-1/4" />
+        </li>
+      ))}
+    </ul>
+  </FriendPagePending>
+);
+
+const FriendWishlistsLoaded = ({
+  data,
+  onRemoved,
+  refreshError,
+}: {
+  readonly data: Data;
+  readonly onRemoved: () => Promise<void>;
+  readonly refreshError: Option.Option<unknown>;
+}) => {
+  const { owner, wishlists } = data;
+
+  return (
+    <FriendPageFrame
+      description={m.common_handle({ handle: owner.handle })}
+      friend={owner}
+      onRemoved={onRemoved}
+      refreshError={refreshError}
+      refreshFailed={m.friends_wishlists_refresh_failed()}
+      title={owner.displayName}
+    >
+      {wishlists.length === 0 ? (
+        <NoWishlists name={owner.displayName} />
+      ) : (
+        <Wishlists owner={owner} wishlists={wishlists} />
+      )}
+    </FriendPageFrame>
+  );
+};
+
+/**
+ * A Friend's Wishlists the User may see, in the server's order, each opening
+ * it; a menu removes the Friend.
+ */
+export const FriendWishlists = ({ handle }: { readonly handle: string }) => {
+  const friendWishlists = useQuery(friendWishlistsQuery(handle));
+  const leave = useLeaveToFriends();
+
+  const retry = async () => {
+    await friendWishlists.refetch();
+  };
+
+  return matchQuery(friendWishlists, {
+    Error: ({ error }) => (
+      <FriendLoadError
+        error={error}
+        isRetrying={friendWishlists.isFetching}
+        message={m.friends_wishlists_load_failed()}
+        onRetry={retry}
+      />
+    ),
+    Pending: () => <FriendWishlistsPending />,
+    Success: ({ data, refreshError }) => (
+      <FriendWishlistsLoaded
+        data={data}
+        onRemoved={leave}
+        refreshError={refreshError}
+      />
+    ),
+  });
+};

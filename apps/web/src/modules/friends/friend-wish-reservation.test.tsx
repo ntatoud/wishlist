@@ -17,6 +17,8 @@ vi.setConfig({ testTimeout: 15_000 });
 
 const HANDLE = "alice";
 
+const WISHLIST_ID = "0196f0c4-0000-7000-8000-00000000000a";
+
 const ME = { displayName: "Me", id: "0196f0c4-0000-7000-8000-0000000000e0" };
 
 const BOB = { displayName: "Bob", id: "0196f0c4-0000-7000-8000-0000000000b0" };
@@ -69,7 +71,7 @@ const wishlistOf = (wishes: readonly Wish[]) => ({
   owner: { displayName: "Alice", handle: HANDLE, id: "0196f0c4-a11c" },
   wishlist: {
     currency: "EUR",
-    id: "0196f0c4-0000-7000-8000-00000000000a",
+    id: WISHLIST_ID,
     name: "Birthday",
     wishes,
   },
@@ -132,7 +134,9 @@ const renderWishlist = async () => {
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: ["/"] }),
     routeTree: createRootRoute({
-      component: () => <FriendWishlist handle={HANDLE} />,
+      component: () => (
+        <FriendWishlist handle={HANDLE} wishlistId={WISHLIST_ID} />
+      ),
     }),
   });
 

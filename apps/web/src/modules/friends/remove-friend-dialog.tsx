@@ -20,7 +20,7 @@ import { Button } from "@wishlist/ui/button";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
-import { friendWishlistQuery } from "#/modules/friends/friend-wishes.ts";
+import { friendWishlistsQuery } from "#/modules/friends/friend-wishes.ts";
 
 const isFriendNotFound = Schema.is(FriendNotFound);
 
@@ -56,7 +56,11 @@ const useRemoveFriend = (
     controller.close();
     toast.success(m.friends_removed({ name }));
     await onRemoved?.();
-    client.removeQueries({ queryKey: friendWishlistQuery(handle).queryKey });
+    // Their Wishlists are out of reach: the list, and every one opened.
+    client.removeQueries({ queryKey: friendWishlistsQuery(handle).queryKey });
+    client.removeQueries({
+      queryKey: api.wishlists.openFriendWishlist.key(),
+    });
     await client.invalidateQueries({ queryKey: api.friends.list.key() });
   };
 
