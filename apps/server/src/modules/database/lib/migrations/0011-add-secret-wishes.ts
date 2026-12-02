@@ -11,7 +11,8 @@ const { schema } = postgres();
  * every query the Owner runs leaves these rows out.
  *
  * Deleting the User deletes the row, its Reservation along with it, so no row
- * is ever left without its creator to turn into an Owner's Wish.
+ * is ever left without its creator to turn into an Owner's Wish. Migration
+ * 0012 keeps the row instead, deleted, for another Friend's Reservation.
  */
 export const addSecretWishes = Effect.gen(function* addSecretWishes() {
   const execute = yield* executor;
