@@ -186,7 +186,9 @@ describe("/api/wishlists", () => {
       statusOf(create(session, { currency: "EUR", name: "Right" })),
     ]);
 
-    expect(statuses.toSorted((left, right) => left - right)).toStrictEqual([201, 409]);
+    expect(statuses.toSorted((left, right) => left - right)).toStrictEqual([
+      201, 409,
+    ]);
   });
 
   it("deletes a Wishlist, which the Owner never sees again, and creates a new one", async () => {
