@@ -251,19 +251,24 @@ const makeFriendshipQueries = Effect.gen(function* makeFriendshipQueries() {
       ),
   });
 
-  // Both ways: the live Secret Wishes each added to the other's Wishlists,
-  // deleted Wishlists included. Deleting is soft: another Friend's Reservation on
-  // one keeps its "Wish deleted" trace.
+  // Both ways: the live Secret Wishes each added to the other's live
+  // Wishlists. Deleting is soft: another Friend's Reservation on one keeps its
+  // "Wish deleted" trace. One on a deleted Wishlist is left as it is, so the
+  // trace stays "Wishlist deleted". The trigger of migration 0012 does the
+  // same when the creator is deleted (ADR 0011).
   const deleteSecretWishesBetween = SqlSchema.void({
     Request: Pair,
-    execute: ({ firstUserId, secondUserId }) =>
-      execute(
+    execute: ({ firstUserId, secondUserId }) => {
+      const now = new Date();
+
+      return execute(
         db
           .updateTable("wishes")
-          .set({ deletedAt: new Date(), updatedAt: new Date() })
+          .set({ deletedAt: now, updatedAt: now })
           .from("wishlists")
           .whereRef("wishlists.id", "=", "wishes.wishlistId")
           .where("wishes.deletedAt", "is", null)
+          .where("wishlists.deletedAt", "is", null)
           .where((eb) =>
             eb.or([
               eb.and([
@@ -276,7 +281,8 @@ const makeFriendshipQueries = Effect.gen(function* makeFriendshipQueries() {
               ]),
             ])
           )
-      ),
+      );
+    },
   });
 
   return {

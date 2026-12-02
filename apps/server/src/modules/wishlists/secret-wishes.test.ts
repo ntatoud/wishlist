@@ -622,5 +622,36 @@ describe("Secret Wishes", () => {
         404
       );
     });
+
+    const endings = [
+      {
+        end: async (creator: TestUser, host: TestUser) =>
+          await call(host, "DELETE", `/friends/${creator.handle}`),
+        name: "the Friendship ends",
+      },
+      {
+        end: async (creator: TestUser) =>
+          await call(creator, "POST", "/auth/me/delete", {
+            password: TEST_PASSWORD,
+          }),
+        name: "its creator deletes themselves",
+      },
+    ];
+
+    it.each(endings)(
+      "keeps the Wishlist deleted trace when $name afterwards",
+      async ({ end }) => {
+        const trio = await ownerAndTwoFriends();
+        const { creator, other, owner: host } = trio;
+        const { given, id } = await secretsReservedBoth(trio);
+
+        await expectStatus(await call(host, "DELETE", `/wishlists/${id}`), 204);
+        await expectStatus(await end(creator, host), 204);
+
+        await expect(reservedStateOf(other, given)).resolves.toBe(
+          "WishlistDeleted"
+        );
+      }
+    );
   });
 });
