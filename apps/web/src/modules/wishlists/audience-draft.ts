@@ -14,7 +14,7 @@ export const AudienceDraft = Schema.Struct({
   kind: AudienceKind,
 });
 
-export type AudienceValues = typeof AudienceDraft.Type;
+type AudienceValues = typeof AudienceDraft.Type;
 
 /**
  * Refuses a Some naming nobody. Checked on the whole form, not on `audience`:
