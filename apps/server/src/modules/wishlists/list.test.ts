@@ -25,7 +25,7 @@ const decodeMine = Schema.decodeUnknownSync(
 );
 
 // One memo map: the handler and `database` share one PGlite database, so a
-// test can seed the Wishlists that create refuses while one per User holds.
+// test can seed Wishlists with the dates and deletions create cannot set.
 const memoMap = Layer.makeMemoMapUnsafe();
 
 const { handler, dispose } = lazyWebHandler(() =>

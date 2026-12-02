@@ -84,6 +84,16 @@ const makeWishlistReadQueries = Effect.gen(function* makeWishlistReadQueries() {
       ),
   });
 
+  const countOf = SqlSchema.findOne({
+    Request: Schema.String,
+    Result: Schema.Struct({ count: Schema.Int }),
+    execute: (ownerId) =>
+      execute(
+        // `count` is a bigint, which the driver reads as text.
+        liveWishlists(ownerId).select(sql<number>`count(*)::int`.as("count"))
+      ),
+  });
+
   // Holds the Owner's row until the transaction ends, so two creates of one
   // User run one after the other and the second sees the first's Wishlist.
   const lockOwner = SqlSchema.void({
@@ -99,6 +109,11 @@ const makeWishlistReadQueries = Effect.gen(function* makeWishlistReadQueries() {
   });
 
   return {
+    countOf: (ownerId: string) =>
+      countOf(ownerId).pipe(
+        Effect.map(({ count }) => count),
+        Effect.orDie
+      ),
     firstOf: (owner: typeof OwnerOn.Type) => firstOf(owner).pipe(Effect.orDie),
     listOf: (owner: typeof OwnerOn.Type) => listOf(owner).pipe(Effect.orDie),
     lockOwner: (ownerId: string) => lockOwner(ownerId).pipe(Effect.orDie),

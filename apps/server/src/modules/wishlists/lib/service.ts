@@ -3,6 +3,7 @@ import { SqlClient } from "effect/sql";
 
 import type { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
 import {
+  WISHLIST_LIMIT,
   WishlistLimitReached,
   WishlistNotFound,
 } from "@wishlist/contracts/wishlists/wishlist";
@@ -80,15 +81,15 @@ export class Wishlists extends Context.Service<
           Effect.withSpan("Wishlists.list")
         );
 
-      // One live Wishlist per User in V0: the check, not a unique key, holds
-      // it, so V1 lifts it here. A deleted Wishlist does not count.
+      // Up to WISHLIST_LIMIT live Wishlists per User; a deleted one does not
+      // count. The Owner's lock makes two racing creates count in turn.
       const create = Effect.fn("Wishlists.create")(function* create(
         ownerId: string,
         input: typeof NewWishlist.Type
       ) {
         yield* queries.lockOwner(ownerId);
 
-        if (Option.isSome(yield* firstOf(ownerId))) {
+        if ((yield* queries.countOf(ownerId)) >= WISHLIST_LIMIT) {
           return yield* Effect.fail(WishlistLimitReached.make({}));
         }
 
