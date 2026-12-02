@@ -38,14 +38,8 @@ export const DeleteDialog = ({
       },
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
         controller.close();
-        // `/` reads mine: fresh before it shows, or its cache shows the
-        // deleted Wishlist. Refetched even when no page reads it now.
-        await context.client.invalidateQueries({
-          queryKey: api.wishlists.mine.key(),
-          refetchType: "all",
-        });
         // Leave before the list changes: this page would show itself not
-        // found. Then drop the Wishlist from it, so Back finds it gone.
+        // found. Then drop the Wishlist from it, so `/` and Back find it gone.
         await navigate({ to: "/" });
         const { queryKey } = api.wishlists.list.queryOptions();
         context.client.setQueryData(queryKey, (wishlists) =>

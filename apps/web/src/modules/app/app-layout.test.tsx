@@ -31,7 +31,7 @@ const grace = {
 };
 
 const PAGES = [
-  { heading: "My Wishlist page", path: "/" },
+  { heading: "My Wishlists page", path: "/" },
   { heading: "Friends page", path: "/friends" },
   { heading: "Reserved page", path: "/reserved" },
   { heading: "Account page", path: "/account" },
@@ -102,7 +102,7 @@ describe("on a phone", () => {
       .map((link) => [link.textContent, link.getAttribute("href")]);
 
     expect(hrefs).toStrictEqual([
-      ["My Wishlist", "/"],
+      ["My Wishlists", "/"],
       ["Friends", "/friends"],
       ["Reserved", "/reserved"],
       ["Account", "/account"],
@@ -166,7 +166,7 @@ describe("from a desktop width", () => {
       ]);
 
     expect(links).toStrictEqual([
-      ["My Wishlist", "/", null],
+      ["My Wishlists", "/", null],
       ["Friends", "/friends", "page"],
       ["Reserved", "/reserved", null],
     ]);

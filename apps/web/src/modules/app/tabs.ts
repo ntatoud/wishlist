@@ -8,7 +8,7 @@ import { m } from "@wishlist/i18n/messages";
  * is a message, called at render time.
  */
 export const PAGE_TABS = [
-  { exact: true, icon: GiftIcon, label: m.app_tab_my_wishlist, to: "/" },
+  { exact: true, icon: GiftIcon, label: m.app_tab_my_wishlists, to: "/" },
   { exact: false, icon: UsersIcon, label: m.app_tab_friends, to: "/friends" },
   {
     exact: false,
