@@ -6,8 +6,8 @@ import { executor, postgres } from "@wishlist/effect-kysely/kysely";
 const { schema } = postgres();
 
 /**
- * `wishlists`. No unique key on `owner_id`: the create service holds the one
- * live Wishlist per User of V0, so V1 lifts it by removing that check. Deleting
+ * `wishlists`. No unique key on `owner_id`: the create service holds the limit
+ * of live Wishlists per User. Deleting
  * is soft (`deleted_at`), so a Reservation can leave its reserver a trace.
  */
 export const createWishlists = Effect.gen(function* createWishlists() {

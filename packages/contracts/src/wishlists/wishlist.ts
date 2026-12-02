@@ -100,9 +100,12 @@ export const SetEventDate = Schema.Struct({
 /** The id of a Wishlist in a path: a UUID, or 400. */
 export const WishlistId = Schema.String.check(Schema.isUUID());
 
+/** The most live Wishlists a User may own; a deleted one does not count. */
+export const WISHLIST_LIMIT = 20;
+
 /**
- * Create refused: the User already has a live Wishlist (one per User in V0).
- * A deleted one does not count.
+ * Create refused: the User already has `WISHLIST_LIMIT` live Wishlists. A
+ * deleted one does not count.
  */
 export const WishlistLimitReached = Schema.TaggedStruct(
   "WishlistLimitReached",

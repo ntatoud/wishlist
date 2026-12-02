@@ -78,7 +78,7 @@ const { handler, dispose } = lazyWebHandler(() =>
   )
 );
 
-// Each test signs up a User of its own: a Wishlist is one per User.
+// Each test signs up a User of its own: the limit of Wishlists is per User.
 let users = 0;
 
 const signUp = async (): Promise<string> => {
@@ -117,6 +117,16 @@ const createOne = async (session: string) => {
   return decodeWishlist(await response.json());
 };
 
+// The live Wishlists a User may own, written out: a change to the limit is a
+// change to these tests too.
+const WISHLIST_LIMIT = 20;
+
+/** Creates `count` Wishlists of `session`; the Owner's lock runs them in turn. */
+const createMany = async (session: string, count: number) =>
+  await Promise.all(
+    Array.from({ length: count }, async () => await createOne(session))
+  );
+
 describe("/api/wishlists", () => {
   it("answers none when the User has no Wishlist, not an error", async () => {
     const session = await signUp();
@@ -144,18 +154,39 @@ describe("/api/wishlists", () => {
     expect(found?.name).toBe("Birthday");
   });
 
-  it("refuses a second live Wishlist with WishlistLimitReached", async () => {
+  it("creates a 20th live Wishlist, and refuses a 21st with WishlistLimitReached", async () => {
     const session = await signUp();
-    await createOne(session);
+    await createMany(session, WISHLIST_LIMIT);
 
     const response = await handler(
-      create(session, { currency: "EUR", name: "Another" })
+      create(session, { currency: "EUR", name: "One too many" })
     );
 
     expect(response.status).toBe(409);
     await expect(response.json()).resolves.toStrictEqual({
       _tag: "WishlistLimitReached",
     });
+  });
+
+  it("frees a place when the User deletes one of their 20 Wishlists", async () => {
+    const session = await signUp();
+    const [first] = await createMany(session, WISHLIST_LIMIT);
+
+    await expect(statusOf(remove(session, first?.id ?? ""))).resolves.toBe(204);
+
+    await createOne(session);
+  });
+
+  it("lets only one of two racing creates at 19 Wishlists succeed", async () => {
+    const session = await signUp();
+    await createMany(session, WISHLIST_LIMIT - 1);
+
+    const statuses = await Promise.all([
+      statusOf(create(session, { currency: "EUR", name: "Left" })),
+      statusOf(create(session, { currency: "EUR", name: "Right" })),
+    ]);
+
+    expect(statuses.toSorted((left, right) => left - right)).toStrictEqual([201, 409]);
   });
 
   it("deletes a Wishlist, which the Owner never sees again, and creates a new one", async () => {
