@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { SearchXIcon } from "lucide-react";
 
 import { m } from "@wishlist/i18n/messages";
@@ -7,7 +8,7 @@ import { DeadEnd } from "#/modules/app/dead-end.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { OwnedWishlist } from "#/modules/wishlists/owned-wishlist.tsx";
-import { useWishlistById } from "#/modules/wishlists/use-wishlist-by-id.ts";
+import { wishlistByIdQueryOptions } from "#/modules/wishlists/wishlist-by-id-query.ts";
 import { WishlistPending } from "#/modules/wishlists/wishlist-pending.tsx";
 
 /**
@@ -15,7 +16,7 @@ import { WishlistPending } from "#/modules/wishlists/wishlist-pending.tsx";
  * of them has, a malformed one included, shows a not-found page.
  */
 export const WishlistById = ({ id }: { readonly id: string }) => {
-  const wishlist = useWishlistById(id);
+  const wishlist = useQuery(wishlistByIdQueryOptions(id));
 
   const retry = async () => {
     await wishlist.refetch();
