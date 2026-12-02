@@ -65,9 +65,8 @@ const { handler, dispose } = lazyWebHandler(() =>
 );
 
 /**
- * Inserts a live Wishlist of `ownerId` straight into the database: the API
- * still refuses a User a second live Wishlist (#149 lifts it), and a row lets
- * the test choose `created_at`.
+ * Inserts a live Wishlist of `ownerId` straight into the database: a row lets
+ * the test choose `created_at`, which the API sets itself.
  */
 const insertWishlist = async (
   ownerId: string,

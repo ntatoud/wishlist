@@ -101,7 +101,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       .annotateMerge(
         OpenApi.annotations({
           description:
-            "Creates the signed-in User's Wishlist. 409 when they already have one: one live Wishlist per User; a deleted one does not count.",
+            "Creates a Wishlist of the signed-in User. 409 when they already have 20 live Wishlists, the most a User may own; a deleted one does not count.",
         })
       )
   )
