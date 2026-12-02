@@ -14,7 +14,6 @@ import { Button } from "@wishlist/ui/button";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
-  ResponsiveDialogDescription,
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
@@ -93,9 +92,6 @@ export const EventDateDialog = ({
           <ResponsiveDialogTitle>
             {m.wishlists_event_date_title()}
           </ResponsiveDialogTitle>
-          <ResponsiveDialogDescription>
-            {m.wishlists_event_date_description()}
-          </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
         <form.AppForm>
           <form.Root className="flex flex-col gap-6">
