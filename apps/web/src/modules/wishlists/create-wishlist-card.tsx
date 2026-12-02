@@ -23,7 +23,7 @@ import {
 import { api } from "#/lib/api.ts";
 import { letItSnow } from "#/modules/easter-egg/christmas/let-it-snow.ts";
 import { renderCurrencyField } from "#/modules/wishlists/currency-field.tsx";
-import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
+import { refetchWishlists } from "#/modules/wishlists/wishlist-mutations.ts";
 
 const decodeNewWishlist = Schema.decodeSync(NewWishlist);
 
@@ -41,7 +41,7 @@ export const CreateWishlistCard = () => {
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
         // A new Wishlist is a little celebration: it snows in the Christmas theme.
         letItSnow();
-        await refetchMine(context);
+        await refetchWishlists(context);
       },
     })
   );

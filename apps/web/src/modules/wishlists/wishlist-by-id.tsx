@@ -1,45 +1,21 @@
-import { useQuery } from "@tanstack/react-query";
 import { SearchXIcon } from "lucide-react";
 
-import type { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
-import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
 
-import { api } from "#/lib/api.ts";
 import { DeadEnd } from "#/modules/app/dead-end.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { OwnedWishlist } from "#/modules/wishlists/owned-wishlist.tsx";
+import { useWishlistById } from "#/modules/wishlists/use-wishlist-by-id.ts";
 import { WishlistPending } from "#/modules/wishlists/wishlist-pending.tsx";
-
-/** The Wishlist of `id` among `wishlists`, as the Owner's page reads it. */
-const findWishlist = (
-  wishlists: readonly ListedWishlist[],
-  id: string
-): Wishlist | null => {
-  const found = wishlists.find((each) => each.id === id);
-
-  return found === undefined
-    ? null
-    : new Wishlist({
-        createdAt: found.createdAt,
-        currency: found.currency,
-        eventDate: found.eventDate,
-        id: found.id,
-        name: found.name,
-      });
-};
 
 /**
  * One Wishlist of the User's, found by `id` among their live ones. An id none
  * of them has, a malformed one included, shows a not-found page.
  */
 export const WishlistById = ({ id }: { readonly id: string }) => {
-  const wishlist = useQuery({
-    ...api.wishlists.list.queryOptions(),
-    select: (wishlists) => findWishlist(wishlists, id),
-  });
+  const wishlist = useWishlistById(id);
 
   const retry = async () => {
     await wishlist.refetch();

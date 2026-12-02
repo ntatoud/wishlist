@@ -6,7 +6,7 @@ import { api } from "#/lib/api.ts";
  * Called by the `onSuccess` of every mutation of a Wishlist, with its
  * context: `/` and `/wishlists/<id>` read the User's Wishlists again.
  */
-export const refetchMine = async ({
+export const refetchWishlists = async ({
   client,
 }: {
   readonly client: QueryClient;

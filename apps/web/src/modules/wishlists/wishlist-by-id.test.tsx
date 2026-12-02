@@ -6,13 +6,17 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
+import { Effect } from "effect";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
+import { MyWishlistPage } from "#/modules/wishlists/my-wishlist-page.tsx";
 import { WishlistById } from "#/modules/wishlists/wishlist-by-id.tsx";
 
 vi.setConfig({ testTimeout: 15_000 });
+
+const SLOW_MS = 500;
 
 const BIRTHDAY_ID = "0196f0c4-0000-7000-8000-00000000000a";
 
@@ -55,7 +59,8 @@ const bike = {
 
 /**
  * Answers the API as a server holding `wishlists`, each with the one Wish
- * `bike`, would. A DELETE removes the Wishlist.
+ * `bike`, would: the first of them is mine. A DELETE removes the Wishlist;
+ * after it, mine answers slowly, as a cached one would show meanwhile.
  */
 const serve = (wishlists: readonly ListedWishlistJson[]) => {
   let live = wishlists;
@@ -80,6 +85,14 @@ const serve = (wishlists: readonly ListedWishlistJson[]) => {
         return Response.json(live);
       }
 
+      if (pathname === "/api/wishlists/mine") {
+        if (live.length < wishlists.length) {
+          await Effect.runPromise(Effect.sleep(SLOW_MS));
+        }
+
+        return Response.json(live[0] ?? null);
+      }
+
       if (pathname.endsWith("/history")) {
         return Response.json([]);
       }
@@ -90,14 +103,15 @@ const serve = (wishlists: readonly ListedWishlistJson[]) => {
 };
 
 // The page at `/wishlists/<id>`, and `/`, where deleting the Wishlist leads.
-const renderAt = async (id: string) => {
+// Queries stay fresh 30 seconds, as in the app (`router.tsx`).
+const renderAt = async (id: string, start = `/wishlists/${id}`) => {
   const root = createRootRoute();
 
   const router = createRouter({
-    history: createMemoryHistory({ initialEntries: [`/wishlists/${id}`] }),
+    history: createMemoryHistory({ initialEntries: [start] }),
     routeTree: root.addChildren([
       createRoute({
-        component: () => <p>Home</p>,
+        component: MyWishlistPage,
         getParentRoute: () => root,
         path: "/",
       }),
@@ -110,10 +124,25 @@ const renderAt = async (id: string) => {
   });
 
   await render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } })
+      }
+    >
       <RouterProvider router={router} />
     </QueryClientProvider>
   );
+
+  return router;
+};
+
+const deleteWishlist = async () => {
+  await page.getByRole("button", { name: "Wishlist menu" }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Delete" })
+    .click();
 };
 
 describe("one Wishlist of mine, by its id", () => {
@@ -134,19 +163,29 @@ describe("one Wishlist of mine, by its id", () => {
       .toBeVisible();
   });
 
-  it("returns to / once the Wishlist is deleted", async () => {
-    serve([christmas, birthday]);
+  it("returns to /, showing the Wishlist that is now first, once the Wishlist is deleted", async () => {
+    serve([birthday, christmas]);
 
-    await renderAt(BIRTHDAY_ID);
+    // `/` read first: its cached Wishlist is the one deleted.
+    const router = await renderAt(BIRTHDAY_ID, "/");
 
-    await page.getByRole("button", { name: "Wishlist menu" }).click();
-    await page.getByRole("menuitem", { name: "Delete" }).click();
-    await page
-      .getByRole("alertdialog")
-      .getByRole("button", { name: "Delete" })
-      .click();
+    await expect
+      .element(page.getByRole("heading", { level: 1 }))
+      .toHaveTextContent("Birthday");
+    await router.navigate({
+      params: { id: BIRTHDAY_ID },
+      to: "/wishlists/$id",
+    });
+    await expect.element(page.getByText("Prices in EUR")).toBeVisible();
 
-    await expect.element(page.getByText("Home")).toBeVisible();
+    await deleteWishlist();
+
+    // Once at `/`, the deleted Wishlist never shows, not even from the cache.
+    await expect.poll(() => router.state.location.pathname).toBe("/");
+    expect(document.querySelector("h1")?.textContent).not.toBe("Birthday");
+    await expect
+      .element(page.getByRole("heading", { level: 1 }))
+      .toHaveTextContent("Christmas");
   });
 });
 

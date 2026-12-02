@@ -17,7 +17,6 @@ import type { AlertDialogController } from "@wishlist/ui/alert-dialog";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
-import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
 
 /**
  * Asks before deleting the Wishlist, which its Owner never sees again. Once
@@ -39,9 +38,18 @@ export const DeleteDialog = ({
       },
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
         controller.close();
-        // Leave first: read again, the list would show this page not found.
+        // `/` reads mine: fresh before it shows, or its cache shows the
+        // deleted Wishlist. Refetched even when no page reads it now.
+        await context.client.invalidateQueries({
+          queryKey: api.wishlists.mine.key(),
+          refetchType: "all",
+        });
+        // Leave before the list is read again: this page would show itself
+        // not found.
         await navigate({ to: "/" });
-        await refetchMine(context);
+        await context.client.invalidateQueries({
+          queryKey: api.wishlists.list.key(),
+        });
       },
     })
   );

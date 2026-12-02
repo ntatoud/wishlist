@@ -17,7 +17,7 @@ import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog"
 
 import { api } from "#/lib/api.ts";
 import { renderCurrencyField } from "#/modules/wishlists/currency-field.tsx";
-import { refetchMine } from "#/modules/wishlists/wishlist-mutations.ts";
+import { refetchWishlists } from "#/modules/wishlists/wishlist-mutations.ts";
 
 const decodeChangeCurrency = Schema.decodeSync(ChangeCurrency);
 
@@ -28,7 +28,7 @@ const useCurrencyForm = (
   const change = useMutation(
     api.wishlists.changeCurrency.mutationOptions({
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
-        await refetchMine(context);
+        await refetchWishlists(context);
       },
     })
   );
