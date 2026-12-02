@@ -1,5 +1,4 @@
 import { useMutation, useQueries, useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { Effect, Schema } from "effect";
 
 import type { Circle } from "@wishlist/contracts/circles/circle";
@@ -10,7 +9,6 @@ import {
 } from "@wishlist/form";
 import { m } from "@wishlist/i18n/messages";
 import { UiState } from "@wishlist/ui-state";
-import { buttonVariants } from "@wishlist/ui/button";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -25,8 +23,8 @@ import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
-import { refetchCircles } from "#/modules/circles/refetch-circles.ts";
-import type { RemovedFriend } from "#/modules/friends/remove-friend-dialog.tsx";
+import { refetchCirclesOnSettled } from "#/modules/circles/refetch-circles.ts";
+import type { NamedFriend } from "#/modules/friends/named-friend.ts";
 
 const Memberships = Schema.Struct({ circles: Schema.Array(Schema.String) });
 
@@ -88,31 +86,11 @@ const useMemberships = (handle: string) => {
 const useSaveMemberships = (handle: string) => {
   // Saved or not, some may have changed: the counts and members are read again.
   const add = useMutation(
-    api.circles.addFriend.mutationOptions({
-      onSettled: async (
-        _data,
-        _error,
-        _variables,
-        _onMutateResult,
-        context
-      ) => {
-        await refetchCircles(context);
-      },
-    })
+    api.circles.addFriend.mutationOptions(refetchCirclesOnSettled)
   );
 
   const remove = useMutation(
-    api.circles.removeFriend.mutationOptions({
-      onSettled: async (
-        _data,
-        _error,
-        _variables,
-        _onMutateResult,
-        context
-      ) => {
-        await refetchCircles(context);
-      },
-    })
+    api.circles.removeFriend.mutationOptions(refetchCirclesOnSettled)
   );
 
   return async (before: readonly string[], wanted: readonly string[]) => {
@@ -136,7 +114,7 @@ const MembershipsForm = ({
   loaded,
 }: {
   readonly controller: ResponsiveDialogController;
-  readonly friend: RemovedFriend;
+  readonly friend: NamedFriend;
   readonly loaded: Loaded;
 }) => {
   const save = useSaveMemberships(friend.handle);
@@ -186,15 +164,7 @@ const MembershipsForm = ({
 };
 
 const NoCircle = () => (
-  <div className="flex flex-col items-start gap-3 text-sm">
-    <p className="text-muted-foreground">{m.friends_circles_none()}</p>
-    <Link
-      className={buttonVariants({ variant: "outline" })}
-      to="/friends/circles"
-    >
-      {m.friends_circles_create()}
-    </Link>
-  </div>
+  <p className="text-muted-foreground text-sm">{m.friends_circles_none()}</p>
 );
 
 // Mounted only while the dialog is open: each opening reads who is where.
@@ -203,7 +173,7 @@ const FriendCirclesBody = ({
   friend,
 }: {
   readonly controller: ResponsiveDialogController;
-  readonly friend: RemovedFriend;
+  readonly friend: NamedFriend;
 }) => {
   const { isFetching, retry, state } = useMemberships(friend.handle);
 
@@ -234,7 +204,7 @@ export const FriendCirclesDialog = ({
   friend,
 }: {
   readonly controller: ResponsiveDialogController;
-  readonly friend: RemovedFriend;
+  readonly friend: NamedFriend;
 }) => (
   <ResponsiveDialog controller={controller}>
     <ResponsiveDialogContent>

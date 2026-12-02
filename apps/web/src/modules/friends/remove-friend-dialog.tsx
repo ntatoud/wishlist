@@ -21,14 +21,9 @@ import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { friendWishlistsQuery } from "#/modules/friends/friend-wishes.ts";
+import type { NamedFriend } from "#/modules/friends/named-friend.ts";
 
 const isFriendNotFound = Schema.is(FriendNotFound);
-
-/** The Friend to remove: their name for the words, their Handle for the API. */
-export interface RemovedFriend {
-  readonly displayName: string;
-  readonly handle: string;
-}
 
 /**
  * The caller's own Reservations that removing the Friend cancels: none, one
@@ -48,7 +43,7 @@ const mineOf = (reservations: number, name: string): readonly string[] => {
 
 const useRemoveFriend = (
   controller: AlertDialogController,
-  { displayName: name, handle }: RemovedFriend,
+  { displayName: name, handle }: NamedFriend,
   onRemoved: (() => Promise<void>) | undefined
 ) => {
   // Removed, or already gone: either way they are no longer Friends.
@@ -109,7 +104,7 @@ const RemoveFriendBody = ({
   onRemoved,
 }: {
   readonly controller: AlertDialogController;
-  readonly friend: RemovedFriend;
+  readonly friend: NamedFriend;
   readonly onRemoved?: (() => Promise<void>) | undefined;
 }) => {
   const { displayName: name, handle } = friend;
@@ -173,7 +168,7 @@ export const RemoveFriendDialog = ({
   onRemoved,
 }: {
   readonly controller: AlertDialogController;
-  readonly friend: RemovedFriend;
+  readonly friend: NamedFriend;
   readonly onRemoved?: (() => Promise<void>) | undefined;
 }) => (
   <AlertDialog controller={controller}>

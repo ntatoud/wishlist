@@ -234,21 +234,25 @@ describe("a Friend's Circles, from their menu", () => {
     await save();
 
     await expect
-      .element(page.getByText("Could not save Alice's Circles. Try again."))
+      .element(
+        // Shown under the form, and said by its live region.
+        page.getByText("Could not save Alice's Circles. Try again.").first()
+      )
       .toBeVisible();
     await expect.element(box("Family")).toBeChecked();
   });
 
-  it("links to the Circles page when the User has no Circle", async () => {
+  it("says so when the User has no Circle", async () => {
     serve({ circles: [], members: [] });
     await renderList();
 
     await openCircles();
+
     await expect
       .element(dialog().getByText("You have no Circle yet."))
       .toBeVisible();
-    await dialog().getByRole("link", { name: "Create a Circle" }).click();
-
-    await expect.element(page.getByText("Circles page")).toBeVisible();
+    await expect
+      .element(dialog().getByRole("button", { name: "Save" }))
+      .not.toBeInTheDocument();
   });
 });

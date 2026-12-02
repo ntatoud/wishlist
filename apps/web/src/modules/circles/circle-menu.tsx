@@ -17,7 +17,7 @@ import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 import { api } from "#/lib/api.ts";
 import { CircleNameDialog } from "#/modules/circles/circle-name-dialog.tsx";
 import { DeleteCircleDialog } from "#/modules/circles/delete-circle-dialog.tsx";
-import { refetchCircles } from "#/modules/circles/refetch-circles.ts";
+import { refetchCirclesOnSettled } from "#/modules/circles/refetch-circles.ts";
 
 /** Rename and delete the Circle. */
 export const CircleMenu = ({ circle }: { readonly circle: Circle }) => {
@@ -28,17 +28,7 @@ export const CircleMenu = ({ circle }: { readonly circle: Circle }) => {
 
   // Renamed, or found gone: either way the list is read again.
   const renaming = useMutation(
-    api.circles.rename.mutationOptions({
-      onSettled: async (
-        _data,
-        _error,
-        _variables,
-        _onMutateResult,
-        context
-      ) => {
-        await refetchCircles(context);
-      },
-    })
+    api.circles.rename.mutationOptions(refetchCirclesOnSettled)
   );
 
   return (

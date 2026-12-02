@@ -13,3 +13,23 @@ export const refetchCircles = async ({
 }): Promise<void> => {
   await client.invalidateQueries({ queryKey: api.circles.key() });
 };
+
+/**
+ * The options of a mutation of a Circle that reads the Circles again once it
+ * settles, whether it succeeded or not.
+ */
+export const refetchCirclesOnSettled = {
+  // Only the context matters: the data, error, variables and result are
+  // whatever the mutation's are.
+  onSettled: async (
+    ...settled: readonly [
+      unknown,
+      unknown,
+      unknown,
+      unknown,
+      { readonly client: QueryClient },
+    ]
+  ) => {
+    await refetchCircles(settled[4]);
+  },
+};

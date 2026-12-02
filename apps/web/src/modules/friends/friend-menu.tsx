@@ -13,8 +13,8 @@ import {
 import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
 import { FriendCirclesDialog } from "#/modules/friends/friend-circles-dialog.tsx";
+import type { NamedFriend } from "#/modules/friends/named-friend.ts";
 import { RemoveFriendDialog } from "#/modules/friends/remove-friend-dialog.tsx";
-import type { RemovedFriend } from "#/modules/friends/remove-friend-dialog.tsx";
 
 // From the edge of the 36px icon button to its 16px dots: the menu ends level with the dots, not the padding.
 const DOTS_INSET = 10;
@@ -27,7 +27,7 @@ export const FriendMenu = ({
 }: {
   /** At the end of a row on the page's edge: the dots, not the button's padding, line up with the edge, and so does the menu. */
   readonly edge?: boolean;
-  readonly friend: RemovedFriend;
+  readonly friend: NamedFriend;
   readonly onRemoved?: (() => Promise<void>) | undefined;
 }) => {
   // Each item opens its dialog, rendered outside the menu, through the

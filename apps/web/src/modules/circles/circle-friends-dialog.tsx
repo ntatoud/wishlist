@@ -22,7 +22,7 @@ import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
-import { refetchCircles } from "#/modules/circles/refetch-circles.ts";
+import { refetchCirclesOnSettled } from "#/modules/circles/refetch-circles.ts";
 
 const isCircleNotFound = Schema.is(CircleNotFound);
 
@@ -34,41 +34,28 @@ const useRemoveFromCircle = (
   controller: ResponsiveDialogController
 ) => {
   const removal = useMutation(
-    api.circles.removeFriend.mutationOptions({
-      onSettled: async (
-        _data,
-        _error,
-        _variables,
-        _onMutateResult,
-        context
-      ) => {
-        await refetchCircles(context);
-      },
-    })
+    api.circles.removeFriend.mutationOptions(refetchCirclesOnSettled)
   );
 
-  return ({ displayName: name, handle }: Friend) => {
-    removal.mutate(
-      { params: { handle, id } },
-      {
-        onError: (error) => {
-          if (isCircleNotFound(error)) {
-            controller.close();
-            toast.error(m.circles_gone());
+  // Each removal handles its own outcome: `mutate`'s per-call callbacks
+  // would run for the latest call alone.
+  return async ({ displayName: name, handle }: Friend) => {
+    try {
+      await removal.mutateAsync({ params: { handle, id } });
+      toast.success(m.circles_members_removed({ circle, name }));
+    } catch (error) {
+      if (isCircleNotFound(error)) {
+        controller.close();
+        toast.error(m.circles_gone());
 
-            return;
-          }
-
-          // No longer a Friend: out of every Circle already.
-          if (!isFriendNotFound(error)) {
-            toast.error(m.circles_members_remove_failed({ circle, name }));
-          }
-        },
-        onSuccess: () => {
-          toast.success(m.circles_members_removed({ circle, name }));
-        },
+        return;
       }
-    );
+
+      // No longer a Friend: out of every Circle already.
+      if (!isFriendNotFound(error)) {
+        toast.error(m.circles_members_remove_failed({ circle, name }));
+      }
+    }
   };
 };
 
@@ -79,7 +66,7 @@ const Members = ({
 }: {
   readonly circle: Circle;
   readonly friends: readonly Friend[];
-  readonly remove: (friend: Friend) => void;
+  readonly remove: (friend: Friend) => Promise<void>;
 }) => (
   <ul
     aria-label={circle.name}
@@ -100,8 +87,8 @@ const Members = ({
             circle: circle.name,
             name: friend.displayName,
           })}
-          onClick={() => {
-            remove(friend);
+          onClick={async () => {
+            await remove(friend);
           }}
           size="icon"
           variant="ghost"

@@ -395,7 +395,6 @@
   "friends_circles_saved": "{name}'s Circles are saved.",
   "friends_circles_failed": "Could not save {name}'s Circles. Try again.",
   "friends_circles_none": "You have no Circle yet.",
-  "friends_circles_create": "Create a Circle",
   "circles_members_description": "Only you see who is in {name}.",
   "circles_members_empty": "No Friend in {name} yet. Add one from a Friend's menu.",
   "circles_members_remove": "Remove {name} from {circle}",

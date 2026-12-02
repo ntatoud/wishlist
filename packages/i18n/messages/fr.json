@@ -395,7 +395,6 @@
   "friends_circles_saved": "Les cercles de {name} sont enregistrés.",
   "friends_circles_failed": "Impossible d'enregistrer les cercles de {name}. Réessayez.",
   "friends_circles_none": "Vous n'avez pas encore de cercle.",
-  "friends_circles_create": "Créer un cercle",
   "circles_members_description": "Vous seul·e voyez qui fait partie de {name}.",
   "circles_members_empty": "Pas encore d'ami·e dans {name}. Ajoutez-en depuis le menu d'un·e ami·e.",
   "circles_members_remove": "Retirer {name} de {circle}",

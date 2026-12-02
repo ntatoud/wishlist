@@ -149,6 +149,26 @@ describe("a Circle, opened from the Circles page", () => {
       .toHaveTextContent("Family1 Friend");
   });
 
+  it("says each removal done when two follow each other", async () => {
+    const sent = serve({ members: [alice, bob] });
+    await renderList();
+
+    await openFamily();
+    await dialog()
+      .getByRole("button", { name: "Remove Alice from Family" })
+      .click();
+    await dialog()
+      .getByRole("button", { name: "Remove Bob from Family" })
+      .click();
+
+    await expect
+      .element(page.getByText("Alice is out of Family."))
+      .toBeVisible();
+    await expect.element(page.getByText("Bob is out of Family.")).toBeVisible();
+    await expect.poll(members).toStrictEqual([]);
+    expect(sent).toHaveLength(2);
+  });
+
   it("says so when it holds nobody", async () => {
     serve({ members: [] });
     await renderList();
