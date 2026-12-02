@@ -16,7 +16,10 @@ import { WishlistById } from "#/modules/wishlists/wishlist-by-id.tsx";
 
 vi.setConfig({ testTimeout: 15_000 });
 
-const SLOW_MS = 500;
+const SLOW_MS = 2000;
+
+/** Shorter than `SLOW_MS`: what shows before the server answers came from the cache. */
+const FROM_CACHE = { timeout: 1000 };
 
 const BIRTHDAY_ID = "0196f0c4-0000-7000-8000-00000000000a";
 
@@ -60,7 +63,7 @@ const bike = {
 /**
  * Answers the API as a server holding `wishlists`, each with the one Wish
  * `bike`, would: the first of them is mine. A DELETE removes the Wishlist;
- * after it, mine answers slowly, as a cached one would show meanwhile.
+ * after it, the lists answer slowly, as a cached one would show meanwhile.
  */
 const serve = (wishlists: readonly ListedWishlistJson[]) => {
   let live = wishlists;
@@ -81,16 +84,14 @@ const serve = (wishlists: readonly ListedWishlistJson[]) => {
         return new Response(null, { status: 204 });
       }
 
-      if (pathname === "/api/wishlists") {
-        return Response.json(live);
-      }
+      const isList = pathname === "/api/wishlists";
 
-      if (pathname === "/api/wishlists/mine") {
+      if (isList || pathname === "/api/wishlists/mine") {
         if (live.length < wishlists.length) {
           await Effect.runPromise(Effect.sleep(SLOW_MS));
         }
 
-        return Response.json(live[0] ?? null);
+        return Response.json(isList ? live : (live[0] ?? null));
       }
 
       if (pathname.endsWith("/history")) {
@@ -181,7 +182,9 @@ describe("one Wishlist of mine, by its id", () => {
     await deleteWishlist();
 
     // Once at `/`, the deleted Wishlist never shows, not even from the cache.
-    await expect.poll(() => router.state.location.pathname).toBe("/");
+    await expect
+      .poll(() => router.state.location.pathname, { timeout: SLOW_MS * 2 })
+      .toBe("/");
     expect(document.querySelector("h1")?.textContent).not.toBe("Birthday");
     await expect
       .element(page.getByRole("heading", { level: 1 }))
@@ -207,5 +210,27 @@ describe("one Wishlist of mine, when the id is not one", () => {
     await renderAt("not-an-id");
 
     await expect.element(page.getByText("Wishlist not found")).toBeVisible();
+  });
+
+  it("shows the deleted Wishlist not found on Back, not from the cache", async () => {
+    serve([christmas, birthday]);
+
+    const router = await renderAt(BIRTHDAY_ID, "/");
+
+    await router.navigate({
+      params: { id: BIRTHDAY_ID },
+      to: "/wishlists/$id",
+    });
+    await expect.element(page.getByText("Prices in EUR")).toBeVisible();
+    await deleteWishlist();
+    await expect
+      .poll(() => router.state.location.pathname, { timeout: SLOW_MS * 2 })
+      .toBe("/");
+
+    router.history.back();
+
+    await expect
+      .element(page.getByText("Wishlist not found"), FROM_CACHE)
+      .toBeVisible();
   });
 });

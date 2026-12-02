@@ -44,12 +44,14 @@ export const DeleteDialog = ({
           queryKey: api.wishlists.mine.key(),
           refetchType: "all",
         });
-        // Leave before the list is read again: this page would show itself
-        // not found.
+        // Leave before the list changes: this page would show itself not
+        // found. Then drop the Wishlist from it, so Back finds it gone.
         await navigate({ to: "/" });
-        await context.client.invalidateQueries({
-          queryKey: api.wishlists.list.key(),
-        });
+        const { queryKey } = api.wishlists.list.queryOptions();
+        context.client.setQueryData(queryKey, (wishlists) =>
+          wishlists?.filter((each) => each.id !== wishlist.id)
+        );
+        await context.client.invalidateQueries({ queryKey });
       },
     })
   );
