@@ -320,6 +320,7 @@ const RESERVED_HANDLES = [
   "system",
   "root",
   "moderator",
+  "circles",
 ];
 
 describe("/api/auth/sign-up, a reserved Handle", () => {

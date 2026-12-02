@@ -30,6 +30,7 @@ import { Route as AuthenticatedAdminFeatureFlagsRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedFriendsIndexRouteImport } from './routes/_authenticated/friends/index'
 import { Route as AuthenticatedFriendsHandleRouteRouteImport } from './routes/_authenticated/friends/$handle/route'
+import { Route as AuthenticatedFriendsCirclesRouteImport } from './routes/_authenticated/friends/circles'
 import { Route as AuthenticatedWishlistsIdRouteImport } from './routes/_authenticated/wishlists/$id'
 import { Route as OgImageChristmasChar123localeChar125DotpngRouteImport } from './routes/og-image.christmas.{$locale}[.]png'
 import { Route as AuthenticatedFriendsHandleIndexRouteImport } from './routes/_authenticated/friends/$handle/index'
@@ -142,6 +143,12 @@ const AuthenticatedFriendsHandleRouteRoute =
     path: '/friends/$handle',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedFriendsCirclesRoute =
+  AuthenticatedFriendsCirclesRouteImport.update({
+    id: '/friends/circles',
+    path: '/friends/circles',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedWishlistsIdRoute =
   AuthenticatedWishlistsIdRouteImport.update({
     id: '/wishlists/$id',
@@ -185,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/friends/$handle': typeof AuthenticatedFriendsHandleRouteRouteWithChildren
   '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/friends/circles': typeof AuthenticatedFriendsCirclesRoute
   '/wishlists/$id': typeof AuthenticatedWishlistsIdRoute
   '/og-image/christmas/{$locale}.png': typeof OgImageChristmasChar123localeChar125DotpngRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -208,6 +216,7 @@ export interface FileRoutesByTo {
   '/og-image/{$locale}.png': typeof OgImageChar123localeChar125DotpngRoute
   '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/friends/circles': typeof AuthenticatedFriendsCirclesRoute
   '/wishlists/$id': typeof AuthenticatedWishlistsIdRoute
   '/og-image/christmas/{$locale}.png': typeof OgImageChristmasChar123localeChar125DotpngRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -236,6 +245,7 @@ export interface FileRoutesById {
   '/_authenticated/friends/$handle': typeof AuthenticatedFriendsHandleRouteRouteWithChildren
   '/_authenticated/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/_authenticated/friends/circles': typeof AuthenticatedFriendsCirclesRoute
   '/_authenticated/wishlists/$id': typeof AuthenticatedWishlistsIdRoute
   '/og-image/christmas/{$locale}.png': typeof OgImageChristmasChar123localeChar125DotpngRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -263,6 +273,7 @@ export interface FileRouteTypes {
     | '/friends/$handle'
     | '/admin/feature-flags'
     | '/admin/users'
+    | '/friends/circles'
     | '/wishlists/$id'
     | '/og-image/christmas/{$locale}.png'
     | '/admin/'
@@ -286,6 +297,7 @@ export interface FileRouteTypes {
     | '/og-image/{$locale}.png'
     | '/admin/feature-flags'
     | '/admin/users'
+    | '/friends/circles'
     | '/wishlists/$id'
     | '/og-image/christmas/{$locale}.png'
     | '/admin'
@@ -313,6 +325,7 @@ export interface FileRouteTypes {
     | '/_authenticated/friends/$handle'
     | '/_authenticated/admin/feature-flags'
     | '/_authenticated/admin/users'
+    | '/_authenticated/friends/circles'
     | '/_authenticated/wishlists/$id'
     | '/og-image/christmas/{$locale}.png'
     | '/_authenticated/admin/'
@@ -483,6 +496,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFriendsHandleRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/friends/circles': {
+      id: '/_authenticated/friends/circles'
+      path: '/friends/circles'
+      fullPath: '/friends/circles'
+      preLoaderRoute: typeof AuthenticatedFriendsCirclesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/wishlists/$id': {
       id: '/_authenticated/wishlists/$id'
       path: '/wishlists/$id'
@@ -556,6 +576,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedReservedRoute: typeof AuthenticatedReservedRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedFriendsHandleRouteRoute: typeof AuthenticatedFriendsHandleRouteRouteWithChildren
+  AuthenticatedFriendsCirclesRoute: typeof AuthenticatedFriendsCirclesRoute
   AuthenticatedWishlistsIdRoute: typeof AuthenticatedWishlistsIdRoute
   AuthenticatedFriendsIndexRoute: typeof AuthenticatedFriendsIndexRoute
 }
@@ -568,6 +589,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedFriendsHandleRouteRoute:
     AuthenticatedFriendsHandleRouteRouteWithChildren,
+  AuthenticatedFriendsCirclesRoute: AuthenticatedFriendsCirclesRoute,
   AuthenticatedWishlistsIdRoute: AuthenticatedWishlistsIdRoute,
   AuthenticatedFriendsIndexRoute: AuthenticatedFriendsIndexRoute,
 }

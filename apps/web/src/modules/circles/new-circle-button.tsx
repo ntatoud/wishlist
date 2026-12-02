@@ -1,0 +1,48 @@
+import { useMutation } from "@tanstack/react-query";
+import { PlusIcon } from "lucide-react";
+
+import { m } from "@wishlist/i18n/messages";
+import { Button } from "@wishlist/ui/button";
+import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+
+import { api } from "#/lib/api.ts";
+import { CircleNameDialog } from "#/modules/circles/circle-name-dialog.tsx";
+import { refetchCircles } from "#/modules/circles/refetch-circles.ts";
+
+/** A New Circle button that asks for the Circle's name, then creates it. */
+export const NewCircleButton = ({
+  variant = "outline",
+}: {
+  readonly variant?: "default" | "outline";
+}) => {
+  const dialog = useResponsiveDialogController();
+
+  const create = useMutation(
+    api.circles.create.mutationOptions({
+      onSuccess: async (_data, _variables, _onMutateResult, context) => {
+        await refetchCircles(context);
+      },
+    })
+  );
+
+  return (
+    <>
+      <Button
+        onClick={async () => await dialog.open()}
+        size="sm"
+        variant={variant}
+      >
+        <PlusIcon aria-hidden />
+        {m.circles_new()}
+      </Button>
+      <CircleNameDialog
+        controller={dialog}
+        failed={m.circles_create_failed()}
+        initialName=""
+        save={async (payload) => await create.mutateAsync({ payload })}
+        submitLabel={m.circles_create_submit()}
+        title={m.circles_create_title()}
+      />
+    </>
+  );
+};
