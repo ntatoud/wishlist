@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import type { Option } from "effect";
-import { ChevronLeftIcon, GiftIcon } from "lucide-react";
+import { GiftIcon } from "lucide-react";
 import { useId } from "react";
 
 import type {
@@ -10,9 +9,9 @@ import type {
 } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
-import { buttonVariants } from "@wishlist/ui/button";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
+import { BackButton } from "#/modules/app/back-button.tsx";
 import { FriendLoadError } from "#/modules/friends/friend-load-error.tsx";
 import { FriendPageFrame } from "#/modules/friends/friend-page-frame.tsx";
 import { FriendPagePending } from "#/modules/friends/friend-page-pending.tsx";
@@ -108,24 +107,6 @@ const Wishes = ({
   );
 };
 
-/** The link back to the Friend's Wishlists: a chevron, named for screen readers. */
-const BackToWishlists = ({
-  owner,
-}: Pick<typeof OpenedFriendWishlist.Type, "owner">) => (
-  <Link
-    aria-label={m.friends_wishlist_back({ name: owner.displayName })}
-    className={buttonVariants({
-      className: "-ml-2",
-      size: "icon-sm",
-      variant: "ghost",
-    })}
-    params={{ handle: owner.handle }}
-    to="/friends/$handle"
-  >
-    <ChevronLeftIcon aria-hidden className="size-5" />
-  </Link>
-);
-
 const FriendWishlistPending = () => (
   <FriendPagePending label={m.friends_wishlist_loading()}>
     <div className="flex flex-col gap-3">
@@ -150,7 +131,13 @@ const FriendWishlistLoaded = ({
 
   return (
     <FriendPageFrame
-      back={<BackToWishlists owner={owner} />}
+      back={
+        <BackButton
+          label={m.friends_wishlist_back({ name })}
+          params={{ handle: owner.handle }}
+          to="/friends/$handle"
+        />
+      }
       description={subtitle}
       friend={owner}
       onRemoved={onRemoved}
