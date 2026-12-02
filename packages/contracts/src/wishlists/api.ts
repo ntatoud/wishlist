@@ -19,6 +19,7 @@ import {
 import { ArchivedWish, ArchiveWish } from "#/wishlists/archived-wish.ts";
 import { SetAudience } from "#/wishlists/audience.ts";
 import {
+  FriendSecretWish,
   FriendWishlist,
   FriendWishlistList,
   OpenedFriendWishlist,
@@ -33,6 +34,10 @@ import {
   WishArchived,
 } from "#/wishlists/reservation.ts";
 import { ReservedGroup, ReservationStillLive } from "#/wishlists/reserved.ts";
+import {
+  SecretWishInput,
+  SecretWishReserved,
+} from "#/wishlists/secret-wish.ts";
 import {
   OwnedWish,
   WishId,
@@ -293,7 +298,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       .annotateMerge(
         OpenApi.annotations({
           description:
-            "A Friend's first Wishlist in the order of `GET /friends/:handle/wishlists`, among those whose Audience includes the caller, by their Handle in any letter case: its Owner, then its live Wishes not archived, newest first, each with its Reservation. `wishlist` is null while the caller sees none. Each Wishlist says only whether it is shared with all Friends. 404 for a User who is not a Friend, the caller included.",
+            "A Friend's first Wishlist in the order of `GET /friends/:handle/wishlists`, among those whose Audience includes the caller, by their Handle in any letter case: its Owner, then its live Wishes not archived, newest first, each with its Reservation; apart from them, the Secret Wishes Friends added, each with who added it. `wishlist` is null while the caller sees none. Each Wishlist says only whether it is shared with all Friends. 404 for a User who is not a Friend, the caller included.",
         })
       )
   )
@@ -325,7 +330,7 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
       .annotateMerge(
         OpenApi.annotations({
           description:
-            "One live Wishlist of a Friend, by their Handle in any letter case: its Owner, then its live Wishes not archived, newest first, each with its Reservation. The same 404 for a User who is not a Friend, the caller included, and for a Wishlist deleted, unknown, another Owner's, or outside the caller's Audience.",
+            "One live Wishlist of a Friend, by their Handle in any letter case: its Owner, then its live Wishes not archived, newest first, each with its Reservation; apart from them, the Secret Wishes Friends added, each with who added it. The same 404 for a User who is not a Friend, the caller included, and for a Wishlist deleted, unknown, another Owner's, or outside the caller's Audience.",
         })
       )
   )
@@ -405,10 +410,60 @@ export class WishlistsApi extends HttpApiGroup.make("wishlists")
         })
       )
   )
+  .add(
+    HttpApiEndpoint.post(
+      "addSecretWish",
+      "/friends/:handle/wishlists/:id/secret-wishes",
+      {
+        error: friendNotFound,
+        params: { handle: Schema.String, id: WishlistId },
+        payload: SecretWishInput,
+        success: FriendSecretWish.pipe(HttpApiSchema.status(HTTP_CREATED)),
+      }
+    )
+      .annotate(RequiredPermission, "secret-wishes:create")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Adds a Secret Wish to a Friend's live Wishlist, by their Handle in any letter case: the Owner never learns it exists. Reserved by the caller unless `reserve` is false. The same 404 as `GET /friends/:handle/wishlists/:id`: for a User who is not a Friend, the caller included, and for a Wishlist deleted, unknown, another Owner's, Only me, or outside the caller's Audience.",
+        })
+      )
+  )
+  .add(
+    HttpApiEndpoint.put("editSecretWish", "/secret-wishes/:id", {
+      error: wishNotFound,
+      params: wishParams,
+      payload: SecretWishInput,
+      success: FriendSecretWish,
+    })
+      .annotate(RequiredPermission, "secret-wishes:update")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Replaces the fields of a Secret Wish the caller added; `reserve` is ignored. 404 for one another Friend added, an Owner's Wish, or once its Wishlist's Audience leaves the caller out.",
+        })
+      )
+  )
+  .add(
+    HttpApiEndpoint.delete("deleteSecretWish", "/secret-wishes/:id", {
+      error: [
+        wishNotFound,
+        SecretWishReserved.pipe(HttpApiSchema.status(HTTP_CONFLICT)),
+      ],
+      params: wishParams,
+    })
+      .annotate(RequiredPermission, "secret-wishes:delete")
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Deletes a Secret Wish the caller added, with the caller's own Reservation of it. 404 as for an edit; 409 while another Friend holds its Reservation.",
+        })
+      )
+  )
   .middleware(Authenticated)
   .annotateMerge(
     OpenApi.annotations({
       description:
-        "The signed-in User's own Wishlist and its Wishes, a Friend's Wishlist, and the caller's Reservations of a Friend's Wishes. An id that is not the caller's live Wishlist or live Wish answers 404, whoever owns it; a Reservation's Wish is a Friend's instead. A Wish of the caller's own never carries a Reservation: the Owner does not see who reserved what.",
+        "The signed-in User's own Wishlist and its Wishes, a Friend's Wishlist, the caller's Reservations of a Friend's Wishes, and the Secret Wishes the caller adds to a Friend's Wishlist. An id that is not the caller's live Wishlist or live Wish answers 404, whoever owns it; a Reservation's Wish is a Friend's instead. A Wish of the caller's own never carries a Reservation: the Owner does not see who reserved what. No endpoint the Owner calls returns or counts a Secret Wish of their Wishlists.",
     })
   ) {}

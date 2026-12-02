@@ -21,8 +21,11 @@ import {
 import { updatedSinceReserved } from "#/modules/wishlists/lib/reservation-queries.ts";
 import { wishColumns } from "#/modules/wishlists/lib/wish-queries.ts";
 
-/** The Wishes of `wishlistId` a Friend sees, each with its Reservation. */
-const visibleWishesQuery = (wishlistId: string) =>
+/**
+ * The live Wishes a Friend sees, neither deleted nor archived, each with its
+ * Reservation, newest first: narrow it with a `where`.
+ */
+const wishesWithReservation = () =>
   db
     .selectFrom("wishes")
     .leftJoin("reservations", "reservations.wishId", "wishes.id")
@@ -34,12 +37,36 @@ const visibleWishesQuery = (wishlistId: string) =>
       "users.id as reserverId",
       updatedSinceReserved,
     ])
-    .where("wishes.wishlistId", "=", wishlistId)
     .where("wishes.deletedAt", "is", null)
     .where("wishes.archivedAt", "is", null)
     // uuidv7 ids grow with time: they break a tie of `created_at`.
     .orderBy("wishes.createdAt", "desc")
     .orderBy("wishes.id", "desc");
+
+/** The Secret Wishes a Friend sees, with who added each: narrow it with a `where`. */
+export const secretWishesWithReservation = () =>
+  wishesWithReservation()
+    .innerJoin("users as adders", "adders.id", "wishes.addedById")
+    .select(["adders.displayName as adderDisplayName", "adders.id as adderId"]);
+
+/**
+ * A Friend's Wish with who reserved it, before the caller is told apart: a
+ * plain struct, to spread into a `FriendWish`.
+ */
+export const FriendWishRow = Schema.Struct({
+  ...OwnedWish.fields,
+  reservationComment: Schema.NullOr(Schema.String),
+  reserverDisplayName: Schema.NullOr(Schema.String),
+  reserverId: Schema.NullOr(Schema.String),
+  updatedSinceReserved: Schema.NullOr(Schema.Boolean),
+});
+
+/** A Secret Wish's row: a Friend's Wish, and who added it. */
+export const SecretWishRow = Schema.Struct({
+  ...FriendWishRow.fields,
+  adderDisplayName: Schema.String,
+  adderId: Schema.String,
+});
 
 /** `viewerId`, reading the Wishlists of `ownerId`, a Friend of theirs. */
 const Viewer = Schema.Struct({
@@ -106,16 +133,26 @@ export const makeFriendWishlistQueries = Effect.gen(
     // Neither deleted nor archived: an archived Wish has left the Wishlist.
     const visibleWishesOf = SqlSchema.findAll({
       Request: Schema.String,
-      // A Friend's Wish with who reserved it, before the caller is told
-      // apart: a plain struct, to spread into a `FriendWish`.
-      Result: Schema.Struct({
-        ...OwnedWish.fields,
-        reservationComment: Schema.NullOr(Schema.String),
-        reserverDisplayName: Schema.NullOr(Schema.String),
-        reserverId: Schema.NullOr(Schema.String),
-        updatedSinceReserved: Schema.NullOr(Schema.Boolean),
-      }),
-      execute: (wishlistId) => execute(visibleWishesQuery(wishlistId)),
+      Result: FriendWishRow,
+      execute: (wishlistId) =>
+        execute(
+          wishesWithReservation()
+            .where("wishes.wishlistId", "=", wishlistId)
+            .where("wishes.addedById", "is", null)
+        ),
+    });
+
+    const secretWishesOf = SqlSchema.findAll({
+      Request: Schema.String,
+      Result: SecretWishRow,
+      execute: (wishlistId) =>
+        execute(
+          secretWishesWithReservation().where(
+            "wishes.wishlistId",
+            "=",
+            wishlistId
+          )
+        ),
     });
 
     /** Runs `query` for the Wishlists `viewer.viewerId` sees, on today's date. */
@@ -138,6 +175,8 @@ export const makeFriendWishlistQueries = Effect.gen(
         onToday(viewer, (owner) => liveWishlistOf({ ...owner, id })),
       liveWishlistsOf: (viewer: typeof Viewer.Type) =>
         onToday(viewer, liveWishlistsOf),
+      secretWishesOf: (wishlistId: string) =>
+        secretWishesOf(wishlistId).pipe(Effect.orDie),
       visibleWishesOf: (wishlistId: string) =>
         visibleWishesOf(wishlistId).pipe(Effect.orDie),
     };

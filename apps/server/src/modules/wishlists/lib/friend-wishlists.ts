@@ -1,7 +1,6 @@
 import { Context, Effect, Layer, Option } from "effect";
 
 import { FriendNotFound } from "@wishlist/contracts/friends/friend";
-import { FriendWish } from "@wishlist/contracts/wishlists/friend-wishlist";
 import type {
   FriendWishlist,
   FriendWishlistHeader,
@@ -10,42 +9,13 @@ import type {
 } from "@wishlist/contracts/wishlists/friend-wishlist";
 
 import { Friends } from "#/modules/friends/index.ts";
+import {
+  friendSecretWish,
+  friendWish,
+} from "#/modules/wishlists/lib/friend-wish.ts";
 import { makeFriendWishlistQueries } from "#/modules/wishlists/lib/friend-wishlist-queries.ts";
 
 type NotFound = typeof FriendNotFound.Type;
-
-type WishRow = Effect.Success<
-  ReturnType<
-    Effect.Success<typeof makeFriendWishlistQueries>["visibleWishesOf"]
-  >
->[number];
-
-/** The Wish as `userId` sees it: only the reserver is told it changed. */
-const friendWish = (
-  userId: string,
-  {
-    reservationComment,
-    reserverDisplayName,
-    reserverId,
-    updatedSinceReserved,
-    ...wish
-  }: WishRow
-) => {
-  const isMine = reserverId === userId;
-
-  return FriendWish.make({
-    ...wish,
-    reservation:
-      reserverId === null || reserverDisplayName === null
-        ? null
-        : {
-            comment: reservationComment,
-            isMine,
-            reserver: { displayName: reserverDisplayName, id: reserverId },
-            updatedSinceReserved: isMine && updatedSinceReserved === true,
-          },
-  });
-};
 
 /**
  * A Friend's Wishlists, as the caller sees them: only a Friend reads them, so
@@ -97,9 +67,13 @@ export class FriendWishlists extends Context.Service<
           }
 
           const wishes = yield* queries.visibleWishesOf(wishlist.value.id);
+          const secretWishes = yield* queries.secretWishesOf(wishlist.value.id);
 
           return {
             ...wishlist.value,
+            secretWishes: secretWishes.map((wish) =>
+              friendSecretWish(userId, wish)
+            ),
             wishes: wishes.map((wish) => friendWish(userId, wish)),
           };
         }

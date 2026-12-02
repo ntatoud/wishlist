@@ -68,14 +68,16 @@ const makeReservationReadQueries = Effect.gen(
   function* makeReservationReadQueries() {
     const execute = yield* executor;
 
-    // A live Wish on a live Wishlist: its Owner, whether it is archived, who
-    // reserved it, and whether the Wishlist's Audience holds `userId`.
+    // A live Wish on a live Wishlist: its Owner, whether it is archived or a
+    // Secret Wish, who reserved it, and whether the Wishlist's Audience holds
+    // `userId`.
     const liveWish = SqlSchema.findOneOption({
       Request: ByUser,
       Result: Schema.Struct({
         archived: Schema.Boolean,
         ownerId: Schema.String,
         reserverId: Schema.NullOr(Schema.String),
+        secret: Schema.Boolean,
         seen: Schema.Boolean,
       }),
       execute: ({ userId, wishId }) =>
@@ -88,6 +90,7 @@ const makeReservationReadQueries = Effect.gen(
               eb("wishes.archivedAt", "is not", null).as("archived"),
               "wishlists.ownerId",
               "reservations.userId as reserverId",
+              eb("wishes.addedById", "is not", null).as("secret"),
               seenBy(userId)(eb).as("seen"),
             ])
             .where("wishes.id", "=", wishId)

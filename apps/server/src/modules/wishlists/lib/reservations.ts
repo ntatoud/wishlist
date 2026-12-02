@@ -115,7 +115,8 @@ interface Lookup {
 
 /**
  * The live Wish `wishId` of a Friend of `userId`, in sight as `sight` says
- * (`"audience"` by default); the Owner's own is `OwnWish`. Any other Wish is
+ * (`"audience"` by default); the Owner's own is `OwnWish`, but a Secret Wish
+ * on their Wishlist, which they never learn of, is not found. Any other Wish is
  * not found, as if it did not exist.
  */
 const friendWish = Effect.fn(function* friendWish(
@@ -128,8 +129,11 @@ const friendWish = Effect.fn(function* friendWish(
     .liveWish({ userId, wishId })
     .pipe(Effect.flatMap(Effect.fromOption(() => WishNotFound.make({}))));
 
+  // A Secret Wish on the Owner's own Wishlist is unknown to them.
   if (wish.ownerId === userId) {
-    return yield* Effect.fail(OwnWish.make({}));
+    return yield* Effect.fail(
+      wish.secret ? WishNotFound.make({}) : OwnWish.make({})
+    );
   }
 
   if (!(yield* areFriends(userId, wish.ownerId))) {

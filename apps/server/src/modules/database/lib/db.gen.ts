@@ -128,6 +128,7 @@ export interface Users {
 }
 
 export interface Wishes {
+  addedById: string | null;
   archivedAt: Timestamp | null;
   archiveReason: string | null;
   contentUpdatedAt: Generated<Timestamp>;
