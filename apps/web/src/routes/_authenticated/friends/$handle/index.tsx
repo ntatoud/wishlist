@@ -7,8 +7,14 @@ import { pageTitle } from "#/modules/app/page-title.ts";
 import { friendWishlistsQuery } from "#/modules/friends/friend-wishes.ts";
 import { FriendWishlistsPage } from "#/modules/friends/friend-wishlists-page.tsx";
 
+const FriendWishlistsRoute = () => {
+  const { handle } = Route.useParams();
+
+  return <FriendWishlistsPage handle={handle} />;
+};
+
 export const Route = createFileRoute("/_authenticated/friends/$handle/")({
-  component: FriendWishlistsPage,
+  component: FriendWishlistsRoute,
   loader: ({ context, params: { handle } }) => {
     prefetchInBrowser(context.queryClient, friendWishlistsQuery(handle));
   },

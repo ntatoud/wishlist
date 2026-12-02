@@ -10,6 +10,12 @@ import { InvitePage } from "#/modules/invite/invite-page.tsx";
 
 const NOT_INDEXED = { content: "noindex, nofollow", name: "robots" };
 
+const InviteRoute = () => {
+  const { token } = Route.useParams();
+
+  return <InvitePage token={token} />;
+};
+
 /** An Invite link, reached signed in or out (`assertInviteOpens`). */
 export const Route = createFileRoute("/invite/$token")({
   loader: async ({ context: { currentUser }, params: { token } }) => {
@@ -29,6 +35,6 @@ export const Route = createFileRoute("/invite/$token")({
       meta: [{ title }, { content: title, property: "og:title" }, NOT_INDEXED],
     };
   },
-  component: InvitePage,
+  component: InviteRoute,
   notFoundComponent: InviteNotFoundPage,
 });
