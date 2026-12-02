@@ -62,7 +62,7 @@ const addFriend = Effect.fn("Circles.addFriend")(function* addFriend(
     return yield* Effect.fail(FriendNotFound.make({}));
   }
 
-  yield* queries.insertMember({ circleId: id, friendId: friend.id });
+  return yield* queries.insertMember({ circleId: id, friendId: friend.id });
 });
 
 const removeFriend = Effect.fn("Circles.removeFriend")(function* removeFriend(
