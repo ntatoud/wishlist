@@ -22,7 +22,7 @@ export const audienceColumn = sql`CASE wishlists.audience
 END`.as("audience");
 
 // `in ()` is no valid SQL: naming none holds none.
-const unlessNone = (
+const zeroWhenEmpty = (
   ids: readonly string[],
   count: () => Effect.Effect<number>
 ) => (ids.length === 0 ? Effect.succeed(0) : count());
@@ -34,7 +34,7 @@ const Members = Schema.Struct({
 });
 
 /**
- * The queries of the Circles and Friends a Some names. `held*` lock what they
+ * The queries of the Circles and Friends a Some names. `countLocked*` lock what they
  * count `for share`: a delete of a Circle, or an end of a Friendship, waits
  * for the transaction that named it, then takes it out of the Audience.
  */
@@ -82,8 +82,8 @@ export const makeAudienceQueries = Effect.gen(function* makeAudienceQueries() {
 
   return {
     /** How many of `ids` are Circles of `ownerId`, each locked. */
-    heldCircles: (ownerId: string, ids: readonly string[]) =>
-      unlessNone(ids, () =>
+    countLockedCircles: (ownerId: string, ids: readonly string[]) =>
+      zeroWhenEmpty(ids, () =>
         countRows(
           db
             .selectFrom(
@@ -99,8 +99,8 @@ export const makeAudienceQueries = Effect.gen(function* makeAudienceQueries() {
         )
       ),
     /** How many of `ids` are Friends of `ownerId`, each Friendship locked. */
-    heldFriends: (ownerId: string, ids: readonly string[]) =>
-      unlessNone(ids, () =>
+    countLockedFriends: (ownerId: string, ids: readonly string[]) =>
+      zeroWhenEmpty(ids, () =>
         countRows(
           db
             .selectFrom(

@@ -262,6 +262,19 @@ describe("the Audience of a Wishlist", () => {
       ).resolves.toStrictEqual(some([circleId], [friend.id]));
     });
 
+    it("names each once when the same id is sent in another letter case", async () => {
+      await expect(
+        changeAudience(
+          owner,
+          id,
+          some(
+            [circleId, circleId.toUpperCase()],
+            [friend.id.toUpperCase(), friend.id]
+          )
+        )
+      ).resolves.toStrictEqual(some([circleId], [friend.id]));
+    });
+
     it("refuses a Some that names nobody with 400", async () => {
       await expect(statusOf(setAudience(owner, id, some([])))).resolves.toBe(
         400

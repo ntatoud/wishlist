@@ -29,6 +29,18 @@ type AudienceRefused = typeof CircleNotFound.Type | typeof FriendNotFound.Type;
 const found = Effect.fromOption(() => WishlistNotFound.make({}));
 
 /**
+ * The ids a Some names in `key`, each once, or none for another kind. A UUID
+ * may come in either letter case; Postgres compares them without it.
+ */
+const distinctIds = (
+  audience: typeof Audience.Type,
+  key: "circleIds" | "friendIds"
+) =>
+  audience.kind === "some"
+    ? [...new Set(audience[key].map((id) => id.toLowerCase()))]
+    : [];
+
+/**
  * The Wishlists of their Owner. Every action takes the Owner's id and touches
  * only their live Wishlists: another User's, or a deleted one, is not found.
  */
@@ -103,31 +115,29 @@ export class Wishlists extends Context.Service<
         changes: typeof WishlistChanges.Type
       ) => queries.update({ id, ownerId }, changes).pipe(Effect.flatMap(found));
 
-      // Names the Circles and Friends of a Some, each the Owner's, or none
-      // for another kind, then writes the kind: a Some read before its rows
-      // would name nobody. Runs in a transaction, on a Wishlist of the
+      // Writes the Audience: the Circles and Friends of a Some, each the
+      // Owner's, or none for another kind, then the kind, and returns the
+      // Wishlist. The kind goes last: a Some read before its rows would name
+      // nobody. Runs in a transaction, on a Wishlist of the
       // Owner's; the trigger reads the rows once it commits.
-      const nameMembers = Effect.fn("Wishlists.nameMembers")(
-        function* nameMembers(
+      const writeAudience = Effect.fn("Wishlists.writeAudience")(
+        function* writeAudience(
           ownerId: string,
           wishlistId: string,
           audience: typeof Audience.Type
         ) {
-          const circleIds =
-            audience.kind === "some" ? [...new Set(audience.circleIds)] : [];
-
-          const friendIds =
-            audience.kind === "some" ? [...new Set(audience.friendIds)] : [];
+          const circleIds = distinctIds(audience, "circleIds");
+          const friendIds = distinctIds(audience, "friendIds");
 
           if (
-            (yield* audiences.heldCircles(ownerId, circleIds)) <
+            (yield* audiences.countLockedCircles(ownerId, circleIds)) <
             circleIds.length
           ) {
             return yield* Effect.fail(CircleNotFound.make({}));
           }
 
           if (
-            (yield* audiences.heldFriends(ownerId, friendIds)) <
+            (yield* audiences.countLockedFriends(ownerId, friendIds)) <
             friendIds.length
           ) {
             return yield* Effect.fail(FriendNotFound.make({}));
@@ -160,7 +170,7 @@ export class Wishlists extends Context.Service<
         }
 
         // The Wishlist was just inserted: not finding it is a defect.
-        return yield* nameMembers(ownerId, created.id, audience).pipe(
+        return yield* writeAudience(ownerId, created.id, audience).pipe(
           Effect.catchTag("WishlistNotFound", Effect.die)
         );
       }, inTransaction(sql));
@@ -175,7 +185,7 @@ export class Wishlists extends Context.Service<
             return yield* Effect.fail(WishlistNotFound.make({}));
           }
 
-          return yield* nameMembers(ownerId, id, audience);
+          return yield* writeAudience(ownerId, id, audience);
         },
         inTransaction(sql)
       );

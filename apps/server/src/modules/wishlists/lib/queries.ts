@@ -42,9 +42,11 @@ const NewRow = Schema.Struct({
   ownerId: Schema.String,
 });
 
+const AudienceKind = Schema.Literals(["all-friends", "only-me", "some"]);
+
 /** What a rename, a change of currency, of event date or of Audience writes. */
 export const WishlistChanges = Schema.Struct({
-  audience: Schema.optionalKey(Schema.String),
+  audience: Schema.optionalKey(AudienceKind),
   currency: Schema.optionalKey(Schema.String),
   eventDate: EventDateField,
   name: Schema.optionalKey(Schema.String),
