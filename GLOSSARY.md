@@ -2,7 +2,7 @@
 
 ## User
 
-A person with credentials who can sign in. Identified by their email address, which is unique among Users regardless of letter case, found by their Handle, and shown by their display name, which need not be unique. Someone who views a shared wishlist without signing in is not a User. A User can delete themselves after confirming their password: their Friendships end, their Wishlists are deleted, their Handle becomes free and every one of their Sessions ends.
+A person with credentials who can sign in. Identified by their email address, which is unique among Users regardless of letter case, found by their Handle, and shown by their display name, which need not be unique. Someone who views a shared wishlist without signing in is not a User. A User can delete themselves after confirming their password: their Friendships end, their Wishlists are deleted, the notes of the Secret Wishes they added are erased, their Handle becomes free and every one of their Sessions ends.
 
 _Avoid_: account, member, customer, subject
 
