@@ -83,6 +83,20 @@ describe("the DatePicker", () => {
     await expect.element(trigger()).toHaveFocus();
   });
 
+  it("fills the picked day in the primary color, and no other", async () => {
+    expect.hasAssertions();
+
+    await render(<DueDate initial="2026-10-16" />);
+
+    await trigger().click();
+    const picked = day("Friday, October 16, 2026").element();
+    const other = day("Tuesday, October 20, 2026").element();
+
+    await expect
+      .poll(() => getComputedStyle(picked).backgroundColor)
+      .not.toBe(getComputedStyle(other).backgroundColor);
+  });
+
   it("moves by day, week and month from the keyboard, picks with Enter, and closes on Escape", async () => {
     expect.hasAssertions();
 

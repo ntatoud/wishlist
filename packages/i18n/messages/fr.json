@@ -146,6 +146,7 @@
   "ui_crop_area": "Zone de recadrage",
   "ui_crop_area_value": "{width} sur {height} pixels, à {x}, {y}",
   "ui_zoom": "Zoom",
+  "ui_date_placeholder": "jj/mm/aaaa",
   "ui_choose_date": "Choisir une date",
   "ui_clear_date": "Effacer la date",
   "ui_calendar": "Calendrier",

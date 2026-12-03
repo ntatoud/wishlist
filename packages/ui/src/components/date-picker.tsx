@@ -45,10 +45,11 @@ const weekday = (index: number): ReactElement => (
   />
 );
 
+// ui-sdk marks a picked day `data-selected=""`, which the theme's `data-selected:` (`="true"`) misses: style it by `aria-selected`.
 const day = ({ date }: { date: string }): ReactElement => (
   <CalendarDay
     value={date}
-    className="hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring/50 data-selected:bg-primary data-selected:text-primary-foreground data-today:not-data-selected:bg-muted data-outside:text-muted-foreground size-9 rounded-full text-sm tabular-nums outline-none focus-visible:ring-3 data-disabled:pointer-events-none data-disabled:opacity-50 data-today:font-semibold data-unavailable:line-through pointer-coarse:size-10"
+    className="hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring/50 aria-selected:bg-primary aria-selected:text-primary-foreground data-today:not-aria-selected:bg-muted data-outside:text-muted-foreground size-9 rounded-full text-center text-sm tabular-nums outline-none focus-visible:ring-3 data-disabled:pointer-events-none data-disabled:opacity-50 data-today:font-semibold data-unavailable:line-through pointer-coarse:size-10"
   />
 );
 
@@ -99,7 +100,7 @@ function DatePicker({
         <DatePickerInput
           className={inputGroupInputClassName}
           id={id}
-          placeholder={placeholder}
+          placeholder={placeholder ?? m.ui_date_placeholder()}
           onBlur={onBlur}
           aria-label={ariaLabel}
           aria-invalid={ariaInvalid}
