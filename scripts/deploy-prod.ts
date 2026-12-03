@@ -28,6 +28,9 @@ const VERSION = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/u;
 /** `feat:`, `feat(scope):`, `feat!:`. */
 const FEAT = /^feat(?:\([^)]*\))?!?:/u;
 
+/** A commit as one line: short hash, then subject. */
+const COMMIT_LINE = "--format=%h %s";
+
 const DEPLOYS = "https://app.netlify.com/projects/zenvie/deploys";
 
 /** Set in the shell of a coding agent: Claude Code, Codex. */
@@ -49,16 +52,18 @@ const run = (command: string, args: readonly string[]): string =>
 
 const git = (...args: readonly string[]): string => run("git", args);
 
-/** Whether the git command exits 0. */
-const gitSucceeds = (...args: readonly string[]): boolean => {
+/** The git command's output, or undefined when it exits non-zero. */
+const gitOrUndefined = (...args: readonly string[]): string | undefined => {
   try {
-    git(...args);
-
-    return true;
+    return git(...args);
   } catch {
-    return false;
+    return undefined;
   }
 };
+
+/** Whether the git command exits 0. */
+const gitSucceeds = (...args: readonly string[]): boolean =>
+  gitOrUndefined(...args) !== undefined;
 
 const input = createInterface({ input: process.stdin });
 
@@ -148,22 +153,17 @@ const hookUrl = (): string => {
 };
 
 /** The latest vX.Y.Z tag on `head`; `v1.2.3-rc1` and the like do not count. */
-const lastTag = (head: string): string | undefined => {
-  try {
-    return git(
-      "describe",
-      "--tags",
-      "--abbrev=0",
-      "--match",
-      "v[0-9]*.[0-9]*.[0-9]*",
-      "--exclude",
-      "v*-*",
-      head
-    );
-  } catch {
-    return undefined;
-  }
-};
+const lastTag = (head: string): string | undefined =>
+  gitOrUndefined(
+    "describe",
+    "--tags",
+    "--abbrev=0",
+    "--match",
+    "v[0-9]*.[0-9]*.[0-9]*",
+    "--exclude",
+    "v*-*",
+    head
+  );
 
 /** A feat since `last` gives a minor, anything else a patch; never a major. */
 const bump = (last: string, subjects: readonly string[]): string => {
@@ -186,7 +186,7 @@ const ensureMainUnmoved = (head: string): void => {
   }
 };
 
-const build = async (hook: string, tag: string): Promise<void> => {
+const fireBuildHook = async (hook: string, tag: string): Promise<void> => {
   const response = await fetch(`${hook}?trigger_title=deploy+${tag}`, {
     body: "{}",
     method: "POST",
@@ -217,35 +217,33 @@ const rebuild = async (
 
   await confirmShip(last);
   ensureMainUnmoved(head);
-  await build(hook, last);
+  await fireBuildHook(hook, last);
 };
 
-const suggestion = (head: string, last: string | undefined): string => {
+/** Prints what ships since `last`, and suggests its version. */
+const showAndSuggest = (head: string, last: string | undefined): string => {
   if (last === undefined) {
     console.log("No version tag yet.");
 
     return FIRST;
   }
 
-  const commits = git("log", "--format=%h %s", `${last}..${head}`).split("\n");
   console.log(`Since ${last}:`);
-
-  for (const commit of commits) {
-    console.log(`  ${commit}`);
-  }
-
-  // A subject starts after the short hash.
-  return bump(
-    last,
-    commits.map((commit) => commit.slice(commit.indexOf(" ") + 1))
+  console.log(
+    git("log", COMMIT_LINE, `${last}..${head}`)
+      .split("\n")
+      .map((commit) => `  ${commit}`)
+      .join("\n")
   );
+
+  return bump(last, git("log", "--format=%s", `${last}..${head}`).split("\n"));
 };
 
 const chosenTag = async (head: string, suggested: string): Promise<string> => {
   console.log(
     "Enter takes the suggested version; type another to override it, Ctrl-C to cancel."
   );
-  const commit = git("log", "-1", "--format=%h %s", head);
+  const commit = git("log", "-1", COMMIT_LINE, head);
 
   const answer = await ask(
     `Deploy origin/main (${commit}) to production as version [${suggested}]: `
@@ -308,11 +306,11 @@ const deploy = async (): Promise<void> => {
     return;
   }
 
-  const tag = await chosenTag(head, suggestion(head, last));
+  const tag = await chosenTag(head, showAndSuggest(head, last));
   await confirmShip(tag);
   ensureMainUnmoved(head);
   pushTag(tag, head);
-  await build(hook, tag);
+  await fireBuildHook(hook, tag);
 };
 
 try {
