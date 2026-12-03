@@ -198,6 +198,7 @@ describe("/api/friends/:handle/wishlists", () => {
       isPast: false,
       name: "Upcoming",
       sharedWithAllFriends: true,
+      wishCount: 0,
     });
   });
 

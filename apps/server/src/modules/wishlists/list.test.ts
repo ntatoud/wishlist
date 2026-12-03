@@ -79,6 +79,34 @@ const seed = async (caller: Caller, row: Seed): Promise<void> => {
   );
 };
 
+/**
+ * Inserts Wishes into `caller`'s Wishlist `name`: one per `state`, a secret
+ * one added by the caller themself (any User will do).
+ */
+const seedWishes = async (
+  caller: Caller,
+  name: string,
+  states: readonly ("live" | "archived" | "deleted" | "secret")[]
+): Promise<void> => {
+  await database.runPromise(
+    Effect.gen(function* seedWishRows() {
+      const sql = yield* SqlClient.SqlClient;
+
+      for (const state of states) {
+        yield* sql`
+          INSERT INTO wishes (wishlist_id, title, archived_at, deleted_at, added_by_id)
+          SELECT wishlists.id, ${state},
+            ${state === "archived" ? sql`now()` : sql`NULL`},
+            ${state === "deleted" ? sql`now()` : sql`NULL`},
+            ${state === "secret" ? sql`users.id` : sql`NULL`}
+          FROM wishlists JOIN users ON users.id = wishlists.owner_id
+          WHERE users.email = ${caller.email} AND wishlists.name = ${name}
+        `;
+      }
+    }).pipe(Effect.orDie)
+  );
+};
+
 const list = async (caller: Caller) => {
   const response = await handler(
     apiRequest("GET", "/wishlists", caller.session)
@@ -162,6 +190,29 @@ describe("GET /api/wishlists", () => {
       false,
       false,
       true,
+    ]);
+  });
+
+  it("counts each Wishlist's live Wishes, never an archived, deleted or Secret one", async () => {
+    const caller = await signUp();
+
+    await seed(caller, { name: "Full" });
+    await seed(caller, { createdAt: "2020-01-01T00:00:00Z", name: "Empty" });
+    await seedWishes(caller, "Full", [
+      "live",
+      "live",
+      "archived",
+      "deleted",
+      "secret",
+    ]);
+
+    const wishlists = await list(caller);
+
+    expect(
+      wishlists.map(({ name, wishCount }) => [name, wishCount])
+    ).toStrictEqual([
+      ["Full", 2],
+      ["Empty", 0],
     ]);
   });
 

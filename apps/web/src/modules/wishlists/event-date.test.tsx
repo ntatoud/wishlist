@@ -61,7 +61,7 @@ const serve = (eventDate: string | null) => {
 
       if (pathname === "/api/wishlists") {
         return Response.json([
-          { ...wishlist(), isPast: isPastOn(current, TODAY) },
+          { ...wishlist(), isPast: isPastOn(current, TODAY), wishCount: 0 },
         ]);
       }
 

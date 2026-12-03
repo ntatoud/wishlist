@@ -14,6 +14,7 @@ import { ListSkeleton } from "#/modules/app/list-skeleton.tsx";
 import { ListQueryStates } from "#/modules/app/query-states.tsx";
 import type { QueryMessages } from "#/modules/app/query-states.tsx";
 import { AudienceLine } from "#/modules/wishlists/audience-line.tsx";
+import { WishCountLine } from "#/modules/wishlists/wish-count-line.tsx";
 
 const MESSAGES = {
   loadFailed: m.wishlists_list_load_failed,
@@ -41,6 +42,7 @@ const WishlistItem = ({ wishlist }: { readonly wishlist: ListedWishlist }) => (
               ) : null}
             </span>
           )}
+          <WishCountLine count={wishlist.wishCount} />
           <AudienceLine audience={wishlist.audience} />
         </span>
       </span>

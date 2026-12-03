@@ -264,6 +264,7 @@ describe("a Friend sees only the Wishlists in their Audience", () => {
         "isPast",
         "name",
         "sharedWithAllFriends",
+        "wishCount",
       ]);
     });
   });
