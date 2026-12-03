@@ -19,6 +19,7 @@
     "@fontsource-variable/inter": "catalog:",
     "@fontsource-variable/nunito": "catalog:",
     "@tailwindcss/vite": "catalog:",
+    "@tanstack/markdown": "catalog:",
     "@tanstack/react-devtools": "0.10.15",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "1.170.46",

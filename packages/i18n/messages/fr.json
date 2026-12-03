@@ -448,5 +448,7 @@
   "circles_members_loading": "Chargement des membres de {name}…",
   "circles_members_save": "Enregistrer",
   "circles_members_saved": "Le cercle {name} est enregistré.",
-  "circles_members_failed": "Impossible d'enregistrer qui fait partie de {name}. Réessayez."
+  "circles_members_failed": "Impossible d'enregistrer qui fait partie de {name}. Réessayez.",
+  "legal_title": "Mentions légales",
+  "legal_last_updated": "Dernière mise à jour : {date}"
 }
