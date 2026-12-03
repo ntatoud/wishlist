@@ -1,5 +1,4 @@
 import { useMutation } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { Effect, Schema } from "effect";
 
 import { EmailAlreadyUsed } from "@wishlist/contracts/auth/email-already-used";
@@ -72,31 +71,6 @@ const useSignUpForm = (redirect: string) => {
   });
 };
 
-const LINK = "{link}";
-
-/**
- * "By creating an account, you accept the privacy policy", the policy linked.
- * One message, so each Language places the link where its sentence needs it.
- */
-const PrivacyNotice = () => {
-  const [before, after] = m
-    .auth_sign_up_privacy_notice({ link: LINK })
-    .split(LINK);
-
-  return (
-    <p className="text-muted-foreground text-sm text-pretty sm:text-xs">
-      {before}
-      <Link
-        className="text-foreground hover:text-primary underline underline-offset-4 transition-colors"
-        to="/privacy"
-      >
-        {m.auth_sign_up_privacy_link()}
-      </Link>
-      {after}
-    </p>
-  );
-};
-
 export const SignUpForm = ({ redirect }: { readonly redirect: string }) => {
   const form = useSignUpForm(redirect);
 
@@ -144,11 +118,7 @@ export const SignUpForm = ({ redirect }: { readonly redirect: string }) => {
             )}
           </form.AppField>
         </div>
-        <div className="flex flex-col gap-3">
-          <form.SubmitButton>{m.auth_sign_up_submit()}</form.SubmitButton>
-          {/* Informs: the contract is the legal basis, so no consent and no checkbox. */}
-          <PrivacyNotice />
-        </div>
+        <form.SubmitButton>{m.auth_sign_up_submit()}</form.SubmitButton>
       </form.Root>
     </form.AppForm>
   );

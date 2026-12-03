@@ -26,20 +26,7 @@ const renderSignUpForm = async () => {
   );
 };
 
-describe("the Sign-up form, its privacy notice", () => {
-  it("says under the button that signing up accepts the Privacy policy, linked", async () => {
-    await renderSignUpForm();
-
-    await expect
-      .element(
-        page.getByText("By creating an account, you accept the privacy policy")
-      )
-      .toBeVisible();
-    await expect
-      .element(page.getByRole("link", { name: "the privacy policy" }))
-      .toHaveAttribute("href", "/privacy");
-  });
-
+describe("the Sign-up form, its consent", () => {
   it("asks for no consent: there is no checkbox", async () => {
     await renderSignUpForm();
 
