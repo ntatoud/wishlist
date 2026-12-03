@@ -381,7 +381,7 @@ describe("Profile pictures", () => {
 
   it("removes the picture: no hash in `me`, and its URL no longer found", async () => {
     const user = await newUser();
-    const hash = await setPicture(user, lossy);
+    const hash = await setPicture(user, PROFILE_PICTURE);
 
     const response = await deletePicture(user.cookie);
 
@@ -401,7 +401,7 @@ describe("Profile pictures", () => {
 
   it("refuses to remove a picture without a Session", async () => {
     const user = await newUser();
-    const hash = await setPicture(user, lossy);
+    const hash = await setPicture(user, PROFILE_PICTURE);
 
     const response = await deletePicture(undefined);
 
