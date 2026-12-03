@@ -6,11 +6,17 @@ interface Sent {
   readonly body: unknown;
 }
 
-/** Answers each request with the next of `answers`; returns what was sent. */
-export const serve = (
-  ...answers: readonly { readonly status: number; readonly body?: unknown }[]
-) => {
+interface Answer {
+  readonly status: number;
+  readonly body?: unknown;
+  /** Held back until it settles, for a request still pending. */
+  readonly after?: Promise<void>;
+}
+
+/** Answers each request with the next of `answers`, in the order sent; returns what was sent. */
+export const serve = (...answers: readonly Answer[]) => {
   const sent: Sent[] = [];
+  let answered = 0;
 
   onTestFinished(() => {
     vi.unstubAllGlobals();
@@ -19,13 +25,17 @@ export const serve = (
     "fetch",
     vi.fn<typeof fetch>(async (input, init) => {
       const request = new Request(input, init);
-      const answer = answers[sent.length] ?? { status: 500 };
+      // Taken before any await: a request sent while another waits gets the next answer.
+      const answer = answers[answered] ?? { status: 500 };
+
+      answered += 1;
 
       sent.push({
         body: await request.json(),
         method: request.method,
         path: new URL(request.url).pathname,
       });
+      await answer.after;
 
       return answer.body === undefined
         ? new Response(null, { status: answer.status })

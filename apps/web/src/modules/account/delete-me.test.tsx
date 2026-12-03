@@ -7,6 +7,7 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
+import { Deferred, Effect } from "effect";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
@@ -265,5 +266,40 @@ describe("deleting oneself, downloading one's data first", () => {
     await expect.element(dialog()).toBeVisible();
     expect(downloads).toStrictEqual([]);
     expect(sent.map(({ path }) => path)).toStrictEqual(["/api/me/export"]);
+  });
+
+  it("deletes only once a download under way is saved", async () => {
+    const exported = Effect.runSync(Deferred.make<undefined>());
+    const downloads = catchDownloads();
+
+    const sent = serve(
+      {
+        after: Effect.runPromise(Deferred.await(exported)),
+        body: ADA_EXPORT,
+        status: 200,
+      },
+      { status: 204 }
+    );
+
+    await renderSetting();
+
+    await open();
+    await password().fill("correct horse battery");
+    await download().click();
+    await confirm().click();
+
+    await expect.element(confirm()).toHaveAttribute("aria-disabled", "true");
+    expect(sent.map(({ path }) => path)).toStrictEqual(["/api/me/export"]);
+
+    Effect.runSync(Deferred.succeed(exported, undefined));
+
+    await expect.element(page.getByText("Sign-in page")).toBeVisible();
+    expect(downloads.map(({ fileName }) => fileName)).toStrictEqual([
+      "zenvie-export-ada-2026-12-03.json",
+    ]);
+    expect(sent.map(({ path }) => path)).toStrictEqual([
+      "/api/me/export",
+      "/api/me/delete",
+    ]);
   });
 });

@@ -1,11 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
 import { Schema } from "effect";
 import { DownloadIcon, TrashIcon } from "lucide-react";
+import { useRef } from "react";
+import type { RefObject } from "react";
 
 import { DeleteMeInput } from "@wishlist/contracts/auth/delete-me";
 import {
   FieldRefusedError,
   schemaFormOptions,
+  showFieldRefused,
   useAppForm,
 } from "@wishlist/form";
 import { m } from "@wishlist/i18n/messages";
@@ -34,13 +37,15 @@ const decodeDeleteMe = Schema.decodeSync(DeleteMeInput);
 const emptyDeleteMe: typeof DeleteMeInput.Encoded = { password: "" };
 
 // Once deleted, every Session is gone: the User leaves as after a Sign-out.
-const useDeleteMeForm = () => {
+// So a download under way finishes first, or it would lose its Session.
+const useDeleteMeForm = (downloading: RefObject<Promise<void> | null>) => {
   const switchUser = useSwitchUser();
   const deleteMe = useMutation(api.me.delete.mutationOptions());
 
   return useAppForm({
     ...schemaFormOptions(DeleteMeInput, emptyDeleteMe),
     onSubmit: async ({ value }) => {
+      await downloading.current;
       await confirmedByPassword(async () => {
         await deleteMe.mutateAsync({ payload: decodeDeleteMe(value) });
       }, m.account_delete_failed());
@@ -61,11 +66,7 @@ const downloadBeforeDeleting = async (
     await download({ password });
   } catch (error) {
     if (error instanceof FieldRefusedError) {
-      // As a refused submit shows it: an edit of the field clears it.
-      form.setFieldMeta("password", (meta) => ({
-        ...meta,
-        errorMap: { ...meta.errorMap, onServer: error.message },
-      }));
+      showFieldRefused(form, error);
     } else {
       toast.error(m.account_export_failed());
     }
@@ -77,7 +78,13 @@ const downloadBeforeDeleting = async (
  * it neither submits nor closes. A wrong password shows on the field, as the
  * deletion's would.
  */
-const DownloadMyDataButton = ({ form }: { readonly form: DeleteMeForm }) => {
+const DownloadMyDataButton = ({
+  downloading,
+  form,
+}: {
+  readonly downloading: RefObject<Promise<void> | null>;
+  readonly form: DeleteMeForm;
+}) => {
   const { download, isPending } = useDownloadDataExport();
 
   return (
@@ -88,7 +95,12 @@ const DownloadMyDataButton = ({ form }: { readonly form: DeleteMeForm }) => {
         <Button
           disabled={password === "" || isSubmitting || isPending}
           onClick={async () => {
-            await downloadBeforeDeleting(form, download, password);
+            downloading.current = downloadBeforeDeleting(
+              form,
+              download,
+              password
+            );
+            await downloading.current;
           }}
           type="button"
           variant="outline"
@@ -140,7 +152,8 @@ const BackupsNotice = () => (
  */
 export const DeleteMeSetting = ({ handle }: { readonly handle: string }) => {
   const controller = useResponsiveDialogController();
-  const form = useDeleteMeForm();
+  const downloading = useRef<Promise<void>>(null);
+  const form = useDeleteMeForm(downloading);
 
   return (
     <AccountSetting
@@ -184,7 +197,7 @@ export const DeleteMeSetting = ({ handle }: { readonly handle: string }) => {
               {/* After the password: its link would take the dialog's first focus. */}
               <BackupsNotice />
               <form.DialogFooter>
-                <DownloadMyDataButton form={form} />
+                <DownloadMyDataButton downloading={downloading} form={form} />
                 <form.SubmitButton variant="destructive">
                   {m.account_delete_confirm()}
                 </form.SubmitButton>
