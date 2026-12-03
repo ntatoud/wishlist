@@ -4,6 +4,7 @@ import { PgliteClient } from "@effect/sql-pglite";
 import { ConfigProvider, Effect, Layer, Schema } from "effect";
 import { inject } from "vite-plus/test";
 
+import { DEV_USER_PASSWORD } from "@wishlist/contracts/auth/dev-sign-in";
 import { InviteLink } from "@wishlist/contracts/friends/friend";
 import { HTTP_CREATED } from "@wishlist/contracts/http-status";
 import {
@@ -11,7 +12,6 @@ import {
   OpenedFriendWishlist,
 } from "@wishlist/contracts/wishlists/friend-wishlist";
 
-import { DEV_USER_PASSWORD } from "#/modules/auth/index.ts";
 import { nameTransforms } from "#/modules/database/index.ts";
 import type { Templates } from "#/modules/testing/templates.ts";
 

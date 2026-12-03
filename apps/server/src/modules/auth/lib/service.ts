@@ -5,7 +5,10 @@ import { SqlClient } from "effect/sql";
 
 import type { User } from "@wishlist/contracts/auth/current-user";
 import type { DataExport } from "@wishlist/contracts/auth/data-export";
-import { DevSignInUnavailable } from "@wishlist/contracts/auth/dev-sign-in";
+import {
+  DEV_USER_PASSWORD,
+  DevSignInUnavailable,
+} from "@wishlist/contracts/auth/dev-sign-in";
 import { EmailAlreadyUsed } from "@wishlist/contracts/auth/email-already-used";
 import { SignInRefused } from "@wishlist/contracts/auth/sign-in";
 import type { SignInInput } from "@wishlist/contracts/auth/sign-in";
@@ -17,7 +20,6 @@ import { HandleAlreadyUsed } from "@wishlist/contracts/users/handle";
 import { DevTools } from "#/env.ts";
 import { AppAuth } from "#/modules/auth/lib/auth.ts";
 import { makeDataExportQueries } from "#/modules/auth/lib/data-export.ts";
-import { DEV_USER_PASSWORD } from "#/modules/auth/lib/dev-users.ts";
 import { makeUserQueries } from "#/modules/auth/lib/queries.ts";
 import { isReservedHandle } from "#/modules/auth/lib/reserved-handles.ts";
 import { inTransaction } from "#/modules/database/index.ts";
