@@ -7,17 +7,17 @@ catalogMode: prefer
 catalog:
   "@shadcn/lint": ^0.2.5
   oxfmt: 0.81.0
-  oxlint: 1.95.0
+  oxlint: 1.96.0
   oxlint-plugin-react-doctor: ^0.9.23
   oxlint-tsgolint: ^7.0.2009
   ultracite: 8.3.2
   "@types/node": ^26.6.5
   typescript: ^7.0.2
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
-  vite-plus: 1.8.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
   oxc-transform-react: ~0.156.0
   effect: 4.1.7
-  "@effect/tsgo": 0.74.1
+  "@effect/tsgo": 0.74.3
   "@effect/platform-node": 4.1.7
   "@effect/sql-pg": 4.1.7
   "@effect/sql-pglite": 4.1.7
@@ -33,7 +33,7 @@ catalog:
   "@types/react-dom": ~19.3.0
   "@vitejs/plugin-react": 6.3.1
   # The version of the Vitest that Vite+ bundles.
-  "@vitest/browser-playwright": 5.1.1
+  "@vitest/browser-playwright": 5.1.2
   lucide-react: 1.81.0
   playwright: 1.65.2
   react: 19.3.1
@@ -84,3 +84,23 @@ skills:
   dirs:
     - .agents/skills
     - .claude/skills
+
+minimumReleaseAgeExclude:
+  - "@voidzero-dev/vite-plus-core@8.4.0"
+  - "@voidzero-dev/vite-plus-darwin-arm64@1.9.0"
+  - "@voidzero-dev/vite-plus-darwin-x64@1.9.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.9.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.9.0"
+  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.9.0"
+  - "@voidzero-dev/vite-plus-linux-x64-musl@1.9.0"
+  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.9.0"
+  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.9.0"
+  - vite-plus@1.9.0
+  - "@effect/tsgo-darwin-arm64@0.74.3"
+  - "@effect/tsgo-darwin-x64@0.74.3"
+  - "@effect/tsgo-linux-arm64@0.74.3"
+  - "@effect/tsgo-linux-arm@0.74.3"
+  - "@effect/tsgo-linux-x64@0.74.3"
+  - "@effect/tsgo-win32-arm64@0.74.3"
+  - "@effect/tsgo-win32-x64@0.74.3"
+  - "@effect/tsgo@0.74.3"
