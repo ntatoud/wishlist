@@ -51,9 +51,25 @@ export const makePictureQueries = Effect.gen(function* makePictureQueries() {
       ),
   });
 
+  const remove = SqlSchema.void({
+    Request: Schema.String,
+    execute: (userId) =>
+      execute(db.deleteFrom("userPictures").where("userId", "=", userId)).pipe(
+        Effect.andThen(
+          execute(
+            db
+              .updateTable("users")
+              .set({ pictureHash: null })
+              .where("id", "=", userId)
+          )
+        )
+      ),
+  });
+
   return {
     bytesOf: (userId: string, hash: string) =>
       bytesOf({ hash, userId }).pipe(Effect.orDie),
+    removePicture: (userId: string) => remove(userId).pipe(Effect.orDie),
     setPicture: (picture: typeof Picture.Type) =>
       upsertBytes(picture).pipe(Effect.andThen(setHash(picture)), Effect.orDie),
   };

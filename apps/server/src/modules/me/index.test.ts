@@ -94,6 +94,7 @@ describe("API docs", () => {
       .toSorted();
 
     expect(aboutMe).toStrictEqual([
+      "me delete /api/me/picture",
       "me get /api/me",
       "me post /api/me/delete",
       "me post /api/me/export",

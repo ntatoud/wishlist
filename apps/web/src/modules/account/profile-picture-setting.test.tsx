@@ -1,12 +1,19 @@
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
-import { renderAccountPage } from "#/modules/account/testing/render-account-page.tsx";
+import {
+  ada,
+  renderAccountPage,
+} from "#/modules/account/testing/render-account-page.tsx";
 
 const NEW_HASH = "5f2b9c0e1d3a4b6c7d8e9f0a1b2c3d4e";
 
+/** Ada, with a Profile picture. */
+const pictured = { ...ada, pictureHash: "0a1b2c3d4e5f60718293a4b5c6d7e8f9" };
+
 /** What the page sent to the picture endpoint. */
 interface Sent {
+  readonly method: string;
   readonly contentType: string | null;
   readonly body: Blob;
 }
@@ -35,11 +42,16 @@ const servePicture = (status = 200) => {
       sent.push({
         body: await request.blob(),
         contentType: request.headers.get("content-type"),
+        method: request.method,
       });
 
-      return status === 200
-        ? Response.json({ pictureHash: NEW_HASH })
-        : new Response(null, { status });
+      if (status !== 200) {
+        return new Response(null, { status });
+      }
+
+      return request.method === "DELETE"
+        ? new Response(null, { status: 204 })
+        : Response.json({ pictureHash: NEW_HASH });
     })
   );
 
@@ -74,6 +86,23 @@ const pick = async (file: File) => {
 };
 
 const dialog = () => page.getByRole("dialog");
+
+const editMenu = () =>
+  page.getByRole("button", { name: "Edit your Profile picture" });
+
+const confirmation = () => page.getByRole("alertdialog");
+
+/** Opens Edit, picks Remove, and waits for the question it asks. */
+const askToRemove = async () => {
+  await editMenu().click();
+  await page.getByRole("menuitem", { name: "Remove" }).click();
+  await expect
+    .element(confirmation().getByText("Remove your Profile picture?"))
+    .toBeVisible();
+};
+
+const confirmRemove = () =>
+  confirmation().getByRole("button", { name: "Remove" });
 
 const save = () => dialog().getByRole("button", { name: "Save" });
 
@@ -119,12 +148,14 @@ describe("the Account page, its Profile picture", () => {
     expect({
       contentType: upload?.contentType,
       height: bitmap.height,
+      method: upload?.method,
       sent: sent.length,
       type: upload?.body.type,
       width: bitmap.width,
     }).toStrictEqual({
       contentType: "image/webp",
       height: 256,
+      method: "PUT",
       sent: 1,
       type: "image/webp",
       width: 256,
@@ -217,5 +248,74 @@ describe("the Account page, its Profile picture", () => {
       )
       .toBeVisible();
     expect(pictureOf(markOf())).toBeNull();
+  });
+
+  it("offers Change alone, no Edit menu, when the User has no picture", async () => {
+    servePicture();
+    await renderAccountPage();
+
+    await expect
+      .element(
+        page.getByRole("button", { name: "Change your Profile picture" })
+      )
+      .toBeVisible();
+    await expect.element(editMenu()).not.toBeInTheDocument();
+  });
+
+  it("offers Change and Remove, in red, in the Edit menu when the User has a picture", async () => {
+    servePicture();
+    await renderAccountPage(pictured);
+
+    await editMenu().click();
+
+    await expect
+      .element(page.getByRole("menuitem", { name: "Change" }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("menuitem", { name: "Remove" }))
+      .toHaveAttribute("data-destructive");
+  });
+
+  it("asks before removing, and Cancel keeps the picture, sending nothing", async () => {
+    const sent = servePicture();
+    await renderAccountPage(pictured);
+
+    await askToRemove();
+    await confirmation().getByRole("button", { name: "Cancel" }).click();
+
+    await expect.element(confirmation()).not.toBeInTheDocument();
+    expect(sent).toStrictEqual([]);
+    expect(pictureOf(markOf())).not.toBeNull();
+  });
+
+  it("removes the picture once confirmed, and shows the generated one", async () => {
+    const sent = servePicture();
+    await renderAccountPage(pictured);
+
+    await askToRemove();
+    await confirmRemove().click();
+
+    await expect.element(confirmation()).not.toBeInTheDocument();
+    await expect.element(editMenu()).not.toBeInTheDocument();
+    expect(pictureOf(markOf())).toBeNull();
+    await expect.element(markOf().getByRole("presentation")).toBeVisible();
+    expect(sent.map(({ method }) => method)).toStrictEqual(["DELETE"]);
+  });
+
+  it("shows a failed removal as a message, keeping the question open and the picture", async () => {
+    servePicture(500);
+    await renderAccountPage(pictured);
+
+    await askToRemove();
+    await confirmRemove().click();
+
+    await expect
+      .element(
+        confirmation().getByText(
+          "Could not remove your Profile picture. Try again."
+        )
+      )
+      .toBeVisible();
+    expect(pictureOf(markOf())).not.toBeNull();
   });
 });

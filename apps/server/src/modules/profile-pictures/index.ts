@@ -11,7 +11,7 @@ export const ProfilePicturesModule = ProfilePicturesHandlers.pipe(
   Layer.provide(ProfilePictures.layer)
 );
 
-/** Sets a User's Profile picture; the `me` module serves it. */
+/** Sets and removes a User's Profile picture; the `me` module serves both. */
 export { ProfilePictures } from "#/modules/profile-pictures/lib/service.ts";
 
 /** Refuses a picture body over the limit before it is read. */
