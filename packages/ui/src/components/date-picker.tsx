@@ -81,28 +81,20 @@ function ReportInvalid({
  * Dates, month and weekday names follow the current Language.
  */
 function DatePicker({
-  className,
   size = "md",
   onValueChange,
   onInvalidChange,
   id,
-  placeholder,
   onBlur,
   "aria-label": ariaLabel,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
   ...props
-}: Pick<PrimitiveProps, "onOpenChange" | "disabled" | "name"> &
+}: Pick<PrimitiveProps, "onOpenChange" | "name"> &
   Pick<
     InputProps,
-    | "id"
-    | "placeholder"
-    | "onBlur"
-    | "aria-label"
-    | "aria-invalid"
-    | "aria-describedby"
+    "id" | "onBlur" | "aria-label" | "aria-invalid" | "aria-describedby"
   > & {
-    className?: string | undefined;
     size?: NonNullable<ComponentProps<typeof InputGroup>["size"]>;
     value?: string | null;
     onValueChange?: (value: string | null) => void;
@@ -127,11 +119,11 @@ function DatePicker({
             commits={commits}
             onInvalidChange={onInvalidChange}
           />
-          <InputGroup size={size} className={className}>
+          <InputGroup size={size}>
             <DatePickerInput
               className={inputGroupInputClassName}
               id={id}
-              placeholder={placeholder ?? m.ui_date_placeholder()}
+              placeholder={m.ui_date_placeholder()}
               onBlur={(event) => {
                 setCommits((count) => count + 1);
                 onBlur?.(event);

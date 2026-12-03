@@ -178,6 +178,21 @@ describe("the event date of a Wishlist of mine", () => {
     expect(sent).toStrictEqual([{ eventDate: null }]);
   });
 
+  it("removes the date even while the text is not a date", async () => {
+    const sent = serve("2999-12-25");
+
+    await renderWishlist();
+    await openEventDate();
+    await dateField().fill("32/13/2999");
+    await userEvent.tab();
+    await expect
+      .element(dateField())
+      .toHaveAccessibleDescription("Enter a valid date.");
+    await page.getByRole("button", { name: "Remove the date" }).click();
+
+    await expect.poll(() => sent).toStrictEqual([{ eventDate: null }]);
+  });
+
   it("offers no way to clear a date that is not set", async () => {
     serve(null);
 

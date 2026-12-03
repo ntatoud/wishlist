@@ -60,7 +60,7 @@ const useEventDateForm = (
 
 /**
  * A form to set, change or clear the event date of the Wishlist, with the
- * browser's date picker, in a dialog, or a sheet on a phone.
+ * themed date picker, in a dialog, or a sheet on a phone.
  */
 export const EventDateDialog = ({
   wishlist,
@@ -73,6 +73,11 @@ export const EventDateDialog = ({
 
   const clear = async () => {
     form.setFieldValue("eventDate", "");
+    // The refusal of text that is not a date (`field.Date`) holds until an edit, which this is.
+    form.setFieldMeta("eventDate", (meta) => ({
+      ...meta,
+      errorMap: { ...meta.errorMap, onServer: undefined },
+    }));
     await form.handleSubmit();
   };
 
