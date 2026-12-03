@@ -143,7 +143,7 @@ export const CreateWishlistDialog = ({
               {(field) => (
                 <field.Root>
                   <field.Label>{m.wishlists_event_date_label()}</field.Label>
-                  <field.Text type="date" />
+                  <field.Date />
                 </field.Root>
               )}
             </form.AppField>

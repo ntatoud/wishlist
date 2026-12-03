@@ -3,6 +3,7 @@ import { createFormHook } from "@tanstack/react-form";
 import { fieldContext, formContext } from "#/context.ts";
 import { FormCheckboxesField } from "#/form-checkboxes-field.tsx";
 import { FormComboboxField } from "#/form-combobox-field.tsx";
+import { FormDateField } from "#/form-date-field.tsx";
 import { FormDescription } from "#/form-description.tsx";
 import { FormField } from "#/form-field.tsx";
 import { FormLabel } from "#/form-label.tsx";
@@ -18,6 +19,7 @@ import { Form, FormDialogFooter } from "#/form.tsx";
 const fieldComponents = {
   Checkboxes: FormCheckboxesField,
   Combobox: FormComboboxField,
+  Date: FormDateField,
   Description: FormDescription,
   Label: FormLabel,
   Password: FormPasswordField,

@@ -239,6 +239,32 @@ describe("My Wishlists, creating one", () => {
     ]);
   });
 
+  it("creates a Wishlist with an event date picked in the calendar", async () => {
+    const created = serve([birthday]);
+
+    await renderPage();
+
+    await openCreate();
+    await page.getByRole("textbox", { name: "Name" }).fill("Christmas");
+    // A typed date opens the calendar on its month.
+    await page.getByLabelText("Event date (optional)").fill("2026-12-01");
+    await page.getByRole("button", { name: "Choose a date" }).click();
+    await page
+      .getByRole("gridcell", { name: "Friday, December 25, 2026" })
+      .click();
+    await submitCreate();
+
+    await expect.element(page.getByText("One Wishlist")).toBeVisible();
+    expect(created).toStrictEqual([
+      {
+        audience: { kind: "all-friends" },
+        currency: "EUR",
+        eventDate: "2026-12-25",
+        name: "Christmas",
+      },
+    ]);
+  });
+
   it("shows the limit error from the server at 20 Wishlists, and stays on the list", async () => {
     serve([birthday], { full: true });
 
