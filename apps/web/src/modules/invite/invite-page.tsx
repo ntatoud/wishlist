@@ -21,7 +21,10 @@ const route = getRouteApi("/invite/$token");
 
 const isInviteNotFound = Schema.is(InviteNotFound);
 
-/** Accepts the invite, then opens the inviter's Wishlist. */
+/**
+ * Accepts the invite, then opens the inviter's Wishlist in its place: back on
+ * the invite, now accepted, would only redirect there again.
+ */
 const AcceptButton = ({ token }: { readonly token: string }) => {
   const navigate = useNavigate();
   const router = useRouter();
@@ -47,6 +50,7 @@ const AcceptButton = ({ token }: { readonly token: string }) => {
         await client.invalidateQueries({ queryKey: api.friends.list.key() });
         await navigate({
           params: { handle: inviterHandle },
+          replace: true,
           to: "/friends/$handle",
         });
       },
@@ -68,7 +72,10 @@ const AcceptButton = ({ token }: { readonly token: string }) => {
   );
 };
 
-/** Sign in or Sign up, then back here: nothing is accepted on the way. */
+/**
+ * Sign in or Sign up, then back here: nothing is accepted on the way. They
+ * replace the invite, which Sign-in brings back, so it stays in history once.
+ */
 const SignInOrUp = ({ token }: { readonly token: string }) => {
   const search = { redirect: `/invite/${token}` };
 
@@ -76,6 +83,7 @@ const SignInOrUp = ({ token }: { readonly token: string }) => {
     <div className="flex w-full flex-col gap-2">
       <Link
         className={buttonVariants({ className: "w-full", size: "lg" })}
+        replace
         search={search}
         to="/sign-in"
       >
@@ -87,6 +95,7 @@ const SignInOrUp = ({ token }: { readonly token: string }) => {
           size: "lg",
           variant: "outline",
         })}
+        replace
         search={search}
         to="/sign-up"
       >

@@ -34,6 +34,8 @@ export const currentUserQueryOptions = queryOptions({
 /**
  * After a Sign-in, a Sign-up or a Sign-out: drops every query of the User before, the
  * current User included, then goes to `href`, which reads the new one, or none.
+ * It replaces the page it leaves: going back to a Sign-in page signed in, or to
+ * a signed-in page signed out, only redirects forward again.
  */
 export const useSwitchUser = (): ((href: string) => Promise<void>) => {
   const queryClient = useQueryClient();
@@ -41,7 +43,7 @@ export const useSwitchUser = (): ((href: string) => Promise<void>) => {
 
   return async (href) => {
     queryClient.removeQueries();
-    await navigate({ href });
+    await navigate({ href, replace: true });
   };
 };
 
