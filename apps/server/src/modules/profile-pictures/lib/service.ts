@@ -60,7 +60,7 @@ const set = Effect.fn("ProfilePictures.set")(function* set(
 });
 
 /**
- * Profile pictures (ADR 0012). A User sets their own: the server checks the
+ * Profile pictures (ADR 0012). A User sets or removes their own; on a set, the server checks the
  * WebP again, never trusting the browser's resize, then keeps its bytes and
  * their hash in one transaction. Anyone reads a picture by its User and its
  * hash: a stale hash is not found, so an answer never changes for its URL.
@@ -77,6 +77,8 @@ export class ProfilePictures extends Context.Service<
       | typeof PictureTooLarge.Type
       | typeof PictureWrongSize.Type
     >;
+    /** Removes the User's picture, if any: no hash, and no bytes. */
+    readonly remove: (userId: string) => Effect.Effect<void>;
     readonly bytesOf: (
       userId: string,
       hash: string
@@ -96,6 +98,13 @@ export class ProfilePictures extends Context.Service<
             Effect.map(({ bytes }) => bytes),
             Effect.withSpan("ProfilePictures.bytesOf")
           ),
+        remove: (userId) =>
+          queries
+            .removePicture(userId)
+            .pipe(
+              inTransaction(sql),
+              Effect.withSpan("ProfilePictures.remove")
+            ),
         set: (userId, bytes) => set(queries, sql, userId, bytes),
       });
     })

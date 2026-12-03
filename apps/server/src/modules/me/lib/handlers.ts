@@ -43,6 +43,7 @@ export const MeHandlers = HttpApiBuilder.group(
           users.exportMyData(user, payload.password)
         ).pipe(Effect.tap(downloadAs)),
       get: () => Effect.service(CurrentUser),
+      removePicture: () => CurrentUser.use(({ id }) => pictures.remove(id)),
       setPicture: ({ payload }) =>
         CurrentUser.use(({ id }) => pictures.set(id, payload)),
     });

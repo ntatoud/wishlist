@@ -89,6 +89,17 @@ export class MeApi extends HttpApiGroup.make("me")
       )
   )
   .add(
+    HttpApiEndpoint.delete("removePicture", "/me/picture")
+      .annotate(RequiredPermission, "me:update")
+      .middleware(Authenticated)
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "Removes the signed-in User's Profile picture: its URL answers 404 from then on. Succeeds when there was none.",
+        })
+      )
+  )
+  .add(
     HttpApiEndpoint.post("export", "/me/export", {
       error: WrongPassword.pipe(HttpApiSchema.status(HTTP_FORBIDDEN)),
       payload: DataExportInput,
@@ -120,6 +131,6 @@ export class MeApi extends HttpApiGroup.make("me")
   .annotateMerge(
     OpenApi.annotations({
       description:
-        "The signed-in User's own account: reading it, changing their display name, Handle and Profile picture, their Data export, deleting it. Without a Session, every endpoint answers 401.",
+        "The signed-in User's own account: reading it, changing their display name, Handle and Profile picture, removing it, their Data export, deleting it. Without a Session, every endpoint answers 401.",
     })
   ) {}

@@ -179,6 +179,10 @@ const setPicture = async (user: TestUser, body: Uint8Array<ArrayBuffer>) => {
   return decodeHash(await response.json()).pictureHash;
 };
 
+/** DELETEs the caller's picture, with `cookie` as their Session. */
+const deletePicture = async (cookie: string | undefined) =>
+  await handler(apiRequest("DELETE", "/me/picture", cookie));
+
 /** The picture at its public URL, read without a Session. */
 const getPicture = async (userId: string, hash: string) =>
   await handler(
@@ -393,6 +397,36 @@ describe("Profile pictures", () => {
     const response = await putPicture(undefined, lossy);
 
     expect(response.status).toBe(401);
+  });
+
+  it("removes the picture: no hash in `me`, and its URL no longer found", async () => {
+    const user = await newUser();
+    const hash = await setPicture(user, lossy);
+
+    const response = await deletePicture(user.cookie);
+
+    expect(response.status).toBe(204);
+    await expect(pictureHashOfMe(user)).resolves.toBeNull();
+    await expect(pictureStatus(user.id, hash)).resolves.toBe(404);
+  });
+
+  it("removes nothing, and succeeds, when there is no picture", async () => {
+    const user = await newUser();
+
+    const response = await deletePicture(user.cookie);
+
+    expect(response.status).toBe(204);
+    await expect(pictureHashOfMe(user)).resolves.toBeNull();
+  });
+
+  it("refuses to remove a picture without a Session", async () => {
+    const user = await newUser();
+    const hash = await setPicture(user, lossy);
+
+    const response = await deletePicture(undefined);
+
+    expect(response.status).toBe(401);
+    await expect(pictureStatus(user.id, hash)).resolves.toBe(200);
   });
 
   it("deletes the picture with its User", async () => {
