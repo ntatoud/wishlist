@@ -2,10 +2,8 @@ import { useMutation } from "@tanstack/react-query";
 import { Effect, Schema } from "effect";
 import { TrashIcon } from "lucide-react";
 
-import {
-  DeleteMeInput,
-  WrongPassword,
-} from "@wishlist/contracts/auth/delete-me";
+import { DeleteMeInput } from "@wishlist/contracts/auth/delete-me";
+import { WrongPassword } from "@wishlist/contracts/auth/wrong-password";
 import {
   FieldRefusedError,
   schemaFormOptions,
