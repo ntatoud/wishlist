@@ -43,6 +43,6 @@ export const AppLayout = ({
     <main className="pb-tab-bar px-safe-4 pt-safe-5 md:px-safe-6 mx-auto flex w-full max-w-3xl flex-1 flex-col md:pt-8 md:pb-8">
       {children}
     </main>
-    <TabBar />
+    <TabBar user={user} />
   </div>
 );
