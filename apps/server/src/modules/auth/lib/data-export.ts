@@ -1,4 +1,4 @@
-import { DateTime, Effect, Schema } from "effect";
+import { DateTime, Effect, Option, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
 
@@ -6,16 +6,19 @@ import {
   DATA_EXPORT_VERSION,
   DataExport,
   ExportedFriend,
+  ExportedProfilePicture,
   ExportedReservation,
   ExportedSecretWish,
   ExportedSession,
   ExportedUser,
 } from "@wishlist/contracts/auth/data-export";
+import { PROFILE_PICTURE_TYPE } from "@wishlist/contracts/profile-pictures/profile-picture";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { AppUrl } from "#/env.ts";
 import { makeWishlistExportQueries } from "#/modules/auth/lib/data-export-wishlists.ts";
 import { db } from "#/modules/database/index.ts";
+import { makePictureQueries } from "#/modules/profile-pictures/index.ts";
 
 // yielded keeps a Session's dates as epoch milliseconds.
 const fromMillis = (column: string) =>
@@ -32,6 +35,7 @@ export const makeDataExportQueries = Effect.gen(
   function* makeDataExportQueries() {
     const execute = yield* executor;
     const wishlistExport = yield* makeWishlistExportQueries;
+    const pictures = yield* makePictureQueries;
 
     const user = SqlSchema.findOne({
       Request: Schema.String,
@@ -181,6 +185,20 @@ export const makeDataExportQueries = Effect.gen(
         )
       );
 
+    const profilePicture = (id: string) =>
+      pictures.currentBytesOf(id).pipe(
+        Effect.map(
+          Option.match({
+            onNone: () => null,
+            onSome: ({ bytes }) =>
+              ExportedProfilePicture.make({
+                base64: bytes,
+                mediaType: PROFILE_PICTURE_TYPE,
+              }),
+          })
+        )
+      );
+
     /** The Data export of the User `id`, made now. */
     const dataExportOf = Effect.fn("DataExport.of")(function* dataExportOf(
       id: string
@@ -190,6 +208,7 @@ export const makeDataExportQueries = Effect.gen(
         exportedAt: DateTime.now,
         friends: friends(id),
         inviteLink: inviteLink(id),
+        profilePicture: profilePicture(id),
         reservations: reservations(id),
         secretWishes: secretWishes(id),
         sessions: sessions(id),

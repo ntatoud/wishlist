@@ -9,7 +9,9 @@ import {
   apiRequest,
   cookiesOf,
   lazyWebHandler,
+  PROFILE_PICTURE,
   signInRequest,
+  setProfilePicture,
   signUpUser,
   TEST_PASSWORD,
   TestDatabase,
@@ -130,6 +132,10 @@ describe("exporting one's data", () => {
     }
   });
 
+  it("says the User has no Profile picture", () => {
+    expect(decodeExport(body).profilePicture).toBeNull();
+  });
+
   it("holds no secret: only the fields a reader is told about", () => {
     const raw = decodeRawExport(body);
 
@@ -139,6 +145,7 @@ describe("exporting one's data", () => {
       "format",
       "friends",
       "inviteLink",
+      "profilePicture",
       "reservations",
       "secretWishes",
       "sessions",
@@ -179,6 +186,47 @@ describe("exporting one's data", () => {
     await expect(
       Promise.all([meStatus(ivy.cookie), meStatus(otherSession)])
     ).resolves.toStrictEqual([200, 200]);
+  });
+});
+
+describe("exporting one's data with a Profile picture", () => {
+  let response: Response;
+  let body: unknown;
+
+  beforeAll(async () => {
+    const pia = await signUpUser(handler, "pia");
+    await setProfilePicture(handler, pia);
+    response = await handler(exportRequest(pia.cookie, TEST_PASSWORD));
+    body = await response.json();
+  });
+
+  it("holds the picture's WebP bytes as base64, with its media type", () => {
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({
+      profilePicture: {
+        base64: Buffer.from(PROFILE_PICTURE).toString("base64"),
+        mediaType: "image/webp",
+      },
+    });
+    expect(decodeExport(body).profilePicture?.base64).toStrictEqual(
+      PROFILE_PICTURE
+    );
+  });
+});
+
+describe("exporting one's data after removing the Profile picture", () => {
+  it("says the User has no Profile picture", async () => {
+    const rex = await signUpUser(handler, "rex");
+    await setProfilePicture(handler, rex);
+
+    const removed = await handler(
+      apiRequest("DELETE", "/me/picture", rex.cookie)
+    );
+
+    const response = await handler(exportRequest(rex.cookie, TEST_PASSWORD));
+
+    expect(removed.ok).toBeTruthy();
+    expect(decodeExport(await response.json()).profilePicture).toBeNull();
   });
 });
 
