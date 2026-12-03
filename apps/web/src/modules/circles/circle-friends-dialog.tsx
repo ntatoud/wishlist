@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Effect, Schema } from "effect";
+import { Data, Effect, Schema } from "effect";
 
 import type { Circle } from "@wishlist/contracts/circles/circle";
 import { CircleNotFound } from "@wishlist/contracts/circles/circle";
@@ -28,6 +28,9 @@ import { useSaveMemberships } from "#/modules/circles/save-memberships.ts";
 import { friendOption } from "#/modules/friends/friend-option.tsx";
 
 const isCircleNotFound = Schema.is(CircleNotFound);
+
+/** The Circle was deleted elsewhere: the save closes the dialog, not fails. */
+class CircleGone extends Data.TaggedError("CircleGone") {}
 
 const Members = Schema.Struct({ friends: Schema.Array(Schema.String) });
 
@@ -84,35 +87,40 @@ const MembersForm = ({
   readonly controller: ResponsiveDialogController;
   readonly loaded: Loaded;
 }) => {
-  const save = useSaveMemberships((handle) => ({ handle, id: circle.id }));
+  const save = useSaveMemberships((handle) => ({ handle, id: circle.id }), {
+    friendMayBeGone: true,
+  });
+
   const { name } = circle;
 
   const form = useAppForm({
     ...schemaFormOptions(Members, { friends: loaded.ticked }),
     onSubmit: async ({ value }) => {
       // A Circle deleted elsewhere is no failure to retry: the dialog closes.
-      const gone = await Effect.runPromise(
+      const outcome = await Effect.runPromise(
         Effect.tryPromise({
-          catch: (error) => error,
+          catch: (error) =>
+            isCircleNotFound(error)
+              ? new CircleGone()
+              : new SubmitFailedError(m.circles_members_failed({ name }), {
+                  cause: error,
+                }),
           try: async () => {
             await save(loaded.ticked, value.friends);
 
-            return false;
+            return "saved" as const;
           },
         }).pipe(
-          Effect.catchIf(isCircleNotFound, () => Effect.succeed(true)),
-          Effect.mapError(
-            (error) =>
-              new SubmitFailedError(m.circles_members_failed({ name }), {
-                cause: error,
-              })
+          Effect.catchIf(
+            (error) => error instanceof CircleGone,
+            () => Effect.succeed("gone" as const)
           )
         )
       );
 
       controller.close();
 
-      if (gone) {
+      if (outcome === "gone") {
         toast.error(m.circles_gone());
       } else {
         toast.success(m.circles_members_saved({ name }));
