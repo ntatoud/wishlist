@@ -464,6 +464,6 @@
   "privacy_title": "Privacy policy",
   "legal_links_label": "Legal",
   "legal_links_privacy": "Privacy",
-  "auth_sign_up_privacy_notice": "By creating an account, you accept",
+  "auth_sign_up_privacy_notice": "By creating an account, you accept {link}",
   "auth_sign_up_privacy_link": "the privacy policy"
 }

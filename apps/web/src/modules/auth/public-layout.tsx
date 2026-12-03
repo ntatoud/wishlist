@@ -21,11 +21,14 @@ const FRAME =
 export const PublicLayout = ({
   children,
   framed = true,
+  legalLinks = true,
   width = "narrow",
 }: {
   readonly children: ReactNode;
   /** In a card from `sm`; a dead end stands on the page without one. */
   readonly framed?: boolean;
+  /** Off on the legal pages themselves, which would link to themselves. */
+  readonly legalLinks?: boolean;
   /** `wide` for a page of text, which a form's column would cramp. */
   readonly width?: "narrow" | "wide";
 }) => (
@@ -40,15 +43,19 @@ export const PublicLayout = ({
         <LanguageSwitcher />
       </div>
     </header>
-    <main className="px-safe-4 flex flex-1 flex-col justify-center pt-8">
+    <main
+      className={`px-safe-4 flex flex-1 flex-col justify-center pt-8 ${legalLinks ? "" : "pb-safe-8"}`}
+    >
       <div
         className={`motion-safe:animate-rise mx-auto flex w-full flex-col gap-6 ${WIDTHS[width]} ${framed ? FRAME : ""}`}
       >
         {children}
       </div>
     </main>
-    <footer className="px-safe-4 pb-safe-6 flex justify-center pt-8">
-      <LegalLinks />
-    </footer>
+    {legalLinks && (
+      <footer className="px-safe-4 pb-safe-6 flex justify-center pt-8">
+        <LegalLinks />
+      </footer>
+    )}
   </div>
 );

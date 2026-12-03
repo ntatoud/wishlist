@@ -72,6 +72,31 @@ const useSignUpForm = (redirect: string) => {
   });
 };
 
+const LINK = "{link}";
+
+/**
+ * "By creating an account, you accept the privacy policy", the policy linked.
+ * One message, so each Language places the link where its sentence needs it.
+ */
+const PrivacyNotice = () => {
+  const [before, after] = m
+    .auth_sign_up_privacy_notice({ link: LINK })
+    .split(LINK);
+
+  return (
+    <p className="text-muted-foreground text-center text-xs text-pretty">
+      {before}
+      <Link
+        className="text-foreground hover:text-primary underline underline-offset-4 transition-colors"
+        to="/privacy"
+      >
+        {m.auth_sign_up_privacy_link()}
+      </Link>
+      {after}
+    </p>
+  );
+};
+
 export const SignUpForm = ({ redirect }: { readonly redirect: string }) => {
   const form = useSignUpForm(redirect);
 
@@ -122,15 +147,7 @@ export const SignUpForm = ({ redirect }: { readonly redirect: string }) => {
         <div className="flex flex-col gap-3">
           <form.SubmitButton>{m.auth_sign_up_submit()}</form.SubmitButton>
           {/* Informs: the contract is the legal basis, so no consent and no checkbox. */}
-          <p className="text-muted-foreground text-center text-xs text-pretty">
-            {m.auth_sign_up_privacy_notice()}{" "}
-            <Link
-              className="text-foreground hover:text-primary underline underline-offset-4 transition-colors"
-              to="/privacy"
-            >
-              {m.auth_sign_up_privacy_link()}
-            </Link>
-          </p>
+          <PrivacyNotice />
         </div>
       </form.Root>
     </form.AppForm>
