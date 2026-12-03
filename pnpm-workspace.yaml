@@ -16,12 +16,12 @@ catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.4.0
   vite-plus: 1.9.0
   oxc-transform-react: ~0.156.0
-  effect: 4.1.7
+  effect: 4.2.0
   "@effect/tsgo": 0.74.3
-  "@effect/platform-node": 4.1.7
-  "@effect/sql-pg": 4.1.7
-  "@effect/sql-pglite": 4.1.7
-  "@effect/vitest": 4.1.7
+  "@effect/platform-node": 4.2.0
+  "@effect/sql-pg": 4.2.0
+  "@effect/sql-pglite": 4.2.0
+  "@effect/vitest": 4.2.0
   kysely: 0.29.9
   "@yielded/auth": 0.1.0-beta.49
   "@yielded/auth-persistence": 0.1.0-beta.49
