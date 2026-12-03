@@ -182,13 +182,43 @@ jobs:
             node_modules/.node-compile-cache
           key: ${{ steps.setup.outputs.test-cache-key }}
 
+  # Tests that race two transactions, on a real Postgres: PGlite runs one
+  # connection, so the other jobs skip them (ADR 0013).
+  race-tests:
+    name: Race tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: wishlist
+          POSTGRES_PASSWORD: wishlist
+          POSTGRES_DB: wishlist
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wishlist -d wishlist" --health-interval 2s --health-timeout 5s --health-retries 15
+    env:
+      RACE_DATABASE_URL: postgres://wishlist:wishlist@localhost:5432/wishlist
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: ./.github/actions/setup
+        with:
+          task-cache: race
+
+      - name: Run the race tests
+        working-directory: apps/server
+        run: vp test race.test
+
   # The check branch protection requires. Add every new job to `needs`, or a
   # failure in it goes unseen. Runs even when a job it needs fails or the run
   # is cancelled, and passes only when each of them passed.
   ready:
     name: Ready
     if: always()
-    needs: [static, browser-tests, node-tests]
+    needs: [static, browser-tests, node-tests, race-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
