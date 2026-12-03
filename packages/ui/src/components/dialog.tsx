@@ -25,7 +25,7 @@ function DialogContent<Payload = unknown>({
   ...props
 }: Omit<
   ComponentProps<typeof DialogContentPrimitive>,
-  "className" | "children"
+  "className" | "children" | "render"
 > & {
   className?: string | undefined;
   /** A function gets the content's state, such as the `payload` the dialog opened with. */
@@ -40,14 +40,16 @@ function DialogContent<Payload = unknown>({
           "bg-popover text-popover-foreground ring-foreground/5 dark:ring-foreground/10 fixed top-1/2 left-1/2 z-50 m-0 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-4xl border-0 p-6 text-sm shadow-xl ring-1 transition-[opacity,scale] duration-150 ease-out outline-none data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:opacity-0 motion-safe:data-ending-style:scale-95 motion-safe:data-starting-style:scale-95 sm:max-w-md",
           className
         )}
+        // ui-sdk has resolved a function child with the state by the time it calls `render`.
+        render={({ children: resolved, ...content }) => (
+          <div {...content}>
+            {resolved}
+            {showCloseButton && <DialogCloseButton />}
+          </div>
+        )}
         {...props}
       >
-        {(state) => (
-          <>
-            {typeof children === "function" ? children(state) : children}
-            {showCloseButton && <DialogCloseButton />}
-          </>
-        )}
+        {children}
       </DialogContentPrimitive>
     </>
   );

@@ -308,6 +308,9 @@ describe("changing a Secret Wish I added", () => {
   });
 });
 
+const menuOf = (title: string) =>
+  card(title).getByRole("button", { name: "Your Secret Wish" });
+
 // A press during a popup's exit animation lands on what fades out.
 const allClosed = async () => {
   await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
@@ -326,9 +329,6 @@ describe("the dialogs of the Secret Wishes, shared by every one", () => {
     serveSecretWishes([scarf, mittens], { status: 500 });
 
     await renderPage();
-
-    const menuOf = (title: string) =>
-      card(title).getByRole("button", { name: "Your Secret Wish" });
 
     const title = page.getByRole("dialog").getByLabelText("Title");
 

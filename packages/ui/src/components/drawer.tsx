@@ -62,7 +62,7 @@ function DrawerContent<Payload = unknown>({
   ...props
 }: Omit<
   ComponentProps<typeof DrawerContentPrimitive>,
-  "className" | "children"
+  "className" | "children" | "render"
 > & {
   className?: string | undefined;
   /** A function gets the content's state, such as the `payload` the drawer opened with. */
@@ -83,30 +83,34 @@ function DrawerContent<Payload = unknown>({
             ? "max-h-[calc(var(--visual-viewport-height,100dvh)-4rem)]"
             : "max-h-[calc(var(--visual-viewport-height,100dvh)-6rem)]"
         )}
-        {...props}
-      >
-        {(state) => (
-          <div
-            data-slot="drawer-card"
-            className={cn(
-              "bg-popover text-popover-foreground ring-foreground/5 dark:ring-foreground/10 flex min-h-0 flex-1 flex-col gap-3 overflow-hidden rounded-4xl pt-3 text-sm shadow-xl ring-1",
-              className
-            )}
-          >
+        // ui-sdk has resolved a function child with the state by the time it calls `render`.
+        render={({ children: resolved, ...frame }) => (
+          <div {...frame}>
             <div
-              aria-hidden
-              className="bg-input mx-auto h-1.5 w-12 shrink-0 rounded-full"
-            />
-            {/* Scrolls, so that the drawer can bring a focused field into view. */}
-            <div
-              data-slot="drawer-body"
-              className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-3 pb-6"
-              onFocusCapture={revealLabel}
+              data-slot="drawer-card"
+              className={cn(
+                "bg-popover text-popover-foreground ring-foreground/5 dark:ring-foreground/10 flex min-h-0 flex-1 flex-col gap-3 overflow-hidden rounded-4xl pt-3 text-sm shadow-xl ring-1",
+                className
+              )}
             >
-              {typeof children === "function" ? children(state) : children}
+              <div
+                aria-hidden
+                className="bg-input mx-auto h-1.5 w-12 shrink-0 rounded-full"
+              />
+              {/* Scrolls, so that the drawer can bring a focused field into view. */}
+              <div
+                data-slot="drawer-body"
+                className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-3 pb-6"
+                onFocusCapture={revealLabel}
+              >
+                {resolved}
+              </div>
             </div>
           </div>
         )}
+        {...props}
+      >
+        {children}
       </DrawerContentPrimitive>
     </>
   );

@@ -210,7 +210,9 @@ export const WishFormDialog = <Wish extends WishContent>({
       {/* The content mounts on each open: the form starts from the Wish as it is now. */}
       {({ payload = null }) => (
         <WishForm
-          close={() => controller.close()}
+          close={() => {
+            controller.close();
+          }}
           currency={currency}
           setup={setup(payload)}
           wish={payload}
