@@ -67,7 +67,7 @@ export const ExportedSecretWish = Schema.Struct({
   deleted: Schema.Boolean,
   note: Schema.NullOr(Schema.String),
   ownerHandle: Schema.String,
-  price: Schema.NullOr(Schema.Number),
+  price: Schema.NullOr(Schema.Int),
   title: Schema.String,
   url: Schema.NullOr(Schema.String),
 });
