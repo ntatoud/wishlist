@@ -52,7 +52,8 @@ const MEMBER_PATH =
 /**
  * Serves the Friends, the Circles and who is in each, from `members` (the
  * Circle ids holding Alice), which an add or a remove changes, unless
- * `failWith` answers them instead. Returns the requests other than reads.
+ * `failWith` answers them instead, with its status and body. Returns the
+ * requests other than reads.
  */
 const serve = ({
   circles: served = circles,
@@ -60,7 +61,7 @@ const serve = ({
   members: initial,
 }: {
   readonly circles?: readonly ReturnType<typeof circleOf>[];
-  readonly failWith?: number;
+  readonly failWith?: { readonly body?: unknown; readonly status: number };
   readonly members: readonly string[];
 }) => {
   const members = new Set(initial);
@@ -98,7 +99,9 @@ const serve = ({
       sent.push({ method: request.method, path });
 
       if (failWith !== undefined) {
-        return new Response(null, { status: failWith });
+        return failWith.body === undefined
+          ? new Response(null, { status: failWith.status })
+          : Response.json(failWith.body, { status: failWith.status });
       }
 
       const id = MEMBER_PATH.exec(path)?.groups?.id ?? "";
@@ -226,7 +229,7 @@ describe("a Friend's Circles, from their menu", () => {
   });
 
   it("says so and stays open when a save fails", async () => {
-    serve({ failWith: 500, members: [] });
+    serve({ failWith: { status: 500 }, members: [] });
     await renderList();
 
     await openCircles();
@@ -240,6 +243,27 @@ describe("a Friend's Circles, from their menu", () => {
       )
       .toBeVisible();
     await expect.element(box("Family")).toBeChecked();
+  });
+
+  it("says the save failed when the Friend is gone", async () => {
+    serve({
+      failWith: { body: { _tag: "FriendNotFound" }, status: 404 },
+      members: [FAMILY],
+    });
+    await renderList();
+
+    await openCircles();
+    await box("Family").click();
+    await save();
+
+    await expect
+      .element(
+        page.getByText("Could not save Alice's Circles. Try again.").first()
+      )
+      .toBeVisible();
+    await expect
+      .element(page.getByText("Alice's Circles are saved."))
+      .not.toBeInTheDocument();
   });
 
   it("says so when the User has no Circle", async () => {

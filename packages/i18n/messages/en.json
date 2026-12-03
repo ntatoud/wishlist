@@ -301,7 +301,6 @@
   "wishlists_not_found_title": "Wishlist not found",
   "wishlists_not_found_description": "It was deleted, or it is not one of yours.",
   "wishlists_back": "Back to my Wishlists",
-  "wishlists_past": "Past",
   "wishlists_empty_title": "No Wishlist yet",
   "wishlists_empty_description": "Create one for a birthday, Christmas, or any occasion.",
   "wishlists_list_loading": "Loading your Wishlists…",
@@ -444,10 +443,10 @@
   "friends_circles_failed": "Could not save {name}'s Circles. Try again.",
   "friends_circles_none": "You have no Circle yet.",
   "circles_members_description": "Only you see who is in {name}.",
-  "circles_members_empty": "No Friend in {name} yet. Add one from a Friend's menu.",
-  "circles_members_remove": "Remove {name} from {circle}",
-  "circles_members_removed": "{name} is out of {circle}.",
-  "circles_members_remove_failed": "Could not remove {name} from {circle}. Try again.",
+  "circles_members_empty": "You have no Friend yet.",
   "circles_members_load_failed": "Could not load who is in {name}.",
-  "circles_members_loading": "Loading who is in {name}…"
+  "circles_members_loading": "Loading who is in {name}…",
+  "circles_members_save": "Save",
+  "circles_members_saved": "{name} is saved.",
+  "circles_members_failed": "Could not save who is in {name}. Try again."
 }

@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import { Checkbox, CheckboxGroup } from "@wishlist/ui/checkbox";
 
@@ -6,9 +6,14 @@ import { FieldControlError } from "#/field-control-error.tsx";
 import type { FieldOption } from "#/field-option.ts";
 import { useFieldControl } from "#/use-field-control.ts";
 
-/** An option of `field.Checkboxes`, with a line under its label. */
+/**
+ * An option of `field.Checkboxes`, with a line under its label and a visual at
+ * the row's start, such as an avatar. The visual is decorative: the label alone
+ * names the box, so hide it from a screen reader.
+ */
 interface CheckboxOption extends FieldOption {
   readonly description?: string | undefined;
+  readonly media?: ReactNode;
 }
 
 /**
@@ -44,6 +49,7 @@ export function FormCheckboxesField({
               className="hover:bg-muted/60 has-data-checked:bg-primary/5 flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors motion-reduce:transition-none"
               key={option.value}
             >
+              {option.media}
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="truncate text-sm font-medium" id={labelId}>
                   {option.label}

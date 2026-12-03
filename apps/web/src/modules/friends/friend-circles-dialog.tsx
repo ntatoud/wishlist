@@ -1,4 +1,4 @@
-import { useMutation, useQueries, useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { Effect, Schema } from "effect";
 
 import type { Circle } from "@wishlist/contracts/circles/circle";
@@ -22,8 +22,8 @@ import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
-import { friendCount } from "#/modules/circles/friend-count.ts";
-import { refetchCirclesOnSettled } from "#/modules/circles/refetch-circles.ts";
+import { circleOption } from "#/modules/circles/circle-option.ts";
+import { useSaveMemberships } from "#/modules/circles/save-memberships.ts";
 import type { NamedFriend } from "#/modules/friends/named-friend.ts";
 
 const Memberships = Schema.Struct({ circles: Schema.Array(Schema.String) });
@@ -82,32 +82,6 @@ const useMemberships = (handle: string) => {
   return { isFetching, retry, state };
 };
 
-/** Adds and removes, so the Friend is in the Circles of `wanted` alone. */
-const useSaveMemberships = (handle: string) => {
-  // Saved or not, some may have changed: the counts and members are read again.
-  const add = useMutation(
-    api.circles.addFriend.mutationOptions(refetchCirclesOnSettled)
-  );
-
-  const remove = useMutation(
-    api.circles.removeFriend.mutationOptions(refetchCirclesOnSettled)
-  );
-
-  return async (before: readonly string[], wanted: readonly string[]) => {
-    const was = new Set(before);
-    const want = new Set(wanted);
-
-    await Promise.all([
-      ...wanted.flatMap((id) =>
-        was.has(id) ? [] : [add.mutateAsync({ params: { handle, id } })]
-      ),
-      ...before.flatMap((id) =>
-        want.has(id) ? [] : [remove.mutateAsync({ params: { handle, id } })]
-      ),
-    ]);
-  };
-};
-
 const MembershipsForm = ({
   controller,
   friend,
@@ -117,7 +91,7 @@ const MembershipsForm = ({
   readonly friend: NamedFriend;
   readonly loaded: Loaded;
 }) => {
-  const save = useSaveMemberships(friend.handle);
+  const save = useSaveMemberships((id) => ({ handle: friend.handle, id }));
   const name = friend.displayName;
 
   const form = useAppForm({
@@ -139,11 +113,7 @@ const MembershipsForm = ({
     },
   });
 
-  const options = loaded.circles.map((circle) => ({
-    description: friendCount(circle.friendCount),
-    label: circle.name,
-    value: circle.id,
-  }));
+  const options = loaded.circles.map(circleOption);
 
   return (
     <form.AppForm>
