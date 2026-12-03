@@ -4,7 +4,7 @@ import { deployVersion } from "#/modules/version/deploy-version.ts";
 
 const sha = "3a94b2e0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6";
 
-describe("deployVersion", () => {
+describe(deployVersion, () => {
   it("is the last tag alone in production", () => {
     expect(
       deployVersion({ context: "production", sha, tags: ["v0.3.1", "v0.4.0"] })

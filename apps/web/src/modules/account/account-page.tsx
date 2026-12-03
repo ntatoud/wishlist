@@ -15,12 +15,14 @@ import { SignOutButton } from "#/modules/auth/sign-out-button.tsx";
 import { WithRole } from "#/modules/auth/with-role.tsx";
 import { ColorSchemeSwitcher } from "#/modules/preferences/color-scheme-switcher.tsx";
 import { LanguageSwitcher } from "#/modules/preferences/language-switcher.tsx";
+import { AppVersion } from "#/modules/version/app-version.tsx";
 
 const valueClassName = "text-muted-foreground text-sm break-all";
 
 /**
  * Who is signed in, with Edit on their display name and their Handle, the Language and the Color mode, Admin for an Admin
- * (a phone has no avatar menu), Install the app, Sign out, and deleting oneself.
+ * (a phone has no avatar menu), Install the app, Sign out, deleting oneself,
+ * and the version of the deploy at the very bottom.
  */
 export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
   <div className="flex flex-col gap-6">
@@ -61,5 +63,6 @@ export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
         <DeleteMeSetting handle={user.handle} />
       </AccountSection>
     </div>
+    <AppVersion />
   </div>
 );
