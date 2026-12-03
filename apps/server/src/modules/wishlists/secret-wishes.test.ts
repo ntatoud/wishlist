@@ -183,12 +183,18 @@ const reservedIdsOf = async (user: TestUser) => {
   return reservations.map(({ wishId }) => wishId);
 };
 
-/** Where `user`'s Reservation of `wishId` stands in their Reserved, if they hold one. */
-const reservedStateOf = async (user: TestUser, wishId: string) => {
+/** `user`'s Reservation of `wishId` in their Reserved, if they hold one. */
+const reservationOf = async (user: TestUser, wishId: string) => {
   const reservations = await reservationsOf(user);
 
-  return reservations.find((reservation) => reservation.wishId === wishId)
-    ?.state._tag;
+  return reservations.find((reservation) => reservation.wishId === wishId);
+};
+
+/** Where `user`'s Reservation of `wishId` stands in their Reserved, if they hold one. */
+const reservedStateOf = async (user: TestUser, wishId: string) => {
+  const reservation = await reservationOf(user, wishId);
+
+  return reservation?.state._tag;
 };
 
 /**
@@ -236,6 +242,31 @@ const creatorEndsFriendship = async ({ creator, host }: Trio) =>
 
 const creatorDeletesSelf = async ({ creator }: Trio) =>
   await call(creator, "POST", "/auth/me/delete", { password: TEST_PASSWORD });
+
+const NOTED = {
+  note: "From the three of us",
+  price: 40,
+  title: "Noted",
+  url: "https://example.com/noted",
+};
+
+/**
+ * A new trio, and on `host`'s new Wishlist `id` a Secret Wish of `creator`
+ * with a note, link and price, `noted`, reserved by `other`.
+ */
+const trioWithNotedSecret = async () => {
+  const trio = await hostAndTwoFriends();
+  const { creator, host, other } = trio;
+  const { id } = await wishlistOf(host);
+  const noted = await secretOf(creator, host, id, {
+    ...NOTED,
+    reserve: false,
+  });
+
+  await reserveAs(other, noted.id);
+
+  return { ...trio, id, noted: noted.id };
+};
 
 const blank: TestUser = { cookie: "", email: "", handle: "", id: "" };
 
@@ -660,6 +691,49 @@ describe("Secret Wishes", () => {
       );
 
       expect(wishes.map((wish) => wish.title)).toStrictEqual(["Own"]);
+    });
+  });
+
+  describe("when its creator deletes themselves", () => {
+    it("erases its note; another Friend's Reservation keeps its title, link and price", async () => {
+      const trio = await trioWithNotedSecret();
+      const { noted, other } = trio;
+
+      await expectStatus(await creatorDeletesSelf(trio), 204);
+
+      await expect(reservationOf(other, noted)).resolves.toMatchObject({
+        note: null,
+        price: NOTED.price,
+        state: { _tag: "WishDeleted" },
+        title: NOTED.title,
+        url: NOTED.url,
+      });
+    });
+
+    it("erases its note on a deleted Wishlist too", async () => {
+      const trio = await trioWithNotedSecret();
+      const { host, id, noted, other } = trio;
+
+      await expectStatus(await call(host, "DELETE", `/wishlists/${id}`), 204);
+      await expectStatus(await creatorDeletesSelf(trio), 204);
+
+      await expect(reservationOf(other, noted)).resolves.toMatchObject({
+        note: null,
+        state: { _tag: "WishlistDeleted" },
+        title: NOTED.title,
+      });
+    });
+
+    it("keeps its note when the Friendship ends instead", async () => {
+      const trio = await trioWithNotedSecret();
+      const { noted, other } = trio;
+
+      await expectStatus(await hostEndsFriendship(trio), 204);
+
+      await expect(reservationOf(other, noted)).resolves.toMatchObject({
+        note: NOTED.note,
+        state: { _tag: "WishDeleted" },
+      });
     });
   });
 
