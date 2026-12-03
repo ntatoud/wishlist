@@ -8,6 +8,9 @@ const sources = import.meta.glob<string>(
 
 describe("a component of src/modules", () => {
   it("takes its route params as props, never reads them", () => {
+    // A glob that matches nothing would pass vacuously.
+    expect(Object.keys(sources)).not.toHaveLength(0);
+
     const readers = Object.entries(sources)
       .filter(([, source]) => /\buseParams\b/u.test(source))
       .map(([path]) => path);
