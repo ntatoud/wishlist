@@ -84,7 +84,7 @@ const PrivacyNotice = () => {
     .split(LINK);
 
   return (
-    <p className="text-muted-foreground text-center text-xs text-pretty">
+    <p className="text-muted-foreground text-center text-sm text-pretty sm:text-xs">
       {before}
       <Link
         className="text-foreground hover:text-primary underline underline-offset-4 transition-colors"
