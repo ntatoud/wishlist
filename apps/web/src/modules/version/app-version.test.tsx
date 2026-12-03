@@ -26,6 +26,20 @@ describe(AppVersion, () => {
       );
   });
 
+  it("links a release to its GitHub Release, not its commit", async () => {
+    globalThis.__APP_VERSION__ = "0.4.0";
+    globalThis.__APP_COMMIT__ = sha;
+
+    await render(<AppVersion />);
+
+    await expect
+      .element(page.getByRole("link", { name: "0.4.0" }))
+      .toHaveAttribute(
+        "href",
+        "https://github.com/ntatoud/zenvie/releases/tag/v0.4.0"
+      );
+  });
+
   it("shows the version without a link when the build knew no commit", async () => {
     globalThis.__APP_VERSION__ = "0.0.0-local.";
     globalThis.__APP_COMMIT__ = "";
