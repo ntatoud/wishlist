@@ -24,8 +24,8 @@ import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
-import { UserMark } from "#/modules/app/user-mark.tsx";
 import { useSaveMemberships } from "#/modules/circles/save-memberships.ts";
+import { friendOption } from "#/modules/friends/friend-option.tsx";
 
 const isCircleNotFound = Schema.is(CircleNotFound);
 
@@ -120,12 +120,9 @@ const MembersForm = ({
     },
   });
 
-  const options = loaded.friends.map((friend) => ({
-    description: m.common_handle({ handle: friend.handle }),
-    label: friend.displayName,
-    media: <UserMark aria-hidden pictureHash={null} userId={friend.id} />,
-    value: friend.handle,
-  }));
+  const options = loaded.friends.map((friend) =>
+    friendOption(friend, friend.handle)
+  );
 
   return (
     <form.AppForm>

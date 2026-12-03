@@ -8,6 +8,8 @@ import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { circleOption } from "#/modules/circles/circle-option.ts";
+import { friendOption } from "#/modules/friends/friend-option.tsx";
 import { ALL_FRIENDS_DRAFT } from "#/modules/wishlists/audience-draft.ts";
 
 // Called at render time: the Language is per request on the server.
@@ -17,14 +19,9 @@ const kindOptions = () => [
   { label: m.wishlists_audience_some(), value: "some" },
 ];
 
-interface Choice {
-  readonly label: string;
-  readonly value: string;
-}
-
 interface Choices {
-  readonly circles: readonly Choice[];
-  readonly friends: readonly Choice[];
+  readonly circles: readonly ReturnType<typeof circleOption>[];
+  readonly friends: readonly ReturnType<typeof friendOption>[];
 }
 
 /** The User's Circles and Friends, to tick for a Some. */
@@ -50,11 +47,8 @@ const useChoices = () => {
     }
 
     return UiState.success<Choices, unknown>({
-      circles: circles.data.map(({ id, name }) => ({ label: name, value: id })),
-      friends: friends.data.map(({ displayName, id }) => ({
-        label: displayName,
-        value: id,
-      })),
+      circles: circles.data.map(circleOption),
+      friends: friends.data.map((friend) => friendOption(friend, friend.id)),
     });
   })();
 

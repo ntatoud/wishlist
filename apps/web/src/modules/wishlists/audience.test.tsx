@@ -239,6 +239,21 @@ describe("the Audience of a new Wishlist", () => {
     });
   });
 
+  it("lists each Circle with its count and each Friend with their Handle, as a Circle's Friends do", async () => {
+    serve(null);
+
+    await renderAt("/");
+    await fillCreate();
+    await chooseAudience("Some");
+
+    await expect
+      .element(dialog().getByRole("checkbox", { name: "Family" }))
+      .toHaveAccessibleDescription("2 Friends");
+    await expect
+      .element(dialog().getByRole("checkbox", { name: "Alex" }))
+      .toHaveAccessibleDescription("@alex");
+  });
+
   it("refuses a Some with nobody ticked", async () => {
     const sent = serve(null);
 
