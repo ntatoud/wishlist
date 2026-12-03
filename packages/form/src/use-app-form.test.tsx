@@ -11,6 +11,7 @@ import { FieldRefusedError } from "#/field-refused.ts";
 import { schemaFormOptions } from "#/schema-form-options.ts";
 import { SubmitFailedError } from "#/submit-failed.ts";
 import { AccountForm } from "#/testing/account-form.tsx";
+import { DateForm } from "#/testing/date-form.tsx";
 import { NameForm } from "#/testing/name-form.tsx";
 import { PasswordsForm } from "#/testing/passwords-form.tsx";
 import { useAppForm } from "#/use-app-form.ts";
@@ -826,5 +827,50 @@ describe("form.Root, a bug in onSubmit", () => {
 
     await expect.poll(() => reportError).toHaveBeenCalledWith(bug);
     expect(page.getByText("bug").elements()).toStrictEqual([]);
+  });
+});
+
+describe("field.Date", () => {
+  const dueDate = (): Locator =>
+    page.getByRole("textbox", { name: "Due date" });
+
+  it("submits the day picked in its calendar as YYYY-MM-DD", async () => {
+    expect.hasAssertions();
+
+    const onSubmit = vi.fn<(due: string) => void>();
+    await render(<DateForm initial="2026-10-16" onSubmit={onSubmit} />);
+
+    await expect.element(dueDate()).toHaveValue("10/16/2026");
+    await page.getByRole("button", { name: "Choose a date" }).click();
+    await page
+      .getByRole("gridcell", { name: "Tuesday, October 20, 2026" })
+      .click();
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect.poll(() => onSubmit).toHaveBeenCalledWith("2026-10-20");
+  });
+
+  it("submits a typed date as YYYY-MM-DD", async () => {
+    expect.hasAssertions();
+
+    const onSubmit = vi.fn<(due: string) => void>();
+    await render(<DateForm onSubmit={onSubmit} />);
+
+    await dueDate().fill("12/25/2026");
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect.poll(() => onSubmit).toHaveBeenCalledWith("2026-12-25");
+  });
+
+  it("submits an empty string once the date is cleared", async () => {
+    expect.hasAssertions();
+
+    const onSubmit = vi.fn<(due: string) => void>();
+    await render(<DateForm initial="2026-10-16" onSubmit={onSubmit} />);
+
+    await page.getByRole("button", { name: "Clear the date" }).click();
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect.poll(() => onSubmit).toHaveBeenCalledWith("");
   });
 });
