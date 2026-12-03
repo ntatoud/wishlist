@@ -1,0 +1,178 @@
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
+import { page } from "vite-plus/test/browser";
+
+import { renderAccountPage } from "#/modules/account/testing/render-account-page.tsx";
+
+const NEW_HASH = "5f2b9c0e1d3a4b6c7d8e9f0a1b2c3d4e";
+
+/** What the page sent to the picture endpoint. */
+interface Sent {
+  readonly contentType: string | null;
+  readonly body: Blob;
+}
+
+/**
+ * Answers the picture endpoint with `status`, the new hash on a success, and
+ * keeps what the page sent to it.
+ */
+const servePicture = (status = 200) => {
+  const sent: Sent[] = [];
+
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async (input, init) => {
+      const request = new Request(input, init);
+
+      sent.push({
+        body: await request.blob(),
+        contentType: request.headers.get("content-type"),
+      });
+
+      return status === 200
+        ? Response.json({ pictureHash: NEW_HASH })
+        : new Response(null, { status });
+    })
+  );
+
+  return sent;
+};
+
+/** A `type` image of `width` by `height`, a photo standing in for the User's. */
+const photo = async (width: number, height: number, type = "image/png") => {
+  const canvas = new OffscreenCanvas(width, height);
+  const context = canvas.getContext("2d");
+
+  if (context === null) {
+    throw new Error("No 2D context");
+  }
+
+  context.fillStyle = "#7c3aed";
+  context.fillRect(0, 0, width, height);
+
+  const blob = await canvas.convertToBlob({ type });
+
+  return new File([blob], "photo", { type });
+};
+
+/** A file of `bytes` bytes that says it is a PNG. */
+const heavy = (bytes: number) =>
+  new File([new Uint8Array(bytes)], "heavy.png", { type: "image/png" });
+
+const fileInput = () => page.getByLabelText("Image for your Profile picture");
+
+const pick = async (file: File) => {
+  await fileInput().upload(file);
+};
+
+const dialog = () => page.getByRole("dialog");
+
+const save = () => dialog().getByRole("button", { name: "Save" });
+
+/** Picks `file`, and waits for the crop dialog to know its crop. */
+const pickAndCrop = async (file: File) => {
+  await pick(file);
+  await expect
+    .element(dialog().getByLabelText("Crop area"))
+    .toHaveAttribute("aria-valuetext");
+};
+
+const markOf = () =>
+  page.getByRole("region", { name: "Profile" }).getByTestId("profile-picture");
+
+describe("the Account page, its Profile picture", () => {
+  it("shows the initial when the User has none", async () => {
+    servePicture();
+    await renderAccountPage();
+
+    await expect.element(markOf()).toHaveTextContent("A");
+    expect(markOf().element().querySelector("img")).toBeNull();
+  });
+
+  it("crops the picked photo, sends it as a 256×256 WebP, and shows the new picture", async () => {
+    const sent = servePicture();
+    await renderAccountPage();
+
+    await pickAndCrop(await photo(800, 600));
+    await save().click();
+
+    await expect.element(dialog()).not.toBeInTheDocument();
+    await expect
+      .poll(() => markOf().element().querySelector("img")?.getAttribute("src"))
+      .toBe(
+        `/api/users/0196f0c4-0000-7000-8000-000000000001/picture/${NEW_HASH}`
+      );
+
+    const [upload] = sent;
+    const bitmap = await createImageBitmap(upload?.body ?? new Blob());
+    expect({
+      contentType: upload?.contentType,
+      height: bitmap.height,
+      sent: sent.length,
+      type: upload?.body.type,
+      width: bitmap.width,
+    }).toStrictEqual({
+      contentType: "image/webp",
+      height: 256,
+      sent: 1,
+      type: "image/webp",
+      width: 256,
+    });
+  });
+
+  it("sends nothing on Cancel", async () => {
+    const sent = servePicture();
+    await renderAccountPage();
+
+    await pickAndCrop(await photo(400, 400, "image/jpeg"));
+    await dialog().getByRole("button", { name: "Cancel" }).click();
+
+    await expect.element(dialog()).not.toBeInTheDocument();
+    expect(sent).toStrictEqual([]);
+  });
+
+  it("refuses a file over 5 MB before any dialog opens", async () => {
+    const sent = servePicture();
+    await renderAccountPage();
+
+    await pick(heavy(5 * 1024 * 1024 + 1));
+
+    await expect
+      .element(page.getByText("This image is over 5 MB. Pick a smaller one."))
+      .toBeVisible();
+    await expect.element(dialog()).not.toBeInTheDocument();
+    expect(sent).toStrictEqual([]);
+  });
+
+  it("refuses a file that is not a JPEG, a PNG or a WebP", async () => {
+    servePicture();
+    await renderAccountPage();
+
+    await pick(await photo(100, 100, "image/gif"));
+
+    await expect
+      .element(page.getByText("Pick a JPEG, PNG or WebP image."))
+      .toBeVisible();
+    await expect.element(dialog()).not.toBeInTheDocument();
+  });
+
+  it("shows a failed upload above the footer, keeping the dialog open", async () => {
+    servePicture(500);
+    await renderAccountPage();
+
+    await pickAndCrop(await photo(300, 300));
+    await save().click();
+
+    // The visible error, ahead of the form's screen-reader <output>.
+    await expect
+      .element(
+        dialog()
+          .getByText("Could not save your Profile picture. Try again.")
+          .first()
+      )
+      .toBeVisible();
+    expect(markOf().element().querySelector("img")).toBeNull();
+  });
+});
