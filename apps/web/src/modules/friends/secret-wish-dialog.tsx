@@ -22,7 +22,7 @@ export interface SecretWishTarget {
   readonly wishlistId: string;
 }
 
-const useSecretWishForm = (
+const useSecretWishMutation = (
   target: SecretWishTarget,
   wish: typeof FriendSecretWish.Type | null,
   controller: ResponsiveDialogController
@@ -99,7 +99,7 @@ export const SecretWishDialog = ({
   readonly target: SecretWishTarget;
   readonly wish: typeof FriendSecretWish.Type | null;
 }) => {
-  const { offerGiving, submit, words } = useSecretWishForm(
+  const { offerGiving, submit, words } = useSecretWishMutation(
     target,
     wish,
     controller
