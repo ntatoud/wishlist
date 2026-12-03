@@ -21,6 +21,6 @@ export class UsersApi extends HttpApiGroup.make("users")
   .annotateMerge(
     OpenApi.annotations({
       description:
-        "Managing Users, for an Admin: without a Session, every endpoint answers 401; without its Permission, 403.",
+        "Users. Managing them is for an Admin: without a Session, `list` answers 401; without its Permission, 403. A User's Profile picture is for anyone.",
     })
   ) {}

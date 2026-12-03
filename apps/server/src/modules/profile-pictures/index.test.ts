@@ -1,6 +1,9 @@
 import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
+import { OpenApi } from "effect/http-api";
 import { afterAll, describe, expect, it } from "vite-plus/test";
+
+import { Api } from "@wishlist/contracts/api";
 
 import { AppLayer } from "#/app.ts";
 import {
@@ -404,5 +407,29 @@ describe("Profile pictures", () => {
 
     expect(deleted.status).toBe(204);
     await expect(pictureStatus(user.id, hash)).resolves.toBe(404);
+  });
+});
+
+describe("API docs", () => {
+  const spec = OpenApi.fromApi(Api);
+
+  it("list the Profile picture read in the users group", () => {
+    expect(
+      spec.paths["/api/users/{id}/picture/{hash}"]?.get?.tags
+    ).toStrictEqual(["users"]);
+  });
+
+  it("list no group without an endpoint", () => {
+    const methods = ["get", "put", "post", "delete", "patch"] as const;
+
+    const used = new Set(
+      Object.values(spec.paths).flatMap((item) =>
+        methods.flatMap((method) => item[method]?.tags ?? [])
+      )
+    );
+
+    expect(
+      spec.tags.map(({ name }) => name).filter((name) => !used.has(name))
+    ).toStrictEqual([]);
   });
 });
