@@ -5,7 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { isOnTab } from "#/modules/app/tabs.ts";
 import type { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";
 
-/** `mark`, when given, stands in for the tab's icon, at its size. */
+/** `mark`, when given, stands in for the tab's icon and its label, which only a screen reader reads then. */
 type Tab = ((typeof PAGE_TABS)[number] | typeof ACCOUNT_TAB) & {
   readonly mark?: ReactNode;
 };
@@ -64,7 +64,13 @@ export const SlidingTabs = ({
         >
           {tab.mark ?? <tab.icon aria-hidden className="size-5 shrink-0" />}
           {/* A long label, in some language, ends in an ellipsis rather than overflowing its tab. */}
-          <span className="max-w-full truncate">{tab.label()}</span>
+          <span
+            className={
+              tab.mark === undefined ? "max-w-full truncate" : "sr-only"
+            }
+          >
+            {tab.label()}
+          </span>
         </Link>
       ))}
     </div>
