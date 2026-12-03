@@ -108,13 +108,14 @@ export const SecretWishes = ({
   const headingId = useId();
   const wishForm = useResponsiveDialogController<SecretWish | null>();
   const confirmDelete = useConfirm<SecretWish>();
+  const remove = useDeleteSecretWish(confirmDelete);
   const name = target.ownerName;
 
   const actions: SecretWishActions = {
     edit: async (wish) => {
       await wishForm.open({ payload: wish });
     },
-    remove: useDeleteSecretWish(confirmDelete),
+    remove,
   };
 
   return (

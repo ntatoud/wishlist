@@ -182,7 +182,6 @@ export {
   DrawerTitle,
 };
 
-/** The controller of a drawer its component creates once: open it from a menu item or any code (ui-sdk controllers). */
 /** The controller of a drawer its component creates once; `open({ payload })` tells the content what it opened for. */
 function useDrawerController<Payload = unknown>(): DrawerController<Payload> {
   return useState(() => createDrawerController<Payload>())[0];

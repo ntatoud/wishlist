@@ -33,6 +33,7 @@ export const OwnedWishlist = ({
   const wishForm = useResponsiveDialogController<OwnedWish | null>();
   const archive = useResponsiveDialogController<OwnedWish>();
   const confirmDelete = useConfirm<OwnedWish>();
+  const remove = useDeleteWish(confirmDelete);
 
   const actions: WishActions = {
     archive: async (wish) => {
@@ -41,7 +42,7 @@ export const OwnedWishlist = ({
     edit: async (wish) => {
       await wishForm.open({ payload: wish });
     },
-    remove: useDeleteWish(confirmDelete),
+    remove,
   };
 
   const openAdd = async () => {
