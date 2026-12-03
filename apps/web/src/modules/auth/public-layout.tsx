@@ -5,9 +5,12 @@ import { Logo } from "@wishlist/brand/logo";
 import { m } from "@wishlist/i18n/messages";
 
 import { Backdrop } from "#/modules/app/backdrop.tsx";
+import { LegalLinks } from "#/modules/legal/legal-links.tsx";
 import { LanguageSwitcher } from "#/modules/preferences/language-switcher.tsx";
 
 const WIDTHS = { narrow: "max-w-sm", wide: "max-w-2xl" } as const;
+
+const JUSTIFY = { narrow: "justify-center", wide: "justify-start" } as const;
 
 const FRAME =
   "sm:bg-card/80 sm:max-w-md sm:rounded-3xl sm:border sm:p-8 sm:shadow-xl sm:backdrop-blur-md";
@@ -15,17 +18,20 @@ const FRAME =
 /**
  * The pages with no app around them (Sign-in, Sign-up, an Invite link): the
  * logo and the Language switcher above a column, centred, over the
- * `Backdrop`.
+ * `Backdrop`, and the legal links under it.
  */
 export const PublicLayout = ({
   children,
   framed = true,
+  legalLinks = true,
   width = "narrow",
 }: {
   readonly children: ReactNode;
   /** In a card from `sm`; a dead end stands on the page without one. */
   readonly framed?: boolean;
-  /** `wide` for a page of text, which a form's column would cramp. */
+  /** Off on the legal pages themselves, which would link to themselves. */
+  readonly legalLinks?: boolean;
+  /** `wide` for a page of text, which a form's column would cramp; it starts at the top, as a page of text reads. */
   readonly width?: "narrow" | "wide";
 }) => (
   <div className="relative isolate flex min-h-dvh flex-col">
@@ -39,12 +45,19 @@ export const PublicLayout = ({
         <LanguageSwitcher />
       </div>
     </header>
-    <main className="px-safe-4 pb-safe-8 flex flex-1 flex-col justify-center pt-8">
+    <main
+      className={`px-safe-4 flex flex-1 flex-col pt-8 ${JUSTIFY[width]} ${legalLinks ? "" : "pb-safe-8"}`}
+    >
       <div
         className={`motion-safe:animate-rise mx-auto flex w-full flex-col gap-6 ${WIDTHS[width]} ${framed ? FRAME : ""}`}
       >
         {children}
       </div>
     </main>
+    {legalLinks && (
+      <footer className="px-safe-4 pb-safe-6 flex justify-center pt-8">
+        <LegalLinks />
+      </footer>
+    )}
   </div>
 );

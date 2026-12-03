@@ -14,6 +14,12 @@ type BackAnchorProps = Omit<
    * Going back, where it leads is unknown: it is named Back instead.
    */
   readonly label: string;
+  /**
+   * Shows `label` next to the arrow, where an arrow alone is too quiet (a page
+   * with no app around it). The text stays `label` going back too: switching it
+   * to Back would flash as the history moves before the page leaves.
+   */
+  readonly withText?: boolean;
 };
 
 // A plain click: a modified one (a new tab, a download) keeps the link's own behaviour.
@@ -22,7 +28,13 @@ const isPlainClick = (event: MouseEvent) =>
   !(event.metaKey || event.altKey || event.ctrlKey || event.shiftKey);
 
 // Pulled left by its padding, so the arrow lines up with the page's edge.
-const BackAnchor = ({ href, label, onClick, ...props }: BackAnchorProps) => {
+const BackAnchor = ({
+  href,
+  label,
+  onClick,
+  withText = false,
+  ...props
+}: BackAnchorProps) => {
   const canGoBack = useCanGoBack();
   const { history } = useRouter();
 
@@ -36,20 +48,28 @@ const BackAnchor = ({ href, label, onClick, ...props }: BackAnchorProps) => {
     onClick?.(event);
   };
 
+  const arrowName = canGoBack ? m.common_back() : label;
+
   return (
     <a
       {...props}
-      aria-label={canGoBack ? m.common_back() : label}
+      // With its text, the text names it.
+      aria-label={withText ? undefined : arrowName}
       // Always there: the router's link gives it.
       href={href}
       className={buttonVariants({
-        className: "-ml-2",
-        size: "icon-sm",
+        className: withText ? "-ml-2 self-start" : "-ml-2",
+        size: withText ? "sm" : "icon-sm",
         variant: "ghost",
       })}
       onClick={goBack}
     >
-      <ArrowLeftIcon aria-hidden className="size-5" />
+      <ArrowLeftIcon
+        aria-hidden
+        className={withText ? "size-4" : "size-5"}
+        data-icon={withText ? "inline-start" : undefined}
+      />
+      {withText && label}
     </a>
   );
 };

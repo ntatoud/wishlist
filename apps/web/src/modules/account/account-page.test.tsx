@@ -107,6 +107,33 @@ describe("the Account page, its version", () => {
         .compareDocumentPosition(page.getByText("Delete my account").element())
     ).toBe(Node.DOCUMENT_POSITION_PRECEDING);
   });
+
+  it("links the Legal notice and the Privacy policy next to it", async () => {
+    onTestFinished(() => {
+      globalThis.__APP_VERSION__ = undefined;
+    });
+    globalThis.__APP_VERSION__ = "0.4.0";
+
+    await renderAccountPage();
+
+    const legal = page.getByRole("navigation", { name: "Legal" });
+
+    await expect
+      .element(legal.getByRole("link", { name: "Legal notice" }))
+      .toHaveAttribute("href", "/legal");
+    await expect
+      .element(legal.getByRole("link", { name: "Privacy" }))
+      .toHaveAttribute("href", "/privacy");
+    // At the bottom with the version, under Delete my account.
+    expect(
+      legal
+        .element()
+        .compareDocumentPosition(page.getByText("Delete my account").element())
+    ).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+    expect(
+      legal.element().parentElement?.contains(page.getByText("0.4.0").element())
+    ).toBeTruthy();
+  });
 });
 
 describe("the Account page, its Color mode", () => {

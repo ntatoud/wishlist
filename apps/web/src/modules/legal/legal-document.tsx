@@ -9,6 +9,7 @@ import { m } from "@wishlist/i18n/messages";
 import { getLocale } from "@wishlist/i18n/runtime";
 import type { Locale } from "@wishlist/i18n/runtime";
 
+import { BackButton } from "#/modules/app/back-button.tsx";
 import { PublicPageHeader } from "#/modules/auth/public-page-header.tsx";
 
 const SectionHeading = ({
@@ -61,8 +62,8 @@ const COMPONENTS = {
 } satisfies MarkdownComponents;
 
 /**
- * A legal page: its title, the day it last changed, and its text, one
- * markdown file per Language. The text changes through a PR, with
+ * A legal page: a way back, its title, the day it last changed, and its
+ * text, one markdown file per Language. The text changes through a PR, with
  * `updatedOn`.
  */
 export const LegalDocument = ({
@@ -76,6 +77,8 @@ export const LegalDocument = ({
   readonly updatedOn: string;
 }) => (
   <article className="flex flex-col gap-2">
+    {/* Back where the reader came from (Sign-up, the Account page), else home. */}
+    <BackButton label={m.legal_back()} to="/" withText />
     <PublicPageHeader
       description={m.legal_last_updated({ date: formatDay(updatedOn) })}
       title={title}

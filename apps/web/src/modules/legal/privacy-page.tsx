@@ -10,7 +10,7 @@ const UPDATED_ON = "2026-12-03";
 
 /** The Politique de confidentialité, reached signed in or out. */
 export const PrivacyPage = () => (
-  <PublicLayout framed={false} width="wide">
+  <PublicLayout framed={false} legalLinks={false} width="wide">
     <LegalDocument
       sources={{ en, fr }}
       title={m.privacy_title()}

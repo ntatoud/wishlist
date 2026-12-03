@@ -15,6 +15,7 @@ import { ProfilePictureSetting } from "#/modules/account/profile-picture-setting
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { SignOutButton } from "#/modules/auth/sign-out-button.tsx";
 import { WithRole } from "#/modules/auth/with-role.tsx";
+import { LegalLinks } from "#/modules/legal/legal-links.tsx";
 import { ColorSchemeSwitcher } from "#/modules/preferences/color-scheme-switcher.tsx";
 import { LanguageSwitcher } from "#/modules/preferences/language-switcher.tsx";
 import { AppVersion } from "#/modules/version/app-version.tsx";
@@ -24,7 +25,8 @@ const valueClassName = "text-muted-foreground text-sm break-all";
 /**
  * Who is signed in, with Change on their Profile picture, Edit on their display name and their Handle, the Language and the Color mode, Admin for an Admin
  * (a phone has no avatar menu), Install the app, Sign out, the Data export,
- * deleting oneself, and the version of the deploy at the very bottom.
+ * deleting oneself, and the legal links next to the version of the deploy at
+ * the very bottom.
  */
 export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
   <div className="flex flex-col gap-6">
@@ -67,6 +69,9 @@ export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
         <DeleteMeSetting handle={user.handle} />
       </AccountSection>
     </div>
-    <AppVersion />
+    <footer className="flex flex-col items-center gap-1">
+      <LegalLinks />
+      <AppVersion />
+    </footer>
   </div>
 );
