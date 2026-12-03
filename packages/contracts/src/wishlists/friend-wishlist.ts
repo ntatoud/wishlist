@@ -1,5 +1,6 @@
 import { Schema } from "effect";
 
+import { PictureHash } from "#/profile-pictures/profile-picture.ts";
 import { OwnedWish } from "#/wishlists/wish.ts";
 
 /**
@@ -46,7 +47,7 @@ const WishlistOwner = Schema.Struct({
   displayName: Schema.String,
   handle: Schema.String,
   id: Schema.String,
-  pictureHash: Schema.NullOr(Schema.String),
+  pictureHash: PictureHash,
 });
 
 /**

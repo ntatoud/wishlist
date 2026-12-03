@@ -4,12 +4,16 @@ import { OpenApi } from "effect/http-api";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { Api } from "@wishlist/contracts/api";
+import { PictureHash } from "@wishlist/contracts/profile-pictures/profile-picture";
 
 import { AppLayer } from "#/app.ts";
 import {
   apiRequest,
   browserHeaders,
   lazyWebHandler,
+  PROFILE_PICTURE,
+  profilePictureRequest,
+  setProfilePicture,
   signUpUser,
   TEST_APP_URL,
   TEST_PASSWORD,
@@ -27,11 +31,6 @@ const { handler, dispose } = lazyWebHandler(() =>
 
 const bytes = (base64: string) =>
   Uint8Array.from(Buffer.from(base64, "base64"));
-
-/** A 256×256 lossy WebP (`VP8 `), as a browser's canvas encodes it. */
-const lossy = bytes(
-  "UklGRsACAABXRUJQVlA4ILQCAADQGwCdASoAAQABPp1Oo04lpCMiICgAsBOJZ27g1X+C//i/R/YP858bvAOED9/n+7vyAKaU/eeoqfvPUAb/CFJ//4QpJf9Z//JyX99//////B//3f//mLf///k////8iOLP/bb1P/2LP//WX/xf//V7n///xf/+D///////h7//2f///g///+X/Wc8f/////g/6X//KX//5O///9RP////2f/+t/Hrf8tbf2WTf/+9fN////+5///vark7g/zv/+Q/QPwIoi/3dqs5EIREUGus3+REREQ5xEQREREQyIoEiIiIiGREREAAA/pkFf/5cl/b9/NTYx7ecH7LvzniAv10VzBu/2T9f/KO1vCphzbVW0Ni0iZdyxx3ZXdrY/5Rbhs72dAo6M2WxKAGTOOJMcimYVXpMv3Wbz0Wh9aX3HXJiIKvIo7y/OgyZKSzj/xrzad6rDwH7XXNLRI54T9LVUOcx7iIlDeQhOd9ZeaWl2YqyFcksxvpnExc1SPUfrxOaUJ4QDJ30ZsLCe6Ha6NDrrcD58VNP5JNjzSVT+07tnFs4RYQ4v+TTlMkuZx5lpjpr7whNcAjiyMLJs1h7K2HoZX/QaPfmoZw7YHDXrtbbiaVQsd1NyBnbq96u+5S3UgHL9sIB6boy34hbUZJQaV+BgLw/i/BxhV87VeKGJphitR+7xqniDp1FDuRYzMSqzOrpioGbQQ2uVU+vpsW4cfRqSzsbxi2gJvTZ8ujZ7Ljrj+4WQar8B6fxHzXIVWuVW3Z3G44a01z6rhKiS2fXrLBYVu2NjabDBX25abXzQcRTJiM/6+azi3W2OjCDZZgAtEWMzEqunORnS14mp5g/YXsvqo/46AAMqgzLeM0iyoMHrg/fJCwYAAAKUZNf/vljAZOpGXwAAAAWcgd0gAAAAMg0AAAAAAAAAA=="
-);
 
 /** A 256×256 lossless WebP (`VP8L`). */
 const lossless = bytes(
@@ -109,22 +108,7 @@ const resized = (webp: Uint8Array, length: number) => {
 const putPicture = async (
   cookie: string | undefined,
   body: Uint8Array<ArrayBuffer>
-) => {
-  const headers = new Headers(browserHeaders);
-  headers.set("content-type", "image/webp");
-
-  if (cookie !== undefined) {
-    headers.set("cookie", cookie);
-  }
-
-  return await handler(
-    new Request(`${TEST_APP_URL}/api/me/picture`, {
-      body,
-      headers,
-      method: "PUT",
-    })
-  );
-};
+) => await handler(profilePictureRequest(cookie, body));
 
 const CHUNK = new Uint8Array(64 * 1024);
 
@@ -162,22 +146,13 @@ const putEndless = async (cookie: string, declared?: number) => {
   return { read: () => read, response };
 };
 
-const decodeHash = Schema.decodeUnknownSync(
-  Schema.Struct({ pictureHash: Schema.String })
-);
-
 const decodeMe = Schema.decodeUnknownSync(
-  Schema.Struct({ pictureHash: Schema.NullOr(Schema.String) })
+  Schema.Struct({ pictureHash: PictureHash })
 );
 
 /** Sets `user`'s picture to `body`: its hash. */
-const setPicture = async (user: TestUser, body: Uint8Array<ArrayBuffer>) => {
-  const response = await putPicture(user.cookie, body);
-
-  expect(response.status).toBe(200);
-
-  return decodeHash(await response.json()).pictureHash;
-};
+const setPicture = async (user: TestUser, body: Uint8Array<ArrayBuffer>) =>
+  await setProfilePicture(handler, user, body);
 
 /** DELETEs the caller's picture, with `cookie` as their Session. */
 const deletePicture = async (cookie: string | undefined) =>
@@ -222,7 +197,7 @@ describe("Profile pictures", () => {
   it("sets the picture, answers its hash, which `me` answers too, and serves its bytes to anyone, cached forever", async () => {
     const user = await newUser();
 
-    const hash = await setPicture(user, lossy);
+    const hash = await setPicture(user, PROFILE_PICTURE);
 
     await expect(pictureHashOfMe(user)).resolves.toBe(hash);
 
@@ -239,12 +214,14 @@ describe("Profile pictures", () => {
       contentType: "image/webp",
       status: 200,
     });
-    expect(new Uint8Array(await response.arrayBuffer())).toStrictEqual(lossy);
+    expect(new Uint8Array(await response.arrayBuffer())).toStrictEqual(
+      PROFILE_PICTURE
+    );
   });
 
   it("serves the picture without a cookie, even to a signed-in User, so the CDN may keep it", async () => {
     const user = await newUser();
-    const hash = await setPicture(user, lossy);
+    const hash = await setPicture(user, PROFILE_PICTURE);
 
     const response = await handler(
       new Request(`${TEST_APP_URL}/api/users/${user.id}/picture/${hash}`, {
@@ -268,7 +245,7 @@ describe("Profile pictures", () => {
   it("replaces the picture: a new hash, and the old one no longer found", async () => {
     const user = await newUser();
 
-    const first = await setPicture(user, lossy);
+    const first = await setPicture(user, PROFILE_PICTURE);
     const second = await setPicture(user, lossless);
 
     expect(second).not.toBe(first);
@@ -281,8 +258,8 @@ describe("Profile pictures", () => {
     const ada = await newUser();
     const grace = await newUser();
 
-    await expect(setPicture(ada, lossy)).resolves.toBe(
-      await setPicture(grace, lossy)
+    await expect(setPicture(ada, PROFILE_PICTURE)).resolves.toBe(
+      await setPicture(grace, PROFILE_PICTURE)
     );
   });
 
@@ -299,7 +276,7 @@ describe("Profile pictures", () => {
 
   it("refuses a body that is not a WebP, keeping the picture", async () => {
     const user = await newUser();
-    const hash = await setPicture(user, lossy);
+    const hash = await setPicture(user, PROFILE_PICTURE);
 
     const response = await putPicture(
       user.cookie,
@@ -315,8 +292,11 @@ describe("Profile pictures", () => {
 
   it.each([
     ["a header alone", resized(extended(256, 256), IMAGE_AT)],
-    ["a file cut short", cut(lossy, lossy.length - 1)],
-    ["a file cut short, its RIFF size too", resized(lossy, lossy.length - 1)],
+    ["a file cut short", cut(PROFILE_PICTURE, PROFILE_PICTURE.length - 1)],
+    [
+      "a file cut short, its RIFF size too",
+      resized(PROFILE_PICTURE, PROFILE_PICTURE.length - 1),
+    ],
     ["bytes after its last chunk", resized(extended(256, 256), 66)],
   ])("refuses %s as no WebP", async (_case, body) => {
     const user = await newUser();
@@ -394,7 +374,7 @@ describe("Profile pictures", () => {
   });
 
   it("answers 401 without a Session", async () => {
-    const response = await putPicture(undefined, lossy);
+    const response = await putPicture(undefined, PROFILE_PICTURE);
 
     expect(response.status).toBe(401);
   });
@@ -431,7 +411,7 @@ describe("Profile pictures", () => {
 
   it("deletes the picture with its User", async () => {
     const user = await newUser();
-    const hash = await setPicture(user, lossy);
+    const hash = await setPicture(user, PROFILE_PICTURE);
 
     const deleted = await handler(
       apiRequest("POST", "/me/delete", user.cookie, {

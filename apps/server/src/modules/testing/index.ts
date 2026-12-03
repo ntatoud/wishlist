@@ -7,6 +7,7 @@ import { inject } from "vite-plus/test";
 import { DEV_USER_PASSWORD } from "@wishlist/contracts/auth/dev-sign-in";
 import { InviteLink } from "@wishlist/contracts/friends/friend";
 import { HTTP_CREATED } from "@wishlist/contracts/http-status";
+import { ProfilePictureHash } from "@wishlist/contracts/profile-pictures/profile-picture";
 import {
   FriendWishlistList,
   OpenedFriendWishlist,
@@ -214,34 +215,44 @@ export const befriendUsers = async (
   );
 };
 
-/** A 256×256 lossy WebP, a Profile picture the server accepts. */
-const PROFILE_PICTURE = Uint8Array.from(
+/** A 256×256 lossy WebP (`VP8 `), a Profile picture as a browser's canvas encodes it. */
+export const PROFILE_PICTURE = Uint8Array.from(
   Buffer.from(
     "UklGRsACAABXRUJQVlA4ILQCAADQGwCdASoAAQABPp1Oo04lpCMiICgAsBOJZ27g1X+C//i/R/YP858bvAOED9/n+7vyAKaU/eeoqfvPUAb/CFJ//4QpJf9Z//JyX99//////B//3f//mLf///k////8iOLP/bb1P/2LP//WX/xf//V7n///xf/+D///////h7//2f///g///+X/Wc8f/////g/6X//KX//5O///9RP////2f/+t/Hrf8tbf2WTf/+9fN////+5///vark7g/zv/+Q/QPwIoi/3dqs5EIREUGus3+REREQ5xEQREREQyIoEiIiIiGREREAAA/pkFf/5cl/b9/NTYx7ecH7LvzniAv10VzBu/2T9f/KO1vCphzbVW0Ni0iZdyxx3ZXdrY/5Rbhs72dAo6M2WxKAGTOOJMcimYVXpMv3Wbz0Wh9aX3HXJiIKvIo7y/OgyZKSzj/xrzad6rDwH7XXNLRI54T9LVUOcx7iIlDeQhOd9ZeaWl2YqyFcksxvpnExc1SPUfrxOaUJ4QDJ30ZsLCe6Ha6NDrrcD58VNP5JNjzSVT+07tnFs4RYQ4v+TTlMkuZx5lpjpr7whNcAjiyMLJs1h7K2HoZX/QaPfmoZw7YHDXrtbbiaVQsd1NyBnbq96u+5S3UgHL9sIB6boy34hbUZJQaV+BgLw/i/BxhV87VeKGJphitR+7xqniDp1FDuRYzMSqzOrpioGbQQ2uVU+vpsW4cfRqSzsbxi2gJvTZ8ujZ7Ljrj+4WQar8B6fxHzXIVWuVW3Z3G44a01z6rhKiS2fXrLBYVu2NjabDBX25abXzQcRTJiM/6+azi3W2OjCDZZgAtEWMzEqunORnS14mp5g/YXsvqo/46AAMqgzLeM0iyoMHrg/fJCwYAAAKUZNf/vljAZOpGXwAAAAWcgd0gAAAAMg0AAAAAAAAAA==",
     "base64"
   )
 );
 
-const decodePictureHash = Schema.decodeUnknownSync(
-  Schema.Struct({ pictureHash: Schema.String })
-);
+const decodePictureHash = Schema.decodeUnknownSync(ProfilePictureHash);
 
-/** Gives `user` a Profile picture: its hash. */
-export const setProfilePicture = async (
-  handler: Handler,
-  user: Pick<TestUser, "cookie">
-): Promise<string> => {
+/** A PUT of `body` as the Profile picture, with the Session `cookie` when given. */
+export const profilePictureRequest = (
+  cookie: string | undefined,
+  body: Uint8Array<ArrayBuffer>
+): Request => {
   const headers = new Headers(browserHeaders);
   headers.set("content-type", "image/webp");
-  headers.set("cookie", user.cookie);
 
+  if (cookie !== undefined) {
+    headers.set("cookie", cookie);
+  }
+
+  return new Request(`${TEST_APP_URL}/api/me/picture`, {
+    body,
+    headers,
+    method: "PUT",
+  });
+};
+
+/** Gives `user` a Profile picture, `PROFILE_PICTURE` by default: its hash. */
+export const setProfilePicture = async (
+  handler: Handler,
+  user: Pick<TestUser, "cookie">,
+  body: Uint8Array<ArrayBuffer> = PROFILE_PICTURE
+): Promise<string> => {
   const response = await answered(
     handler,
-    new Request(`${TEST_APP_URL}/api/me/picture`, {
-      body: PROFILE_PICTURE,
-      headers,
-      method: "PUT",
-    }),
+    profilePictureRequest(user.cookie, body),
     HTTP_OK
   );
 

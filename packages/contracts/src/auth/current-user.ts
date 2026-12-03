@@ -1,6 +1,7 @@
 import { Context, Schema } from "effect";
 
 import { Role } from "#/auth/permissions.ts";
+import { PictureHash } from "#/profile-pictures/profile-picture.ts";
 
 /**
  * The signed-in User, as the app shows them, with the hash of their Profile
@@ -12,7 +13,7 @@ export const User = Schema.Struct({
   email: Schema.String,
   handle: Schema.String,
   id: Schema.String,
-  pictureHash: Schema.NullOr(Schema.String),
+  pictureHash: PictureHash,
   role: Schema.NullOr(Role),
 });
 

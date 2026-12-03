@@ -1,5 +1,7 @@
 import { Schema } from "effect";
 
+import { PictureHash } from "#/profile-pictures/profile-picture.ts";
+
 /**
  * A Friend of the signed-in User, the hash of their Profile picture (`null`
  * for none), and since when they are Friends.
@@ -12,7 +14,7 @@ export class Friend extends Schema.Class<
   friendsSince: Schema.DateTimeUtcFromDate,
   handle: Schema.String,
   id: Schema.String,
-  pictureHash: Schema.NullOr(Schema.String),
+  pictureHash: PictureHash,
 }) {}
 
 /**
@@ -32,7 +34,7 @@ export const Inviter = Schema.Struct({
   displayName: Schema.String,
   handle: Schema.String,
   id: Schema.String,
-  pictureHash: Schema.NullOr(Schema.String),
+  pictureHash: PictureHash,
 });
 
 /** Whose Invite link a token is, as anyone holding it may read. */
