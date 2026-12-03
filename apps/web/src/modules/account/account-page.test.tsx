@@ -149,6 +149,29 @@ describe("the Account page, its Language", () => {
   });
 });
 
+describe("the Account page, its version", () => {
+  it("ends with the deploy's version, linking to its commit", async () => {
+    onTestFinished(() => {
+      globalThis.__APP_VERSION__ = undefined;
+      globalThis.__APP_COMMIT__ = undefined;
+    });
+    globalThis.__APP_VERSION__ = "0.4.0";
+    globalThis.__APP_COMMIT__ = "3a94b2e0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6";
+
+    await renderAccountPage();
+
+    const version = page.getByRole("link", { name: "0.4.0" });
+
+    await expect.element(version).toBeVisible();
+    // The last thing on the page, under Delete my account.
+    expect(
+      version
+        .element()
+        .compareDocumentPosition(page.getByText("Delete my account").element())
+    ).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+  });
+});
+
 describe("the Account page, its Color mode", () => {
   it("follows the device's Color mode until another is chosen", async () => {
     await renderAccountPage();

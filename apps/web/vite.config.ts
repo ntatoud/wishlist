@@ -12,6 +12,7 @@ import type { Plugin } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
 import lint from "./oxlint.config.ts";
+import { versionDefines } from "./src/modules/version/version-defines.ts";
 
 // Under portless (`vpr dev`), the browser reaches the app on PORTLESS_URL, not
 // on localhost:3000. Auth checks the Origin of its requests against APP_URL, so
@@ -115,7 +116,8 @@ if (onNetlify) {
 }
 
 export default defineConfig({
-  define: netlifyDefines,
+  // The version the account page shows, and the commit it links to.
+  define: { ...netlifyDefines, ...versionDefines({ onNetlify }) },
   // In dev, Vite serves the client bundled by Rolldown, as a build would: a
   // page loads about 60 files instead of 650, mostly because of the one module
   // per message of Paraglide and the barrels of effect and simple-icons, which
