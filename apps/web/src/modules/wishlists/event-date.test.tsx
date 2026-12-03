@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { Schema } from "effect";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
-import { page } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { isPastOn, SetEventDate } from "@wishlist/contracts/wishlists/wishlist";
@@ -148,6 +148,22 @@ describe("the event date of a Wishlist of mine", () => {
 
     await expect.element(shown("Dec 31, 2999")).toBeVisible();
     expect(sent).toStrictEqual([{ eventDate: "2999-12-31" }]);
+  });
+
+  it("saves nothing while the text is not a date, and says why", async () => {
+    const sent = serve("2999-12-25");
+
+    await renderWishlist();
+    await openEventDate();
+    await dateField().fill("32/13/2999");
+    await userEvent.tab();
+    await expect
+      .element(dateField())
+      .toHaveAccessibleDescription("Enter a valid date.");
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect.element(dateField()).toHaveFocus();
+    expect(sent).toStrictEqual([]);
   });
 
   it("clears the date, and the header shows none", async () => {

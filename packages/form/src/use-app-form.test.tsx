@@ -862,6 +862,31 @@ describe("field.Date", () => {
     await expect.poll(() => onSubmit).toHaveBeenCalledWith("2026-12-25");
   });
 
+  it("refuses text that is not a date, says why, and submits once it is one", async () => {
+    expect.hasAssertions();
+
+    const onSubmit = vi.fn<(due: string) => void>();
+    await render(<DateForm initial="2026-10-16" onSubmit={onSubmit} />);
+
+    await dueDate().fill("32/13/2026");
+    // Leaving the field shows why, before the submit.
+    await userEvent.tab();
+    await expect
+      .element(dueDate())
+      .toHaveAccessibleDescription("Enter a valid date.");
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect.element(dueDate()).toHaveFocus();
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await dueDate().fill("10/20/2026");
+    // An edit drops the error, so the Save button stays where the pointer finds it.
+    await expect.element(dueDate()).not.toHaveAccessibleDescription();
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect.poll(() => onSubmit).toHaveBeenCalledWith("2026-10-20");
+  });
+
   it("submits an empty string once the date is cleared", async () => {
     expect.hasAssertions();
 

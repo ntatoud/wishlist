@@ -152,6 +152,7 @@
   "ui_calendar": "Calendar",
   "ui_previous_month": "Previous month",
   "ui_next_month": "Next month",
+  "form_date_invalid": "Enter a valid date.",
   "form_nothing_found": "Nothing found.",
   "app_main_navigation": "Main",
   "app_tabs_navigation": "Tabs",

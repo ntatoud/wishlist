@@ -21,6 +21,7 @@ import {
   ChevronRightIcon,
   XIcon,
 } from "lucide-react";
+import { useEffect, useEffectEvent, useState } from "react";
 import type { ComponentProps, ReactElement } from "react";
 
 import { m } from "@wishlist/i18n/messages";
@@ -53,6 +54,28 @@ const day = ({ date }: { date: string }): ReactElement => (
   />
 );
 
+// ui-sdk keeps text that is not a date as a draft and calls no `onValueChange`: its state alone says so, from the
+// commit (Enter or blur) that reads the text until the next one.
+function ReportInvalid({
+  invalid,
+  commits,
+  onInvalidChange,
+}: Readonly<{
+  invalid: boolean;
+  commits: number;
+  onInvalidChange: ((invalid: boolean) => void) | undefined;
+}>): null {
+  const report = useEffectEvent((next: boolean) => {
+    onInvalidChange?.(next);
+  });
+
+  useEffect(() => {
+    report(invalid);
+  }, [invalid, commits]);
+
+  return null;
+}
+
 /**
  * A date typed in the input, or picked in a calendar it opens, kept as `YYYY-MM-DD`, or `null` for none.
  * Dates, month and weekday names follow the current Language.
@@ -61,6 +84,7 @@ function DatePicker({
   className,
   size = "md",
   onValueChange,
+  onInvalidChange,
   id,
   placeholder,
   onBlur,
@@ -68,10 +92,7 @@ function DatePicker({
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
   ...props
-}: Pick<
-  PrimitiveProps,
-  "onOpenChange" | "disabled" | "required" | "name" | "min" | "max"
-> &
+}: Pick<PrimitiveProps, "onOpenChange" | "disabled" | "name"> &
   Pick<
     InputProps,
     | "id"
@@ -84,9 +105,12 @@ function DatePicker({
     className?: string | undefined;
     size?: NonNullable<ComponentProps<typeof InputGroup>["size"]>;
     value?: string | null;
-    defaultValue?: string | null;
     onValueChange?: (value: string | null) => void;
+    /** Whether the input holds text that is not a date, which leaves the value as it was: after each commit, and `false` on an edit. */
+    onInvalidChange?: (invalid: boolean) => void;
   }): ReactElement {
+  const [commits, setCommits] = useState(0);
+
   return (
     <DatePickerPrimitive
       locale={getLocale()}
@@ -96,61 +120,82 @@ function DatePicker({
       }}
       {...props}
     >
-      <InputGroup size={size} className={className}>
-        <DatePickerInput
-          className={inputGroupInputClassName}
-          id={id}
-          placeholder={placeholder ?? m.ui_date_placeholder()}
-          onBlur={onBlur}
-          aria-label={ariaLabel}
-          aria-invalid={ariaInvalid}
-          aria-describedby={ariaDescribedBy}
-        />
-        <InputGroupAddon align="inline-end">
-          <DatePickerClear
-            render={<InputGroupButton variant="ghost" size="icon-xs" />}
-            className="data-empty:hidden"
-            aria-label={m.ui_clear_date()}
-          >
-            <XIcon aria-hidden="true" />
-          </DatePickerClear>
-          <DatePickerTrigger
-            render={<InputGroupButton variant="ghost" size="icon-xs" />}
-            aria-label={m.ui_choose_date()}
-          >
-            <CalendarIcon
-              aria-hidden="true"
-              className="text-muted-foreground"
+      {({ invalid }) => (
+        <>
+          <ReportInvalid
+            invalid={invalid}
+            commits={commits}
+            onInvalidChange={onInvalidChange}
+          />
+          <InputGroup size={size} className={className}>
+            <DatePickerInput
+              className={inputGroupInputClassName}
+              id={id}
+              placeholder={placeholder ?? m.ui_date_placeholder()}
+              onBlur={(event) => {
+                setCommits((count) => count + 1);
+                onBlur?.(event);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  setCommits((count) => count + 1);
+                }
+              }}
+              // An edit drops the verdict on the text before it: the next commit gives a new one.
+              onChange={() => {
+                onInvalidChange?.(false);
+              }}
+              aria-label={ariaLabel}
+              aria-invalid={ariaInvalid}
+              aria-describedby={ariaDescribedBy}
             />
-          </DatePickerTrigger>
-        </InputGroupAddon>
-      </InputGroup>
-      <DatePickerContent
-        aria-label={m.ui_calendar()}
-        collisionPadding={16}
-        sideOffset={6}
-        className="bg-popover text-popover-foreground ring-foreground/5 dark:ring-foreground/10 z-50 flex origin-(--transform-origin) flex-col gap-2 rounded-3xl p-3 shadow-lg ring-1 outline-hidden transition-[opacity,scale] duration-150 ease-out data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:opacity-0 motion-safe:data-ending-style:scale-95 motion-safe:data-starting-style:scale-95"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <CalendarPrevious
-            render={<Button variant="ghost" size="icon-sm" />}
-            aria-label={m.ui_previous_month()}
+            <InputGroupAddon align="inline-end">
+              <DatePickerClear
+                render={<InputGroupButton variant="ghost" size="icon-xs" />}
+                className="data-empty:hidden"
+                aria-label={m.ui_clear_date()}
+              >
+                <XIcon aria-hidden="true" />
+              </DatePickerClear>
+              <DatePickerTrigger
+                render={<InputGroupButton variant="ghost" size="icon-xs" />}
+                aria-label={m.ui_choose_date()}
+              >
+                <CalendarIcon
+                  aria-hidden="true"
+                  className="text-muted-foreground"
+                />
+              </DatePickerTrigger>
+            </InputGroupAddon>
+          </InputGroup>
+          <DatePickerContent
+            aria-label={m.ui_calendar()}
+            collisionPadding={16}
+            sideOffset={6}
+            className="bg-popover text-popover-foreground ring-foreground/5 dark:ring-foreground/10 z-50 flex origin-(--transform-origin) flex-col gap-2 rounded-3xl p-3 shadow-lg ring-1 outline-hidden transition-[opacity,scale] duration-150 ease-out data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:opacity-0 motion-safe:data-ending-style:scale-95 motion-safe:data-starting-style:scale-95"
           >
-            <ChevronLeftIcon aria-hidden="true" />
-          </CalendarPrevious>
-          <CalendarHeading className="text-sm font-medium first-letter:uppercase" />
-          <CalendarNext
-            render={<Button variant="ghost" size="icon-sm" />}
-            aria-label={m.ui_next_month()}
-          >
-            <ChevronRightIcon aria-hidden="true" />
-          </CalendarNext>
-        </div>
-        <CalendarGrid className="border-collapse">
-          <CalendarWeekdays>{weekday}</CalendarWeekdays>
-          <CalendarWeeks>{day}</CalendarWeeks>
-        </CalendarGrid>
-      </DatePickerContent>
+            <div className="flex items-center justify-between gap-2">
+              <CalendarPrevious
+                render={<Button variant="ghost" size="icon-sm" />}
+                aria-label={m.ui_previous_month()}
+              >
+                <ChevronLeftIcon aria-hidden="true" />
+              </CalendarPrevious>
+              <CalendarHeading className="text-sm font-medium first-letter:uppercase" />
+              <CalendarNext
+                render={<Button variant="ghost" size="icon-sm" />}
+                aria-label={m.ui_next_month()}
+              >
+                <ChevronRightIcon aria-hidden="true" />
+              </CalendarNext>
+            </div>
+            <CalendarGrid className="border-collapse">
+              <CalendarWeekdays>{weekday}</CalendarWeekdays>
+              <CalendarWeeks>{day}</CalendarWeeks>
+            </CalendarGrid>
+          </DatePickerContent>
+        </>
+      )}
     </DatePickerPrimitive>
   );
 }
