@@ -44,8 +44,6 @@ const MySecretWishMenu = ({
   readonly target: SecretWishTarget;
   readonly wish: SecretWish;
 }) => {
-  // Each item opens its dialog, rendered outside the menu, through the
-  // dialog's controller (ui-sdk: "Opening from a Menu Item").
   const edit = useResponsiveDialogController();
   const remove = useAlertDialogController();
 
