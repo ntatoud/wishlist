@@ -4,7 +4,7 @@ import {
 } from "@wishlist/contracts/profile-pictures/profile-picture";
 import type { ImageCropArea } from "@wishlist/ui/image-cropper";
 
-// A photo cropped to 256×256 weighs about 15 KB at this quality (ADR 0011).
+// A photo cropped to 256×256 weighs about 15 KB at this quality (ADR 0012).
 const QUALITY = 0.85;
 const WASM_QUALITY = 85;
 

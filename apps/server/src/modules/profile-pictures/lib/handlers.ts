@@ -8,7 +8,7 @@ import { CurrentUser } from "@wishlist/contracts/auth/current-user";
 import { ProfilePictures } from "#/modules/profile-pictures/lib/service.ts";
 
 // Its URL carries its hash, so an answer never changes: the CDN and the
-// browser keep it a year (ADR 0011).
+// browser keep it a year (ADR 0012).
 const FOREVER = "public, max-age=31536000, immutable";
 
 const headers = {

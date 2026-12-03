@@ -60,7 +60,7 @@ export class ProfilePicturesApi extends HttpApiGroup.make("profilePictures")
     }).annotateMerge(
       OpenApi.annotations({
         description:
-          "A User's Profile picture, a WebP, for anyone, without a Session: the hash changes with the picture, so the answer is cached forever, by the CDN as by the browser (ADR 0011). 404 PictureNotFound when the User has no picture or another one than the hash names.",
+          "A User's Profile picture, a WebP, for anyone, without a Session: the hash changes with the picture, so the answer is cached forever, by the CDN as by the browser (ADR 0012). 404 PictureNotFound when the User has no picture or another one than the hash names.",
       })
     )
   )

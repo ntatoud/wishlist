@@ -3,7 +3,7 @@ import { Schema } from "effect";
 /** The side, in pixels, of every Profile picture: a square. */
 export const PROFILE_PICTURE_SIZE = 256;
 
-/** The most bytes a Profile picture may hold (ADR 0011): 200 KB. */
+/** The most bytes a Profile picture may hold (ADR 0012): 200 KB. */
 export const PROFILE_PICTURE_MAX_BYTES = 204_800;
 
 /** The media type of every Profile picture. */

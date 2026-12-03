@@ -24,7 +24,7 @@ const HASH_LENGTH = 32;
 const hashOf = (bytes: Uint8Array) =>
   createHash("sha256").update(bytes).digest("hex").slice(0, HASH_LENGTH);
 
-/** Refuses what is not a 256×256 WebP of at most 200 KB (ADR 0011). */
+/** Refuses what is not a 256×256 WebP of at most 200 KB (ADR 0012). */
 const check = (bytes: Uint8Array) => {
   if (bytes.length > PROFILE_PICTURE_MAX_BYTES) {
     return Effect.fail(PictureTooLarge.make({}));
@@ -60,7 +60,7 @@ const set = Effect.fn("ProfilePictures.set")(function* set(
 });
 
 /**
- * Profile pictures (ADR 0011). A User sets their own: the server checks the
+ * Profile pictures (ADR 0012). A User sets their own: the server checks the
  * WebP again, never trusting the browser's resize, then keeps its bytes and
  * their hash in one transaction. Anyone reads a picture by its User and its
  * hash: a stale hash is not found, so an answer never changes for its URL.
