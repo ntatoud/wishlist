@@ -134,6 +134,7 @@ describe("exporting one's data", () => {
     const raw = decodeRawExport(body);
 
     expect(keysOf(decodeJsonObject(body))).toStrictEqual([
+      "circles",
       "exportedAt",
       "format",
       "friends",
@@ -143,6 +144,7 @@ describe("exporting one's data", () => {
       "sessions",
       "user",
       "version",
+      "wishlists",
     ]);
     expect(keysOf(raw.user)).toStrictEqual([
       "displayName",

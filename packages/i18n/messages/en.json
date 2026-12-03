@@ -214,7 +214,7 @@
   "account_export_description": "A file of what Zenvie keeps about you.",
   "account_export_open": "Download",
   "account_export_title": "Download your data?",
-  "account_export_summary": "A JSON file of your details and your sign-ins, which you or another app can read. It never holds your password.",
+  "account_export_summary": "A JSON file of your details, sign-ins, Wishlists, Circles, Friends, Reservations and Secret Wishes, which you or another app can read. It never holds your password.",
   "account_export_confirm": "Download my data",
   "account_export_failed": "Could not export your data. Try again.",
   "account_picture_label": "Profile picture",

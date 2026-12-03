@@ -2,6 +2,7 @@ import { DateTime, Schema } from "effect";
 
 import { Role } from "#/auth/permissions.ts";
 import { CurrentPassword } from "#/auth/sign-in.ts";
+import { ArchiveReason } from "#/wishlists/archived-wish.ts";
 
 /** What a User sends to export their data: their password, typed again. */
 export const DataExportInput = Schema.Struct({ password: CurrentPassword });
@@ -33,14 +34,74 @@ export const ExportedSession = Schema.Struct({
   signedInAt: Schema.DateTimeUtcFromDate,
 });
 
+/** Another User as the app shows them: by Handle and display name. */
+export const ExportedFriendName = Schema.Struct({
+  displayName: Schema.String,
+  handle: Schema.String,
+});
+
+/**
+ * Who sees a Wishlist: All Friends, Only me, or Some, naming its Circles by
+ * name and its Friends by Handle.
+ */
+export const ExportedAudience = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("all-friends") }),
+  Schema.Struct({ kind: Schema.Literal("only-me") }),
+  Schema.Struct({
+    circles: Schema.Array(Schema.String),
+    friends: Schema.Array(ExportedFriendName),
+    kind: Schema.Literal("some"),
+  }),
+]);
+
+/** When and why the Owner archived a Wish. */
+export const ExportedArchive = Schema.Struct({
+  archivedAt: Schema.DateTimeUtcFromDate,
+  reason: ArchiveReason,
+});
+
+/**
+ * One of the User's own Wishes: `price` in minor units of its Wishlist's
+ * currency, `archived` null while it is not. Never a Reservation on it.
+ */
+export const ExportedWish = Schema.Struct({
+  archived: Schema.NullOr(ExportedArchive),
+  createdAt: Schema.DateTimeUtcFromDate,
+  /** The link to the Wish's image on another site, or `null`. */
+  imageUrl: Schema.NullOr(Schema.String),
+  note: Schema.NullOr(Schema.String),
+  price: Schema.NullOr(Schema.Finite),
+  title: Schema.String,
+  url: Schema.NullOr(Schema.String),
+});
+
+/**
+ * One of the User's live Wishlists with its live Wishes, archived ones
+ * included. Never a Secret Wish a Friend added to it.
+ */
+export const ExportedWishlist = Schema.Struct({
+  audience: ExportedAudience,
+  createdAt: Schema.DateTimeUtcFromDate,
+  currency: Schema.String,
+  /** `YYYY-MM-DD`, or `null` when unset. */
+  eventDate: Schema.NullOr(Schema.String),
+  name: Schema.String,
+  wishes: Schema.Array(ExportedWish),
+});
+
+/** One of the User's Circles with the Friends in it. */
+export const ExportedCircle = Schema.Struct({
+  members: Schema.Array(ExportedFriendName),
+  name: Schema.String,
+});
+
 /**
  * One of the User's Friends: of another User, the export holds only what
  * identifies them.
  */
 export const ExportedFriend = Schema.Struct({
-  displayName: Schema.String,
+  ...ExportedFriendName.fields,
   friendsSince: Schema.DateTimeUtcFromDate,
-  handle: Schema.String,
 });
 
 /**
@@ -79,6 +140,7 @@ export const ExportedSecretWish = Schema.Struct({
  * has never had one.
  */
 export const DataExport = Schema.Struct({
+  circles: Schema.Array(ExportedCircle),
   exportedAt: Schema.DateTimeUtcFromDate,
   format: Schema.Literal("zenvie-data-export"),
   friends: Schema.Array(ExportedFriend),
@@ -88,6 +150,7 @@ export const DataExport = Schema.Struct({
   sessions: Schema.Array(ExportedSession),
   user: ExportedUser,
   version: Schema.Literal(DATA_EXPORT_VERSION),
+  wishlists: Schema.Array(ExportedWishlist),
 });
 
 /** The file a Data export downloads as: `zenvie-export-<handle>-<YYYY-MM-DD>.json`. */
