@@ -1,9 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import { Schema } from "effect";
-import { TrashIcon } from "lucide-react";
+import { DownloadIcon, TrashIcon } from "lucide-react";
 
 import { DeleteMeInput } from "@wishlist/contracts/auth/delete-me";
-import { schemaFormOptions, useAppForm } from "@wishlist/form";
+import {
+  FieldRefusedError,
+  schemaFormOptions,
+  useAppForm,
+} from "@wishlist/form";
 import { m } from "@wishlist/i18n/messages";
 import { Button } from "@wishlist/ui/button";
 import {
@@ -18,6 +22,7 @@ import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { AccountSetting } from "#/modules/account/account-setting.tsx";
+import { useDownloadDataExport } from "#/modules/account/data-export-download.ts";
 import {
   confirmedByPassword,
   PasswordConfirmationField,
@@ -43,6 +48,57 @@ const useDeleteMeForm = () => {
       await switchUser("/sign-in");
     },
   });
+};
+
+type DeleteMeForm = ReturnType<typeof useDeleteMeForm>;
+
+const downloadBeforeDeleting = async (
+  form: DeleteMeForm,
+  download: ReturnType<typeof useDownloadDataExport>["download"],
+  password: string
+): Promise<void> => {
+  try {
+    await download({ password });
+  } catch (error) {
+    if (error instanceof FieldRefusedError) {
+      // As a refused submit shows it: an edit of the field clears it.
+      form.setFieldMeta("password", (meta) => ({
+        ...meta,
+        errorMap: { ...meta.errorMap, onServer: error.message },
+      }));
+    } else {
+      toast.error(m.account_export_failed());
+    }
+  }
+};
+
+/**
+ * Downloads the Data export with the password typed for the deletion, which
+ * it neither submits nor closes. A wrong password shows on the field, as the
+ * deletion's would.
+ */
+const DownloadMyDataButton = ({ form }: { readonly form: DeleteMeForm }) => {
+  const { download, isPending } = useDownloadDataExport();
+
+  return (
+    <form.Subscribe
+      selector={(state) => [state.values.password, state.isSubmitting] as const}
+    >
+      {([password, isSubmitting]) => (
+        <Button
+          disabled={password === "" || isSubmitting || isPending}
+          onClick={async () => {
+            await downloadBeforeDeleting(form, download, password);
+          }}
+          type="button"
+          variant="outline"
+        >
+          <DownloadIcon aria-hidden data-icon="inline-start" />
+          {m.account_delete_download()}
+        </Button>
+      )}
+    </form.Subscribe>
+  );
 };
 
 /** What deleting oneself takes away, one line each. */
@@ -128,6 +184,7 @@ export const DeleteMeSetting = ({ handle }: { readonly handle: string }) => {
               {/* After the password: its link would take the dialog's first focus. */}
               <BackupsNotice />
               <form.DialogFooter>
+                <DownloadMyDataButton form={form} />
                 <form.SubmitButton variant="destructive">
                   {m.account_delete_confirm()}
                 </form.SubmitButton>

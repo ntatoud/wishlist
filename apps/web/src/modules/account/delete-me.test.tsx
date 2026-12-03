@@ -7,51 +7,20 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { Toaster } from "@wishlist/ui/toast";
 
 import { DeleteMeSetting } from "#/modules/account/delete-me-setting.tsx";
+import {
+  ADA_EXPORT,
+  catchDownloads,
+  serve,
+} from "#/modules/account/testing/password-requests.ts";
 
 vi.setConfig({ testTimeout: 15_000 });
-
-interface Sent {
-  readonly method: string;
-  readonly path: string;
-  readonly body: unknown;
-}
-
-/** Answers each request with the next of `answers`; returns what was sent. */
-const serve = (
-  ...answers: readonly { readonly status: number; readonly body?: unknown }[]
-) => {
-  const sent: Sent[] = [];
-
-  onTestFinished(() => {
-    vi.unstubAllGlobals();
-  });
-  vi.stubGlobal(
-    "fetch",
-    vi.fn<typeof fetch>(async (input, init) => {
-      const request = new Request(input, init);
-      const answer = answers[sent.length] ?? { status: 500 };
-
-      sent.push({
-        body: await request.json(),
-        method: request.method,
-        path: new URL(request.url).pathname,
-      });
-
-      return answer.body === undefined
-        ? new Response(null, { status: answer.status })
-        : Response.json(answer.body, { status: answer.status });
-    })
-  );
-
-  return sent;
-};
 
 /** The setting at `/`, and the Sign-in page at `/sign-in`. */
 const renderSetting = async () => {
@@ -89,6 +58,9 @@ const password = () => dialog().getByLabelText("Your password, to confirm");
 
 const confirm = () =>
   dialog().getByRole("button", { name: "Delete my account" });
+
+const download = () =>
+  dialog().getByRole("button", { name: "Download my data" });
 
 const open = async () => {
   await page.getByRole("button", { name: "Delete" }).click();
@@ -213,5 +185,85 @@ describe("deleting oneself, the password", () => {
       )
       .toBeVisible();
     expect(router.state.location.pathname).toBe("/");
+  });
+});
+
+describe("deleting oneself, downloading one's data first", () => {
+  it("offers the download once a password is typed", async () => {
+    serve();
+    await renderSetting();
+
+    await open();
+
+    await expect.element(download()).toBeDisabled();
+
+    await password().fill("correct horse battery");
+
+    await expect.element(download()).toBeEnabled();
+  });
+
+  it("downloads with the typed password, and keeps the dialog open with nothing deleted", async () => {
+    const downloads = catchDownloads();
+    const sent = serve({ body: ADA_EXPORT, status: 200 });
+    const router = await renderSetting();
+
+    await open();
+    await password().fill("correct horse battery");
+    await download().click();
+
+    await expect
+      .poll(() => downloads.map(({ fileName }) => fileName))
+      .toStrictEqual(["zenvie-export-ada-2026-12-03.json"]);
+    await expect.element(dialog()).toBeVisible();
+    await expect.element(password()).toHaveValue("correct horse battery");
+    expect(router.state.location.pathname).toBe("/");
+    expect(sent).toStrictEqual([
+      {
+        body: { password: "correct horse battery" },
+        method: "POST",
+        path: "/api/me/export",
+      },
+    ]);
+  });
+
+  it("shows a wrong password on its field, as deleting would, and downloads nothing", async () => {
+    const downloads = catchDownloads();
+    const sent = serve({ body: { _tag: "WrongPassword" }, status: 403 });
+    const router = await renderSetting();
+
+    await open();
+    await password().fill("not mine");
+    await download().click();
+
+    await expect
+      .element(dialog().getByText("This is not your password."))
+      .toBeVisible();
+    await expect.element(password()).toHaveAttribute("aria-invalid", "true");
+    expect(downloads).toStrictEqual([]);
+    expect(router.state.location.pathname).toBe("/");
+    expect(sent).toStrictEqual([
+      {
+        body: { password: "not mine" },
+        method: "POST",
+        path: "/api/me/export",
+      },
+    ]);
+  });
+
+  it("says why when the export fails, and deletes nothing", async () => {
+    const downloads = catchDownloads();
+    const sent = serve({ status: 500 });
+    await renderSetting();
+
+    await open();
+    await password().fill("correct horse battery");
+    await download().click();
+
+    await expect
+      .element(page.getByText("Could not export your data. Try again."))
+      .toBeVisible();
+    await expect.element(dialog()).toBeVisible();
+    expect(downloads).toStrictEqual([]);
+    expect(sent.map(({ path }) => path)).toStrictEqual(["/api/me/export"]);
   });
 });
