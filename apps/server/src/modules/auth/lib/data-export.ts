@@ -14,6 +14,7 @@ import {
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { AppUrl } from "#/env.ts";
+import { makeWishlistExportQueries } from "#/modules/auth/lib/data-export-wishlists.ts";
 import { db } from "#/modules/database/index.ts";
 
 // yielded keeps a Session's dates as epoch milliseconds.
@@ -30,6 +31,7 @@ const stillLive = (column: string) =>
 export const makeDataExportQueries = Effect.gen(
   function* makeDataExportQueries() {
     const execute = yield* executor;
+    const wishlistExport = yield* makeWishlistExportQueries;
 
     const user = SqlSchema.findOne({
       Request: Schema.String,
@@ -184,6 +186,7 @@ export const makeDataExportQueries = Effect.gen(
       id: string
     ) {
       const sections = yield* Effect.all({
+        circles: wishlistExport.circlesOf(id),
         exportedAt: DateTime.now,
         friends: friends(id),
         inviteLink: inviteLink(id),
@@ -191,6 +194,7 @@ export const makeDataExportQueries = Effect.gen(
         secretWishes: secretWishes(id),
         sessions: sessions(id),
         user: user(id),
+        wishlists: wishlistExport.wishlistsOf(id),
       }).pipe(Effect.orDie);
 
       return DataExport.make({

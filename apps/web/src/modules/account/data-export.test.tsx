@@ -80,6 +80,7 @@ const catchDownloads = () => {
 };
 
 const ADA_EXPORT = {
+  circles: [],
   exportedAt: "2026-12-03T09:30:00.000Z",
   format: "zenvie-data-export",
   friends: [],
@@ -103,6 +104,7 @@ const ADA_EXPORT = {
     signedUpAt: "2026-11-01T08:00:00.000Z",
   },
   version: 1,
+  wishlists: [],
 };
 
 const renderSetting = async () => {
@@ -137,7 +139,7 @@ describe("downloading one's data", () => {
     await expect
       .element(
         dialog().getByText(
-          "A JSON file of your details and your sign-ins, which you or another app can read. It never holds your password."
+          "A JSON file of your details, sign-ins, Wishlists, Circles, Friends, Reservations and Secret Wishes, which you or another app can read. It never holds your password."
         )
       )
       .toBeVisible();
