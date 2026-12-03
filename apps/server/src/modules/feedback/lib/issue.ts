@@ -5,7 +5,7 @@ import type {
 } from "@wishlist/contracts/feedback/feedback";
 
 /** The issue a Feedback files on GitHub. */
-export interface FeedbackIssue {
+interface FeedbackIssue {
   readonly body: string;
   readonly labels: readonly string[];
   readonly title: string;

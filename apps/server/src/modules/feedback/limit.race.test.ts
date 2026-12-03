@@ -7,9 +7,11 @@ import { FEEDBACK_LIMIT } from "@wishlist/contracts/feedback/feedback";
 import { AppLayer } from "#/app.ts";
 import {
   apiRequest as request,
+  feedbackBody,
   hasRacePostgres,
   lazyWebHandler,
   makeRaceDatabase,
+  sendFeedbackTimes,
   signUpUser,
   TestEnv,
 } from "#/modules/testing/index.ts";
@@ -32,29 +34,12 @@ describe.skipIf(!hasRacePostgres)("racing two Feedback sends", () => {
   });
 
   const send = async (cookie: string) =>
-    await handler(
-      request("POST", "/feedback", cookie, {
-        context: {
-          browser: "Safari 18",
-          device: "desktop",
-          display: "tab",
-          locale: "en",
-          os: "macOS 15",
-          route: "/",
-          version: "1.0.0",
-        },
-        kind: "other",
-        text: "Two sends at the very same time.",
-      })
-    );
+    await handler(request("POST", "/feedback", cookie, feedbackBody()));
 
   it("lets only one past the limit's last place", async () => {
     const user = await signUpUser(handler, "race_feedback");
 
-    for (let sent = 1; sent < FEEDBACK_LIMIT; sent += 1) {
-      // oxlint-disable-next-line no-await-in-loop
-      expect((await send(user.cookie)).status).toBe(204);
-    }
+    await sendFeedbackTimes(handler, user, FEEDBACK_LIMIT - 1);
 
     const release = await database.holdRow("users", user.id);
 
@@ -64,9 +49,11 @@ describe.skipIf(!hasRacePostgres)("racing two Feedback sends", () => {
     await database.untilWaiting(2);
     await release();
 
-    const statuses = (await Promise.all([first, second]))
+    const responses = await Promise.all([first, second]);
+
+    const statuses = responses
       .map(({ status }) => status)
-      .toSorted();
+      .toSorted((a, b) => a - b);
 
     expect(statuses).toStrictEqual([204, 429]);
   });

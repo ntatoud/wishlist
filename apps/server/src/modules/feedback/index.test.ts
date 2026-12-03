@@ -3,35 +3,41 @@ import { HttpRouter } from "effect/http";
 import { afterAll, beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { AppLayer } from "#/app.ts";
-import type { ApiBody, TestUser as User } from "#/modules/testing/index.ts";
 import {
   apiRequest as request,
+  feedbackBody,
   lazyWebHandler,
+  sendFeedbackTimes,
   signUpUser,
   TestDatabase,
   TestEnv,
 } from "#/modules/testing/index.ts";
+import type { TestUser as User } from "#/modules/testing/index.ts";
 
 // The server's clock runs `shift` ahead of the real one, so a test can let
 // the 24 hours of the limit pass.
 let shift = Duration.zero;
 
+const shifted = (real: Clock.Clock): Clock.Clock => {
+  const millis = () =>
+    real.currentTimeMillisUnsafe() + Duration.toMillis(shift);
+
+  const nanos = () => BigInt(millis()) * 1_000_000n;
+
+  return {
+    currentTimeMillis: Effect.sync(millis),
+    currentTimeMillisUnsafe: millis,
+    currentTimeNanos: Effect.sync(nanos),
+    currentTimeNanosUnsafe: nanos,
+    monotonicTimeNanos: real.monotonicTimeNanos,
+    monotonicTimeNanosUnsafe: () => real.monotonicTimeNanosUnsafe(),
+    sleep: (duration) => real.sleep(duration),
+  };
+};
+
 const ShiftedClock = Layer.effect(
   Clock.Clock,
-  Effect.gen(function* ShiftedClock() {
-    const real = yield* Clock.Clock;
-
-    const millis = () =>
-      real.currentTimeMillisUnsafe() + Duration.toMillis(shift);
-
-    return {
-      ...real,
-      currentTimeMillis: Effect.sync(millis),
-      currentTimeMillisUnsafe: millis,
-      currentTimeNanos: Effect.sync(() => BigInt(millis()) * 1_000_000n),
-      currentTimeNanosUnsafe: () => BigInt(millis()) * 1_000_000n,
-    };
-  })
+  Clock.clockWith((real) => Effect.succeed(shifted(real)))
 );
 
 // What the server logs, each entry its messages.
@@ -52,12 +58,9 @@ const { handler, dispose } = lazyWebHandler(() =>
   )
 );
 
-afterAll(dispose);
+const DAY = Duration.hours(24);
 
-beforeEach(() => {
-  shift = Duration.zero;
-  logged.length = 0;
-});
+const PAST_THE_DAY = Duration.sum(DAY, Duration.seconds(1));
 
 let users = 0;
 
@@ -67,194 +70,201 @@ const signUp = async (): Promise<User> => {
   return await signUpUser(handler, `feedback_user_${users}`);
 };
 
-const CONTEXT = {
-  browser: "Firefox 133",
-  device: "phone",
-  display: "pwa",
-  locale: "fr",
-  os: "Android 15",
-  route: "/wishlists/$id",
-  version: "1.4.0",
-} as const;
+const statusOf = async (user: User | undefined, body = feedbackBody()) => {
+  const response = await handler(
+    request("POST", "/feedback", user?.cookie, body)
+  );
 
-const feedback = (overrides: ApiBody = {}): ApiBody => ({
-  context: CONTEXT,
-  kind: "bug",
-  text: "The Wish list does not scroll on my phone.",
-  ...overrides,
-});
+  return response.status;
+};
 
-const send = async (user: User | undefined, body: ApiBody = feedback()) =>
-  await handler(request("POST", "/feedback", user?.cookie, body));
+const ACCEPTED_30 = Array.from({ length: 30 }, () => 204);
 
 const decodeLimitReached = Schema.decodeUnknownSync(
+  Schema.TaggedStruct("FeedbackLimitReached", { retryAt: Schema.String })
+);
+
+const decodeIssue = Schema.decodeUnknownSync(
   Schema.Struct({
-    _tag: Schema.Literal("FeedbackLimitReached"),
-    retryAt: Schema.String,
+    body: Schema.String,
+    labels: Schema.Array(Schema.String),
+    title: Schema.String,
   })
 );
 
-const sendMany = async (user: User, count: number) => {
-  for (let sent = 0; sent < count; sent += 1) {
-    // One after the other: the limit counts each send.
-    // oxlint-disable-next-line no-await-in-loop
-    expect((await send(user)).status).toBe(204);
-  }
-};
+/** The issue the last Feedback would have filed, as the server logged it. */
+const loggedIssue = () =>
+  decodeIssue(
+    logged.findLast(([message]) => message === "Feedback not filed")?.[1]
+  );
 
-describe("sending Feedback", () => {
-  it("accepts a Feedback from a signed-in User", async () => {
-    const user = await signUp();
-
-    expect((await send(user)).status).toBe(204);
+describe("feedback", () => {
+  beforeEach(() => {
+    shift = Duration.zero;
+    logged.length = 0;
   });
 
-  it("answers 401 without a Session", async () => {
-    expect((await send(undefined)).status).toBe(401);
+  afterAll(dispose);
+
+  describe("sending Feedback", () => {
+    it("accepts a Feedback from a signed-in User", async () => {
+      const user = await signUp();
+
+      await expect(statusOf(user)).resolves.toBe(204);
+    });
+
+    it("answers 401 without a Session", async () => {
+      await expect(statusOf(undefined)).resolves.toBe(401);
+    });
+
+    it("takes a text of 10 to 2,000 characters, once trimmed", async () => {
+      const user = await signUp();
+
+      const texts = [
+        "Too short",
+        "a".repeat(2001),
+        `  ${"a".repeat(9)}  `,
+        "a".repeat(10),
+        "a".repeat(2000),
+      ];
+
+      const statuses = await Promise.all(
+        texts.map(async (text) => await statusOf(user, feedbackBody({ text })))
+      );
+
+      expect(statuses).toStrictEqual([400, 400, 400, 204, 204]);
+    });
+
+    it("refuses a kind other than Bug, Idea or Other", async () => {
+      const user = await signUp();
+
+      await expect(
+        statusOf(user, feedbackBody({ kind: "praise" }))
+      ).resolves.toBe(400);
+    });
   });
 
-  it("refuses a text under 10 or over 2,000 characters", async () => {
-    const user = await signUp();
+  describe("the limit of 30 per User per 24 hours", () => {
+    it("refuses the 31st with when the User can send again", async () => {
+      const user = await signUp();
+      const before = Date.now();
 
-    const statuses = await Promise.all(
-      ["Too short", "a".repeat(2001), `  ${"a".repeat(9)}  `].map(
-        async (text) => (await send(user, feedback({ text }))).status
-      )
-    );
+      await expect(sendFeedbackTimes(handler, user, 30)).resolves.toStrictEqual(
+        ACCEPTED_30
+      );
 
-    expect(statuses).toStrictEqual([400, 400, 400]);
-    expect(
-      (await send(user, feedback({ text: "a".repeat(2000) }))).status
-    ).toBe(204);
+      const refused = await handler(
+        request("POST", "/feedback", user.cookie, feedbackBody())
+      );
+
+      const after = Date.now();
+      const { retryAt } = decodeLimitReached(await refused.json());
+
+      expect(refused.status).toBe(429);
+      // 24 hours after the first of the 30.
+      expect(Date.parse(retryAt)).toBeGreaterThanOrEqual(
+        before + Duration.toMillis(DAY)
+      );
+      expect(Date.parse(retryAt)).toBeLessThanOrEqual(
+        after + Duration.toMillis(DAY)
+      );
+    });
+
+    it("counts each User apart", async () => {
+      const full = await signUp();
+      const other = await signUp();
+
+      await sendFeedbackTimes(handler, full, 30);
+
+      expect([await statusOf(full), await statusOf(other)]).toStrictEqual([
+        429, 204,
+      ]);
+    });
+
+    it("lets the User send again 24 hours after their first", async () => {
+      const user = await signUp();
+
+      await sendFeedbackTimes(handler, user, 30);
+      shift = PAST_THE_DAY;
+
+      await expect(statusOf(user)).resolves.toBe(204);
+    });
+
+    it("does not count a refused send", async () => {
+      const user = await signUp();
+
+      await sendFeedbackTimes(handler, user, 30);
+
+      await expect(statusOf(user)).resolves.toBe(429);
+
+      shift = PAST_THE_DAY;
+
+      await expect(sendFeedbackTimes(handler, user, 31)).resolves.toStrictEqual(
+        [...ACCEPTED_30, 429]
+      );
+    });
   });
 
-  it("refuses a kind other than Bug, Idea or Other", async () => {
-    const user = await signUp();
+  describe("the issue a Feedback would file", () => {
+    it("is logged: the text's start as title, the text and its context as body", async () => {
+      const user = await signUp();
 
-    expect((await send(user, feedback({ kind: "praise" }))).status).toBe(400);
-  });
-});
+      const text =
+        "When I open a Wishlist shared by @alice the page stays blank until I reload it twice.";
 
-describe("the limit of 30 per User per 24 hours", () => {
-  it("refuses the 31st with when the User can send again", async () => {
-    const user = await signUp();
-    const before = Date.now();
+      await statusOf(user, feedbackBody({ text }));
 
-    await sendMany(user, 30);
+      expect(loggedIssue()).toStrictEqual({
+        body: [
+          "When I open a Wishlist shared by @​alice the page stays blank until I reload it twice.",
+          "",
+          "---",
+          "",
+          "- Version: 1.4.0",
+          "- Route: `/wishlists/$id`",
+          "- Browser: Firefox 133",
+          "- OS: Android 15",
+          "- Device: phone",
+          "- Locale: fr",
+          "- Display: Installed app",
+        ].join("\n"),
+        labels: ["feedback", "triage", "type:bug"],
+        title: "When I open a Wishlist shared by @alice the page stays…",
+      });
+    });
 
-    const refused = await send(user);
+    it("logs nothing that identifies the User", async () => {
+      const user = await signUp();
 
-    expect(refused.status).toBe(429);
+      await statusOf(user);
 
-    const { retryAt } = decodeLimitReached(await refused.json());
-    const retry = Date.parse(retryAt);
-    const day = Duration.toMillis(Duration.hours(24));
+      const logs = JSON.stringify(logged);
 
-    // 24 hours after the first of the 30.
-    expect(retry).toBeGreaterThanOrEqual(before + day);
-    expect(retry).toBeLessThanOrEqual(Date.now() + day);
-  });
+      expect(
+        [user.id, user.handle, user.email].filter((value) =>
+          logs.includes(value)
+        )
+      ).toStrictEqual([]);
+    });
 
-  it("counts each User apart", async () => {
-    const full = await signUp();
-    const other = await signUp();
+    it("is labelled by its kind, never with a factory label", async () => {
+      const user = await signUp();
 
-    await sendMany(full, 30);
+      const labelsOf = async (kind: string) => {
+        await statusOf(user, feedbackBody({ kind }));
 
-    expect((await send(full)).status).toBe(429);
-    expect((await send(other)).status).toBe(204);
-  });
+        return loggedIssue().labels;
+      };
 
-  it("lets the User send again 24 hours after their first", async () => {
-    const user = await signUp();
-
-    await sendMany(user, 30);
-
-    shift = Duration.sum(Duration.hours(24), Duration.seconds(1));
-
-    expect((await send(user)).status).toBe(204);
-  });
-
-  it("does not count a refused send", async () => {
-    const user = await signUp();
-
-    await sendMany(user, 30);
-
-    expect((await send(user)).status).toBe(429);
-
-    shift = Duration.sum(Duration.hours(24), Duration.seconds(1));
-
-    await sendMany(user, 30);
-
-    expect((await send(user)).status).toBe(429);
-  });
-});
-
-describe("the issue a Feedback would file", () => {
-  const loggedIssue = () => {
-    const entry = logged.find(([message]) => message === "Feedback not filed");
-    const issue = entry?.[1];
-
-    if (issue === undefined) {
-      throw new Error("No Feedback issue was logged");
-    }
-
-    return issue as {
-      readonly body: string;
-      readonly labels: readonly string[];
-      readonly title: string;
-    };
-  };
-
-  it("is logged, titled by the text's start, with nothing that identifies the User", async () => {
-    const user = await signUp();
-
-    const text =
-      "When I open a Wishlist shared by @alice the page stays blank until I reload it twice.";
-
-    expect((await send(user, feedback({ text }))).status).toBe(204);
-
-    const issue = loggedIssue();
-
-    expect(issue.title).toBe(
-      "When I open a Wishlist shared by @alice the page stays…"
-    );
-    expect(issue.title.length).toBeLessThanOrEqual(60);
-    expect(issue.body).not.toContain("@alice");
-    expect(issue.body).toContain("@​alice");
-    expect(issue.body).toContain("1.4.0");
-    expect(issue.body).toContain("`/wishlists/$id`");
-    expect(issue.body).toContain("Firefox 133");
-    expect(issue.body).toContain("Android 15");
-    expect(issue.body).toContain("Installed app");
-    expect(JSON.stringify(logged)).not.toContain(user.id);
-    expect(JSON.stringify(logged)).not.toContain(user.handle);
-    expect(JSON.stringify(logged)).not.toContain(user.email);
-  });
-
-  it("is labelled by its kind, never with a factory label", async () => {
-    const user = await signUp();
-
-    const labelsOf = async (kind: string) => {
-      logged.length = 0;
-      expect((await send(user, feedback({ kind }))).status).toBe(204);
-
-      return loggedIssue().labels;
-    };
-
-    await expect(labelsOf("bug")).resolves.toStrictEqual([
-      "feedback",
-      "triage",
-      "type:bug",
-    ]);
-    await expect(labelsOf("idea")).resolves.toStrictEqual([
-      "feedback",
-      "triage",
-      "type:feature",
-    ]);
-    await expect(labelsOf("other")).resolves.toStrictEqual([
-      "feedback",
-      "triage",
-    ]);
+      expect([
+        await labelsOf("bug"),
+        await labelsOf("idea"),
+        await labelsOf("other"),
+      ]).toStrictEqual([
+        ["feedback", "triage", "type:bug"],
+        ["feedback", "triage", "type:feature"],
+        ["feedback", "triage"],
+      ]);
+    });
   });
 });

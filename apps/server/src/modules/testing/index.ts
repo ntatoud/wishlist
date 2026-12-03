@@ -265,6 +265,41 @@ export const setProfilePicture = async (
   return decodePictureHash(await response.json()).pictureHash;
 };
 
+/** A Feedback, as the web app sends it, from a phone's installed app. */
+export const feedbackBody = (overrides: ApiBody = {}) =>
+  ({
+    context: {
+      browser: "Firefox 133",
+      device: "phone",
+      display: "pwa",
+      locale: "fr",
+      os: "Android 15",
+      route: "/wishlists/$id",
+      version: "1.4.0",
+    },
+    kind: "bug",
+    text: "The Wish list does not scroll on my phone.",
+    ...overrides,
+  }) satisfies ApiBody;
+
+/** Sends `feedbackBody()` as `user`, `count` times one after the other: the statuses. */
+export const sendFeedbackTimes = async (
+  handler: Handler,
+  user: Pick<TestUser, "cookie">,
+  count: number
+): Promise<readonly number[]> => {
+  if (count === 0) {
+    return [];
+  }
+
+  // One after the other: each send counts toward the limit before the next.
+  const { status } = await handler(
+    apiRequest("POST", "/feedback", user.cookie, feedbackBody())
+  );
+
+  return [status, ...(await sendFeedbackTimes(handler, user, count - 1))];
+};
+
 const decodeFriendWishlists = Schema.decodeUnknownSync(
   Schema.toCodecJson(FriendWishlistList)
 );

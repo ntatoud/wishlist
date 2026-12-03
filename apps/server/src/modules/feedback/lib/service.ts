@@ -60,7 +60,7 @@ export class Feedback extends Context.Service<
           );
         }
 
-        yield* queries.insert(userId, DateTime.toDateUtc(now));
+        return yield* queries.insert(userId, DateTime.toDateUtc(now));
       }, inTransaction(sql));
 
       const send = Effect.fn("Feedback.send")(function* send(
