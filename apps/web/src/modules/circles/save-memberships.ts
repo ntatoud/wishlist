@@ -1,7 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
+import { Effect, Schema } from "effect";
+
+import { FriendNotFound } from "@wishlist/contracts/friends/friend";
 
 import { api } from "#/lib/api.ts";
 import { refetchCirclesOnSettled } from "#/modules/circles/refetch-circles.ts";
+
+const isFriendNotFound = Schema.is(FriendNotFound);
 
 /** A Friend, by Handle, in a Circle, by id. */
 interface Membership {
@@ -12,7 +17,8 @@ interface Membership {
 /**
  * Saves a choice of ticked values, each naming a Membership through
  * `membership`: adds those ticked since `before`, then takes out those
- * unticked, so only the ones of `wanted` hold.
+ * unticked, so only the ones of `wanted` hold. A Friend gone since counts as
+ * taken out.
  */
 export const useSaveMemberships = (
   membership: (value: string) => Membership
@@ -26,6 +32,18 @@ export const useSaveMemberships = (
     api.circles.removeFriend.mutationOptions(refetchCirclesOnSettled)
   );
 
+  // No longer a Friend: out of every Circle already.
+  const takeOut = async (params: Membership) => {
+    await Effect.runPromise(
+      Effect.tryPromise({
+        catch: (error) => error,
+        try: async () => {
+          await remove.mutateAsync({ params });
+        },
+      }).pipe(Effect.catchIf(isFriendNotFound, () => Effect.void))
+    );
+  };
+
   return async (before: readonly string[], wanted: readonly string[]) => {
     const was = new Set(before);
     const want = new Set(wanted);
@@ -35,9 +53,7 @@ export const useSaveMemberships = (
         was.has(value) ? [] : [add.mutateAsync({ params: membership(value) })]
       ),
       ...before.flatMap((value) =>
-        want.has(value)
-          ? []
-          : [remove.mutateAsync({ params: membership(value) })]
+        want.has(value) ? [] : [takeOut(membership(value))]
       ),
     ]);
   };

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Effect, Schema } from "effect";
 
 import type { Circle } from "@wishlist/contracts/circles/circle";
+import { CircleNotFound } from "@wishlist/contracts/circles/circle";
 import type { Friend } from "@wishlist/contracts/friends/friend";
 import {
   schemaFormOptions,
@@ -24,6 +25,8 @@ import { toast } from "@wishlist/ui/toast";
 import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { useSaveMemberships } from "#/modules/circles/save-memberships.ts";
+
+const isCircleNotFound = Schema.is(CircleNotFound);
 
 const Members = Schema.Struct({ friends: Schema.Array(Schema.String) });
 
@@ -86,19 +89,33 @@ const MembersForm = ({
   const form = useAppForm({
     ...schemaFormOptions(Members, { friends: loaded.ticked }),
     onSubmit: async ({ value }) => {
-      await Effect.runPromise(
+      // A Circle deleted elsewhere is no failure to retry: the dialog closes.
+      const gone = await Effect.runPromise(
         Effect.tryPromise({
-          catch: (error) =>
-            new SubmitFailedError(m.circles_members_failed({ name }), {
-              cause: error,
-            }),
+          catch: (error) => error,
           try: async () => {
             await save(loaded.ticked, value.friends);
+
+            return false;
           },
-        })
+        }).pipe(
+          Effect.catchIf(isCircleNotFound, () => Effect.succeed(true)),
+          Effect.mapError(
+            (error) =>
+              new SubmitFailedError(m.circles_members_failed({ name }), {
+                cause: error,
+              })
+          )
+        )
       );
+
       controller.close();
-      toast.success(m.circles_members_saved({ name }));
+
+      if (gone) {
+        toast.error(m.circles_gone());
+      } else {
+        toast.success(m.circles_members_saved({ name }));
+      }
     },
   });
 

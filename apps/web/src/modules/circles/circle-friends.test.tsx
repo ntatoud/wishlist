@@ -42,7 +42,8 @@ type Friend = ReturnType<typeof friendOf>;
 
 /**
  * Serves `friends`, and one Circle, Family, holding the Friends of `members`,
- * which an add or a remove changes, unless `failWith` answers it instead.
+ * which an add or a remove changes, unless `failWith` answers it instead,
+ * with its status and body.
  * Returns the requests other than reads.
  */
 const serve = ({
@@ -50,7 +51,7 @@ const serve = ({
   friends = [alice, bob, carol],
   members: initial,
 }: {
-  readonly failWith?: number;
+  readonly failWith?: { readonly body?: unknown; readonly status: number };
   readonly friends?: readonly Friend[];
   readonly members: readonly Friend[];
 }) => {
@@ -94,7 +95,9 @@ const serve = ({
       sent.push(`${request.method} ${path}`);
 
       if (failWith !== undefined) {
-        return new Response(null, { status: failWith });
+        return failWith.body === undefined
+          ? new Response(null, { status: failWith.status })
+          : Response.json(failWith.body, { status: failWith.status });
       }
 
       const handle = path.split("/").at(-1) ?? "";
@@ -227,7 +230,7 @@ describe("a Circle, opened from the Circles page", () => {
   });
 
   it("says so and stays open when a save fails", async () => {
-    serve({ failWith: 500, members: [] });
+    serve({ failWith: { status: 500 }, members: [] });
     await renderList();
 
     await openFamily();
@@ -241,6 +244,39 @@ describe("a Circle, opened from the Circles page", () => {
       )
       .toBeVisible();
     await expect.element(box("Alice")).toBeChecked();
+  });
+
+  it("closes and says so when the Circle was deleted elsewhere", async () => {
+    serve({
+      failWith: { body: { _tag: "CircleNotFound" }, status: 404 },
+      members: [],
+    });
+    await renderList();
+
+    await openFamily();
+    await box("Alice").click();
+    await save();
+
+    await expect
+      .element(page.getByText("This Circle no longer exists."))
+      .toBeVisible();
+    await expect.element(dialog()).not.toBeInTheDocument();
+  });
+
+  it("counts a Friend gone since as taken out", async () => {
+    const sent = serve({
+      failWith: { body: { _tag: "FriendNotFound" }, status: 404 },
+      members: [alice],
+    });
+
+    await renderList();
+
+    await openFamily();
+    await box("Alice").click();
+    await save();
+
+    await saved();
+    expect(sent).toStrictEqual([`DELETE /api/circles/${FAMILY}/friends/alice`]);
   });
 
   it("says so, with nothing to save, when the User has no Friend", async () => {
