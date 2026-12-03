@@ -17,6 +17,7 @@ interface Sent {
  */
 const servePicture = (status = 200) => {
   const sent: Sent[] = [];
+  const passThrough = globalThis.fetch;
 
   onTestFinished(() => {
     vi.unstubAllGlobals();
@@ -25,6 +26,11 @@ const servePicture = (status = 200) => {
     "fetch",
     vi.fn<typeof fetch>(async (input, init) => {
       const request = new Request(input, init);
+
+      // The WebP encoder's WebAssembly, fetched where the canvas encodes none.
+      if (!request.url.endsWith("/api/me/picture")) {
+        return await passThrough(input, init);
+      }
 
       sent.push({
         body: await request.blob(),
@@ -120,6 +126,40 @@ describe("the Account page, its Profile picture", () => {
       type: "image/webp",
       width: 256,
     });
+  });
+
+  it("still sends a 256×256 WebP where the canvas encodes PNG only, as Safari's", async () => {
+    const sent = servePicture();
+    const picked = await photo(640, 480);
+    // Safari's canvas answers a PNG when asked for a WebP.
+    vi.spyOn(OffscreenCanvas.prototype, "convertToBlob").mockResolvedValue(
+      new Blob([new Uint8Array(1)], { type: "image/png" })
+    );
+    onTestFinished(() => {
+      vi.restoreAllMocks();
+    });
+    await renderAccountPage();
+
+    await pickAndCrop(picked);
+    await save().click();
+
+    await expect.element(dialog()).not.toBeInTheDocument();
+
+    const [upload] = sent;
+
+    const bytes = new Uint8Array(
+      await (upload?.body ?? new Blob()).arrayBuffer()
+    );
+
+    const bitmap = await createImageBitmap(
+      new Blob([bytes], { type: "image/webp" })
+    );
+
+    expect({
+      height: bitmap.height,
+      magic: new TextDecoder().decode(bytes.subarray(8, 12)),
+      width: bitmap.width,
+    }).toStrictEqual({ height: 256, magic: "WEBP", width: 256 });
   });
 
   it("sends nothing on Cancel", async () => {

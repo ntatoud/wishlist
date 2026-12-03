@@ -6,6 +6,21 @@ import type { ImageCropArea } from "@wishlist/ui/image-cropper";
 
 // A photo cropped to 256×256 weighs about 15 KB at this quality (ADR 0011).
 const QUALITY = 0.85;
+const WASM_QUALITY = 85;
+
+/**
+ * The canvas's pixels as WebP, through libwebp compiled to WebAssembly: for a
+ * browser whose canvas encodes no WebP (Safari answers a PNG instead). Loaded
+ * only there.
+ */
+const encodeInWasm = async (context: OffscreenCanvasRenderingContext2D) => {
+  const { default: encode } = await import("@jsquash/webp/encode");
+
+  return await encode(
+    context.getImageData(0, 0, PROFILE_PICTURE_SIZE, PROFILE_PICTURE_SIZE),
+    { quality: WASM_QUALITY }
+  );
+};
 
 /**
  * The `area` of the image at `src`, resized to a Profile picture's square and
@@ -49,5 +64,9 @@ export const cropToWebp = async (
     type: PROFILE_PICTURE_TYPE,
   });
 
-  return new Uint8Array(await blob.arrayBuffer());
+  return new Uint8Array(
+    blob.type === PROFILE_PICTURE_TYPE
+      ? await blob.arrayBuffer()
+      : await encodeInWasm(context)
+  );
 };

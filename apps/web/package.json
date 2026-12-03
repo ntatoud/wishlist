@@ -18,6 +18,7 @@
     "@dicebear/styles": "catalog:",
     "@fontsource-variable/inter": "catalog:",
     "@fontsource-variable/nunito": "catalog:",
+    "@jsquash/webp": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/markdown": "catalog:",
     "@tanstack/react-devtools": "0.10.15",

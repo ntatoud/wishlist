@@ -105,10 +105,6 @@ export const ProfilePictureSetting = ({
       <ProfilePictureDialog
         controller={crop}
         onClosed={() => {
-          if (src !== null) {
-            URL.revokeObjectURL(src);
-          }
-
           setSrc(null);
         }}
         src={src}
