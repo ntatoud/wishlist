@@ -1,17 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
-import { Effect, Schema } from "effect";
+import { Schema } from "effect";
 import { TrashIcon } from "lucide-react";
 
-import {
-  DeleteMeInput,
-  WrongPassword,
-} from "@wishlist/contracts/auth/delete-me";
-import {
-  FieldRefusedError,
-  schemaFormOptions,
-  SubmitFailedError,
-  useAppForm,
-} from "@wishlist/form";
+import { DeleteMeInput } from "@wishlist/contracts/auth/delete-me";
+import { schemaFormOptions, useAppForm } from "@wishlist/form";
 import { m } from "@wishlist/i18n/messages";
 import { Button } from "@wishlist/ui/button";
 import {
@@ -26,11 +18,13 @@ import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { AccountSetting } from "#/modules/account/account-setting.tsx";
+import {
+  confirmedByPassword,
+  PasswordConfirmationField,
+} from "#/modules/account/password-confirmation.tsx";
 import { useSwitchUser } from "#/modules/auth/current-user.ts";
 
 const decodeDeleteMe = Schema.decodeSync(DeleteMeInput);
-
-const isWrongPassword = Schema.is(WrongPassword);
 
 const emptyDeleteMe: typeof DeleteMeInput.Encoded = { password: "" };
 
@@ -42,23 +36,9 @@ const useDeleteMeForm = () => {
   return useAppForm({
     ...schemaFormOptions(DeleteMeInput, emptyDeleteMe),
     onSubmit: async ({ value }) => {
-      await Effect.runPromise(
-        Effect.tryPromise({
-          catch: (error) =>
-            isWrongPassword(error)
-              ? new FieldRefusedError(
-                  "password",
-                  m.account_delete_wrong_password(),
-                  { cause: error }
-                )
-              : new SubmitFailedError(m.account_delete_failed(), {
-                  cause: error,
-                }),
-          try: async () => {
-            await deleteMe.mutateAsync({ payload: decodeDeleteMe(value) });
-          },
-        })
-      );
+      await confirmedByPassword(async () => {
+        await deleteMe.mutateAsync({ payload: decodeDeleteMe(value) });
+      }, m.account_delete_failed());
       toast.success(m.account_deleted());
       await switchUser("/sign-in");
     },
@@ -141,16 +121,10 @@ export const DeleteMeSetting = ({ handle }: { readonly handle: string }) => {
           <form.AppForm>
             <form.Root className="flex flex-col gap-6">
               <LostList handle={handle} />
-              <form.AppField name="password">
-                {(field) => (
-                  <field.Root>
-                    <field.Label>
-                      {m.account_delete_password_label()}
-                    </field.Label>
-                    <field.Password autoComplete="current-password" />
-                  </field.Root>
-                )}
-              </form.AppField>
+              <PasswordConfirmationField
+                fields={{ password: "password" }}
+                form={form}
+              />
               {/* After the password: its link would take the dialog's first focus. */}
               <BackupsNotice />
               <form.DialogFooter>

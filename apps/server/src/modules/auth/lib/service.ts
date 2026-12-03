@@ -1,19 +1,22 @@
-import type { Auth } from "@yielded/auth";
-import { Context, Effect, Layer, Option } from "effect";
+import { Auth } from "@yielded/auth";
+import type { Redacted } from "effect";
+import { Context, Effect, Layer, Option, Ref } from "effect";
 import { SqlClient } from "effect/sql";
 
 import type { User } from "@wishlist/contracts/auth/current-user";
-import { WrongPassword } from "@wishlist/contracts/auth/delete-me";
+import type { DataExport } from "@wishlist/contracts/auth/data-export";
 import { DevSignInUnavailable } from "@wishlist/contracts/auth/dev-sign-in";
 import { EmailAlreadyUsed } from "@wishlist/contracts/auth/email-already-used";
 import { SignInRefused } from "@wishlist/contracts/auth/sign-in";
 import type { SignInInput } from "@wishlist/contracts/auth/sign-in";
 import { SignedUpUser } from "@wishlist/contracts/auth/sign-up";
 import type { SignUpInput } from "@wishlist/contracts/auth/sign-up";
+import { WrongPassword } from "@wishlist/contracts/auth/wrong-password";
 import { HandleAlreadyUsed } from "@wishlist/contracts/users/handle";
 
 import { DevTools } from "#/env.ts";
 import { AppAuth } from "#/modules/auth/lib/auth.ts";
+import { makeDataExportQueries } from "#/modules/auth/lib/data-export.ts";
 import { DEV_USER_PASSWORD } from "#/modules/auth/lib/dev-users.ts";
 import { makeUserQueries } from "#/modules/auth/lib/queries.ts";
 import { isReservedHandle } from "#/modules/auth/lib/reserved-handles.ts";
@@ -143,9 +146,74 @@ const signIn = Effect.fn("Users.signIn")(function* signIn(
     );
 });
 
-// yielded has no check of a password alone: a Sign-in is one, and its Session
-// ends with the others. Sign-out runs last, on the Session of the request,
-// already gone: it clears the cookie.
+/**
+ * Revokes the Session `credential` names, outside the request's own: no
+ * credential command reaches the response.
+ */
+const revokeSession = (
+  auth: AuthClient,
+  request: Auth.AuthRequest["Service"],
+  credential: Redacted.Redacted
+) =>
+  auth.signOut.pipe(
+    Effect.provideService(Auth.AuthRequest, {
+      ...request,
+      credentialCommandSink: () => Effect.void,
+      credentials: { session: credential },
+    }),
+    Effect.orDie
+  );
+
+// yielded has no check of a password alone: the check is a Sign-in, under
+// Sign-in's limits. Its new Session is revoked at once and its cookie never
+// reaches the response, so the User's Sessions are the same after as before.
+// The revoke is a finalizer: an aborted request or a defect after the Session
+// was issued still revokes it.
+const confirmPassword = Effect.fn("Users.confirmPassword")(
+  function* confirmPassword(
+    auth: AuthClient,
+    user: Pick<typeof User.Type, "email">,
+    password: string
+  ) {
+    const request = yield* Auth.AuthRequest;
+    const issued = yield* Ref.make<readonly Redacted.Redacted[]>([]);
+
+    yield* auth.signIn({ email: user.email, password }).pipe(
+      Effect.provideService(Auth.AuthRequest, {
+        ...request,
+        credentialCommandSink: (commands) =>
+          Ref.update(issued, (credentials) => [
+            ...credentials,
+            ...commands.flatMap((command) =>
+              command._tag === "Issue" && command.slot === "session"
+                ? [command.credential]
+                : []
+            ),
+          ]),
+        credentials: {},
+      }),
+      Effect.catch((error) =>
+        error._tag === "PasswordRejected"
+          ? Effect.fail(WrongPassword.make({}))
+          : Effect.die(error)
+      ),
+      Effect.ensuring(
+        Ref.get(issued).pipe(
+          Effect.flatMap((credentials) =>
+            Effect.forEach(
+              credentials,
+              (credential) => revokeSession(auth, request, credential),
+              { discard: true }
+            )
+          )
+        )
+      )
+    );
+  }
+);
+
+// Sign-out runs last, on the Session of the request, already gone with the
+// User: it clears the cookie.
 const deleteMe = Effect.fn("Users.deleteMe")(function* deleteMe(
   queries: Queries,
   auth: AuthClient,
@@ -153,15 +221,7 @@ const deleteMe = Effect.fn("Users.deleteMe")(function* deleteMe(
   user: Pick<typeof User.Type, "email" | "id">,
   password: string
 ) {
-  yield* auth
-    .signIn({ email: user.email, password })
-    .pipe(
-      Effect.catch((error) =>
-        error._tag === "PasswordRejected"
-          ? Effect.fail(WrongPassword.make({}))
-          : Effect.die(error)
-      )
-    );
+  yield* confirmPassword(auth, user, password);
 
   yield* queries.deleteUser(user.id).pipe(inTransaction(sql));
 
@@ -200,6 +260,9 @@ const devSignIn = Effect.fn("Users.devSignIn")(function* devSignIn(
  * Deleting oneself takes the User's password again, then deletes the User and
  * everything of theirs in one transaction.
  *
+ * A Data export takes the User's password again, as deleting oneself does,
+ * and leaves their Sessions as they were.
+ *
  * Dev sign-in, in development only, signs in as a User of `pnpm db:seed` with
  * their shared password.
  *
@@ -226,6 +289,14 @@ export class Users extends Context.Service<
       user: Pick<typeof User.Type, "email" | "id">,
       password: string
     ) => Effect.Effect<void, typeof WrongPassword.Type, Auth.AuthRequest>;
+    readonly exportMyData: (
+      user: Pick<typeof User.Type, "email" | "id">,
+      password: string
+    ) => Effect.Effect<
+      typeof DataExport.Type,
+      typeof WrongPassword.Type,
+      Auth.AuthRequest
+    >;
     readonly devSignIn: (
       email: string
     ) => Effect.Effect<
@@ -250,6 +321,7 @@ export class Users extends Context.Service<
       const auth = yield* AppAuth;
       const devTools = yield* DevTools;
       const sql = yield* SqlClient.SqlClient;
+      const dataExport = yield* makeDataExportQueries;
 
       return Users.of({
         changeDisplayName: (id, displayName) =>
@@ -260,6 +332,11 @@ export class Users extends Context.Service<
         deleteMe: (user, password) =>
           deleteMe(queries, auth, sql, user, password),
         devSignIn: (email) => devSignIn(auth, devTools, email),
+        exportMyData: (user, password) =>
+          confirmPassword(auth, user, password).pipe(
+            Effect.andThen(dataExport.dataExportOf(user.id)),
+            Effect.withSpan("Users.exportMyData")
+          ),
         signIn: (input) => signIn(queries, auth, input),
         signUp: (input) => signUp(queries, auth, input),
       });

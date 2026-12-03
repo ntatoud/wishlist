@@ -8,12 +8,14 @@ import {
 import { Authenticated } from "#/auth/authenticated.ts";
 import { ChangeDisplayName } from "#/auth/change-display-name.ts";
 import { User } from "#/auth/current-user.ts";
-import { DeleteMeInput, WrongPassword } from "#/auth/delete-me.ts";
+import { DataExport, DataExportInput } from "#/auth/data-export.ts";
+import { DeleteMeInput } from "#/auth/delete-me.ts";
 import { DevSignInInput, DevSignInUnavailable } from "#/auth/dev-sign-in.ts";
 import { EmailAlreadyUsed } from "#/auth/email-already-used.ts";
 import { RequiredPermission } from "#/auth/permissions.ts";
 import { SignInInput, SignInRefused } from "#/auth/sign-in.ts";
 import { SignedUpUser, SignUpInput } from "#/auth/sign-up.ts";
+import { WrongPassword } from "#/auth/wrong-password.ts";
 import {
   HTTP_CONFLICT,
   HTTP_CREATED,
@@ -87,6 +89,21 @@ export class AppAuthApi extends HttpApiGroup.make("auth")
         OpenApi.annotations({
           description:
             "Deletes the signed-in User and everything of theirs, in one transaction: their Friendships (with every Reservation across them, both ways), their Wishlists with their Wishes and the Reservations on them, their Invite link and every Session. Their Handle and email become free. Clears the Session cookie. 403 WrongPassword, changing nothing, when the password is not theirs; 401 without a Session.",
+        })
+      )
+  )
+  .add(
+    HttpApiEndpoint.post("exportMyData", "/auth/me/export", {
+      error: WrongPassword.pipe(HttpApiSchema.status(HTTP_FORBIDDEN)),
+      payload: DataExportInput,
+      success: DataExport,
+    })
+      .annotate(RequiredPermission, "me:read")
+      .middleware(Authenticated)
+      .annotateMerge(
+        OpenApi.annotations({
+          description:
+            "The signed-in User's Data export, as a JSON attachment named `zenvie-export-<handle>-<YYYY-MM-DD>.json`: their details and their Sessions, never a password hash or a token. Takes their password again; the User's Sessions are the same after as before. 403 WrongPassword when the password is not theirs; 401 without a Session.",
         })
       )
   )

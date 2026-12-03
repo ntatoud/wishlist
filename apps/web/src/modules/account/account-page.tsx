@@ -6,6 +6,7 @@ import { m } from "@wishlist/i18n/messages";
 
 import { AccountSection } from "#/modules/account/account-section.tsx";
 import { AccountSetting } from "#/modules/account/account-setting.tsx";
+import { DataExportSetting } from "#/modules/account/data-export-setting.tsx";
 import { DeleteMeSetting } from "#/modules/account/delete-me-setting.tsx";
 import { DisplayNameSetting } from "#/modules/account/display-name-setting.tsx";
 import { HandleSetting } from "#/modules/account/handle-setting.tsx";
@@ -21,8 +22,8 @@ const valueClassName = "text-muted-foreground text-sm break-all";
 
 /**
  * Who is signed in, with Edit on their display name and their Handle, the Language and the Color mode, Admin for an Admin
- * (a phone has no avatar menu), Install the app, Sign out, deleting oneself,
- * and the version of the deploy at the very bottom.
+ * (a phone has no avatar menu), Install the app, Sign out, the Data export,
+ * deleting oneself, and the version of the deploy at the very bottom.
  */
 export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
   <div className="flex flex-col gap-6">
@@ -60,6 +61,7 @@ export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
         <AccountSetting label={m.auth_sign_out()}>
           <SignOutButton />
         </AccountSetting>
+        <DataExportSetting />
         <DeleteMeSetting handle={user.handle} />
       </AccountSection>
     </div>

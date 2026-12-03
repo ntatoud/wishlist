@@ -8,6 +8,14 @@ _Avoid_: account, member, customer, subject
 
 _French_: utilisateur·rice
 
+## Data export
+
+A file a User downloads, at any time, holding what the app keeps about them: their details and Sessions, their Wishlists with their Wishes, Circles, Friends, Invite link, the Reservations they made and the Secret Wishes they added. It never holds what the app hides from them, such as Reservations or Secret Wishes on their own Wishlists. A User asks for one by confirming their password.
+
+_Avoid_: archive, backup, takeout, download
+
+_French_: export des données
+
 ## Handle
 
 The unique name a User picks at Sign-up so others can find them, shown with an `@` (`@alice`). Three to twenty characters: a letter first, then letters, digits or underscores. Stored lowercase, so it is unique regardless of letter case. A few words that would pass for the app itself, such as `admin` or `support`, are never available. A User can change their Handle at any time to one that is free; the old one becomes free for anyone at once. A Friend's Wishlist opens at `/friends/<handle>`.
