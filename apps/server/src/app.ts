@@ -12,6 +12,7 @@ import {
 import { CirclesModule } from "#/modules/circles/index.ts";
 import { FeatureFlagsModule } from "#/modules/feature-flags/index.ts";
 import { FriendsModule } from "#/modules/friends/index.ts";
+import { MeModule } from "#/modules/me/index.ts";
 import { ProfilePicturesModule } from "#/modules/profile-pictures/index.ts";
 import { SystemModule } from "#/modules/system/index.ts";
 import { UsersModule } from "#/modules/users/index.ts";
@@ -24,6 +25,7 @@ const ApiRoutes = HttpApiBuilder.layer(Api, {
     SystemModule,
     WishlistsModule,
     AuthModule,
+    MeModule,
     UsersModule,
     FriendsModule,
     CirclesModule,

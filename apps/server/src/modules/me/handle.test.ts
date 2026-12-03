@@ -45,10 +45,10 @@ const signedUp = async (handle?: string) => {
 };
 
 const changeHandle = async (cookie: string | undefined, handle: string) =>
-  await handler(request("PUT", "/auth/me/handle", cookie, { handle }));
+  await handler(request("PUT", "/me/handle", cookie, { handle }));
 
 const handleOf = async (cookie: string) => {
-  const me = await handler(request("GET", "/auth/me", cookie));
+  const me = await handler(request("GET", "/me", cookie));
 
   const { handle } = Schema.decodeUnknownSync(
     Schema.Struct({ handle: Schema.String })
@@ -71,7 +71,7 @@ const befriend = async (inviter: string, invitee: string) => {
   return token;
 };
 
-describe("/api/auth/me/handle", () => {
+describe("/api/me/handle", () => {
   afterAll(dispose);
 
   it("changes the Handle, trimmed and lowercased, and answers the User", async () => {

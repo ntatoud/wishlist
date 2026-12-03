@@ -1,0 +1,50 @@
+import { Effect } from "effect";
+import { HttpEffect, HttpServerResponse } from "effect/http";
+import { HttpApiBuilder } from "effect/http-api";
+
+import { Api } from "@wishlist/contracts/api";
+import { CurrentUser } from "@wishlist/contracts/auth/current-user";
+import { dataExportFileName } from "@wishlist/contracts/auth/data-export";
+import type { DataExport } from "@wishlist/contracts/auth/data-export";
+
+import { Users } from "#/modules/auth/index.ts";
+import { ProfilePictures } from "#/modules/profile-pictures/index.ts";
+
+/** Makes the JSON answer download as a file, named for the User and the day. */
+const downloadAs = (dataExport: typeof DataExport.Type) =>
+  HttpEffect.appendPreResponseHandler((_request, response) =>
+    Effect.succeed(
+      HttpServerResponse.setHeader(
+        response,
+        "content-disposition",
+        `attachment; filename="${dataExportFileName(dataExport)}"`
+      )
+    )
+  );
+
+export const MeHandlers = HttpApiBuilder.group(
+  Api,
+  "me",
+  Effect.fn(function* MeHandlers(handlers) {
+    const users = yield* Users;
+    const pictures = yield* ProfilePictures;
+
+    return handlers.handleAll({
+      changeDisplayName: ({ payload }) =>
+        CurrentUser.use(({ id }) =>
+          users.changeDisplayName(id, payload.displayName)
+        ),
+      changeHandle: ({ payload }) =>
+        CurrentUser.use(({ id }) => users.changeHandle(id, payload.handle)),
+      delete: ({ payload }) =>
+        CurrentUser.use((user) => users.deleteMe(user, payload.password)),
+      export: ({ payload }) =>
+        CurrentUser.use((user) =>
+          users.exportMyData(user, payload.password)
+        ).pipe(Effect.tap(downloadAs)),
+      get: () => Effect.service(CurrentUser),
+      setPicture: ({ payload }) =>
+        CurrentUser.use(({ id }) => pictures.set(id, payload)),
+    });
+  })
+);

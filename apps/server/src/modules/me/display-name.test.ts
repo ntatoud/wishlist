@@ -42,12 +42,9 @@ const signedUp = async (displayName = "Ada Lovelace"): Promise<string> => {
 const changeDisplayName = async (
   cookie: string | undefined,
   displayName: string
-) =>
-  await handler(
-    request("PUT", "/auth/me/display-name", cookie, { displayName })
-  );
+) => await handler(request("PUT", "/me/display-name", cookie, { displayName }));
 
-describe("/api/auth/me/display-name", () => {
+describe("/api/me/display-name", () => {
   afterAll(dispose);
 
   it("changes the display name, trimmed, and answers the User", async () => {
@@ -61,7 +58,7 @@ describe("/api/auth/me/display-name", () => {
       role: null,
     });
 
-    const me = await handler(request("GET", "/auth/me", cookie));
+    const me = await handler(request("GET", "/me", cookie));
     await expect(me.json()).resolves.toMatchObject({
       displayName: "Ada King",
     });
@@ -73,7 +70,7 @@ describe("/api/auth/me/display-name", () => {
 
     await changeDisplayName(ada, "Ada King");
 
-    const me = await handler(request("GET", "/auth/me", grace));
+    const me = await handler(request("GET", "/me", grace));
     await expect(me.json()).resolves.toMatchObject({
       displayName: "Grace Hopper",
     });
@@ -99,7 +96,7 @@ describe("/api/auth/me/display-name", () => {
         const response = await changeDisplayName(cookie, displayName);
 
         expect(response.status).toBe(400);
-        const me = await handler(request("GET", "/auth/me", cookie));
+        const me = await handler(request("GET", "/me", cookie));
         await expect(me.json()).resolves.toMatchObject({
           displayName: "Ada Lovelace",
         });

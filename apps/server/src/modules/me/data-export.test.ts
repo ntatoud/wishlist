@@ -41,7 +41,7 @@ const { handler, dispose } = lazyWebHandler(() =>
 );
 
 const exportRequest = (cookie: string | undefined, password: string) =>
-  apiRequest("POST", "/auth/me/export", cookie, { password });
+  apiRequest("POST", "/me/export", cookie, { password });
 
 /** The ids of `user`'s Sessions, as an export with their password lists them. */
 const sessionIdsOf = async (user: TestUser) => {
@@ -55,7 +55,7 @@ const sessionIdsOf = async (user: TestUser) => {
 };
 
 const meStatus = async (cookie: string) => {
-  const response = await handler(apiRequest("GET", "/auth/me", cookie));
+  const response = await handler(apiRequest("GET", "/me", cookie));
 
   return response.status;
 };

@@ -29,7 +29,7 @@ const usePictureForm = (
   controller: ResponsiveDialogController
 ) => {
   const updateCurrentUser = useUpdateCurrentUser();
-  const upload = useMutation(api.profilePictures.set.mutationOptions());
+  const upload = useMutation(api.me.setPicture.mutationOptions());
 
   return useAppForm({
     defaultValues: {},

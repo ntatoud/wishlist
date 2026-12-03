@@ -190,7 +190,7 @@ const pictureStatus = async (userId: string, hash: string) => {
 };
 
 const pictureHashOfMe = async (user: TestUser) => {
-  const response = await handler(apiRequest("GET", "/auth/me", user.cookie));
+  const response = await handler(apiRequest("GET", "/me", user.cookie));
 
   return decodeMe(await response.json()).pictureHash;
 };
@@ -397,7 +397,7 @@ describe("Profile pictures", () => {
     const hash = await setPicture(user, lossy);
 
     const deleted = await handler(
-      apiRequest("POST", "/auth/me/delete", user.cookie, {
+      apiRequest("POST", "/me/delete", user.cookie, {
         password: TEST_PASSWORD,
       })
     );

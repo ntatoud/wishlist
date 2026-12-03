@@ -173,12 +173,12 @@ describe("downloading one's data", () => {
       {
         body: { password: "not mine" },
         method: "POST",
-        path: "/api/auth/me/export",
+        path: "/api/me/export",
       },
       {
         body: { password: "correct horse battery" },
         method: "POST",
-        path: "/api/auth/me/export",
+        path: "/api/me/export",
       },
     ]);
     expect(downloads.map(({ fileName }) => fileName)).toStrictEqual([

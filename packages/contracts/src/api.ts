@@ -6,6 +6,7 @@ import { AuthApi, SESSION_GROUP } from "#/auth/auth.ts";
 import { CirclesApi } from "#/circles/api.ts";
 import { FeatureFlagsApi } from "#/feature-flags/api.ts";
 import { FriendsApi } from "#/friends/api.ts";
+import { MeApi } from "#/me/api.ts";
 import { ProfilePicturesApi } from "#/profile-pictures/api.ts";
 import { SystemApi } from "#/system/api.ts";
 import { UsersApi } from "#/users/api.ts";
@@ -18,6 +19,7 @@ export class Api extends HttpApi.make("wishlist")
   .add(SystemApi)
   .add(WishlistsApi)
   .add(AppAuthApi)
+  .add(MeApi)
   .add(UsersApi)
   .add(FriendsApi)
   .add(CirclesApi)

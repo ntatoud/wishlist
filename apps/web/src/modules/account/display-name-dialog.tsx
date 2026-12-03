@@ -25,7 +25,7 @@ const useDisplayNameForm = (
   const updateCurrentUser = useUpdateCurrentUser();
 
   const change = useMutation(
-    api.auth.changeDisplayName.mutationOptions({
+    api.me.changeDisplayName.mutationOptions({
       onSuccess: async (changed) => {
         await updateCurrentUser(changed);
       },
