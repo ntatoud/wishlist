@@ -22,12 +22,34 @@ const friendRows = (eb: Wishlists) =>
     .selectFrom("wishlistAudienceFriends")
     .whereRef("wishlistAudienceFriends.wishlistId", "=", "wishlists.id");
 
+/**
+ * How many Friends a Some lets in: those it names and the members of its
+ * Circles, each once. A member of a Circle is always a Friend of its Owner.
+ */
+const friendCount = (eb: Wishlists) =>
+  eb
+    .selectFrom(
+      friendRows(eb)
+        .select("friendId")
+        .union(
+          circleRows(eb)
+            .innerJoin(
+              "circleMembers",
+              "circleMembers.circleId",
+              "wishlistAudienceCircles.circleId"
+            )
+            .select("circleMembers.friendId")
+        )
+        .as("reached")
+    )
+    .select(countColumn);
+
 const noIds = (eb: Wishlists) => eb.cast<string[]>(eb.val("[]"), "json");
 
 /**
- * The Audience of a Wishlist, as the Owner reads it, ids sorted. A Some that
- * names nobody, as two racing deletes can leave it (ADR 0010), reads as Only
- * me.
+ * The Audience of a Wishlist, as the Owner reads it: ids sorted, and for a
+ * Some how many Friends it lets in. A Some that names nobody, as two racing
+ * deletes can leave it (ADR 0010), reads as Only me.
  */
 export const audienceColumn = (eb: Wishlists) =>
   eb
@@ -51,6 +73,7 @@ export const audienceColumn = (eb: Wishlists) =>
           ),
           noIds(eb)
         ),
+        friendCount: friendCount(eb),
         friendIds: eb.fn.coalesce(
           friendRows(eb).select((inner) =>
             inner.fn

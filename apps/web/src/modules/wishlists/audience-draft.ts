@@ -1,7 +1,10 @@
 import { Schema } from "effect";
 
 import { validationMessage } from "@wishlist/contracts/validation-message";
-import type { Audience } from "@wishlist/contracts/wishlists/audience";
+import type {
+  Audience,
+  OwnedAudience,
+} from "@wishlist/contracts/wishlists/audience";
 import { AudienceKind } from "@wishlist/contracts/wishlists/audience";
 
 /**
@@ -35,8 +38,14 @@ export const ALL_FRIENDS_DRAFT: AudienceValues = {
   kind: "all-friends",
 };
 
-export const draftOf = (audience: typeof Audience.Type): AudienceValues =>
-  audience.kind === "some" ? audience : { ...ALL_FRIENDS_DRAFT, ...audience };
+export const draftOf = (audience: typeof OwnedAudience.Type): AudienceValues =>
+  audience.kind === "some"
+    ? {
+        circleIds: audience.circleIds,
+        friendIds: audience.friendIds,
+        kind: audience.kind,
+      }
+    : { ...ALL_FRIENDS_DRAFT, ...audience };
 
 /** What the API takes: a Some's ids, and none for another kind. */
 export const audienceOf = ({
