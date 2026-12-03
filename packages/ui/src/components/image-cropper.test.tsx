@@ -343,4 +343,20 @@ describe("the ImageCropper", () => {
     );
     expect(style.boxShadow).toContain("oklab(0 0 0 / 0.5)");
   });
+
+  it("keeps the image upright, so the area stays in the image's own pixels", async () => {
+    expect.hasAssertions();
+
+    const onAreaChange = vi.fn<OnAreaChange>();
+    await setup(onAreaChange);
+
+    await userEvent.keyboard("{Tab}r{ArrowLeft}");
+
+    expect(onAreaChange).toHaveBeenLastCalledWith({
+      height: 200,
+      width: 200,
+      x: 99,
+      y: 0,
+    });
+  });
 });

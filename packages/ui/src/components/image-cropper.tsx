@@ -54,7 +54,14 @@ function ImageCropper({
       aspectRatio={aspectRatio}
       maxZoom={maxZoom}
       disabled={disabled}
-      onCropChange={({ x, y, width, height }) => {
+      onCropChange={({ x, y, width, height }, details) => {
+        // ui-sdk turns the image on R; a turned crop counts in the turned image's pixels, not the source's.
+        if (details.reason === "rotate-key") {
+          details.cancel();
+
+          return;
+        }
+
         onAreaChange?.({ height, width, x, y });
       }}
       className={cn("flex flex-col gap-4", className)}
