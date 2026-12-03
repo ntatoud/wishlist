@@ -14,6 +14,7 @@ import { addWishlistAudience } from "#/modules/database/lib/migrations/0010-add-
 import { addSecretWishes } from "#/modules/database/lib/migrations/0011-add-secret-wishes.ts";
 import { keepSecretWishesOfDeletedUsers } from "#/modules/database/lib/migrations/0012-keep-secret-wishes-of-deleted-users.ts";
 import { eraseSecretWishNotesOfDeletedUsers } from "#/modules/database/lib/migrations/0013-erase-secret-wish-notes-of-deleted-users.ts";
+import { createUserPictures } from "#/modules/database/lib/migrations/0014-create-user-pictures.ts";
 
 // Listed by hand, not read from the file system: the server is bundled into the
 // web app, where the migration files do not exist at runtime. A key is
@@ -33,6 +34,7 @@ export const migrations = Migrator.fromRecord({
   "0012_keep_secret_wishes_of_deleted_users": keepSecretWishesOfDeletedUsers,
   "0013_erase_secret_wish_notes_of_deleted_users":
     eraseSecretWishNotesOfDeletedUsers,
+  "0014_create_user_pictures": createUserPictures,
 });
 
 const runMigrations = Migrator.make({});

@@ -1,0 +1,311 @@
+import { Layer, Schema } from "effect";
+import { HttpRouter } from "effect/http";
+import { afterAll, describe, expect, it } from "vite-plus/test";
+
+import { AppLayer } from "#/app.ts";
+import {
+  apiRequest,
+  browserHeaders,
+  lazyWebHandler,
+  signUpUser,
+  TEST_APP_URL,
+  TEST_PASSWORD,
+  TestDatabase,
+  TestEnv,
+} from "#/modules/testing/index.ts";
+import type { TestUser } from "#/modules/testing/index.ts";
+
+const { handler, dispose } = lazyWebHandler(() =>
+  HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    { disableLogger: true }
+  )
+);
+
+const bytes = (base64: string) =>
+  Uint8Array.from(Buffer.from(base64, "base64"));
+
+/** A 256×256 lossy WebP (`VP8 `), as a browser's canvas encodes it. */
+const lossy = bytes(
+  "UklGRsACAABXRUJQVlA4ILQCAADQGwCdASoAAQABPp1Oo04lpCMiICgAsBOJZ27g1X+C//i/R/YP858bvAOED9/n+7vyAKaU/eeoqfvPUAb/CFJ//4QpJf9Z//JyX99//////B//3f//mLf///k////8iOLP/bb1P/2LP//WX/xf//V7n///xf/+D///////h7//2f///g///+X/Wc8f/////g/6X//KX//5O///9RP////2f/+t/Hrf8tbf2WTf/+9fN////+5///vark7g/zv/+Q/QPwIoi/3dqs5EIREUGus3+REREQ5xEQREREQyIoEiIiIiGREREAAA/pkFf/5cl/b9/NTYx7ecH7LvzniAv10VzBu/2T9f/KO1vCphzbVW0Ni0iZdyxx3ZXdrY/5Rbhs72dAo6M2WxKAGTOOJMcimYVXpMv3Wbz0Wh9aX3HXJiIKvIo7y/OgyZKSzj/xrzad6rDwH7XXNLRI54T9LVUOcx7iIlDeQhOd9ZeaWl2YqyFcksxvpnExc1SPUfrxOaUJ4QDJ30ZsLCe6Ha6NDrrcD58VNP5JNjzSVT+07tnFs4RYQ4v+TTlMkuZx5lpjpr7whNcAjiyMLJs1h7K2HoZX/QaPfmoZw7YHDXrtbbiaVQsd1NyBnbq96u+5S3UgHL9sIB6boy34hbUZJQaV+BgLw/i/BxhV87VeKGJphitR+7xqniDp1FDuRYzMSqzOrpioGbQQ2uVU+vpsW4cfRqSzsbxi2gJvTZ8ujZ7Ljrj+4WQar8B6fxHzXIVWuVW3Z3G44a01z6rhKiS2fXrLBYVu2NjabDBX25abXzQcRTJiM/6+azi3W2OjCDZZgAtEWMzEqunORnS14mp5g/YXsvqo/46AAMqgzLeM0iyoMHrg/fJCwYAAAKUZNf/vljAZOpGXwAAAAWcgd0gAAAAMg0AAAAAAAAAA=="
+);
+
+/** A 256×256 lossless WebP (`VP8L`). */
+const lossless = bytes(
+  "UklGRpQDAABXRUJQVlA4TIcDAAAv/8A/ADkCSVu87Y/of3yjkG0EaP60B/EiDHz0fwIEPu0Mf0gO4DaOpHL+8Ux8mNntu2UAlD8E2Ta9xf1FRyBp44q/+gMS20aOpG3gcqhBuV12V094/3yAABBIgAi6CUEguAmAugsAwf+g7sJ6EItE4C4EcRM3dRcwoLuDuDuaFw7iJgDqJmB44SAkeHIQ5xj46wGhxyEUMUSeHBx8JOaSoPn1HJDTvvCP5CAbNJmXoZkzHbiZGZu+pqXOwfk/8TUm9ka8qijMvQ7lf1OJbg7+ZdGmtVqL0k3mAIX9Q8SOhygNmnj8dDA+mPO0OThwOmO3n+8WSd8QmMsgfVI7XpduLqPvulJNCwPNyLqrQPYi7t+IVWas2b576zO2Ct+JMrvKwG+E+74r6XTdqUn3jbdW/auoaSj5Hypqm4K1N+fbUIbKJHWRr+/qft1hYVIvQHf3WODwStrZpAZRlBEReEmiKJmrPOhRN0dbd44HTZEdmrgDD1FCM4jUTursVhsk5UDT1Y8If9A82Ab77lHuvvvb81YMxlqJEqs/3uwaeJC+a6/QFBagefhXFUXf1mpNRODxSZ0J0zNEPfgu8ZS9NsbAXwIoGYxuJg50N0pjqw/iC0S8XWsFKHjfVQwGmiJZOoz7DuKI1EVGaLKbvgTUStA8iE/qeI89NP+6G9UqikioHXUox1Y/vOo2SRbfKQYDTbF637X5Zivyc931E+rmhqAZou8uVoGmhfPOJ0TqeKdlTrjvu5Fk81as1neN0HcvhdpFUIGI2yV1EXyBplWBiBeum9e6hpvnN2JZaNbSd/2U7x68+8a/kQkxGICKtubtOn3XVi5ih1z23cu3Vg5q2uHjd994B6TufkMZWv+NX2iSF9NxzivITIjUmedJEemTktdV4vGXaQ4Wdd/2++6D0c3Efd9V1ALNjtLRuxw6sSgd9gPBkWbZq5wcjAKg4loSiB6IA90qikKg6YPSyZVK6mIk0CT1slfJDwQX31U2BdANkA4xmBkrklY8sqFIfQhySJQIzdmxF3EPTQFVjoYRUUuZ67P6d0AcZDACkewzUheDsVZi77hvUgg0nWwo212jIYHYFDTFtoDmqwV1JNAUg5mxInnd36vSsIbHTtu7oxhqF4Op/qJmgUgGIxCJ+3SInqzVhem+BZQ9NtgixiioXVzQAjFvQRXWZuxVTOrJT0W9fq2y2EkVDwAA"
+);
+
+/** A 256×255 lossy WebP. */
+const notSquare = bytes(
+  "UklGRvAAAABXRUJQVlA4IOQAAACwEQCdASoAAf8APtFosVMoJiSioCgBABoJaW7hdrEDAliAAAJ7APfbJyHvtk5EfEb7zK3c8XJyHvtk5D32ych77c6m8XJyHvtk5D32ych77ZOQ99snIfQvpdrxcnIfQvpdrxcnIe+2TkPfbKBl4uTkPfbJyHvtk5D32ych77ZOQ+hfS7Xi5OQ99snIe+2TkPfbJyHvrAAA/v8VO/8OvIyQH//5Kf95X67tqLQDEwweAzvf1079nJZ05SuGIywWymEDuK0QamLfKettLRME77bLWNpMkYAbvpk4ziAN70ycZxAAAAA="
+);
+
+// The header of an extended WebP (`VP8X`), per RFC 9649.
+const VP8X_CHUNK_BYTES = 10;
+const FLAGS_BYTES = 4;
+const RIFF_HEADER_BYTES = 8;
+const HEADER_BYTES = 30;
+const SIXTEEN_BITS = 2 ** 16;
+
+/** `value` as the 24 little-endian bits the header holds a dimension in. */
+const uint24 = (value: number) => [
+  value % 256,
+  Math.floor(value / 256) % 256,
+  Math.floor(value / SIXTEEN_BITS),
+];
+
+/** `value` as 32 little-endian bits. */
+const uint32 = (value: number) => [
+  ...uint24(value % 2 ** 24),
+  Math.floor(value / 2 ** 24),
+];
+
+const ascii = (text: string) => [...new TextEncoder().encode(text)];
+
+/**
+ * An extended WebP (`VP8X`) of `width` by `height`, `length` bytes long: its
+ * header alone, which is all the server reads of it.
+ */
+const extended = (width: number, height: number, length = 64) => {
+  const header = [
+    ...ascii("RIFF"),
+    ...uint32(length - RIFF_HEADER_BYTES),
+    ...ascii("WEBPVP8X"),
+    ...uint32(VP8X_CHUNK_BYTES),
+    ...Array.from({ length: FLAGS_BYTES }, () => 0),
+    ...uint24(width - 1),
+    ...uint24(height - 1),
+  ];
+
+  const webp = new Uint8Array(Math.max(length, HEADER_BYTES));
+
+  webp.set(header);
+
+  return webp;
+};
+
+const putPicture = async (
+  cookie: string | undefined,
+  body: Uint8Array<ArrayBuffer>
+) => {
+  const headers = new Headers(browserHeaders);
+  headers.set("content-type", "image/webp");
+
+  if (cookie !== undefined) {
+    headers.set("cookie", cookie);
+  }
+
+  return await handler(
+    new Request(`${TEST_APP_URL}/api/me/picture`, {
+      body,
+      headers,
+      method: "PUT",
+    })
+  );
+};
+
+const decodeHash = Schema.decodeUnknownSync(
+  Schema.Struct({ pictureHash: Schema.String })
+);
+
+const decodeMe = Schema.decodeUnknownSync(
+  Schema.Struct({ pictureHash: Schema.NullOr(Schema.String) })
+);
+
+/** Sets `user`'s picture to `body`: its hash. */
+const setPicture = async (user: TestUser, body: Uint8Array<ArrayBuffer>) => {
+  const response = await putPicture(user.cookie, body);
+
+  expect(response.status).toBe(200);
+
+  return decodeHash(await response.json()).pictureHash;
+};
+
+/** The picture at its public URL, read without a Session. */
+const getPicture = async (userId: string, hash: string) =>
+  await handler(
+    new Request(`${TEST_APP_URL}/api/users/${userId}/picture/${hash}`)
+  );
+
+/** The status of the picture at its public URL. */
+const pictureStatus = async (userId: string, hash: string) => {
+  const response = await getPicture(userId, hash);
+
+  return response.status;
+};
+
+const pictureHashOfMe = async (user: TestUser) => {
+  const response = await handler(apiRequest("GET", "/auth/me", user.cookie));
+
+  return decodeMe(await response.json()).pictureHash;
+};
+
+let users = 0;
+
+const newUser = async () => {
+  users += 1;
+
+  return await signUpUser(handler, `picture_${users}`);
+};
+
+describe("Profile pictures", () => {
+  afterAll(dispose);
+
+  it("gives a new User no picture", async () => {
+    const user = await newUser();
+
+    await expect(pictureHashOfMe(user)).resolves.toBeNull();
+  });
+
+  it("sets the picture, answers its hash, which `me` answers too, and serves its bytes to anyone, cached forever", async () => {
+    const user = await newUser();
+
+    const hash = await setPicture(user, lossy);
+
+    await expect(pictureHashOfMe(user)).resolves.toBe(hash);
+
+    const response = await getPicture(user.id, hash);
+
+    expect({
+      cacheControl: response.headers.get("cache-control"),
+      cdnCacheControl: response.headers.get("netlify-cdn-cache-control"),
+      contentType: response.headers.get("content-type"),
+      status: response.status,
+    }).toStrictEqual({
+      cacheControl: "public, max-age=31536000, immutable",
+      cdnCacheControl: "public, max-age=31536000, immutable",
+      contentType: "image/webp",
+      status: 200,
+    });
+    expect(new Uint8Array(await response.arrayBuffer())).toStrictEqual(lossy);
+  });
+
+  it("serves the picture without a cookie, even to a signed-in User, so the CDN may keep it", async () => {
+    const user = await newUser();
+    const hash = await setPicture(user, lossy);
+
+    const response = await handler(
+      new Request(`${TEST_APP_URL}/api/users/${user.id}/picture/${hash}`, {
+        headers: { cookie: user.cookie },
+      })
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.getSetCookie()).toStrictEqual([]);
+  });
+
+  it("takes a lossless and an extended WebP too", async () => {
+    const user = await newUser();
+
+    await expect(setPicture(user, lossless)).resolves.toBeTypeOf("string");
+    await expect(setPicture(user, extended(256, 256))).resolves.toBeTypeOf(
+      "string"
+    );
+  });
+
+  it("replaces the picture: a new hash, and the old one no longer found", async () => {
+    const user = await newUser();
+
+    const first = await setPicture(user, lossy);
+    const second = await setPicture(user, lossless);
+
+    expect(second).not.toBe(first);
+    await expect(pictureHashOfMe(user)).resolves.toBe(second);
+    await expect(pictureStatus(user.id, first)).resolves.toBe(404);
+    await expect(pictureStatus(user.id, second)).resolves.toBe(200);
+  });
+
+  it("gives the same picture the same hash, whoever sets it", async () => {
+    const ada = await newUser();
+    const grace = await newUser();
+
+    await expect(setPicture(ada, lossy)).resolves.toBe(
+      await setPicture(grace, lossy)
+    );
+  });
+
+  it("answers 404 for a User with no picture", async () => {
+    const user = await newUser();
+
+    const response = await getPicture(user.id, "anything");
+
+    expect(response.status).toBe(404);
+    await expect(response.json()).resolves.toStrictEqual({
+      _tag: "PictureNotFound",
+    });
+  });
+
+  it("refuses a body that is not a WebP, keeping the picture", async () => {
+    const user = await newUser();
+    const hash = await setPicture(user, lossy);
+
+    const response = await putPicture(
+      user.cookie,
+      new TextEncoder().encode("RIFF\u0000\u0000\u0000\u0000AVI LIST")
+    );
+
+    expect(response.status).toBe(415);
+    await expect(response.json()).resolves.toStrictEqual({
+      _tag: "PictureNotWebp",
+    });
+    await expect(pictureHashOfMe(user)).resolves.toBe(hash);
+  });
+
+  it.each([
+    ["256×255", notSquare],
+    ["512×512", extended(512, 512)],
+    ["255×256", extended(255, 256)],
+  ])("refuses a WebP of %s", async (_size, body) => {
+    const user = await newUser();
+
+    const response = await putPicture(user.cookie, body);
+
+    expect(response.status).toBe(422);
+    await expect(response.json()).resolves.toStrictEqual({
+      _tag: "PictureWrongSize",
+    });
+    await expect(pictureHashOfMe(user)).resolves.toBeNull();
+  });
+
+  it("refuses a WebP over 200 KB", async () => {
+    const user = await newUser();
+
+    const response = await putPicture(
+      user.cookie,
+      extended(256, 256, 200 * 1024 + 1)
+    );
+
+    expect(response.status).toBe(413);
+    await expect(response.json()).resolves.toStrictEqual({
+      _tag: "PictureTooLarge",
+    });
+  });
+
+  it("takes a WebP of exactly 200 KB", async () => {
+    const user = await newUser();
+
+    await expect(
+      setPicture(user, extended(256, 256, 200 * 1024))
+    ).resolves.toBeTypeOf("string");
+  });
+
+  it("answers 401 without a Session", async () => {
+    const response = await putPicture(undefined, lossy);
+
+    expect(response.status).toBe(401);
+  });
+
+  it("deletes the picture with its User", async () => {
+    const user = await newUser();
+    const hash = await setPicture(user, lossy);
+
+    const deleted = await handler(
+      apiRequest("POST", "/auth/me/delete", user.cookie, {
+        password: TEST_PASSWORD,
+      })
+    );
+
+    expect(deleted.status).toBe(204);
+    await expect(pictureStatus(user.id, hash)).resolves.toBe(404);
+  });
+});
