@@ -298,8 +298,8 @@ catalogs:
       specifier: 1.65.2
       version: 1.65.2
     portless:
-      specifier: 0.18.1
-      version: 0.18.1
+      specifier: 0.19.0
+      version: 0.19.0
     qrcode.react:
       specifier: 4.2.0
       version: 4.2.0
@@ -557,7 +557,7 @@ importers:
         version: 1.65.2
       portless:
         specifier: 'catalog:'
-        version: 0.18.1
+        version: 0.19.0
       vite:
         specifier: 'catalog:'
         version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@5.9.3)(yaml@2.9.1)'
@@ -5800,8 +5800,8 @@ packages:
     resolution: {integrity: sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow==}
     engines: {node: '>=14.19.0'}
 
-  portless@0.18.1:
-    resolution: {integrity: sha512-3gfeicAvS5kwFUbZrsZpt1oU1MUBvfiy2S0MT/n8mwWEp/ZjQsWI0mC353GEi/q8JUVgdx7lBGDzCcMI9O1MXg==}
+  portless@0.19.0:
+    resolution: {integrity: sha512-jZA0QywbnspCb6oer17k1HGKUfzT35eWnSSWvBD7bpO9d4UQkJZ6rnjzHrmocFGC/pdi5rn4rdzPjXeDoT9Jig==}
     engines: {node: '>=24'}
     os: [darwin, linux, win32]
     hasBin: true
@@ -11701,7 +11701,7 @@ snapshots:
 
   pngjs@7.0.0: {}
 
-  portless@0.18.1: {}
+  portless@0.19.0: {}
 
   possible-typed-array-names@1.1.0: {}
 
