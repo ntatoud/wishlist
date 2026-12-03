@@ -26,6 +26,9 @@ export const updatedSinceReserved =
     "updatedSinceReserved"
   );
 
+/** A Secret Wish: one a Friend added, which its Owner never learns of. */
+const secret = sql<boolean>`wishes.added_by_id is not null`.as("secret");
+
 /**
  * Every Reservation of `userId`, with its Wish, its Wishlist and their
  * Owner, ordered for the Reserved page.
@@ -45,6 +48,7 @@ const reservedByQuery = (userId: string) =>
       "users.handle as ownerHandle",
       "users.id as ownerId",
       "wishes.price",
+      secret,
       "wishes.title",
       updatedSinceReserved,
       "wishes.url",
@@ -90,7 +94,7 @@ const makeReservationReadQueries = Effect.gen(
               eb("wishes.archivedAt", "is not", null).as("archived"),
               "wishlists.ownerId",
               "reservations.userId as reserverId",
-              eb("wishes.addedById", "is not", null).as("secret"),
+              secret,
               seenBy(userId)(eb).as("seen"),
             ])
             .where("wishes.id", "=", wishId)
@@ -205,6 +209,7 @@ const makeReservedQueries = Effect.gen(function* makeReservedQueries() {
       ownerHandle: Schema.String,
       ownerId: Schema.String,
       price: Schema.NullOr(Schema.Finite),
+      secret: Schema.Boolean,
       title: Schema.String,
       updatedSinceReserved: Schema.Boolean,
       url: Schema.NullOr(Schema.String),

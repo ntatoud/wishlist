@@ -32,6 +32,7 @@ const lamp = {
   currency: "EUR",
   note: null,
   price: 1999,
+  secret: false,
   state: { _tag: "Active" },
   title: "A lamp",
   updatedSinceReserved: true,
@@ -183,6 +184,47 @@ describe("the Reserved page, its Reservations", () => {
         item("A lamp").getByRole("button", { name: "Cancel Reservation" })
       )
       .toBeVisible();
+  });
+
+  it("marks a Secret Wish, under its Owner with its Wishlist's name, and cancels it", async () => {
+    const drum = {
+      ...lamp,
+      secret: true,
+      title: "A secret drum",
+      wishId: "0196f0c4-0000-7000-8000-000000000c05",
+    };
+
+    const sent = serve(
+      [
+        [{ owner: ALICE, reservations: [lamp, drum] }],
+        [{ owner: ALICE, reservations: [lamp] }],
+      ],
+      204
+    );
+
+    await renderPage();
+
+    const secret = page
+      .getByRole("region", { name: "Alice's Wishlist" })
+      .getByRole("listitem")
+      .filter({ hasText: "A secret drum" });
+
+    await expect.element(secret.getByText("Secret Wish")).toBeVisible();
+    await expect
+      .element(secret.getByText("On the Wishlist Birthday"))
+      .toBeVisible();
+    await expect
+      .element(item("A lamp").getByText("Secret Wish"))
+      .not.toBeInTheDocument();
+
+    await secret.getByRole("button", { name: "Cancel Reservation" }).click();
+
+    await expect
+      .element(page.getByText("A secret drum"))
+      .not.toBeInTheDocument();
+    expect(sent).toStrictEqual([
+      { method: "DELETE", path: `/api/wishes/${drum.wishId}/reservation` },
+    ]);
   });
 
   it("names the Wishlist of each Wish, once for a deleted Wishlist", async () => {

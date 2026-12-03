@@ -7,6 +7,7 @@ import type {
 } from "@wishlist/contracts/wishlists/reserved";
 import { formatPrice } from "@wishlist/i18n/format";
 import { m } from "@wishlist/i18n/messages";
+import { Badge } from "@wishlist/ui/badge";
 import { Button } from "@wishlist/ui/button";
 import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 import { toast } from "@wishlist/ui/toast";
@@ -24,7 +25,10 @@ type Owner = (typeof ReservedGroup.Type)["owner"];
 
 type Reservation = typeof ReservedWish.Type;
 
-/** The title of the Wish, a link when it has one, and its price. */
+/**
+ * The title of the Wish, a link when it has one, whether it is a Secret Wish,
+ * and its price.
+ */
 const Heading = ({ reservation }: { readonly reservation: Reservation }) => (
   <div className="flex items-baseline gap-2 text-sm">
     {reservation.url === null ? (
@@ -40,6 +44,11 @@ const Heading = ({ reservation }: { readonly reservation: Reservation }) => (
       >
         {reservation.title}
       </a>
+    )}
+    {reservation.secret && (
+      <Badge className="self-center" variant="secondary">
+        {m.reserved_secret_wish()}
+      </Badge>
     )}
     {reservation.price !== null && (
       <span className="text-muted-foreground tabular-nums">
