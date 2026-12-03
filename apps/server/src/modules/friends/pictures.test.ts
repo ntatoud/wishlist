@@ -42,7 +42,9 @@ const read = async (path: string, cookie?: string) => {
   const response = await handler(apiRequest("GET", path, cookie));
   expect(response.status).toBe(200);
 
-  return (await response.json()) as unknown;
+  const body: unknown = await response.json();
+
+  return body;
 };
 
 const listedPictureHash = async (viewer: TestUser, friend: TestUser) =>

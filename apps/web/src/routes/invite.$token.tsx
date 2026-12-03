@@ -26,7 +26,13 @@ const InviteRoute = () => {
 
 /** An Invite link, reached signed in or out (`assertInviteOpens`). */
 export const Route = createFileRoute("/invite/$token")({
-  component: InviteRoute,
+  loader: async ({ context: { currentUser }, params: { token } }) => {
+    const invite = await getInvite({ data: token });
+
+    assertInviteOpens(invite, currentUser);
+
+    return invite;
+  },
   head: ({ loaderData }) => {
     const title =
       loaderData === undefined
@@ -37,12 +43,6 @@ export const Route = createFileRoute("/invite/$token")({
       meta: [{ title }, { content: title, property: "og:title" }, NOT_INDEXED],
     };
   },
-  loader: async ({ context: { currentUser }, params: { token } }) => {
-    const invite = await getInvite({ data: token });
-
-    assertInviteOpens(invite, currentUser);
-
-    return invite;
-  },
+  component: InviteRoute,
   notFoundComponent: InviteNotFoundPage,
 });
