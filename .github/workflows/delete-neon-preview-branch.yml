@@ -1,21 +1,45 @@
-# Deletes the Neon branch a Deploy Preview's build made (docs/adr/0007) once
-# its PR is closed, merged or not.
-name: Delete Neon preview branch
+# Deletes the Neon branch of every Deploy Preview (docs/adr/0007) whose PR is
+# closed, merged or not. It sweeps all of them rather than the closed PR's
+# alone: a Deploy Preview build still queued when its PR closes makes the
+# branch again after this ran, and GitHub sometimes never sends `closed`. The
+# hourly run catches both.
+name: Delete Neon preview branches
 
 on:
   pull_request:
     types: [closed]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
 
-permissions: {}
+permissions:
+  pull-requests: read
+
+concurrency:
+  group: delete-neon-preview-branches
 
 jobs:
-  delete-preview-branch:
-    name: Delete preview branch
+  delete-preview-branches:
+    name: Delete preview branches of closed PRs
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - uses: neondatabase/delete-branch-action@v3
-        with:
-          project_id: solitary-queen-66706942
-          branch: preview/pr-${{ github.event.number }}
-          api_key: ${{ secrets.NEON_API_KEY }}
+      - name: Delete the branches of closed PRs
+        run: |
+          neon() {
+            npx --yes neonctl@2 --project-id solitary-queen-66706942 "$@"
+          }
+          branches=$(neon branches list --output json \
+            | jq -r '(.branches? // .)[].name | select(startswith("preview/pr-"))')
+          for branch in $branches; do
+            pr=${branch#preview/pr-}
+            state=$(gh pr view "$pr" --json state --jq .state)
+            if [ "$state" != OPEN ]; then
+              echo "PR #$pr is $state: deleting $branch"
+              neon branches delete "$branch" >/dev/null
+            fi
+          done
