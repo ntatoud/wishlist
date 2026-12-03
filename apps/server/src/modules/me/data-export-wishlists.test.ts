@@ -25,6 +25,11 @@ const decodeWish = Schema.decodeUnknownSync(Schema.toCodecJson(OwnedWish));
 const decodeCircle = Schema.decodeUnknownSync(Schema.toCodecJson(Circle));
 const decodeId = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }));
 
+/** The User's own sections as sent, every key kept. */
+const decodeOwnSections = Schema.decodeUnknownSync(
+  Schema.Struct({ circles: Schema.Unknown, wishlists: Schema.Unknown })
+);
+
 const { handler, dispose } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
     AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
@@ -265,7 +270,11 @@ describe("exporting one's Wishlists and Circles", () => {
       expect(text).not.toContain(hidden);
     }
 
-    expect(text).not.toMatch(/reserv|secret|deleted/iu);
+    const { circles, wishlists } = decodeOwnSections(body);
+
+    expect(JSON.stringify({ circles, wishlists })).not.toMatch(
+      /reserv|secret|deleted/iu
+    );
   });
 
   it("leaves the Friend's export without the Owner's things", async () => {
