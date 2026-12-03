@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Effect, Schema } from "effect";
 import {
   CopyIcon,
@@ -16,7 +16,6 @@ import type { SimpleIcon } from "simple-icons";
 
 import { m } from "@wishlist/i18n/messages";
 import { getLocale } from "@wishlist/i18n/runtime";
-import { matchQuery } from "@wishlist/ui-state";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -41,7 +40,8 @@ import { Textarea } from "@wishlist/ui/textarea";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
-import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { QueryStates } from "#/modules/app/query-states.tsx";
+import type { QueryMessages } from "#/modules/app/query-states.tsx";
 import {
   shareTargets,
   shareText,
@@ -49,6 +49,11 @@ import {
 } from "#/modules/friends/share-targets.ts";
 import type { ShareTarget } from "#/modules/friends/share-targets.ts";
 import { withLinkLanguage } from "#/modules/preferences/link-language.ts";
+
+const MESSAGES = {
+  loadFailed: m.friends_invite_load_failed,
+  loading: m.friends_invite_loading,
+} satisfies QueryMessages;
 
 /** The full URL of an Invite link, on this app's origin, in the User's Language. */
 const inviteUrl = (token: string): string =>
@@ -289,46 +294,43 @@ const SendWith = ({ url }: { readonly url: string }) => {
   );
 };
 
+const InviteLink = ({
+  onRegenerate,
+  url,
+}: {
+  readonly onRegenerate: () => void;
+  readonly url: string;
+}) => (
+  <>
+    <InviteQrCode url={url} />
+    <LinkRow onRegenerate={onRegenerate} url={url} />
+    <SendWith url={url} />
+  </>
+);
+
+const InviteLinkSkeleton = () => (
+  <>
+    <Skeleton aria-hidden="true" className="mx-auto size-44 rounded-2xl" />
+    <Skeleton aria-hidden="true" className="h-10 w-full rounded-full" />
+  </>
+);
+
 /** The link once loaded, or why it is not. */
 const InviteLinkState = ({
   onRegenerate,
 }: {
   readonly onRegenerate: () => void;
-}) => {
-  const link = useQuery(api.friends.inviteLink.queryOptions());
-
-  const retry = async () => {
-    await link.refetch();
-  };
-
-  return matchQuery(link, {
-    Error: () => (
-      <RetryAlert
-        isRetrying={link.isFetching}
-        message={m.friends_invite_load_failed()}
-        onRetry={retry}
-      />
-    ),
-    Pending: () => (
-      <>
-        <output className="sr-only">{m.friends_invite_loading()}</output>
-        <Skeleton aria-hidden="true" className="mx-auto size-44 rounded-2xl" />
-        <Skeleton aria-hidden="true" className="h-10 w-full rounded-full" />
-      </>
-    ),
-    Success: ({ data }) => {
-      const url = inviteUrl(data.token);
-
-      return (
-        <>
-          <InviteQrCode url={url} />
-          <LinkRow onRegenerate={onRegenerate} url={url} />
-          <SendWith url={url} />
-        </>
-      );
-    },
-  });
-};
+}) => (
+  <QueryStates
+    messages={MESSAGES}
+    options={api.friends.inviteLink.queryOptions()}
+    skeleton={<InviteLinkSkeleton />}
+  >
+    {(link) => (
+      <InviteLink onRegenerate={onRegenerate} url={inviteUrl(link.token)} />
+    )}
+  </QueryStates>
+);
 
 /**
  * A Share button that opens the User's Invite link in a drawer (a dialog on a

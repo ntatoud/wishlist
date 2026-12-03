@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 
 import {
@@ -11,7 +11,6 @@ import type {
   FeatureFlagStates,
 } from "@wishlist/contracts/feature-flags/feature-flag";
 import { m } from "@wishlist/i18n/messages";
-import { matchQuery } from "@wishlist/ui-state";
 import {
   SettingsCard,
   SettingsRowControl,
@@ -22,9 +21,15 @@ import { Switch } from "@wishlist/ui/switch";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
-import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
-import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { QueryStates } from "#/modules/app/query-states.tsx";
+import type { QueryMessages } from "#/modules/app/query-states.tsx";
 import { featureFlagsQueryOptions } from "#/modules/feature-flags/feature-flags.ts";
+
+const MESSAGES = {
+  loadFailed: m.admin_feature_flags_load_failed,
+  loading: m.admin_feature_flags_loading,
+  refreshFailed: m.admin_feature_flags_refresh_failed,
+} satisfies QueryMessages;
 
 /** What an Admin reads of each flag; a new flag fails to compile without. */
 const FLAG_TEXTS = {
@@ -188,43 +193,23 @@ const Flags = ({
   );
 };
 
-export const FeatureFlagsList = () => {
-  const flags = useQuery(api.featureFlags.list.queryOptions());
-
-  const retry = async () => {
-    await flags.refetch();
-  };
-
-  return matchQuery(flags, {
-    Error: () => (
-      <RetryAlert
-        isRetrying={flags.isFetching}
-        message={m.admin_feature_flags_load_failed()}
-        onRetry={retry}
-      />
-    ),
-    // The skeletons are hidden from a screen reader, which hears the status instead.
-    Pending: () => (
-      <>
-        <output className="sr-only">{m.admin_feature_flags_loading()}</output>
-        {/* A row per flag, the height of the rows to come. */}
-        <SettingsCard aria-hidden="true">
-          {FEATURE_FLAGS.map((flag) => (
-            <div className="flex h-20 items-center px-5" key={flag}>
-              <Skeleton className="h-4 w-1/2" />
-            </div>
-          ))}
-        </SettingsCard>
-      </>
-    ),
-    Success: ({ data, refreshError }) => (
-      <div className="flex flex-col gap-4">
-        <RefreshFailedAlert
-          error={refreshError}
-          message={m.admin_feature_flags_refresh_failed()}
-        />
-        <Flags states={data} />
+/** A row per flag, the height of the rows to come. */
+const FlagsSkeleton = () => (
+  <SettingsCard aria-hidden="true">
+    {FEATURE_FLAGS.map((flag) => (
+      <div className="flex h-20 items-center px-5" key={flag}>
+        <Skeleton className="h-4 w-1/2" />
       </div>
-    ),
-  });
-};
+    ))}
+  </SettingsCard>
+);
+
+export const FeatureFlagsList = () => (
+  <QueryStates
+    messages={MESSAGES}
+    options={api.featureFlags.list.queryOptions()}
+    skeleton={<FlagsSkeleton />}
+  >
+    {(states) => <Flags states={states} />}
+  </QueryStates>
+);

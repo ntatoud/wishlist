@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { DateTime } from "effect";
 import { ChevronRightIcon, UsersIcon } from "lucide-react";
@@ -6,18 +5,32 @@ import { ChevronRightIcon, UsersIcon } from "lucide-react";
 import type { Friend } from "@wishlist/contracts/friends/friend";
 import { formatDate } from "@wishlist/i18n/format";
 import { m } from "@wishlist/i18n/messages";
-import { matchListQuery } from "@wishlist/ui-state";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
 import { EmptyState } from "#/modules/app/empty-state.tsx";
-import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
-import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { ListSkeleton } from "#/modules/app/list-skeleton.tsx";
+import { ListQueryStates } from "#/modules/app/query-states.tsx";
+import type { QueryMessages } from "#/modules/app/query-states.tsx";
 import { UserMark } from "#/modules/app/user-mark.tsx";
 import { FriendMenu } from "#/modules/friends/friend-menu.tsx";
 import { InviteShare } from "#/modules/friends/invite-share.tsx";
 
-const SKELETON_ROWS = [0, 1, 2] as const;
+const MESSAGES = {
+  loadFailed: m.friends_load_failed,
+  loading: m.friends_loading,
+  refreshFailed: m.friends_refresh_failed,
+} satisfies QueryMessages;
+
+const NoFriends = () => (
+  <EmptyState
+    action={<InviteShare variant="default" />}
+    className="border"
+    description={m.friends_empty_description()}
+    icon={<UsersIcon aria-hidden />}
+    title={m.friends_empty_title()}
+  />
+);
 
 const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => (
   <ul className="bg-card divide-y overflow-hidden rounded-2xl border">
@@ -61,62 +74,26 @@ const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => (
   </ul>
 );
 
+const SKELETON_ROWS = [0, 1, 2] as const;
+
+const FriendsSkeleton = () => (
+  <ListSkeleton
+    rowClassName="flex h-16 items-center gap-3 px-3"
+    rows={SKELETON_ROWS}
+  >
+    <Skeleton className="size-8 rounded-full" />
+    <Skeleton className="h-4 w-1/2" />
+  </ListSkeleton>
+);
+
 /** The User's Friends; tapping one opens their Wishlist, its menu removes them. */
-export const FriendsList = () => {
-  const friends = useQuery(api.friends.list.queryOptions());
-
-  const retry = async () => {
-    await friends.refetch();
-  };
-
-  return matchListQuery(friends, {
-    Empty: ({ refreshError }) => (
-      <div className="flex flex-col gap-4">
-        <RefreshFailedAlert
-          error={refreshError}
-          message={m.friends_refresh_failed()}
-        />
-        <EmptyState
-          action={<InviteShare variant="default" />}
-          className="border"
-          description={m.friends_empty_description()}
-          icon={<UsersIcon aria-hidden />}
-          title={m.friends_empty_title()}
-        />
-      </div>
-    ),
-    Error: () => (
-      <RetryAlert
-        isRetrying={friends.isFetching}
-        message={m.friends_load_failed()}
-        onRetry={retry}
-      />
-    ),
-    // The skeletons are hidden from a screen reader, which hears the status instead.
-    Pending: () => (
-      <>
-        <output className="sr-only">{m.friends_loading()}</output>
-        <ul
-          aria-hidden="true"
-          className="bg-card divide-y overflow-hidden rounded-2xl border"
-        >
-          {SKELETON_ROWS.map((row) => (
-            <li className="flex h-16 items-center gap-3 px-3" key={row}>
-              <Skeleton className="size-8 rounded-full" />
-              <Skeleton className="h-4 w-1/2" />
-            </li>
-          ))}
-        </ul>
-      </>
-    ),
-    Success: ({ data, refreshError }) => (
-      <div className="flex flex-col gap-4">
-        <RefreshFailedAlert
-          error={refreshError}
-          message={m.friends_refresh_failed()}
-        />
-        <Friends friends={data} />
-      </div>
-    ),
-  });
-};
+export const FriendsList = () => (
+  <ListQueryStates
+    empty={<NoFriends />}
+    messages={MESSAGES}
+    options={api.friends.list.queryOptions()}
+    skeleton={<FriendsSkeleton />}
+  >
+    {(friends) => <Friends friends={friends} />}
+  </ListQueryStates>
+);
