@@ -15,7 +15,7 @@ Zenvie is run by Noé Tatoud, a private individual, on a non-professional basis.
 - **Netlify, Inc.** hosts the app.
 - **Neon**, a service of Databricks, Inc., hosts the database.
 - **GitHub, Inc.** receives the feedback you send.
-- **Other Users** see what you share with them, as the app shows it: your Wishlists to their Audience, your display name and Handle to your Friends.
+- **Other Users** see what you share with them, as the app shows it: your Wishlists to their Audience, your display name and Handle to your Friends, which they also find in their own Data export.
 
 Your data is never sold, and never used for advertising.
 
@@ -48,7 +48,7 @@ No analytics, advertising or third-party cookies.
 
 You have the right to access, rectify and erase your data, to restrict or object to its processing, and to its portability. You may withdraw your consent to send feedback at any time before sending it.
 
-- **Access and portability** (art. 15 and 20): take a Data export, with **Download my data** in Account settings. It gives you everything Zenvie keeps about you, as one JSON file.
+- **Access and portability** (art. 15 and 20): take a Data export, with **Download my data** in Account settings. It gives you everything Zenvie keeps about you, as one JSON file. Of other Users, it holds only the Handle and display name of your Friends and of the Owners whose Wishes you reserved or added Secret Wishes to; never what the app hides from you, such as Reservations on your own Wishlists.
 - **Erasure** (art. 17): **Delete my account** in Account settings erases your account and what you share.
 - **Rectification** (art. 16): change your display name and Handle in Account settings.
 - For any other request, write to the contact above.
