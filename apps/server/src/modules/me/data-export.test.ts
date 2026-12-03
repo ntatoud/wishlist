@@ -7,15 +7,15 @@ import { DataExport } from "@wishlist/contracts/auth/data-export";
 import { AppLayer } from "#/app.ts";
 import {
   apiRequest,
-  browserHeaders,
   cookiesOf,
   lazyWebHandler,
   signInRequest,
+  pictureRequest,
   signUpUser,
-  TEST_APP_URL,
   TEST_PASSWORD,
   TestDatabase,
   TestEnv,
+  TEST_PICTURE,
 } from "#/modules/testing/index.ts";
 import type { TestUser } from "#/modules/testing/index.ts";
 
@@ -56,27 +56,9 @@ const sessionIdsOf = async (user: TestUser) => {
     .toSorted();
 };
 
-/** A 256×256 lossy WebP, a gradient made with ffmpeg and cwebp. */
-const PICTURE = Uint8Array.from(
-  Buffer.from(
-    "UklGRsoBAABXRUJQVlA4IL4BAADwFACdASoAAQABPp1Oo04lpCMiICgAsBOJaW7hcnXuR5uWdfz/d35AHf5D9m/T2yc6iwOjrOfXaVBHdjlVaBqpRBQWd67QIvgxtG8XphkzUl3TS3wBDu5Y2CdpZbMins5PO9u0+fLMAR9ozCm/3imxYzOfc3lMeZ1ybp5b1G3pgjzrNj1DVZ6i/olEeVwiUe67cMolxgBc1ytD54Q8BGWiBdNZ8iec2O82yiZozB4bAADl8lNyh2P/5uN/0O/32+wW2e62HBc87M3znu0v8y4LnqytCPUVCbkQfjugnA+0f6uo33R9A4Dn4WLCmQzcDDA1KVWLyDbB0afYuyF0wHIJw4SugTL7KUJr91mjMUkXf2n+XWzlHVuJraLZt5xf7Rzql/Ab8I/g4/fvw1XSze0lq9pEvdXTOuv4Orbu/PnSauLeneHbm7NIc6ciGwKRsK5HAtlxoi8hAoyLtdSsHagAHyg0YKYl/t7cIGxDL6fg/tZGnNxYACeZjbdOsHlJXKBheGywfH6IGMd9CbfvSVWFCLitfEmSCuWy96g88YsAvrCQwAZTTcGkYz/GzCVp3c5IAOWaO6yQtg1fqnkQAA==",
-    "base64"
-  )
-);
-
 /** Sets `user`'s Profile picture to `bytes`. */
 const setPicture = async (user: TestUser, bytes: Uint8Array<ArrayBuffer>) => {
-  const headers = new Headers(browserHeaders);
-  headers.set("content-type", "image/webp");
-  headers.set("cookie", user.cookie);
-
-  const response = await handler(
-    new Request(`${TEST_APP_URL}/api/me/picture`, {
-      body: bytes,
-      headers,
-      method: "PUT",
-    })
-  );
+  const response = await handler(pictureRequest(user.cookie, bytes));
 
   expect(response.status).toBe(200);
 };
@@ -220,7 +202,7 @@ describe("exporting one's data with a Profile picture", () => {
 
   beforeAll(async () => {
     const pia = await signUpUser(handler, "pia");
-    await setPicture(pia, PICTURE);
+    await setPicture(pia, TEST_PICTURE);
     response = await handler(exportRequest(pia.cookie, TEST_PASSWORD));
     body = await response.json();
   });
@@ -229,11 +211,13 @@ describe("exporting one's data with a Profile picture", () => {
     expect(response.status).toBe(200);
     expect(body).toMatchObject({
       profilePicture: {
-        base64: Buffer.from(PICTURE).toString("base64"),
+        base64: Buffer.from(TEST_PICTURE).toString("base64"),
         mediaType: "image/webp",
       },
     });
-    expect(decodeExport(body).profilePicture?.base64).toStrictEqual(PICTURE);
+    expect(decodeExport(body).profilePicture?.base64).toStrictEqual(
+      TEST_PICTURE
+    );
   });
 });
 

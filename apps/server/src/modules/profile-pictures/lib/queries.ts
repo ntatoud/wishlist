@@ -36,9 +36,13 @@ export const makePictureQueries = Effect.gen(function* makePictureQueries() {
       ),
   });
 
-  // The bytes only while the hash is the User's current one.
+  // The bytes only while the User has a picture, and, given a hash, only
+  // while it is their current one.
   const bytesOf = SqlSchema.findOneOption({
-    Request: Schema.Struct({ hash: Schema.String, userId: Schema.String }),
+    Request: Schema.Struct({
+      hash: Schema.NullOr(Schema.String),
+      userId: Schema.String,
+    }),
     Result: Schema.Struct({ bytes: Schema.Uint8Array }),
     execute: ({ hash, userId }) =>
       execute(
@@ -47,7 +51,7 @@ export const makePictureQueries = Effect.gen(function* makePictureQueries() {
           .innerJoin("users", "users.id", "userPictures.userId")
           .select("userPictures.bytes")
           .where("userPictures.userId", "=", userId)
-          .where("users.pictureHash", "=", hash)
+          .where("users.pictureHash", hash === null ? "is not" : "=", hash)
       ),
   });
 
@@ -69,6 +73,8 @@ export const makePictureQueries = Effect.gen(function* makePictureQueries() {
   return {
     bytesOf: (userId: string, hash: string) =>
       bytesOf({ hash, userId }).pipe(Effect.orDie),
+    currentBytesOf: (userId: string) =>
+      bytesOf({ hash: null, userId }).pipe(Effect.orDie),
     removePicture: (userId: string) => remove(userId).pipe(Effect.orDie),
     setPicture: (picture: typeof Picture.Type) =>
       upsertBytes(picture).pipe(Effect.andThen(setHash(picture)), Effect.orDie),

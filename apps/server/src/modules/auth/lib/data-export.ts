@@ -12,11 +12,13 @@ import {
   ExportedSession,
   ExportedUser,
 } from "@wishlist/contracts/auth/data-export";
+import { PROFILE_PICTURE_TYPE } from "@wishlist/contracts/profile-pictures/profile-picture";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { AppUrl } from "#/env.ts";
 import { makeWishlistExportQueries } from "#/modules/auth/lib/data-export-wishlists.ts";
 import { db } from "#/modules/database/index.ts";
+import { makePictureQueries } from "#/modules/profile-pictures/index.ts";
 
 // yielded keeps a Session's dates as epoch milliseconds.
 const fromMillis = (column: string) =>
@@ -33,6 +35,7 @@ export const makeDataExportQueries = Effect.gen(
   function* makeDataExportQueries() {
     const execute = yield* executor;
     const wishlistExport = yield* makeWishlistExportQueries;
+    const pictures = yield* makePictureQueries;
 
     const user = SqlSchema.findOne({
       Request: Schema.String,
@@ -182,30 +185,15 @@ export const makeDataExportQueries = Effect.gen(
         )
       );
 
-    // The bytes only while the User has a picture: `picture_hash` says so.
-    const pictureBytes = SqlSchema.findOneOption({
-      Request: Schema.String,
-      Result: Schema.Struct({ bytes: Schema.Uint8Array }),
-      execute: (id) =>
-        execute(
-          db
-            .selectFrom("userPictures")
-            .innerJoin("users", "users.id", "userPictures.userId")
-            .select("userPictures.bytes")
-            .where("userPictures.userId", "=", id)
-            .where("users.pictureHash", "is not", null)
-        ),
-    });
-
     const profilePicture = (id: string) =>
-      pictureBytes(id).pipe(
+      pictures.currentBytesOf(id).pipe(
         Effect.map(
           Option.match({
             onNone: () => null,
             onSome: ({ bytes }) =>
               ExportedProfilePicture.make({
                 base64: bytes,
-                mediaType: "image/webp",
+                mediaType: PROFILE_PICTURE_TYPE,
               }),
           })
         )

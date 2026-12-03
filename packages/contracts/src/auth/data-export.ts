@@ -2,6 +2,7 @@ import { DateTime, Schema } from "effect";
 
 import { Role } from "#/auth/permissions.ts";
 import { CurrentPassword } from "#/auth/sign-in.ts";
+import { PROFILE_PICTURE_TYPE } from "#/profile-pictures/profile-picture.ts";
 import { ArchiveReason } from "#/wishlists/archived-wish.ts";
 
 /** What a User sends to export their data: their password, typed again. */
@@ -139,7 +140,7 @@ export const ExportedSecretWish = Schema.Struct({
  */
 export const ExportedProfilePicture = Schema.Struct({
   base64: Schema.Uint8ArrayFromBase64,
-  mediaType: Schema.Literal("image/webp"),
+  mediaType: Schema.Literal(PROFILE_PICTURE_TYPE),
 });
 
 /**
