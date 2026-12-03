@@ -14,6 +14,7 @@ import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as LegalRouteImport } from './routes/legal'
 import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
 import { Route as OfflineRouteImport } from './routes/offline'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SwDotjsRouteImport } from './routes/sw[.]js'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
@@ -58,6 +59,11 @@ const ManifestDotwebmanifestRoute = ManifestDotwebmanifestRouteImport.update({
 const OfflineRoute = OfflineRouteImport.update({
   id: '/offline',
   path: '/offline',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -185,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/legal': typeof LegalRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/offline': typeof OfflineRoute
+  '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sw.js': typeof SwDotjsRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
@@ -212,6 +219,7 @@ export interface FileRoutesByTo {
   '/legal': typeof LegalRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/offline': typeof OfflineRoute
+  '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sw.js': typeof SwDotjsRoute
   '/$': typeof AuthenticatedSplatRoute
@@ -239,6 +247,7 @@ export interface FileRoutesById {
   '/legal': typeof LegalRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/offline': typeof OfflineRoute
+  '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sw.js': typeof SwDotjsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
@@ -269,6 +278,7 @@ export interface FileRouteTypes {
     | '/legal'
     | '/manifest.webmanifest'
     | '/offline'
+    | '/privacy'
     | '/robots.txt'
     | '/sw.js'
     | '/admin'
@@ -296,6 +306,7 @@ export interface FileRouteTypes {
     | '/legal'
     | '/manifest.webmanifest'
     | '/offline'
+    | '/privacy'
     | '/robots.txt'
     | '/sw.js'
     | '/$'
@@ -322,6 +333,7 @@ export interface FileRouteTypes {
     | '/legal'
     | '/manifest.webmanifest'
     | '/offline'
+    | '/privacy'
     | '/robots.txt'
     | '/sw.js'
     | '/_authenticated/admin'
@@ -352,6 +364,7 @@ export interface RootRouteChildren {
   LegalRoute: typeof LegalRoute
   ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
   OfflineRoute: typeof OfflineRoute
+  PrivacyRoute: typeof PrivacyRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SwDotjsRoute: typeof SwDotjsRoute
   ApiSplatRoute: typeof ApiSplatRoute
@@ -395,6 +408,13 @@ declare module '@tanstack/react-router' {
       path: '/offline'
       fullPath: '/offline'
       preLoaderRoute: typeof OfflineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -637,6 +657,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalRoute: LegalRoute,
   ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
   OfflineRoute: OfflineRoute,
+  PrivacyRoute: PrivacyRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SwDotjsRoute: SwDotjsRoute,
   ApiSplatRoute: ApiSplatRoute,

@@ -11,6 +11,7 @@ import { render } from "vitest-browser-react";
 import { getLocale, overwriteGetLocale } from "@wishlist/i18n/runtime";
 
 import { LegalPage } from "#/modules/legal/legal-page.tsx";
+import { PrivacyPage } from "#/modules/legal/privacy-page.tsx";
 import { PreferencesProvider } from "#/modules/preferences/preferences-provider.tsx";
 
 const englishLocale = getLocale;
@@ -22,11 +23,11 @@ const inFrench = () => {
   });
 };
 
-/** The page alone, under a router for the logo's link and the Preferences for the Language switcher. */
-const renderPage = async () => {
+/** A page alone, under a router for the logo's link and the Preferences for the Language switcher. */
+const renderPage = async (component = LegalPage) => {
   const router = createRouter({
-    history: createMemoryHistory({ initialEntries: ["/legal"] }),
-    routeTree: createRootRoute({ component: LegalPage }),
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+    routeTree: createRootRoute({ component }),
   });
 
   return await render(
@@ -72,5 +73,71 @@ describe("the Legal notice", () => {
     await expect
       .element(page.getByRole("link", { name: /law No\. 2004-575/u }))
       .toHaveAttribute("href", expect.stringContaining("legifrance.gouv.fr"));
+  });
+});
+
+describe("the Privacy policy", () => {
+  it("gives a section per item GDPR art. 13 asks for, in English", async () => {
+    await renderPage(PrivacyPage);
+
+    await expect
+      .element(page.getByRole("heading", { level: 1, name: "Privacy policy" }))
+      .toBeVisible();
+
+    const sections = [
+      "Controller",
+      "What we keep and why",
+      "Who receives it",
+      "Transfers outside the European Union",
+      "How long we keep it",
+      "Feedback is public",
+      "Cookies",
+      "Your rights",
+      "Complaint",
+      "Automated decisions",
+    ];
+
+    await Promise.all(
+      sections.map(async (section) => {
+        await expect
+          .element(page.getByRole("heading", { level: 2, name: section }))
+          .toBeVisible();
+      })
+    );
+  });
+
+  it("is written in French for a French reader", async () => {
+    inFrench();
+    await renderPage(PrivacyPage);
+
+    await expect
+      .element(
+        page.getByRole("heading", {
+          level: 1,
+          name: "Politique de confidentialité",
+        })
+      )
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("heading", { level: 2, name: "Vos droits" }))
+      .toBeVisible();
+  });
+
+  it("names the Data export and deletion as the way to exercise the rights", async () => {
+    await renderPage(PrivacyPage);
+
+    await expect.element(page.getByText(/Download my data/u)).toBeVisible();
+    await expect.element(page.getByText(/Delete my account/u)).toBeVisible();
+  });
+
+  it("links the CNIL's complaint form and GitHub's privacy statement", async () => {
+    await renderPage(PrivacyPage);
+
+    await expect
+      .element(page.getByRole("link", { name: /CNIL/u }))
+      .toHaveAttribute("href", "https://www.cnil.fr/fr/plaintes");
+    await expect
+      .element(page.getByRole("link", { name: /GitHub's privacy statement/u }))
+      .toHaveAttribute("href", expect.stringContaining("docs.github.com"));
   });
 });

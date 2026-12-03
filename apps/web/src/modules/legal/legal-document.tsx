@@ -41,10 +41,23 @@ const Anchor = ({ children, ...props }: MarkdownComponentProps<"a">) => (
   </a>
 );
 
+const List = (props: MarkdownComponentProps<"ul">) => (
+  <ul
+    className="text-foreground/90 flex list-disc flex-col gap-1 ps-5 text-sm leading-relaxed text-pretty"
+    {...props}
+  />
+);
+
+const InlineCode = (props: MarkdownComponentProps<"code">) => (
+  <code className="bg-muted rounded px-1 font-mono text-xs" {...props} />
+);
+
 const COMPONENTS = {
   a: Anchor,
+  code: InlineCode,
   h2: SectionHeading,
   p: Paragraph,
+  ul: List,
 } satisfies MarkdownComponents;
 
 /**
