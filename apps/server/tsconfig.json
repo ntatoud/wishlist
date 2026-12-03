@@ -22,6 +22,7 @@
       {
         "name": "@effect/language-service",
         "allowedUnstableApis": [
+          "effect/ByteSize",
           "effect/http",
           "effect/http-api",
           "effect/sql",

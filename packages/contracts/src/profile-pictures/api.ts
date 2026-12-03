@@ -10,14 +10,13 @@ import { Authenticated } from "#/auth/authenticated.ts";
 import { RequiredPermission } from "#/auth/permissions.ts";
 import {
   HTTP_NOT_FOUND,
-  HTTP_PAYLOAD_TOO_LARGE,
   HTTP_UNPROCESSABLE_CONTENT,
   HTTP_UNSUPPORTED_MEDIA_TYPE,
 } from "#/http-status.ts";
+import { PictureBodyLimit, tooLarge } from "#/profile-pictures/body-limit.ts";
 import {
   PictureNotFound,
   PictureNotWebp,
-  PictureTooLarge,
   PictureWrongSize,
   PROFILE_PICTURE_TYPE,
   ProfilePictureBytes,
@@ -33,7 +32,7 @@ export class ProfilePicturesApi extends HttpApiGroup.make("profilePictures")
   .add(
     HttpApiEndpoint.put("set", "/me/picture", {
       error: [
-        PictureTooLarge.pipe(HttpApiSchema.status(HTTP_PAYLOAD_TOO_LARGE)),
+        tooLarge,
         PictureNotWebp.pipe(HttpApiSchema.status(HTTP_UNSUPPORTED_MEDIA_TYPE)),
         PictureWrongSize.pipe(HttpApiSchema.status(HTTP_UNPROCESSABLE_CONTENT)),
       ],
@@ -42,6 +41,7 @@ export class ProfilePicturesApi extends HttpApiGroup.make("profilePictures")
     })
       .annotate(RequiredPermission, "me:update")
       .middleware(Authenticated)
+      .middleware(PictureBodyLimit)
       .annotateMerge(
         OpenApi.annotations({
           description:

@@ -40,11 +40,13 @@ const notSquare = bytes(
   "UklGRvAAAABXRUJQVlA4IOQAAACwEQCdASoAAf8APtFosVMoJiSioCgBABoJaW7hdrEDAliAAAJ7APfbJyHvtk5EfEb7zK3c8XJyHvtk5D32ych77c6m8XJyHvtk5D32ych77ZOQ99snIfQvpdrxcnIfQvpdrxcnIe+2TkPfbKBl4uTkPfbJyHvtk5D32ych77ZOQ+hfS7Xi5OQ99snIe+2TkPfbJyHvrAAA/v8VO/8OvIyQH//5Kf95X67tqLQDEwweAzvf1079nJZ05SuGIywWymEDuK0QamLfKettLRME77bLWNpMkYAbvpk4ziAN70ycZxAAAAA="
 );
 
-// The header of an extended WebP (`VP8X`), per RFC 9649.
+// An extended WebP (`VP8X`), per RFC 9649: `RIFF`, its size, `WEBP`, the
+// `VP8X` chunk, then a `VP8L` chunk of image data.
 const VP8X_CHUNK_BYTES = 10;
 const FLAGS_BYTES = 4;
 const RIFF_HEADER_BYTES = 8;
-const HEADER_BYTES = 30;
+const CHUNK_HEADER_BYTES = 8;
+const IMAGE_AT = 30;
 const SIXTEEN_BITS = 2 ** 16;
 
 /** `value` as the 24 little-endian bits the header holds a dimension in. */
@@ -63,11 +65,14 @@ const uint32 = (value: number) => [
 const ascii = (text: string) => [...new TextEncoder().encode(text)];
 
 /**
- * An extended WebP (`VP8X`) of `width` by `height`, `length` bytes long: its
- * header alone, which is all the server reads of it.
+ * An extended WebP (`VP8X`) of `width` by `height`, `length` bytes long, its
+ * image data zeros: the server reads its header and its chunks, never decodes
+ * it.
  */
 const extended = (width: number, height: number, length = 64) => {
-  const header = [
+  const webp = new Uint8Array(length);
+
+  webp.set([
     ...ascii("RIFF"),
     ...uint32(length - RIFF_HEADER_BYTES),
     ...ascii("WEBPVP8X"),
@@ -75,13 +80,27 @@ const extended = (width: number, height: number, length = 64) => {
     ...Array.from({ length: FLAGS_BYTES }, () => 0),
     ...uint24(width - 1),
     ...uint24(height - 1),
-  ];
-
-  const webp = new Uint8Array(Math.max(length, HEADER_BYTES));
-
-  webp.set(header);
+    ...ascii("VP8L"),
+    ...uint32(length - IMAGE_AT - CHUNK_HEADER_BYTES),
+  ]);
 
   return webp;
+};
+
+/** The first `length` bytes of `webp`, its RIFF size kept. */
+const cut = (webp: Uint8Array, length: number) => webp.slice(0, length);
+
+/**
+ * `webp` cut or padded with zeros to `length` bytes, its RIFF size set to
+ * match, as if it were whole.
+ */
+const resized = (webp: Uint8Array, length: number) => {
+  const copy = new Uint8Array(length);
+
+  copy.set(webp.subarray(0, length));
+  copy.set(uint32(length - RIFF_HEADER_BYTES), ascii("RIFF").length);
+
+  return copy;
 };
 
 const putPicture = async (
@@ -102,6 +121,42 @@ const putPicture = async (
       method: "PUT",
     })
   );
+};
+
+const CHUNK = new Uint8Array(64 * 1024);
+
+/**
+ * PUTs a body that never ends, of `declared` bytes by its `content-length`
+ * or of no declared length: the answer, and how many bytes the server read.
+ */
+const putEndless = async (cookie: string, declared?: number) => {
+  let read = 0;
+  const headers = new Headers(browserHeaders);
+  headers.set("content-type", "image/webp");
+  headers.set("cookie", cookie);
+
+  if (declared !== undefined) {
+    headers.set("content-length", String(declared));
+  }
+
+  const body = new ReadableStream(
+    {
+      pull: (controller) => {
+        read += CHUNK.length;
+        controller.enqueue(CHUNK);
+      },
+    },
+    { highWaterMark: 0 }
+  );
+
+  // Node needs `duplex` to send a stream, which the DOM types lack.
+  const init = { body, duplex: "half", headers, method: "PUT" };
+
+  const response = await handler(
+    new Request(`${TEST_APP_URL}/api/me/picture`, init)
+  );
+
+  return { read: () => read, response };
 };
 
 const decodeHash = Schema.decodeUnknownSync(
@@ -252,6 +307,23 @@ describe("Profile pictures", () => {
   });
 
   it.each([
+    ["a header alone", resized(extended(256, 256), IMAGE_AT)],
+    ["a file cut short", cut(lossy, lossy.length - 1)],
+    ["a file cut short, its RIFF size too", resized(lossy, lossy.length - 1)],
+    ["bytes after its last chunk", resized(extended(256, 256), 66)],
+  ])("refuses %s as no WebP", async (_case, body) => {
+    const user = await newUser();
+
+    const response = await putPicture(user.cookie, body);
+
+    expect(response.status).toBe(415);
+    await expect(response.json()).resolves.toStrictEqual({
+      _tag: "PictureNotWebp",
+    });
+    await expect(pictureHashOfMe(user)).resolves.toBeNull();
+  });
+
+  it.each([
     ["256×255", notSquare],
     ["512×512", extended(512, 512)],
     ["255×256", extended(255, 256)],
@@ -279,6 +351,31 @@ describe("Profile pictures", () => {
     await expect(response.json()).resolves.toStrictEqual({
       _tag: "PictureTooLarge",
     });
+  });
+
+  it("refuses a body declared over 200 KB without reading it", async () => {
+    const user = await newUser();
+
+    const { read, response } = await putEndless(user.cookie, 200 * 1024 + 1);
+
+    expect(response.status).toBe(413);
+    await expect(response.json()).resolves.toStrictEqual({
+      _tag: "PictureTooLarge",
+    });
+    expect(read()).toBe(0);
+  });
+
+  it("stops reading a body of no declared length past 200 KB", async () => {
+    const user = await newUser();
+
+    const { read, response } = await putEndless(user.cookie);
+
+    expect(response.status).toBe(413);
+    await expect(response.json()).resolves.toStrictEqual({
+      _tag: "PictureTooLarge",
+    });
+    expect(read()).toBeLessThan(1024 * 1024);
+    await expect(pictureHashOfMe(user)).resolves.toBeNull();
   });
 
   it("takes a WebP of exactly 200 KB", async () => {

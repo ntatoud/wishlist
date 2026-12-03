@@ -9,10 +9,15 @@ interface Size {
 // then the first chunk's FourCC, its size and its data.
 const FOURCC_BYTES = 4;
 const RIFF_AT = 0;
+const RIFF_SIZE_AT = 4;
 const WEBP_AT = 8;
 const CHUNK_AT = 12;
 const DATA_AT = 20;
 const HEADER_BYTES = 30;
+
+// Each chunk: its FourCC, its size, its data, and a pad byte when odd.
+const CHUNK_HEADER_BYTES = 8;
+const IMAGE_CHUNKS = new Set(["VP8 ", "VP8L"]);
 
 // `VP8 `, lossy: a key frame's start code, then two 14-bit dimensions.
 const VP8_START_CODE = "9d012a";
@@ -70,6 +75,29 @@ const vp8xSize = (_bytes: Uint8Array, view: DataView): Option.Option<Size> =>
     width: uint24(view, VP8X_WIDTH_AT) + 1,
   });
 
+/**
+ * Whether the RIFF size is the file's, and the chunks tile it to its last
+ * byte, one of them image data: a header alone, or a file cut short, is not
+ * a picture.
+ */
+const isWhole = (bytes: Uint8Array, view: DataView) => {
+  if (view.getUint32(RIFF_SIZE_AT, true) + WEBP_AT !== bytes.length) {
+    return false;
+  }
+
+  let at = CHUNK_AT;
+  let hasImage = false;
+
+  while (at + CHUNK_HEADER_BYTES <= bytes.length) {
+    const size = view.getUint32(at + FOURCC_BYTES, true);
+
+    hasImage ||= IMAGE_CHUNKS.has(fourcc(bytes, at));
+    at += CHUNK_HEADER_BYTES + size + (size % 2);
+  }
+
+  return hasImage && at === bytes.length;
+};
+
 /** How each kind of first chunk holds the canvas size. */
 const sizeOfChunk = new Map([
   ["VP8 ", vp8Size],
@@ -79,7 +107,7 @@ const sizeOfChunk = new Map([
 
 /**
  * The canvas size of a WebP, read from its header, or none when `bytes` is
- * not a WebP by its first bytes.
+ * not a WebP by its first bytes, or not a whole one by its chunks.
  */
 export const webpSize = (bytes: Uint8Array): Option.Option<Size> => {
   if (
@@ -93,5 +121,7 @@ export const webpSize = (bytes: Uint8Array): Option.Option<Size> => {
   const sizeOf = sizeOfChunk.get(fourcc(bytes, CHUNK_AT));
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
-  return sizeOf === undefined ? Option.none() : sizeOf(bytes, view);
+  return sizeOf === undefined || !isWhole(bytes, view)
+    ? Option.none()
+    : sizeOf(bytes, view);
 };
