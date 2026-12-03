@@ -27,10 +27,13 @@ const { handler, dispose } = lazyWebHandler(() =>
 const decodeFriends = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.Array(Friend))
 );
+
 const decodeFriend = Schema.decodeUnknownSync(Schema.toCodecJson(Friend));
+
 const decodeFriendWishlists = Schema.decodeUnknownSync(
   Schema.toCodecJson(FriendWishlistList)
 );
+
 const decodeInvite = Schema.decodeUnknownSync(Invite);
 const decodeInviteLink = Schema.decodeUnknownSync(InviteLink);
 

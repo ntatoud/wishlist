@@ -94,7 +94,12 @@ describe("/api/friends and /api/invites", () => {
 
     expect(response.status).toBe(200);
     expect(decodeInvite(await response.json())).toStrictEqual({
-      inviter: { displayName: "Alice", handle: "alice", id: alice.id, pictureHash: null },
+      inviter: {
+        displayName: "Alice",
+        handle: "alice",
+        id: alice.id,
+        pictureHash: null,
+      },
     });
   });
 
