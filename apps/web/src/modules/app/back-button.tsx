@@ -14,7 +14,11 @@ type BackAnchorProps = Omit<
    * Going back, where it leads is unknown: it is named Back instead.
    */
   readonly label: string;
-  /** Says where it leads next to the arrow, where an arrow alone is too quiet (a page with no app around it). */
+  /**
+   * Shows `label` next to the arrow, where an arrow alone is too quiet (a page
+   * with no app around it). The text stays `label` going back too: switching it
+   * to Back would flash as the history moves before the page leaves.
+   */
   readonly withText?: boolean;
 };
 
@@ -44,12 +48,13 @@ const BackAnchor = ({
     onClick?.(event);
   };
 
-  const name = canGoBack ? m.common_back() : label;
+  const arrowName = canGoBack ? m.common_back() : label;
 
   return (
     <a
       {...props}
-      aria-label={withText ? undefined : name}
+      // With its text, the text names it.
+      aria-label={withText ? undefined : arrowName}
       // Always there: the router's link gives it.
       href={href}
       className={buttonVariants({
@@ -64,7 +69,7 @@ const BackAnchor = ({
         className={withText ? "size-4" : "size-5"}
         data-icon={withText ? "inline-start" : undefined}
       />
-      {withText && name}
+      {withText && label}
     </a>
   );
 };

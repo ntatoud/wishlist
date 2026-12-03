@@ -34,6 +34,13 @@ const renderAt = async (path: string) => {
         getParentRoute: () => rootRoute,
         path: "/friends/circles",
       }),
+      createRoute({
+        component: () => (
+          <BackButton label="Back to Friends" to="/friends" withText />
+        ),
+        getParentRoute: () => rootRoute,
+        path: "/legal",
+      }),
     ]),
   });
 
@@ -66,6 +73,20 @@ describe(BackButton, () => {
     await router.navigate({ to: "/friends/circles" });
 
     await page.getByRole("link", { exact: true, name: "Back" }).click();
+
+    await expect
+      .element(page.getByRole("heading", { name: "Elsewhere" }))
+      .toBeVisible();
+  });
+
+  it("with its text, keeps saying its label going back, so it never flashes", async () => {
+    const router = await renderAt("/reserved");
+    await router.navigate({ to: "/legal" });
+
+    const back = page.getByRole("link", { name: "Back to Friends" });
+
+    await expect.element(back).toHaveTextContent("Back to Friends");
+    await back.click();
 
     await expect
       .element(page.getByRole("heading", { name: "Elsewhere" }))
