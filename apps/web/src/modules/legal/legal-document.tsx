@@ -11,7 +11,10 @@ import type { Locale } from "@wishlist/i18n/runtime";
 
 import { PublicPageHeader } from "#/modules/auth/public-page-header.tsx";
 
-const Heading = ({ children, ...props }: MarkdownComponentProps<"h2">) => (
+const SectionHeading = ({
+  children,
+  ...props
+}: MarkdownComponentProps<"h2">) => (
   <h2
     className="font-heading mt-4 text-lg font-semibold tracking-tight"
     {...props}
@@ -40,7 +43,7 @@ const Anchor = ({ children, ...props }: MarkdownComponentProps<"a">) => (
 
 const COMPONENTS = {
   a: Anchor,
-  h2: Heading,
+  h2: SectionHeading,
   p: Paragraph,
 } satisfies MarkdownComponents;
 

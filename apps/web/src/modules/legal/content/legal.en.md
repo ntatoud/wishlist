@@ -11,8 +11,7 @@ Phone: +1 415 691 1573
 ## Database
 
 Neon, a service of Databricks, Inc.\
-1 Sansome St., Suite 2900, San Francisco, CA 94104, United States\
-Phone: +1 866 330 0121
+1 Sansome St., Suite 2900, San Francisco, CA 94104, United States
 
 ## Where the app runs
 

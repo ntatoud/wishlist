@@ -11,8 +11,7 @@ Téléphone : +1 415 691 1573
 ## Base de données
 
 Neon, un service de Databricks, Inc.\
-1 Sansome St., Suite 2900, San Francisco, CA 94104, États-Unis\
-Téléphone : +1 866 330 0121
+1 Sansome St., Suite 2900, San Francisco, CA 94104, États-Unis
 
 ## Lieu d'hébergement
 
