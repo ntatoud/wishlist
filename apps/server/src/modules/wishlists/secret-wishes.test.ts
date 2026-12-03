@@ -258,6 +258,7 @@ const trioWithNotedSecret = async () => {
   const trio = await hostAndTwoFriends();
   const { creator, host, other } = trio;
   const { id } = await wishlistOf(host);
+
   const noted = await secretOf(creator, host, id, {
     ...NOTED,
     reserve: false,

@@ -133,7 +133,7 @@ describe("deleting oneself, the dialog", () => {
     await expect
       .element(
         dialog().getByText(
-          /^Your data is erased now, and from our backups within 6 hours\./
+          /^Your data is erased now, and from our backups within 6 hours\./u
         )
       )
       .toBeVisible();
