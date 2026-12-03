@@ -22,6 +22,16 @@ const MESSAGES = {
   refreshFailed: m.friends_refresh_failed,
 } satisfies QueryMessages;
 
+const NoFriends = () => (
+  <EmptyState
+    action={<InviteShare variant="default" />}
+    className="border"
+    description={m.friends_empty_description()}
+    icon={<UsersIcon aria-hidden />}
+    title={m.friends_empty_title()}
+  />
+);
+
 const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => (
   <ul className="bg-card divide-y overflow-hidden rounded-2xl border">
     {friends.map((friend) => (
@@ -62,16 +72,6 @@ const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => (
       </li>
     ))}
   </ul>
-);
-
-const NoFriends = () => (
-  <EmptyState
-    action={<InviteShare variant="default" />}
-    className="border"
-    description={m.friends_empty_description()}
-    icon={<UsersIcon aria-hidden />}
-    title={m.friends_empty_title()}
-  />
 );
 
 const SKELETON_ROWS = [0, 1, 2] as const;
