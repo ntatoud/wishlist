@@ -12,7 +12,7 @@ What a User may do beyond reaching a signed-in endpoint is a Permission named `r
 ## Consequences
 
 - The Permission names and `permissionsOf(role)` live in `packages/contracts` and ship to the browser. That is fine because the mapping is not a secret: the server enforces every Permission on its own.
-- `auth.me` returns the User's `role`; the web app derives Permissions with the same `permissionsOf`.
+- `me.get` (`GET /api/me`) returns the User's `role`; the web app derives Permissions with the same `permissionsOf`.
 - The Role is read from the database on every request behind `Authenticated`, not from Session claims, which are resolved once at Sign-in and would keep a demoted Admin's rights until Sign-out.
 - Every endpoint behind `Authenticated` declares exactly one Permission; endpoints that need no Session declare none. A missing declaration fails a test.
 - Every route under `_authenticated/admin/` declares its Permission in `staticData`. The `admin` layout renders the Forbidden page in place (403 on the server render, URL kept) when the User lacks it, and the Admin link shows to an Admin (`WithRole`). A second Role that may open some Admin pages also changes which Roles see that link.
