@@ -1,9 +1,11 @@
 import { Effect, Schema } from "effect";
-import type { ReactElement } from "react";
 
 import { WrongPassword } from "@wishlist/contracts/auth/wrong-password";
-import { FieldRefusedError, SubmitFailedError } from "@wishlist/form";
-import type { FieldComponents } from "@wishlist/form";
+import {
+  FieldRefusedError,
+  SubmitFailedError,
+  withFieldGroup,
+} from "@wishlist/form";
 import { m } from "@wishlist/i18n/messages";
 
 const isWrongPassword = Schema.is(WrongPassword);
@@ -29,10 +31,22 @@ export const confirmedByPassword = async <A,>(
     })
   );
 
-/** The password typed again: the children of its `form.AppField`. */
-export const renderPasswordField = (field: FieldComponents): ReactElement => (
-  <field.Root>
-    <field.Label>{m.account_password_label()}</field.Label>
-    <field.Password autoComplete="current-password" />
-  </field.Root>
-);
+/**
+ * The User's password, typed again to confirm an action. A form maps it onto
+ * its own `password` field, which `confirmedByPassword` refuses by that name.
+ */
+export const PasswordConfirmationField = withFieldGroup({
+  defaultValues: { password: "" },
+  render: function render({ group }) {
+    return (
+      <group.AppField name="password">
+        {(field) => (
+          <field.Root>
+            <field.Label>{m.account_password_label()}</field.Label>
+            <field.Password autoComplete="current-password" />
+          </field.Root>
+        )}
+      </group.AppField>
+    );
+  },
+});

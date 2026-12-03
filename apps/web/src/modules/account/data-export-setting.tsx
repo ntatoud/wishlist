@@ -25,7 +25,7 @@ import { AccountSetting } from "#/modules/account/account-setting.tsx";
 import { downloadFile } from "#/modules/account/download-file.ts";
 import {
   confirmedByPassword,
-  renderPasswordField,
+  PasswordConfirmationField,
 } from "#/modules/account/password-confirmation.tsx";
 
 const decodeDataExportInput = Schema.decodeSync(DataExportInput);
@@ -103,9 +103,10 @@ export const DataExportSetting = () => {
           </ResponsiveDialogHeader>
           <form.AppForm>
             <form.Root className="flex flex-col gap-6">
-              <form.AppField name="password">
-                {renderPasswordField}
-              </form.AppField>
+              <PasswordConfirmationField
+                fields={{ password: "password" }}
+                form={form}
+              />
               <form.DialogFooter>
                 <form.SubmitButton>
                   {m.account_export_confirm()}

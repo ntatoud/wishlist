@@ -20,7 +20,7 @@ import { api } from "#/lib/api.ts";
 import { AccountSetting } from "#/modules/account/account-setting.tsx";
 import {
   confirmedByPassword,
-  renderPasswordField,
+  PasswordConfirmationField,
 } from "#/modules/account/password-confirmation.tsx";
 import { useSwitchUser } from "#/modules/auth/current-user.ts";
 
@@ -121,9 +121,10 @@ export const DeleteMeSetting = ({ handle }: { readonly handle: string }) => {
           <form.AppForm>
             <form.Root className="flex flex-col gap-6">
               <LostList handle={handle} />
-              <form.AppField name="password">
-                {renderPasswordField}
-              </form.AppField>
+              <PasswordConfirmationField
+                fields={{ password: "password" }}
+                form={form}
+              />
               {/* After the password: its link would take the dialog's first focus. */}
               <BackupsNotice />
               <form.DialogFooter>
