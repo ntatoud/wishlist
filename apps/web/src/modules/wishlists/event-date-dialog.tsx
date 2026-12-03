@@ -3,60 +3,18 @@ import { Schema } from "effect";
 
 import { EventDate } from "@wishlist/contracts/wishlists/wishlist";
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
-import {
-  optionalText,
-  orSubmitFailed,
-  schemaFormOptions,
-  useAppForm,
-} from "@wishlist/form";
+import { optionalText } from "@wishlist/form";
 import { m } from "@wishlist/i18n/messages";
 import { Button } from "@wishlist/ui/button";
-import {
-  ResponsiveDialog,
-  ResponsiveDialogContent,
-  ResponsiveDialogHeader,
-  ResponsiveDialogTitle,
-} from "@wishlist/ui/responsive-dialog";
 import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
+import { EditDialog } from "#/modules/app/edit-dialog.tsx";
+import { useEditForm } from "#/modules/app/use-edit-form.ts";
 import { refetchWishlists } from "#/modules/wishlists/wishlist-mutations.ts";
 
 // A blank field clears the date, as the Remove button does.
 const EventDateForm = Schema.Struct({ eventDate: optionalText(EventDate) });
-
-const decode = Schema.decodeSync(EventDateForm);
-
-const valuesOf = (wishlist: Wishlist) => ({
-  eventDate: wishlist.eventDate ?? "",
-});
-
-const useEventDateForm = (
-  wishlist: Wishlist,
-  controller: ResponsiveDialogController
-) => {
-  const setEventDate = useMutation(
-    api.wishlists.setEventDate.mutationOptions({
-      onSuccess: async (_data, _variables, _onMutateResult, context) => {
-        await refetchWishlists(context);
-      },
-    })
-  );
-
-  return useAppForm({
-    ...schemaFormOptions(EventDateForm, valuesOf(wishlist)),
-    onSubmit: async ({ value }) => {
-      await orSubmitFailed(
-        setEventDate.mutateAsync({
-          params: { id: wishlist.id },
-          payload: decode(value),
-        }),
-        m.wishlists_event_date_failed()
-      );
-      controller.close();
-    },
-  });
-};
 
 /**
  * A form to set, change or clear the event date of the Wishlist, with the
@@ -69,61 +27,63 @@ export const EventDateDialog = ({
   readonly wishlist: Wishlist;
   readonly controller: ResponsiveDialogController;
 }) => {
-  const form = useEventDateForm(wishlist, controller);
+  const setEventDate = useMutation(
+    api.wishlists.setEventDate.mutationOptions({
+      onSuccess: async (_data, _variables, _onMutateResult, context) => {
+        await refetchWishlists(context);
+      },
+    })
+  );
+
+  const values = { eventDate: wishlist.eventDate ?? "" };
+
+  const form = useEditForm({
+    controller,
+    failed: m.wishlists_event_date_failed(),
+    save: async (payload) =>
+      await setEventDate.mutateAsync({ params: { id: wishlist.id }, payload }),
+    schema: EventDateForm,
+    values,
+  });
 
   const clear = async () => {
     form.setFieldValue("eventDate", "");
     await form.handleSubmit();
   };
 
+  const clearButton =
+    wishlist.eventDate === null ? null : (
+      <form.Subscribe selector={(state) => state.isSubmitting}>
+        {(isSubmitting) => (
+          <Button
+            disabled={isSubmitting}
+            onClick={clear}
+            type="button"
+            variant="outline"
+          >
+            {m.wishlists_event_date_clear()}
+          </Button>
+        )}
+      </form.Subscribe>
+    );
+
   return (
-    <ResponsiveDialog
+    <EditDialog
+      actions={clearButton}
       controller={controller}
-      // Mounted while closed: each open starts from the Wishlist as it is now.
-      onOpenChange={(open) => {
-        if (open) {
-          form.reset(valuesOf(wishlist));
-        }
-      }}
+      form={form}
+      submit={m.wishlists_event_date_save()}
+      title={m.wishlists_event_date_title()}
+      values={values}
     >
-      <ResponsiveDialogContent>
-        <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>
-            {m.wishlists_event_date_title()}
-          </ResponsiveDialogTitle>
-        </ResponsiveDialogHeader>
-        <form.AppForm>
-          <form.Root className="flex flex-col gap-6">
-            <form.AppField name="eventDate">
-              {(field) => (
-                <field.Root>
-                  <field.Label>{m.wishlists_event_date()}</field.Label>
-                  <field.Text type="date" />
-                </field.Root>
-              )}
-            </form.AppField>
-            <form.DialogFooter>
-              {wishlist.eventDate === null ? null : (
-                <form.Subscribe selector={(state) => state.isSubmitting}>
-                  {(isSubmitting) => (
-                    <Button
-                      disabled={isSubmitting}
-                      onClick={clear}
-                      type="button"
-                      variant="outline"
-                    >
-                      {m.wishlists_event_date_clear()}
-                    </Button>
-                  )}
-                </form.Subscribe>
-              )}
-              <form.SubmitButton>
-                {m.wishlists_event_date_save()}
-              </form.SubmitButton>
-            </form.DialogFooter>
-          </form.Root>
-        </form.AppForm>
-      </ResponsiveDialogContent>
-    </ResponsiveDialog>
+      <form.AppField name="eventDate">
+        {(field) => (
+          <field.Root>
+            <field.Label>{m.wishlists_event_date()}</field.Label>
+            <field.Text type="date" />
+          </field.Root>
+        )}
+      </form.AppField>
+    </EditDialog>
   );
 };
