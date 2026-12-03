@@ -1,11 +1,14 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { cn } from "cn";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { isOnTab } from "#/modules/app/tabs.ts";
 import type { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";
 
-type Tab = (typeof PAGE_TABS)[number] | typeof ACCOUNT_TAB;
+/** `mark`, when given, stands in for the tab's icon and its label, which only a screen reader reads then. */
+type Tab = ((typeof PAGE_TABS)[number] | typeof ACCOUNT_TAB) & {
+  readonly mark?: ReactNode;
+};
 
 /**
  * Tabs drawn as a SegmentedControl: a track whose filled indicator slides to
@@ -53,15 +56,21 @@ export const SlidingTabs = ({
           aria-current={index === current ? "page" : undefined}
           activeOptions={{ exact: true }}
           className={cn(
-            "text-muted-foreground hover:text-foreground aria-[current=page]:text-primary-foreground focus-visible:ring-ring/50 hit-area relative flex min-w-0 items-center justify-center rounded-full font-medium transition-colors duration-200 outline-none focus-visible:ring-3",
+            "group text-muted-foreground hover:text-foreground aria-[current=page]:text-primary-foreground focus-visible:ring-ring/50 hit-area relative flex min-w-0 items-center justify-center rounded-full font-medium transition-colors duration-200 outline-none focus-visible:ring-3",
             tabClassName
           )}
           key={tab.to}
           to={tab.to}
         >
-          <tab.icon aria-hidden className="size-5 shrink-0" />
+          {tab.mark ?? <tab.icon aria-hidden className="size-5 shrink-0" />}
           {/* A long label, in some language, ends in an ellipsis rather than overflowing its tab. */}
-          <span className="max-w-full truncate">{tab.label()}</span>
+          <span
+            className={
+              tab.mark === undefined ? "max-w-full truncate" : "sr-only"
+            }
+          >
+            {tab.label()}
+          </span>
         </Link>
       ))}
     </div>

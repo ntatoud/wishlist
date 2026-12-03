@@ -29,7 +29,7 @@ export const PAGE_TABS = [
   },
 ] as const;
 
-/** A tab on a phone only: from `md`, the avatar menu leads to Account. */
+/** A tab on a phone only, which shows the User's mark: from `md`, the avatar menu leads to Account. */
 export const ACCOUNT_TAB = {
   icon: UserIcon,
   label: m.app_tab_account,

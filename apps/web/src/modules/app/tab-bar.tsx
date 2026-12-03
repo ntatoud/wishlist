@@ -1,15 +1,20 @@
+import type { User } from "@wishlist/contracts/auth/current-user";
 import { m } from "@wishlist/i18n/messages";
 
 import { SlidingTabs } from "#/modules/app/sliding-tabs.tsx";
 import { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";
+import { UserMark } from "#/modules/app/user-mark.tsx";
 
 /**
  * The tabs of a phone: a translucent track that floats above the page.
  * Between the track and the edges, the page shows and takes taps. The track,
  * not the `<nav>`, takes the view transition's name: a name makes its element
  * a backdrop root, and the track's blur would see only the empty `<nav>`.
+ * Account shows only the User's mark, as the avatar of the top bar does, sized
+ * to fill the place of an icon and its label; a picture cannot take the current
+ * tab's colour, so a ring marks it instead.
  */
-export const TabBar = () => (
+export const TabBar = ({ user }: { readonly user: typeof User.Type }) => (
   <nav
     aria-label={m.app_tabs_navigation()}
     className="pb-safe-4 px-safe-3 pointer-events-none fixed inset-x-0 bottom-0 z-10 md:hidden"
@@ -17,7 +22,19 @@ export const TabBar = () => (
     <SlidingTabs
       className="bg-background/80 shadow-tab-bar h-tab-bar view-transition-tab-bar pointer-events-auto border backdrop-blur-xl backdrop-saturate-150"
       tabClassName="flex-col gap-0.5 px-1 text-xs"
-      tabs={[...PAGE_TABS, ACCOUNT_TAB]}
+      tabs={[
+        ...PAGE_TABS,
+        {
+          ...ACCOUNT_TAB,
+          mark: (
+            <UserMark
+              className="group-aria-[current=page]:ring-primary-foreground size-7 transition-shadow duration-200 group-aria-[current=page]:ring-2"
+              pictureHash={null}
+              userId={user.id}
+            />
+          ),
+        },
+      ]}
     />
   </nav>
 );

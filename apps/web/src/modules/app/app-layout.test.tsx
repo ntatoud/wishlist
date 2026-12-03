@@ -142,6 +142,18 @@ describe("on a phone", () => {
     expect(current).toStrictEqual(["/"]);
   });
 
+  it("shows the User's mark in the Account tab", async () => {
+    await page.viewport(PHONE.width, PHONE.height);
+    await renderAt("/");
+
+    const mark = page
+      .getByRole("navigation", { name: "Tabs" })
+      .getByRole("link", { name: "Account" })
+      .getByRole("presentation");
+
+    await expect.element(mark).toBeVisible();
+  });
+
   it("opens the page of a tab", async () => {
     await page.viewport(PHONE.width, PHONE.height);
     await renderAt("/");

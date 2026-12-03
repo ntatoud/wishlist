@@ -4,13 +4,13 @@ import sprouts from "@dicebear/styles/sprouts.json";
 // The lite entry skips DiceBear's validation: the style and options are ours.
 const style = new Style(sprouts);
 
-// The theme's fixed colours (`@wishlist/brand/theme.css`: --chart-1 to -4), in hex as DiceBear
-// wants them. The picture keeps them in both schemes, and each reads on either page.
+// The theme's tints of its primary (`@wishlist/brand/theme.css`: --mark-1 to -4), in hex as
+// DiceBear wants them. The picture keeps them in both schemes, and each reads on either page.
 export const BACKGROUNDS = [
-  "#213bdb",
-  "#f2c02a",
-  "#7d95ff",
-  "#00a4ac",
+  "#cfdeff",
+  "#aac3ff",
+  "#80a1f6",
+  "#5278e5",
 ] as const;
 
 // The server renders for every User: keep the most recent pictures, not one per id ever seen.

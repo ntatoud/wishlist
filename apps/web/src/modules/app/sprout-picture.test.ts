@@ -8,10 +8,10 @@ import { BACKGROUNDS, sproutPicture } from "#/modules/app/sprout-picture.ts";
 /**
  * SHA-256 of the picture of "user-1", from DiceBear 11.1.0 run apart from the app. The browser
  * test of `UserMark` checks the same value: the server and the browser draw the same picture.
- * A DiceBear upgrade that redraws every User changes it, on purpose.
+ * A DiceBear upgrade or new backgrounds redraw every User and change it, on purpose.
  */
 const USER_1_PICTURE_SHA256 =
-  "bdf386fbaf8023fe15c7b220b9e5ae4094cd34e0c5fdb67e6d3fe0f7724274e1";
+  "21a6be1df371fd3145f9866a883fa1d2f7103a0bbce8ffec2cd600ccd173191e";
 
 // OKLCH to sRGB hex, as CSS Color 4 defines it.
 const oklchToHex = (lightness: number, chroma: number, hue: number): string => {
@@ -52,15 +52,15 @@ describe(sproutPicture, () => {
     expect(sha256).toBe(USER_1_PICTURE_SHA256);
   });
 
-  it("takes its backgrounds from the theme's fixed colours", async () => {
+  it("takes its backgrounds from the theme's marks", async () => {
     const theme = await readFile(
       new URL("../../../../../packages/brand/src/theme.css", import.meta.url),
       "utf-8"
     );
 
-    const charts = [1, 2, 3, 4].map((index) => {
+    const marks = [1, 2, 3, 4].map((index) => {
       const match = new RegExp(
-        `--chart-${index}: oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)\\)`,
+        `--mark-${index}: oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)\\)`,
         "u"
       ).exec(theme);
 
@@ -71,6 +71,6 @@ describe(sproutPicture, () => {
       );
     });
 
-    expect(BACKGROUNDS).toStrictEqual(charts);
+    expect(BACKGROUNDS).toStrictEqual(marks);
   });
 });
