@@ -232,7 +232,8 @@ export const DeleteMeSetting = ({ handle }: { readonly handle: string }) => {
               />
               {/* After the password: its link would take the dialog's first focus. */}
               <BackupsNotice />
-              <form.DialogFooter>
+              {/* Stacked at every width: side by side, the French labels overflow the dialog. */}
+              <form.DialogFooter className="sm:flex-col-reverse">
                 <DownloadMyDataButton downloads={downloads} form={form} />
                 <form.SubmitButton variant="destructive">
                   {m.account_delete_confirm()}
