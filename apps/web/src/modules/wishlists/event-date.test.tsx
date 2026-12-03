@@ -126,12 +126,28 @@ describe("the event date of a Wishlist of mine", () => {
     await renderWishlist();
     await expect.element(shown("Dec 25, 2999")).toBeVisible();
     await openEventDate();
-    await expect.element(dateField()).toHaveValue("2999-12-25");
+    await expect.element(dateField()).toHaveValue("12/25/2999");
     await dateField().fill("3000-01-01");
     await page.getByRole("button", { name: "Save" }).click();
 
     await expect.element(shown("Jan 1, 3000")).toBeVisible();
     expect(sent).toStrictEqual([{ eventDate: "3000-01-01" }]);
+  });
+
+  it("picks the date in the calendar, and saves it as before", async () => {
+    const sent = serve("2999-12-25");
+
+    await renderWishlist();
+    await openEventDate();
+    await page.getByRole("button", { name: "Choose a date" }).click();
+    await page
+      .getByRole("gridcell", { name: "Tuesday, December 31, 2999" })
+      .click();
+    await expect.element(dateField()).toHaveValue("12/31/2999");
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect.element(shown("Dec 31, 2999")).toBeVisible();
+    expect(sent).toStrictEqual([{ eventDate: "2999-12-31" }]);
   });
 
   it("clears the date, and the header shows none", async () => {
