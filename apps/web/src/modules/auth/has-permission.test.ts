@@ -9,6 +9,7 @@ const userWith = (role: (typeof User.Type)["role"]): typeof User.Type => ({
   email: "ada@wishlist.dev",
   handle: "ada",
   id: "0196f0c4-0000-7000-8000-000000000001",
+  pictureHash: null,
   role,
 });
 
