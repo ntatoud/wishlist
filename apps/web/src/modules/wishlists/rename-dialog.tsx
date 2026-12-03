@@ -1,49 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
-import { Schema } from "effect";
 
 import { Rename } from "@wishlist/contracts/wishlists/wishlist";
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
-import { orSubmitFailed, schemaFormOptions, useAppForm } from "@wishlist/form";
 import { m } from "@wishlist/i18n/messages";
-import {
-  ResponsiveDialog,
-  ResponsiveDialogContent,
-  ResponsiveDialogHeader,
-  ResponsiveDialogTitle,
-} from "@wishlist/ui/responsive-dialog";
 import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
+import { EditDialog } from "#/modules/app/edit-dialog.tsx";
+import { useEditForm } from "#/modules/app/use-edit-form.ts";
 import { refetchWishlists } from "#/modules/wishlists/wishlist-mutations.ts";
-
-const decodeRename = Schema.decodeSync(Rename);
-
-const useRenameForm = (
-  wishlist: Wishlist,
-  controller: ResponsiveDialogController
-) => {
-  const rename = useMutation(
-    api.wishlists.rename.mutationOptions({
-      onSuccess: async (_data, _variables, _onMutateResult, context) => {
-        await refetchWishlists(context);
-      },
-    })
-  );
-
-  return useAppForm({
-    ...schemaFormOptions(Rename, { name: wishlist.name }),
-    onSubmit: async ({ value }) => {
-      await orSubmitFailed(
-        rename.mutateAsync({
-          params: { id: wishlist.id },
-          payload: decodeRename(value),
-        }),
-        m.wishlists_rename_failed()
-      );
-      controller.close();
-    },
-  });
-};
 
 /** A form to rename the Wishlist, in a dialog, or a sheet on a phone. */
 export const RenameDialog = ({
@@ -53,40 +18,41 @@ export const RenameDialog = ({
   readonly wishlist: Wishlist;
   readonly controller: ResponsiveDialogController;
 }) => {
-  const form = useRenameForm(wishlist, controller);
+  const rename = useMutation(
+    api.wishlists.rename.mutationOptions({
+      onSuccess: async (_data, _variables, _onMutateResult, context) => {
+        await refetchWishlists(context);
+      },
+    })
+  );
+
+  const values = { name: wishlist.name };
+
+  const form = useEditForm({
+    controller,
+    failed: m.wishlists_rename_failed(),
+    save: async (payload) =>
+      await rename.mutateAsync({ params: { id: wishlist.id }, payload }),
+    schema: Rename,
+    values,
+  });
 
   return (
-    <ResponsiveDialog
+    <EditDialog
       controller={controller}
-      // Mounted while closed: each open starts from the Wishlist as it is now.
-      onOpenChange={(open) => {
-        if (open) {
-          form.reset({ name: wishlist.name });
-        }
-      }}
+      form={form}
+      submit={m.wishlists_rename()}
+      title={m.wishlists_rename_title()}
+      values={values}
     >
-      <ResponsiveDialogContent>
-        <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>
-            {m.wishlists_rename_title()}
-          </ResponsiveDialogTitle>
-        </ResponsiveDialogHeader>
-        <form.AppForm>
-          <form.Root className="flex flex-col gap-6">
-            <form.AppField name="name">
-              {(field) => (
-                <field.Root>
-                  <field.Label>{m.wishlists_name_label()}</field.Label>
-                  <field.Text />
-                </field.Root>
-              )}
-            </form.AppField>
-            <form.DialogFooter>
-              <form.SubmitButton>{m.wishlists_rename()}</form.SubmitButton>
-            </form.DialogFooter>
-          </form.Root>
-        </form.AppForm>
-      </ResponsiveDialogContent>
-    </ResponsiveDialog>
+      <form.AppField name="name">
+        {(field) => (
+          <field.Root>
+            <field.Label>{m.wishlists_name_label()}</field.Label>
+            <field.Text />
+          </field.Root>
+        )}
+      </form.AppField>
+    </EditDialog>
   );
 };
