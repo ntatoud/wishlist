@@ -37,6 +37,7 @@ const friendsQuery = (userId: string) =>
       "users.id",
       "users.displayName",
       "users.handle",
+      "users.pictureHash",
       "friendships.createdAt as friendsSince",
     ]);
 
@@ -86,7 +87,7 @@ const makeInviteQueries = Effect.gen(function* makeInviteQueries() {
       execute(
         db
           .selectFrom("users")
-          .select(["id", "displayName", "handle"])
+          .select(["id", "displayName", "handle", "pictureHash"])
           .where("inviteToken", "=", token)
       ),
   });

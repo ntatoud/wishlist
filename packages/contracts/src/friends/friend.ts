@@ -1,6 +1,9 @@
 import { Schema } from "effect";
 
-/** A Friend of the signed-in User, and since when they are Friends. */
+/**
+ * A Friend of the signed-in User, the hash of their Profile picture (`null`
+ * for none), and since when they are Friends.
+ */
 export class Friend extends Schema.Class<
   Friend,
   { readonly brand: unique symbol }
@@ -9,6 +12,7 @@ export class Friend extends Schema.Class<
   friendsSince: Schema.DateTimeUtcFromDate,
   handle: Schema.String,
   id: Schema.String,
+  pictureHash: Schema.NullOr(Schema.String),
 }) {}
 
 /**
@@ -20,11 +24,15 @@ export const InviteLink = Schema.Struct({ token: Schema.String });
 /** The shape of every Invite link token; anything else is no invite. */
 export const INVITE_TOKEN_PATTERN = /^[\w-]{22}$/u;
 
-/** The User an Invite link belongs to. */
+/**
+ * The User an Invite link belongs to, with the hash of their Profile picture
+ * (`null` for none).
+ */
 export const Inviter = Schema.Struct({
   displayName: Schema.String,
   handle: Schema.String,
   id: Schema.String,
+  pictureHash: Schema.NullOr(Schema.String),
 });
 
 /** Whose Invite link a token is, as anyone holding it may read. */

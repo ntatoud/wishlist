@@ -214,6 +214,40 @@ export const befriendUsers = async (
   );
 };
 
+/** A 256×256 lossy WebP, a Profile picture the server accepts. */
+const PROFILE_PICTURE = Uint8Array.from(
+  Buffer.from(
+    "UklGRsACAABXRUJQVlA4ILQCAADQGwCdASoAAQABPp1Oo04lpCMiICgAsBOJZ27g1X+C//i/R/YP858bvAOED9/n+7vyAKaU/eeoqfvPUAb/CFJ//4QpJf9Z//JyX99//////B//3f//mLf///k////8iOLP/bb1P/2LP//WX/xf//V7n///xf/+D///////h7//2f///g///+X/Wc8f/////g/6X//KX//5O///9RP////2f/+t/Hrf8tbf2WTf/+9fN////+5///vark7g/zv/+Q/QPwIoi/3dqs5EIREUGus3+REREQ5xEQREREQyIoEiIiIiGREREAAA/pkFf/5cl/b9/NTYx7ecH7LvzniAv10VzBu/2T9f/KO1vCphzbVW0Ni0iZdyxx3ZXdrY/5Rbhs72dAo6M2WxKAGTOOJMcimYVXpMv3Wbz0Wh9aX3HXJiIKvIo7y/OgyZKSzj/xrzad6rDwH7XXNLRI54T9LVUOcx7iIlDeQhOd9ZeaWl2YqyFcksxvpnExc1SPUfrxOaUJ4QDJ30ZsLCe6Ha6NDrrcD58VNP5JNjzSVT+07tnFs4RYQ4v+TTlMkuZx5lpjpr7whNcAjiyMLJs1h7K2HoZX/QaPfmoZw7YHDXrtbbiaVQsd1NyBnbq96u+5S3UgHL9sIB6boy34hbUZJQaV+BgLw/i/BxhV87VeKGJphitR+7xqniDp1FDuRYzMSqzOrpioGbQQ2uVU+vpsW4cfRqSzsbxi2gJvTZ8ujZ7Ljrj+4WQar8B6fxHzXIVWuVW3Z3G44a01z6rhKiS2fXrLBYVu2NjabDBX25abXzQcRTJiM/6+azi3W2OjCDZZgAtEWMzEqunORnS14mp5g/YXsvqo/46AAMqgzLeM0iyoMHrg/fJCwYAAAKUZNf/vljAZOpGXwAAAAWcgd0gAAAAMg0AAAAAAAAAA==",
+    "base64"
+  )
+);
+
+const decodePictureHash = Schema.decodeUnknownSync(
+  Schema.Struct({ pictureHash: Schema.String })
+);
+
+/** Gives `user` a Profile picture: its hash. */
+export const setProfilePicture = async (
+  handler: Handler,
+  user: Pick<TestUser, "cookie">
+): Promise<string> => {
+  const headers = new Headers(browserHeaders);
+  headers.set("content-type", "image/webp");
+  headers.set("cookie", user.cookie);
+
+  const response = await answered(
+    handler,
+    new Request(`${TEST_APP_URL}/api/me/picture`, {
+      body: PROFILE_PICTURE,
+      headers,
+      method: "PUT",
+    }),
+    HTTP_OK
+  );
+
+  return decodePictureHash(await response.json()).pictureHash;
+};
+
 const decodeFriendWishlists = Schema.decodeUnknownSync(
   Schema.toCodecJson(FriendWishlistList)
 );

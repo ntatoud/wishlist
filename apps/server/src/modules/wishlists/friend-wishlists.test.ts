@@ -173,6 +173,7 @@ describe("/api/friends/:handle/wishlists", () => {
       displayName: "Alice",
       handle: "alice",
       id: alice.id,
+      pictureHash: null,
     });
     expect(listed.map(({ id }) => id)).toStrictEqual([
       wishlists.today,
@@ -204,7 +205,7 @@ describe("/api/friends/:handle/wishlists", () => {
     const seen = await listOk(alice.cookie, bob.handle);
 
     expect(seen).toStrictEqual({
-      owner: { displayName: "Bob", handle: "bob", id: bob.id },
+      owner: { displayName: "Bob", handle: "bob", id: bob.id, pictureHash: null },
       wishlists: [],
     });
   });

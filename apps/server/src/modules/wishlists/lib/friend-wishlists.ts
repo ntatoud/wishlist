@@ -44,10 +44,11 @@ export class FriendWishlists extends Context.Service<
 
       const ownerOf = (userId: string, handle: string) =>
         friends.friend(userId, handle).pipe(
-          Effect.map(({ displayName, handle: ownerHandle, id }) => ({
+          Effect.map(({ displayName, handle: ownerHandle, id, pictureHash }) => ({
             displayName,
             handle: ownerHandle,
             id,
+            pictureHash,
           }))
         );
 
