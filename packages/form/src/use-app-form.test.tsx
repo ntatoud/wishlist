@@ -449,6 +449,19 @@ describe("form.SubmitButton", () => {
     await expect.poll(() => onSubmit).toHaveBeenCalledOnce();
   });
 
+  it("submits with Ctrl+Enter from a field", async () => {
+    expect.hasAssertions();
+
+    const onSubmit = vi.fn<() => void>();
+    await render(<NameForm onSubmit={onSubmit} />);
+
+    await userEvent.tab();
+    await userEvent.keyboard("Ada");
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+
+    await expect.poll(() => onSubmit).toHaveBeenCalledOnce();
+  });
+
   it("keeps the focus and ignores every way to submit while the form submits", async () => {
     expect.hasAssertions();
 
