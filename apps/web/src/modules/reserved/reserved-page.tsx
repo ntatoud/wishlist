@@ -3,16 +3,10 @@ import { BookmarkCheckIcon } from "lucide-react";
 
 import { m } from "@wishlist/i18n/messages";
 import { matchListQuery } from "@wishlist/ui-state";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@wishlist/ui/empty";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
+import { EmptyState } from "#/modules/app/empty-state.tsx";
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
@@ -21,15 +15,11 @@ import { ReservedGroup } from "#/modules/reserved/reserved-group.tsx";
 const SKELETON_ROWS = [0, 1] as const;
 
 const NothingReserved = () => (
-  <Empty>
-    <EmptyHeader>
-      <EmptyMedia variant="icon">
-        <BookmarkCheckIcon aria-hidden />
-      </EmptyMedia>
-      <EmptyTitle>{m.reserved_empty_title()}</EmptyTitle>
-      <EmptyDescription>{m.reserved_empty_description()}</EmptyDescription>
-    </EmptyHeader>
-  </Empty>
+  <EmptyState
+    description={m.reserved_empty_description()}
+    icon={<BookmarkCheckIcon aria-hidden />}
+    title={m.reserved_empty_title()}
+  />
 );
 
 /** My Reservations on my Friends' Wishlists, one group per Friend. */

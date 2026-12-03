@@ -5,16 +5,9 @@ import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { matchListQuery } from "@wishlist/ui-state";
 import { Button } from "@wishlist/ui/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@wishlist/ui/empty";
 
 import { api } from "#/lib/api.ts";
+import { EmptyState } from "#/modules/app/empty-state.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { WishCard } from "#/modules/wishlists/wish-card.tsx";
@@ -29,21 +22,18 @@ const WishesPending = () => (
 );
 
 const NoWishes = ({ onAdd }: { readonly onAdd: () => Promise<void> }) => (
-  <Empty className="border">
-    <EmptyHeader>
-      <EmptyMedia variant="icon">
-        <GiftIcon aria-hidden />
-      </EmptyMedia>
-      <EmptyTitle>{m.wishes_empty_title()}</EmptyTitle>
-      <EmptyDescription>{m.wishes_empty_description()}</EmptyDescription>
-    </EmptyHeader>
-    <EmptyContent>
+  <EmptyState
+    action={
       <Button onClick={onAdd}>
         <PlusIcon aria-hidden />
         {m.wishes_add()}
       </Button>
-    </EmptyContent>
-  </Empty>
+    }
+    className="border"
+    description={m.wishes_empty_description()}
+    icon={<GiftIcon aria-hidden />}
+    title={m.wishes_empty_title()}
+  />
 );
 
 /**

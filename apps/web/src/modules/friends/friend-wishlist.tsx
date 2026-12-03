@@ -12,6 +12,7 @@ import { matchQuery } from "@wishlist/ui-state";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { BackButton } from "#/modules/app/back-button.tsx";
+import { EmptyState } from "#/modules/app/empty-state.tsx";
 import { FriendLoadError } from "#/modules/friends/friend-load-error.tsx";
 import { FriendPageFrame } from "#/modules/friends/friend-page-frame.tsx";
 import { FriendPagePending } from "#/modules/friends/friend-page-pending.tsx";
@@ -25,7 +26,6 @@ import {
 } from "#/modules/friends/friend-wishes.ts";
 import { NotAFriend } from "#/modules/friends/not-a-friend.tsx";
 import { NotSharedWithAll } from "#/modules/friends/not-shared-with-all.tsx";
-import { Notice } from "#/modules/friends/notice.tsx";
 import { SecretWishes } from "#/modules/friends/secret-wishes.tsx";
 import { WishCardsSkeleton } from "#/modules/wishlists/wish-cards-skeleton.tsx";
 
@@ -79,7 +79,8 @@ const Wishes = ({
 }) => {
   if (wishes.length === 0) {
     return (
-      <Notice
+      <EmptyState
+        className="border"
         description={m.friends_wishlist_no_wishes_description({ name })}
         icon={<GiftIcon aria-hidden />}
         title={m.friends_wishlist_no_wishes_title()}

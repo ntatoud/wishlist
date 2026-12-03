@@ -11,6 +11,7 @@ import { Badge } from "@wishlist/ui/badge";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { BackButton } from "#/modules/app/back-button.tsx";
+import { EmptyState } from "#/modules/app/empty-state.tsx";
 import { FriendLoadError } from "#/modules/friends/friend-load-error.tsx";
 import { FriendPageFrame } from "#/modules/friends/friend-page-frame.tsx";
 import { FriendPagePending } from "#/modules/friends/friend-page-pending.tsx";
@@ -19,7 +20,6 @@ import {
   useLeaveToFriends,
 } from "#/modules/friends/friend-wishes.ts";
 import { NotSharedWithAll } from "#/modules/friends/not-shared-with-all.tsx";
-import { Notice } from "#/modules/friends/notice.tsx";
 
 const SKELETON_ROWS = [0, 1, 2] as const;
 
@@ -27,7 +27,8 @@ type Data = typeof FriendWishlistList.Type;
 
 // Whether hidden ones exist stays unsaid: an Audience must not leak.
 const NoWishlists = ({ name }: { readonly name: string }) => (
-  <Notice
+  <EmptyState
+    className="border"
     description={m.friends_wishlists_empty_description({ name })}
     icon={<GiftIcon aria-hidden />}
     title={m.friends_wishlists_empty_title()}

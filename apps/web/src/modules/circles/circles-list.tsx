@@ -5,18 +5,11 @@ import type { Circle } from "@wishlist/contracts/circles/circle";
 import { m } from "@wishlist/i18n/messages";
 import { matchListQuery } from "@wishlist/ui-state";
 import { Button } from "@wishlist/ui/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@wishlist/ui/empty";
 import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
+import { EmptyState } from "#/modules/app/empty-state.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { CircleFriendsDialog } from "#/modules/circles/circle-friends-dialog.tsx";
@@ -25,21 +18,6 @@ import { friendCount } from "#/modules/circles/friend-count.ts";
 import { NewCircleButton } from "#/modules/circles/new-circle-button.tsx";
 
 const SKELETON_ROWS = [0, 1] as const;
-
-const NoCircles = () => (
-  <Empty className="border">
-    <EmptyHeader>
-      <EmptyMedia variant="icon">
-        <CircleDashedIcon aria-hidden />
-      </EmptyMedia>
-      <EmptyTitle>{m.circles_empty_title()}</EmptyTitle>
-      <EmptyDescription>{m.circles_empty_description()}</EmptyDescription>
-    </EmptyHeader>
-    <EmptyContent>
-      <NewCircleButton variant="default" />
-    </EmptyContent>
-  </Empty>
-);
 
 /** A Circle: tapping it opens its Friends, its menu renames or deletes it. */
 const CircleRow = ({ circle }: { readonly circle: Circle }) => {
@@ -91,7 +69,13 @@ export const CirclesList = () => {
           error={refreshError}
           message={m.circles_refresh_failed()}
         />
-        <NoCircles />
+        <EmptyState
+          action={<NewCircleButton variant="default" />}
+          className="border"
+          description={m.circles_empty_description()}
+          icon={<CircleDashedIcon aria-hidden />}
+          title={m.circles_empty_title()}
+        />
       </div>
     ),
     Error: () => (

@@ -8,17 +8,10 @@ import { m } from "@wishlist/i18n/messages";
 import { matchListQuery } from "@wishlist/ui-state";
 import { Badge } from "@wishlist/ui/badge";
 import { Button } from "@wishlist/ui/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@wishlist/ui/empty";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
+import { EmptyState } from "#/modules/app/empty-state.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { AudienceLine } from "#/modules/wishlists/audience-line.tsx";
@@ -26,21 +19,18 @@ import { AudienceLine } from "#/modules/wishlists/audience-line.tsx";
 const SKELETON_ROWS = [0, 1, 2] as const;
 
 const NoWishlists = ({ onCreate }: { readonly onCreate: () => void }) => (
-  <Empty className="border">
-    <EmptyHeader>
-      <EmptyMedia variant="icon">
-        <GiftIcon aria-hidden />
-      </EmptyMedia>
-      <EmptyTitle>{m.wishlists_empty_title()}</EmptyTitle>
-      <EmptyDescription>{m.wishlists_empty_description()}</EmptyDescription>
-    </EmptyHeader>
-    <EmptyContent>
+  <EmptyState
+    action={
       <Button onClick={onCreate}>
         <PlusIcon aria-hidden data-icon="inline-start" />
         {m.wishlists_create()}
       </Button>
-    </EmptyContent>
-  </Empty>
+    }
+    className="border"
+    description={m.wishlists_empty_description()}
+    icon={<GiftIcon aria-hidden />}
+    title={m.wishlists_empty_title()}
+  />
 );
 
 const WishlistItem = ({ wishlist }: { readonly wishlist: ListedWishlist }) => (

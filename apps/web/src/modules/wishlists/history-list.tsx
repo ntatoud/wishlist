@@ -4,16 +4,10 @@ import { ArchiveIcon } from "lucide-react";
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { m } from "@wishlist/i18n/messages";
 import { matchListQuery } from "@wishlist/ui-state";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@wishlist/ui/empty";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
+import { EmptyState } from "#/modules/app/empty-state.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { HistoryItem } from "#/modules/wishlists/history-item.tsx";
@@ -30,17 +24,12 @@ const HistoryPending = () => (
 );
 
 const NoHistory = () => (
-  <Empty className="border">
-    <EmptyHeader>
-      <EmptyMedia variant="icon">
-        <ArchiveIcon aria-hidden />
-      </EmptyMedia>
-      <EmptyTitle>{m.wishes_history_empty_title()}</EmptyTitle>
-      <EmptyDescription>
-        {m.wishes_history_empty_description()}
-      </EmptyDescription>
-    </EmptyHeader>
-  </Empty>
+  <EmptyState
+    className="border"
+    description={m.wishes_history_empty_description()}
+    icon={<ArchiveIcon aria-hidden />}
+    title={m.wishes_history_empty_title()}
+  />
 );
 
 /**
