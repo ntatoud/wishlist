@@ -12,8 +12,8 @@ import {
 import type { AlertDialogController } from "@wishlist/ui/alert-dialog";
 
 /**
- * Asks before deleting a Wish, an Owner's or a Secret Wish: `onDelete` runs
- * from its Delete button, disabled while `deleting`.
+ * Asks before deleting something: `onDelete` runs from its Delete button,
+ * disabled while `deleting`.
  */
 export const ConfirmDeleteDialog = ({
   controller,
@@ -31,17 +31,17 @@ export const ConfirmDeleteDialog = ({
   <AlertDialog controller={controller}>
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>{m.wishes_delete_title({ title })}</AlertDialogTitle>
+        <AlertDialogTitle>{title}</AlertDialogTitle>
         <AlertDialogDescription>{description}</AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogCancel>{m.wishes_delete_cancel()}</AlertDialogCancel>
+        <AlertDialogCancel>{m.common_cancel()}</AlertDialogCancel>
         <AlertDialogAction
           disabled={deleting}
           onClick={onDelete}
           variant="destructive"
         >
-          {m.wishes_delete()}
+          {m.common_delete()}
         </AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>

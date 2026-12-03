@@ -6,7 +6,7 @@ import type { AlertDialogController } from "@wishlist/ui/alert-dialog";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
-import { ConfirmDeleteDialog } from "#/modules/wishlists/confirm-delete-dialog.tsx";
+import { ConfirmDeleteDialog } from "#/modules/app/confirm-delete-dialog.tsx";
 import { refetchWishes } from "#/modules/wishlists/wishlist-mutations.ts";
 
 /** Asks before deleting the Wish, which its Owner never sees again. */
@@ -37,7 +37,7 @@ export const DeleteWishDialog = ({
       onDelete={() => {
         remove.mutate({ params: { id: wish.id } });
       }}
-      title={wish.title}
+      title={m.wishes_delete_title({ title: wish.title })}
     />
   );
 };

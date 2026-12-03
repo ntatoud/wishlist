@@ -8,12 +8,12 @@ import type { AlertDialogController } from "@wishlist/ui/alert-dialog";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
+import { ConfirmDeleteDialog } from "#/modules/app/confirm-delete-dialog.tsx";
 import {
   isStaleRefusal,
   refetchReservations,
   settleStaleRefusal,
 } from "#/modules/friends/friend-wishes.ts";
-import { ConfirmDeleteDialog } from "#/modules/wishlists/confirm-delete-dialog.tsx";
 
 const isSecretWishReserved = Schema.is(SecretWishReserved);
 
@@ -62,7 +62,7 @@ export const DeleteSecretWishDialog = ({
       onDelete={() => {
         remove.mutate({ params: { id: wish.id } });
       }}
-      title={wish.title}
+      title={m.wishes_delete_title({ title: wish.title })}
     />
   );
 };
