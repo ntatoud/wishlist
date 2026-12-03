@@ -1,6 +1,9 @@
 import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
+import { OpenApi } from "effect/http-api";
 import { afterAll, describe, expect, it } from "vite-plus/test";
+
+import { Api } from "@wishlist/contracts/api";
 
 import { AppLayer } from "#/app.ts";
 import {
@@ -190,7 +193,7 @@ const pictureStatus = async (userId: string, hash: string) => {
 };
 
 const pictureHashOfMe = async (user: TestUser) => {
-  const response = await handler(apiRequest("GET", "/auth/me", user.cookie));
+  const response = await handler(apiRequest("GET", "/me", user.cookie));
 
   return decodeMe(await response.json()).pictureHash;
 };
@@ -397,12 +400,36 @@ describe("Profile pictures", () => {
     const hash = await setPicture(user, lossy);
 
     const deleted = await handler(
-      apiRequest("POST", "/auth/me/delete", user.cookie, {
+      apiRequest("POST", "/me/delete", user.cookie, {
         password: TEST_PASSWORD,
       })
     );
 
     expect(deleted.status).toBe(204);
     await expect(pictureStatus(user.id, hash)).resolves.toBe(404);
+  });
+});
+
+describe("API docs", () => {
+  const spec = OpenApi.fromApi(Api);
+
+  it("list the Profile picture read in the users group", () => {
+    expect(
+      spec.paths["/api/users/{id}/picture/{hash}"]?.get?.tags
+    ).toStrictEqual(["users"]);
+  });
+
+  it("list no group without an endpoint", () => {
+    const methods = ["get", "put", "post", "delete", "patch"] as const;
+
+    const used = new Set(
+      Object.values(spec.paths).flatMap((item) =>
+        methods.flatMap((method) => item[method]?.tags ?? [])
+      )
+    );
+
+    expect(
+      spec.tags.map(({ name }) => name).filter((name) => !used.has(name))
+    ).toStrictEqual([]);
   });
 });

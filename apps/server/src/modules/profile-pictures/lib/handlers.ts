@@ -3,7 +3,6 @@ import { HttpEffect, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder, HttpApiSchema } from "effect/http-api";
 
 import { Api } from "@wishlist/contracts/api";
-import { CurrentUser } from "@wishlist/contracts/auth/current-user";
 
 import { ProfilePictures } from "#/modules/profile-pictures/lib/service.ts";
 
@@ -34,8 +33,6 @@ export const ProfilePicturesHandlers = HttpApiBuilder.group(
           Effect.tap(() => keepForever),
           Effect.map((body) => HttpApiSchema.withHeaders({ body, headers }))
         ),
-      set: ({ payload }) =>
-        CurrentUser.use(({ id }) => pictures.set(id, payload)),
     });
   })
 );

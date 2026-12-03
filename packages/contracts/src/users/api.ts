@@ -13,7 +13,8 @@ export class UsersApi extends HttpApiGroup.make("users")
       .annotate(RequiredPermission, "users:list")
       .annotateMerge(
         OpenApi.annotations({
-          description: "Every User, oldest first.",
+          description:
+            "Every User, oldest first. For an Admin: 401 without a Session; 403 without the `users:list` Permission.",
         })
       )
   )
@@ -21,6 +22,6 @@ export class UsersApi extends HttpApiGroup.make("users")
   .annotateMerge(
     OpenApi.annotations({
       description:
-        "Managing Users, for an Admin: without a Session, every endpoint answers 401; without its Permission, 403.",
+        "Users: the list of them, and a User's Profile picture. Each endpoint says who may call it.",
     })
   ) {}

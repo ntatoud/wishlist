@@ -38,7 +38,7 @@ const emptyDataExport: typeof DataExportInput.Encoded = { password: "" };
 const JSON_INDENT = 2;
 
 const useDataExportForm = (controller: ResponsiveDialogController) => {
-  const exportMyData = useMutation(api.auth.exportMyData.mutationOptions());
+  const exportMyData = useMutation(api.me.export.mutationOptions());
 
   return useAppForm({
     ...schemaFormOptions(DataExportInput, emptyDataExport),

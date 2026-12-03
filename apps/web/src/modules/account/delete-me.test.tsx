@@ -188,12 +188,12 @@ describe("deleting oneself, the password", () => {
       {
         body: { password: "not mine" },
         method: "POST",
-        path: "/api/auth/me/delete",
+        path: "/api/me/delete",
       },
       {
         body: { password: "correct horse battery" },
         method: "POST",
-        path: "/api/auth/me/delete",
+        path: "/api/me/delete",
       },
     ]);
   });

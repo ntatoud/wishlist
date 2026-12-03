@@ -32,7 +32,7 @@ const useHandleForm = (
   controller: ResponsiveDialogController
 ) => {
   const updateCurrentUser = useUpdateCurrentUser();
-  const change = useMutation(api.auth.changeHandle.mutationOptions());
+  const change = useMutation(api.me.changeHandle.mutationOptions());
 
   return useAppForm({
     ...schemaFormOptions(ChangeHandle, { handle: user.handle }),

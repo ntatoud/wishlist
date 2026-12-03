@@ -31,7 +31,7 @@ const emptyDeleteMe: typeof DeleteMeInput.Encoded = { password: "" };
 // Once deleted, every Session is gone: the User leaves as after a Sign-out.
 const useDeleteMeForm = () => {
   const switchUser = useSwitchUser();
-  const deleteMe = useMutation(api.auth.deleteMe.mutationOptions());
+  const deleteMe = useMutation(api.me.delete.mutationOptions());
 
   return useAppForm({
     ...schemaFormOptions(DeleteMeInput, emptyDeleteMe),

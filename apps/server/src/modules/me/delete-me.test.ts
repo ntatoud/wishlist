@@ -49,7 +49,7 @@ const expectStatus = async (request: Request, status: number) => {
 const join = async (handle: string) => await signUpUser(handler, handle);
 
 const deleteMe = (cookie: string, password: string) =>
-  apiRequest("POST", "/auth/me/delete", cookie, { password });
+  apiRequest("POST", "/me/delete", cookie, { password });
 
 const makeFriends = async (inviter: TestUser, invitee: TestUser) => {
   await befriendUsers(handler, inviter, invitee);
@@ -117,7 +117,7 @@ describe("deleting oneself with a wrong password", () => {
       _tag: "WrongPassword",
     });
 
-    await expectStatus(apiRequest("GET", "/auth/me", zoe.cookie), 200);
+    await expectStatus(apiRequest("GET", "/me", zoe.cookie), 200);
     await expectStatus(
       signInRequest({ email: zoe.email, password: TEST_PASSWORD }),
       200
@@ -128,7 +128,7 @@ describe("deleting oneself with a wrong password", () => {
     const response = await handler(deleteMe(zoe.cookie, ""));
 
     expect(response.status).toBe(400);
-    await expectStatus(apiRequest("GET", "/auth/me", zoe.cookie), 200);
+    await expectStatus(apiRequest("GET", "/me", zoe.cookie), 200);
   });
 });
 
@@ -175,7 +175,7 @@ describe("once Ann deletes herself", () => {
   it("ends every one of her Sessions", async () => {
     const statuses = await Promise.all(
       [ann.cookie, otherSession].map(async (cookie) => {
-        const response = await handler(apiRequest("GET", "/auth/me", cookie));
+        const response = await handler(apiRequest("GET", "/me", cookie));
 
         return response.status;
       })
@@ -233,7 +233,7 @@ describe("deleting oneself, without a Session", () => {
 
   it("answers 401", async () => {
     const response = await handler(
-      apiRequest("POST", "/auth/me/delete", undefined, {
+      apiRequest("POST", "/me/delete", undefined, {
         password: TEST_PASSWORD,
       })
     );

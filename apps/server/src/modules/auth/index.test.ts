@@ -62,7 +62,7 @@ const myWishlists = (cookie: string): Request =>
   new Request(`${TEST_APP_URL}/api/wishlists`, { headers: { cookie } });
 
 const me = (cookie?: string): Request =>
-  new Request(`${TEST_APP_URL}/api/auth/me`, {
+  new Request(`${TEST_APP_URL}/api/me`, {
     headers: cookie === undefined ? {} : { cookie },
   });
 
@@ -592,51 +592,6 @@ describe("/api/auth/sign-in, without a login", () => {
     );
 
     expect(response.status).toBe(400);
-  });
-});
-
-describe("/api/auth/me", () => {
-  const { handler, dispose } = lazyWebHandler(() =>
-    HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
-      { disableLogger: true }
-    )
-  );
-
-  afterAll(dispose);
-
-  it("answers the User of the Session", async () => {
-    const signedUp = await handler(
-      signUp({
-        displayName: "Ada Lovelace",
-        email: "ada@example.com",
-        handle: "ada",
-        password: PASSWORD,
-      })
-    );
-
-    const user = decodeUser(await signedUp.json());
-
-    const response = await handler(me(cookiesOf(signedUp)));
-
-    expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toStrictEqual({
-      displayName: "Ada Lovelace",
-      email: "ada@example.com",
-      handle: "ada",
-      id: user.id,
-      pictureHash: null,
-      role: null,
-    });
-  });
-
-  it("answers 401 SignedOut without a Session", async () => {
-    const response = await handler(me());
-
-    expect(response.status).toBe(401);
-    await expect(response.json()).resolves.toStrictEqual({
-      _tag: "SignedOut",
-    });
   });
 });
 

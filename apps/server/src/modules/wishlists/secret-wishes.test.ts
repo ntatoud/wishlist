@@ -241,7 +241,7 @@ const creatorEndsFriendship = async ({ creator, host }: Trio) =>
   await call(creator, "DELETE", `/friends/${host.handle}`);
 
 const creatorDeletesSelf = async ({ creator }: Trio) =>
-  await call(creator, "POST", "/auth/me/delete", { password: TEST_PASSWORD });
+  await call(creator, "POST", "/me/delete", { password: TEST_PASSWORD });
 
 const NOTED = {
   note: "From the three of us",

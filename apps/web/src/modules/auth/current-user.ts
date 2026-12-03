@@ -10,14 +10,14 @@ import { callApiInProcess } from "#/lib/in-process-api.ts";
 /**
  * The User of the incoming request's Session, or `null` without one. Runs on
  * the server, during server rendering as on a client navigation: it calls
- * `api.auth.me` with the request's cookies through the typed client of `Api`,
+ * `api.me.get` with the request's cookies through the typed client of `Api`,
  * served in process, so the Session is verified by the API itself.
  */
 const getCurrentUser = createServerFn({ method: "GET" }).handler(
   async (): Promise<typeof User.Type | null> =>
     await callApiInProcess((api) =>
-      api.auth
-        .me()
+      api.me
+        .get()
         .pipe(Effect.catchTag("SignedOut", () => Effect.succeed(null)))
     )
 );

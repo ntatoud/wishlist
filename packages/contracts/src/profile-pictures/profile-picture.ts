@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { HttpApiSchema } from "effect/http-api";
 
 /** The side, in pixels, of every Profile picture: a square. */
 export const PROFILE_PICTURE_SIZE = 256;
@@ -9,8 +10,10 @@ export const PROFILE_PICTURE_MAX_BYTES = 204_800;
 /** The media type of every Profile picture. */
 export const PROFILE_PICTURE_TYPE = "image/webp";
 
-/** A Profile picture's bytes: a WebP, as its body is sent and answered. */
-export const ProfilePictureBytes = Schema.Uint8Array;
+/** A Profile picture's bytes: a WebP body, sent and answered as its raw bytes. */
+export const ProfilePictureBytes = Schema.Uint8Array.pipe(
+  HttpApiSchema.asUint8Array({ contentType: PROFILE_PICTURE_TYPE })
+);
 
 /** The hash of the User's Profile picture, which its URL carries. */
 export const ProfilePictureHash = Schema.Struct({ pictureHash: Schema.String });
