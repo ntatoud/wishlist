@@ -1,7 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-/** The link between Sign-in and Sign-up: it keeps where to land once signed in. */
+/**
+ * The link between Sign-in and Sign-up: it keeps where to land once signed in,
+ * and replaces the page it leaves, so history holds one of the two.
+ */
 export const SwitchPageLink = ({
   children,
   prompt,
@@ -17,6 +20,7 @@ export const SwitchPageLink = ({
     {prompt}{" "}
     <Link
       className="text-foreground hover:text-primary underline underline-offset-4 transition-colors"
+      replace
       search={{ redirect }}
       to={to}
     >
