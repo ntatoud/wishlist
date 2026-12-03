@@ -244,6 +244,7 @@
   "account_delete_lost_handle": "Your Handle {handle} becomes free for anyone.",
   "account_delete_backups": "Your data is erased right away. Our backups keep it for 6 hours at most, then it is gone from them too.",
   "account_delete_backups_link": "Learn more about backups",
+  "account_delete_download": "Download my data",
   "account_password_label": "Your password, to confirm",
   "account_dev_fill_password": "Fill in the dev password",
   "account_delete_confirm": "Delete my account",

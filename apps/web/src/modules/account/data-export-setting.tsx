@@ -1,12 +1,6 @@
-import { useMutation } from "@tanstack/react-query";
-import { Schema } from "effect";
 import { DownloadIcon } from "lucide-react";
 
-import {
-  DataExport,
-  DataExportInput,
-  dataExportFileName,
-} from "@wishlist/contracts/auth/data-export";
+import { DataExportInput } from "@wishlist/contracts/auth/data-export";
 import { schemaFormOptions, useAppForm } from "@wishlist/form";
 import { m } from "@wishlist/i18n/messages";
 import { Button } from "@wishlist/ui/button";
@@ -20,42 +14,19 @@ import {
 } from "@wishlist/ui/responsive-dialog";
 import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
-import { api } from "#/lib/api.ts";
 import { AccountSetting } from "#/modules/account/account-setting.tsx";
-import { downloadFile } from "#/modules/account/download-file.ts";
-import {
-  confirmedByPassword,
-  PasswordConfirmationField,
-} from "#/modules/account/password-confirmation.tsx";
-
-const decodeDataExportInput = Schema.decodeSync(DataExportInput);
-
-// Back to the JSON the server sent, which the file holds as is.
-const encodeDataExport = Schema.encodeSync(Schema.toCodecJson(DataExport));
+import { useDownloadDataExport } from "#/modules/account/data-export-download.ts";
+import { PasswordConfirmationField } from "#/modules/account/password-confirmation.tsx";
 
 const emptyDataExport: typeof DataExportInput.Encoded = { password: "" };
 
-const JSON_INDENT = 2;
-
 const useDataExportForm = (controller: ResponsiveDialogController) => {
-  const exportMyData = useMutation(api.me.export.mutationOptions());
+  const { download } = useDownloadDataExport();
 
   return useAppForm({
     ...schemaFormOptions(DataExportInput, emptyDataExport),
     onSubmit: async ({ value }) => {
-      const dataExport = await confirmedByPassword(
-        async () =>
-          await exportMyData.mutateAsync({
-            payload: decodeDataExportInput(value),
-          }),
-        m.account_export_failed()
-      );
-
-      downloadFile(
-        dataExportFileName(dataExport),
-        JSON.stringify(encodeDataExport(dataExport), null, JSON_INDENT),
-        "application/json"
-      );
+      await download(value);
       controller.close();
     },
   });

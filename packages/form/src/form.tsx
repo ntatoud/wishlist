@@ -1,5 +1,5 @@
 import { useSelector } from "@tanstack/react-form";
-import type { AnyFieldApi, ValidationError } from "@tanstack/react-form";
+import type { AnyFormApi, ValidationError } from "@tanstack/react-form";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { Effect } from "effect";
 import { createContext, use, useLayoutEffect, useRef, useState } from "react";
@@ -103,21 +103,29 @@ function useAnnouncer(form: FormApi) {
 
 type Announce = ReturnType<typeof useAnnouncer>["announce"];
 
-// As a server error set on the field itself, which an edit of that field clears (`useFieldControl`).
-// Not through the form's `setErrorMap`: the form clears its own server errors when any field blurs,
-// as the field the submit came from does when the focus moves to the refused one.
+/**
+ * Shows `error` on its field, as a refused submit does, for a request the form sends outside `onSubmit`.
+ * It is a server error set on the field itself, which an edit of that field clears (`useFieldControl`).
+ * Not through the form's `setErrorMap`: the form clears its own server errors when any field blurs,
+ * as the field the submit came from does when the focus moves to the refused one.
+ */
+export function showFieldRefused(
+  form: AnyFormApi,
+  error: FieldRefusedError
+): void {
+  form.setFieldMeta(error.field, (meta) => ({
+    ...meta,
+    errorMap: { ...meta.errorMap, onServer: error.message },
+  }));
+}
+
 function refuseField(
   form: FormApi,
   announce: Announce,
   element: HTMLFormElement,
   error: FieldRefusedError
 ): void {
-  const fieldInfo: Record<
-    string,
-    { instance: AnyFieldApi | null } | undefined
-  > = form.fieldInfo;
-
-  fieldInfo[error.field]?.instance?.setErrorMap({ onServer: error.message });
+  showFieldRefused(form, error);
   // A frame later, once the field shows the error it describes itself with.
   requestAnimationFrame(() => {
     const control = element.querySelector<HTMLElement>(
