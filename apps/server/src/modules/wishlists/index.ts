@@ -23,3 +23,5 @@ export const WishlistsModule = WishlistsHandlers.pipe(
     SecretWishes.layer,
   ])
 );
+
+export { eventDateColumn } from "#/modules/wishlists/lib/queries.ts";

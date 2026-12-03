@@ -1,5 +1,6 @@
 import { Schema } from "effect";
 
+import { PictureHash } from "#/profile-pictures/profile-picture.ts";
 import { OwnedWish } from "#/wishlists/wish.ts";
 
 /**
@@ -38,11 +39,15 @@ export const FriendSecretWish = Schema.Struct({
   isMine: Schema.Boolean,
 });
 
-/** The Owner of a Friend's Wishlist, as a Friend sees them. */
+/**
+ * The Owner of a Friend's Wishlist, as a Friend sees them, with the hash of
+ * their Profile picture (`null` for none).
+ */
 const WishlistOwner = Schema.Struct({
   displayName: Schema.String,
   handle: Schema.String,
   id: Schema.String,
+  pictureHash: PictureHash,
 });
 
 /**

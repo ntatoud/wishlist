@@ -10,11 +10,13 @@ interface FriendJson {
   readonly friendsSince: string;
   readonly handle: string;
   readonly id: string;
+  readonly pictureHash: string | null;
 }
 
 const alice: FriendJson = {
   ...ALICE,
   friendsSince: "2026-11-30T10:00:00.000Z",
+  pictureHash: "0123abcd",
 };
 
 const bob: FriendJson = {
@@ -22,7 +24,15 @@ const bob: FriendJson = {
   friendsSince: "2026-10-01T10:00:00.000Z",
   handle: "bob",
   id: "0196f0c4-0000-7000-8000-000000000b0b",
+  pictureHash: null,
 };
+
+/** The Profile picture shown in the link to `name`, or null for none. */
+const profilePictureOf = (name: string) =>
+  page
+    .getByRole("link", { name: new RegExp(name, "u") })
+    .element()
+    .querySelector('img[src^="/api/"]');
 
 /** Answers every request with `body` and `status`. */
 const serve = (body: readonly FriendJson[] | ErrorBody, status = 200) =>
@@ -61,6 +71,21 @@ describe("the Friends page", () => {
     await expect
       .element(page.getByRole("link", { name: /Bob/u }))
       .toHaveTextContent("Bob@bobFriends since Oct 1, 2026");
+  });
+
+  it("shows each Friend's Profile picture, the generated one without", async () => {
+    serve([alice, bob]);
+
+    await renderPage();
+
+    await expect
+      .element(page.getByRole("link", { name: /Bob/u }))
+      .toBeVisible();
+    expect(profilePictureOf("Alice")).toHaveAttribute(
+      "src",
+      `/api/users/${ALICE.id}/picture/0123abcd`
+    );
+    expect(profilePictureOf("Bob")).toBeNull();
   });
 
   it("says the User has no Friend yet, with no error", async () => {

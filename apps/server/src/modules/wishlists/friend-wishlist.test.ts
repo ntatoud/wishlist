@@ -137,6 +137,7 @@ describe("/api/friends/:handle/wishlists/:id", () => {
       displayName: "Alice",
       handle: "alice",
       id: alice.id,
+      pictureHash: null,
     });
     expect(seen.wishlist).toMatchObject({
       currency: "JPY",
@@ -169,6 +170,7 @@ describe("/api/friends/:handle/wishlists/:id, who reads it", () => {
       displayName: "Bob",
       handle: "bob",
       id: bob.id,
+      pictureHash: null,
     });
     expect(seen.wishlist).toMatchObject({ id: bobWishlistId, wishes: [] });
   });

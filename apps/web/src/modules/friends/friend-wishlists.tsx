@@ -107,7 +107,11 @@ const FriendWishlistsLoaded = ({
       description={m.common_handle({ handle: owner.handle })}
       friend={owner}
       mark={
-        <UserMark className="size-9" pictureHash={null} userId={owner.id} />
+        <UserMark
+          className="size-9"
+          pictureHash={owner.pictureHash}
+          userId={owner.id}
+        />
       }
       onRemoved={onRemoved}
       refreshError={refreshError}

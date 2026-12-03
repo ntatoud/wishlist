@@ -12,8 +12,16 @@ const NOT_INDEXED = { content: "noindex, nofollow", name: "robots" };
 
 const InviteRoute = () => {
   const { token } = Route.useParams();
+  const { inviter } = Route.useLoaderData();
+  const { currentUser } = Route.useRouteContext();
 
-  return <InvitePage token={token} />;
+  return (
+    <InvitePage
+      inviter={inviter}
+      signedIn={currentUser !== null}
+      token={token}
+    />
+  );
 };
 
 /** An Invite link, reached signed in or out (`assertInviteOpens`). */

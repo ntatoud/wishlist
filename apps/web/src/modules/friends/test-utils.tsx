@@ -30,6 +30,7 @@ export const ALICE = {
   displayName: "Alice",
   handle: "alice",
   id: "0196f0c4-0000-7000-8000-00000000a11c",
+  pictureHash: null,
 } as const;
 
 /** The signed-in User, as a Reservation names them. */

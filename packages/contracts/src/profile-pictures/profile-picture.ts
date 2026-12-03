@@ -15,6 +15,9 @@ export const ProfilePictureBytes = Schema.Uint8Array.pipe(
   HttpApiSchema.asUint8Array({ contentType: PROFILE_PICTURE_TYPE })
 );
 
+/** The hash of a User's Profile picture, which its URL carries; `null` for none. */
+export const PictureHash = Schema.NullOr(Schema.String);
+
 /** The hash of the User's Profile picture, which its URL carries. */
 export const ProfilePictureHash = Schema.Struct({ pictureHash: Schema.String });
 
