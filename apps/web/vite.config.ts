@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -13,7 +12,7 @@ import type { Plugin } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
 import lint from "./oxlint.config.ts";
-import { deployVersion } from "./src/modules/version/deploy-version.ts";
+import { versionDefines } from "./src/modules/version/version-defines.ts";
 
 // Under portless (`vpr dev`), the browser reaches the app on PORTLESS_URL, not
 // on localhost:3000. Auth checks the Origin of its requests against APP_URL, so
@@ -116,68 +115,9 @@ if (onNetlify) {
   }
 }
 
-const git = (...args: string[]) =>
-  execFileSync("git", args, { encoding: "utf-8", stdio: "pipe" }).trim();
-
-// The release tags `deployVersion` reads. Netlify may build from a clone it
-// cached before the "Deploy prod" script pushed the tag, so a build there
-// fetches them first; a failed fetch leaves the clone's tags. Without git, no
-// tags: the base 0.0.0.
-const listReleaseTags = (...args: string[]) => {
-  try {
-    return git("tag", "--list", "v*", ...args)
-      .split("\n")
-      .filter(Boolean);
-  } catch {
-    return [];
-  }
-};
-
-const releaseTags = () => {
-  if (onNetlify) {
-    try {
-      git("fetch", "--tags", "--force", "--quiet", "origin");
-    } catch (error) {
-      console.warn(
-        "Could not fetch the release tags, using the clone's",
-        error
-      );
-    }
-  }
-
-  // The tags the built commit contains, so a PR cut before a release does not
-  // take its number. All of them when a shallow clone's history reaches none.
-  const reachable = listReleaseTags("--merged", "HEAD");
-
-  return reachable.length > 0 ? reachable : listReleaseTags();
-};
-
-const commitSha = () => {
-  try {
-    return process.env.COMMIT_REF ?? git("rev-parse", "HEAD");
-  } catch {
-    return "";
-  }
-};
-
-// The version the account page shows, and the commit it links to
-// (src/modules/version/app-version.tsx).
-const appCommit = commitSha();
-
-const versionDefines = {
-  "globalThis.__APP_COMMIT__": JSON.stringify(appCommit),
-  "globalThis.__APP_VERSION__": JSON.stringify(
-    deployVersion({
-      context: onNetlify ? process.env.CONTEXT : undefined,
-      reviewId: process.env.REVIEW_ID,
-      sha: appCommit,
-      tags: releaseTags(),
-    })
-  ),
-};
-
 export default defineConfig({
-  define: { ...netlifyDefines, ...versionDefines },
+  // The version the account page shows, and the commit it links to.
+  define: { ...netlifyDefines, ...versionDefines({ onNetlify }) },
   // In dev, Vite serves the client bundled by Rolldown, as a build would: a
   // page loads about 60 files instead of 650, mostly because of the one module
   // per message of Paraglide and the barrels of effect and simple-icons, which
