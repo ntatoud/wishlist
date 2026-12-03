@@ -9,7 +9,7 @@ import { useId } from "react";
 
 import type { FriendSecretWish } from "@wishlist/contracts/wishlists/friend-wishlist";
 import { m } from "@wishlist/i18n/messages";
-import { useAlertDialogController } from "@wishlist/ui/alert-dialog";
+import { useConfirm } from "@wishlist/ui/alert-dialog";
 import { Button, buttonVariants } from "@wishlist/ui/button";
 import {
   Menu,
@@ -20,7 +20,10 @@ import {
 } from "@wishlist/ui/menu";
 import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
-import { DeleteSecretWishDialog } from "#/modules/friends/delete-secret-wish-dialog.tsx";
+import {
+  DeleteSecretWishDialog,
+  useDeleteSecretWish,
+} from "#/modules/friends/delete-secret-wish-dialog.tsx";
 import { FriendWishCard } from "#/modules/friends/friend-wish-card.tsx";
 import { SecretWishDialog } from "#/modules/friends/secret-wish-dialog.tsx";
 import type { SecretWishTarget } from "#/modules/friends/secret-wish-dialog.tsx";
@@ -36,61 +39,64 @@ const AddedBy = ({ wish }: { readonly wish: SecretWish }) => (
   </span>
 );
 
+/** What the menu of a Secret Wish does to it: each opens the one dialog of the section for it. */
+interface SecretWishActions {
+  readonly edit: (wish: SecretWish) => Promise<void>;
+  readonly remove: (wish: SecretWish) => Promise<void>;
+}
+
 /** The menu of a Secret Wish I added: edit it, or delete it. */
 const MySecretWishMenu = ({
-  target,
+  actions,
   wish,
 }: {
-  readonly target: SecretWishTarget;
+  readonly actions: SecretWishActions;
   readonly wish: SecretWish;
-}) => {
-  const edit = useResponsiveDialogController();
-  const remove = useAlertDialogController();
-
-  return (
-    <>
-      <Menu>
-        <MenuTrigger
-          render={
-            <button
-              aria-label={m.friends_secret_wish_menu()}
-              className={buttonVariants({
-                className: "absolute top-2 right-2 z-10 shadow-sm",
-                size: "icon-sm",
-                variant: "secondary",
-              })}
-              type="button"
-            />
-          }
-        >
-          <EllipsisIcon aria-hidden />
-        </MenuTrigger>
-        <MenuContent>
-          <MenuItem onSelect={async () => await edit.open()}>
-            <PencilIcon aria-hidden />
-            {m.wishes_edit()}
-          </MenuItem>
-          <MenuSeparator />
-          <MenuItem destructive onSelect={async () => await remove.open()}>
-            <Trash2Icon aria-hidden />
-            {m.wishes_delete()}
-          </MenuItem>
-        </MenuContent>
-      </Menu>
-      <SecretWishDialog controller={edit} target={target} wish={wish} />
-      <DeleteSecretWishDialog
-        controller={remove}
-        ownerName={target.ownerName}
-        wish={wish}
-      />
-    </>
-  );
-};
+}) => (
+  <Menu>
+    <MenuTrigger
+      render={
+        <button
+          aria-label={m.friends_secret_wish_menu()}
+          className={buttonVariants({
+            className: "absolute top-2 right-2 z-10 shadow-sm",
+            size: "icon-sm",
+            variant: "secondary",
+          })}
+          type="button"
+        />
+      }
+    >
+      <EllipsisIcon aria-hidden />
+    </MenuTrigger>
+    <MenuContent>
+      <MenuItem
+        onSelect={async () => {
+          await actions.edit(wish);
+        }}
+      >
+        <PencilIcon aria-hidden />
+        {m.wishes_edit()}
+      </MenuItem>
+      <MenuSeparator />
+      <MenuItem
+        destructive
+        onSelect={async () => {
+          await actions.remove(wish);
+        }}
+      >
+        <Trash2Icon aria-hidden />
+        {m.wishes_delete()}
+      </MenuItem>
+    </MenuContent>
+  </Menu>
+);
 
 /**
  * The Secret Wishes Friends added to a Friend's Wishlist, below its Owner's
  * Wishes: each with who added it and its Reservation, a menu to edit or
- * delete on mine, and a button to add one.
+ * delete on mine, and a button to add one. One form and one question serve
+ * every Secret Wish, told which by their payload.
  */
 export const SecretWishes = ({
   target,
@@ -100,8 +106,17 @@ export const SecretWishes = ({
   readonly wishes: readonly SecretWish[];
 }) => {
   const headingId = useId();
-  const add = useResponsiveDialogController();
+  const wishForm = useResponsiveDialogController<SecretWish | null>();
+  const confirmDelete = useConfirm<SecretWish>();
+  const remove = useDeleteSecretWish(confirmDelete);
   const name = target.ownerName;
+
+  const actions: SecretWishActions = {
+    edit: async (wish) => {
+      await wishForm.open({ payload: wish });
+    },
+    remove,
+  };
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
@@ -118,7 +133,7 @@ export const SecretWishes = ({
         <Button
           aria-label={m.friends_secret_wish_add()}
           onClick={async () => {
-            await add.open();
+            await wishForm.open({ payload: null });
           }}
           size="sm"
           variant="secondary"
@@ -136,7 +151,9 @@ export const SecretWishes = ({
           {wishes.map((wish) => (
             <FriendWishCard
               actions={
-                wish.isMine && <MySecretWishMenu target={target} wish={wish} />
+                wish.isMine && (
+                  <MySecretWishMenu actions={actions} wish={wish} />
+                )
               }
               byline={<AddedBy wish={wish} />}
               currency={target.currency}
@@ -147,7 +164,8 @@ export const SecretWishes = ({
           ))}
         </ul>
       )}
-      <SecretWishDialog controller={add} target={target} wish={null} />
+      <SecretWishDialog controller={wishForm} target={target} />
+      <DeleteSecretWishDialog confirm={confirmDelete} ownerName={name} />
     </section>
   );
 };

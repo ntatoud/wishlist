@@ -11,6 +11,7 @@ import { EmptyState } from "#/modules/app/empty-state.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { WishCard } from "#/modules/wishlists/wish-card.tsx";
+import type { WishActions } from "#/modules/wishlists/wish-card.tsx";
 import { WishCardsSkeleton } from "#/modules/wishlists/wish-cards-skeleton.tsx";
 
 // The skeletons are hidden from a screen reader, which hears the status instead.
@@ -37,13 +38,16 @@ const NoWishes = ({ onAdd }: { readonly onAdd: () => Promise<void> }) => (
 );
 
 /**
- * The Wishes of the Wishlist as cards, newest first; with none, an invitation
- * to add the first one, which calls `onAdd`.
+ * The Wishes of the Wishlist as cards, newest first, each with a menu of
+ * `actions`; with none, an invitation to add the first one, which calls
+ * `onAdd`.
  */
 export const WishesList = ({
+  actions,
   wishlist,
   onAdd,
 }: {
+  readonly actions: WishActions;
   readonly wishlist: Wishlist;
   readonly onAdd: () => Promise<void>;
 }) => {
@@ -83,7 +87,12 @@ export const WishesList = ({
         />
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {data.map((wish) => (
-            <WishCard key={wish.id} wish={wish} wishlist={wishlist} />
+            <WishCard
+              actions={actions}
+              currency={wishlist.currency}
+              key={wish.id}
+              wish={wish}
+            />
           ))}
         </ul>
       </>

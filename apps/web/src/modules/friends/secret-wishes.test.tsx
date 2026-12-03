@@ -6,7 +6,7 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
-import { page } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { Toaster } from "@wishlist/ui/toast";
@@ -305,5 +305,56 @@ describe("changing a Secret Wish I added", () => {
         path: `/api/secret-wishes/${scarf.id}`,
       },
     ]);
+  });
+});
+
+const menuOf = (title: string) =>
+  card(title).getByRole("button", { name: "Your Secret Wish" });
+
+// A press during a popup's exit animation lands on what fades out.
+const allClosed = async () => {
+  await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+};
+
+describe("the dialogs of the Secret Wishes, shared by every one", () => {
+  it("open for the Secret Wish they came from, or empty to add one, and give the focus back", async () => {
+    const mittens = {
+      ...scarf,
+      id: "0196f0c4-0000-7000-8000-000000000c03",
+      reservation: null,
+      title: "Mittens",
+    };
+
+    serveSecretWishes([scarf, mittens], { status: 500 });
+
+    await renderPage();
+
+    const title = page.getByRole("dialog").getByLabelText("Title");
+
+    await menuOf("Mittens").click();
+    await page.getByRole("menuitem", { name: "Edit" }).click();
+    await expect.element(title).toHaveValue("Mittens");
+    await userEvent.keyboard("{Escape}");
+    await expect.element(menuOf("Mittens")).toHaveFocus();
+    await allClosed();
+
+    const add = section().getByRole("button", { name: "Add a Secret Wish" });
+    await add.click();
+    await expect.element(title).toHaveValue("");
+    await expect
+      .element(page.getByRole("dialog").getByRole("radiogroup"))
+      .toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(add).toHaveFocus();
+    await allClosed();
+
+    await menuOf("A scarf").click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Delete A scarf?" })
+      .getByRole("button", { name: "Cancel" })
+      .click();
+    await expect.element(menuOf("A scarf")).toHaveFocus();
   });
 });

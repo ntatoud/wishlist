@@ -2,30 +2,37 @@
 
 import {
   createAlertDialogController,
+  createConfirm,
   AlertDialogBackdrop as AlertDialogBackdropPrimitive,
   AlertDialogClose,
   AlertDialogContent as AlertDialogContentPrimitive,
   AlertDialogDescription as AlertDialogDescriptionPrimitive,
   AlertDialogTitle as AlertDialogTitlePrimitive,
 } from "@ui-sdk/react/alert-dialog";
+import type { DialogContentState } from "@ui-sdk/react/dialog";
 import { cn } from "cn";
 import { useState } from "react";
-import type { ComponentProps, ReactElement } from "react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 
 import { Button } from "@wishlist/ui/button";
 
-function AlertDialogContent({
+function AlertDialogContent<Payload = unknown>({
   className,
   size = "default",
   ...props
-}: Omit<ComponentProps<typeof AlertDialogContentPrimitive>, "className"> & {
+}: Omit<
+  ComponentProps<typeof AlertDialogContentPrimitive>,
+  "className" | "children"
+> & {
   className?: string | undefined;
+  /** A function gets the content's state, such as the `payload` of a `useConfirm` question. */
+  children?: ReactNode | ((state: DialogContentState<Payload>) => ReactNode);
   size?: "default" | "sm";
 }): ReactElement {
   return (
     <>
       <AlertDialogBackdropPrimitive className="fixed inset-0 isolate z-50 bg-black/30 transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-sm" />
-      <AlertDialogContentPrimitive
+      <AlertDialogContentPrimitive<Payload>
         data-size={size}
         className={cn(
           "group/alert-dialog-content bg-popover text-popover-foreground ring-foreground/5 dark:ring-foreground/10 fixed top-1/2 left-1/2 z-50 m-0 grid w-full -translate-x-1/2 -translate-y-1/2 gap-6 rounded-4xl border-0 p-6 shadow-xl ring-1 transition-[opacity,scale] duration-150 ease-out outline-none data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:opacity-0 data-[size=default]:max-w-xs data-[size=sm]:max-w-xs motion-safe:data-ending-style:scale-95 motion-safe:data-starting-style:scale-95 data-[size=default]:sm:max-w-md",
@@ -126,6 +133,25 @@ function AlertDialogAction({
   return <Button data-slot="alert-dialog-action" {...props} />;
 }
 
+/** The Close part that answers yes to a `useConfirm` question: its `value` is `confirm`. */
+function AlertDialogConfirm({
+  variant = "default",
+  size = "default",
+  ...props
+}: Omit<
+  ComponentProps<typeof AlertDialogClose>,
+  "className" | "render" | "value"
+> &
+  Pick<ComponentProps<typeof Button>, "variant" | "size">): ReactElement {
+  return (
+    <AlertDialogClose
+      render={<Button variant={variant} size={size} />}
+      value="confirm"
+      {...props}
+    />
+  );
+}
+
 function AlertDialogCancel({
   variant = "outline",
   size = "default",
@@ -143,6 +169,7 @@ function AlertDialogCancel({
 export {
   AlertDialogAction,
   AlertDialogCancel,
+  AlertDialogConfirm,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
@@ -159,8 +186,19 @@ function useAlertDialogController(): AlertDialogController {
 /** What `useAlertDialogController` gives: pass it to `AlertDialog` and call its `open()`. */
 type AlertDialogController = ReturnType<typeof createAlertDialogController>;
 
-export { useAlertDialogController };
+/**
+ * A question its component creates once: `await confirm(payload)` opens the alert dialog given `confirm.controller`,
+ * and resolves `true` when its `AlertDialogConfirm` closes it, `false` on Cancel or Escape.
+ */
+function useConfirm<Payload>(): Confirm<Payload> {
+  return useState(() => createConfirm<Payload>())[0];
+}
 
-export type { AlertDialogController };
+/** What `useConfirm` gives. */
+type Confirm<Payload> = ReturnType<typeof createConfirm<Payload>>;
+
+export { useAlertDialogController, useConfirm };
+
+export type { AlertDialogController, Confirm };
 
 export { AlertDialog, AlertDialogTrigger } from "@ui-sdk/react/alert-dialog";

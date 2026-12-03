@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Schema } from "effect";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
-import { page } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
@@ -250,6 +250,48 @@ describe("a Wish, edited and deleted", () => {
     await expect
       .poll(() => sent.find(({ method }) => method === "DELETE")?.path)
       .toBe(`/api/wishes/${bike.id}`);
+  });
+});
+
+// A press during a popup's exit animation lands on what fades out.
+const allClosed = async () => {
+  await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+};
+
+describe("a Wish's dialogs, shared by every card", () => {
+  it("opens for the Wish of the card they came from, and give the focus back to that card", async () => {
+    serve([bike, book]);
+
+    await renderSection();
+    const bikeCard = page.getByRole("button", { name: "A bike" });
+    const bookCard = page.getByRole("button", { name: "A book" });
+
+    await bookCard.click();
+    await page.getByRole("menuitem", { name: "Edit" }).click();
+    await expect
+      .element(page.getByRole("textbox", { name: "Title" }))
+      .toHaveValue("A book");
+    await userEvent.keyboard("{Escape}");
+    await expect.element(bookCard).toHaveFocus();
+    await allClosed();
+
+    await bikeCard.click();
+    await page.getByRole("menuitem", { name: "Edit" }).click();
+    await expect
+      .element(page.getByRole("textbox", { name: "Title" }))
+      .toHaveValue("A bike");
+    await userEvent.keyboard("{Escape}");
+    await expect.element(bikeCard).toHaveFocus();
+    await allClosed();
+
+    await bookCard.click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Delete A book?" })
+      .getByRole("button", { name: "Cancel" })
+      .click();
+    await expect.element(bookCard).toHaveFocus();
   });
 });
 

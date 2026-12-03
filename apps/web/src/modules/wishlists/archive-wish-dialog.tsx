@@ -21,15 +21,14 @@ import {
 import { refetchWishes } from "#/modules/wishlists/wishlist-mutations.ts";
 
 /**
- * Asks why the Owner archives the Wish, one button per reason: the button
- * archives it. It then leaves the Wishes for History.
+ * Asks why the Owner archives the Wish the controller opens it with, one
+ * button per reason: the button archives it. It then leaves the Wishes for
+ * History.
  */
 export const ArchiveWishDialog = ({
-  wish,
   controller,
 }: {
-  readonly wish: OwnedWish;
-  readonly controller: ResponsiveDialogController;
+  readonly controller: ResponsiveDialogController<OwnedWish>;
 }) => {
   const archive = useMutation(
     api.wishlists.archiveWish.mutationOptions({
@@ -45,33 +44,39 @@ export const ArchiveWishDialog = ({
 
   return (
     <ResponsiveDialog controller={controller}>
-      <ResponsiveDialogContent>
-        <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>
-            {m.wishes_archive_title({ title: wish.title })}
-          </ResponsiveDialogTitle>
-          <ResponsiveDialogDescription>
-            {m.wishes_archive_description()}
-          </ResponsiveDialogDescription>
-        </ResponsiveDialogHeader>
-        <div className="flex flex-col gap-2">
-          {ARCHIVE_REASONS.map((reason) => (
-            <Button
-              disabled={archive.isPending}
-              key={reason}
-              onClick={() => {
-                archive.mutate({
-                  params: { id: wish.id },
-                  payload: { reason },
-                });
-              }}
-              size="lg"
-              variant="outline"
-            >
-              {archiveChoice(reason)}
-            </Button>
-          ))}
-        </div>
+      <ResponsiveDialogContent<OwnedWish>>
+        {({ payload: wish }) =>
+          wish !== undefined && (
+            <>
+              <ResponsiveDialogHeader>
+                <ResponsiveDialogTitle>
+                  {m.wishes_archive_title({ title: wish.title })}
+                </ResponsiveDialogTitle>
+                <ResponsiveDialogDescription>
+                  {m.wishes_archive_description()}
+                </ResponsiveDialogDescription>
+              </ResponsiveDialogHeader>
+              <div className="flex flex-col gap-2">
+                {ARCHIVE_REASONS.map((reason) => (
+                  <Button
+                    disabled={archive.isPending}
+                    key={reason}
+                    onClick={() => {
+                      archive.mutate({
+                        params: { id: wish.id },
+                        payload: { reason },
+                      });
+                    }}
+                    size="lg"
+                    variant="outline"
+                  >
+                    {archiveChoice(reason)}
+                  </Button>
+                ))}
+              </div>
+            </>
+          )
+        }
       </ResponsiveDialogContent>
     </ResponsiveDialog>
   );

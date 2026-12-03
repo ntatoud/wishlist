@@ -7,6 +7,10 @@ import {
   DrawerDescription as DrawerDescriptionPrimitive,
   DrawerTitle as DrawerTitlePrimitive,
 } from "@ui-sdk/react/drawer";
+import type {
+  DrawerContentState,
+  DrawerController as DrawerControllerPrimitive,
+} from "@ui-sdk/react/drawer";
 import { cn } from "cn";
 import { useState } from "react";
 import type {
@@ -51,17 +55,18 @@ function revealLabel(event: FocusEvent<HTMLDivElement>): void {
  * A card that rises from the bottom of the screen; `Sheet` is the full-height panel from a side. A `tall` one leaves
  * less of the page above it, for content that would otherwise scroll by a few pixels.
  */
-function DrawerContent({
+function DrawerContent<Payload = unknown>({
   className,
   children,
   size = "default",
   ...props
 }: Omit<
   ComponentProps<typeof DrawerContentPrimitive>,
-  "className" | "children"
+  "className" | "children" | "render"
 > & {
   className?: string | undefined;
-  children?: ReactNode;
+  /** A function gets the content's state, such as the `payload` the drawer opened with. */
+  children?: ReactNode | ((state: DrawerContentState<Payload>) => ReactNode);
   size?: "default" | "tall" | undefined;
 }): ReactElement {
   return (
@@ -71,35 +76,41 @@ function DrawerContent({
           screen: a margin there moves nothing and `100%` reaches under the bottom edge. So the content is a clear
           frame whose padding keeps the card off the bottom edge (the home indicator of an iPhone, or the on-screen
           keyboard), and its height follows the part of the screen you can see. */}
-      <DrawerContentPrimitive
+      <DrawerContentPrimitive<Payload>
         className={cn(
           "flex w-full flex-col px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] outline-none in-data-keyboard:max-h-[calc(var(--visual-viewport-height)-0.75rem)] in-data-keyboard:pb-3",
           size === "tall"
             ? "max-h-[calc(var(--visual-viewport-height,100dvh)-4rem)]"
             : "max-h-[calc(var(--visual-viewport-height,100dvh)-6rem)]"
         )}
+        // ui-sdk has resolved a function child with the state by the time it calls `render`.
+        render={({ children: resolved, ...frame }) => (
+          <div {...frame}>
+            <div
+              data-slot="drawer-card"
+              className={cn(
+                "bg-popover text-popover-foreground ring-foreground/5 dark:ring-foreground/10 flex min-h-0 flex-1 flex-col gap-3 overflow-hidden rounded-4xl pt-3 text-sm shadow-xl ring-1",
+                className
+              )}
+            >
+              <div
+                aria-hidden
+                className="bg-input mx-auto h-1.5 w-12 shrink-0 rounded-full"
+              />
+              {/* Scrolls, so that the drawer can bring a focused field into view. */}
+              <div
+                data-slot="drawer-body"
+                className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-3 pb-6"
+                onFocusCapture={revealLabel}
+              >
+                {resolved}
+              </div>
+            </div>
+          </div>
+        )}
         {...props}
       >
-        <div
-          data-slot="drawer-card"
-          className={cn(
-            "bg-popover text-popover-foreground ring-foreground/5 dark:ring-foreground/10 flex min-h-0 flex-1 flex-col gap-3 overflow-hidden rounded-4xl pt-3 text-sm shadow-xl ring-1",
-            className
-          )}
-        >
-          <div
-            aria-hidden
-            className="bg-input mx-auto h-1.5 w-12 shrink-0 rounded-full"
-          />
-          {/* Scrolls, so that the drawer can bring a focused field into view. */}
-          <div
-            data-slot="drawer-body"
-            className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pt-3 pb-6"
-            onFocusCapture={revealLabel}
-          >
-            {children}
-          </div>
-        </div>
+        {children}
       </DrawerContentPrimitive>
     </>
   );
@@ -171,13 +182,13 @@ export {
   DrawerTitle,
 };
 
-/** The controller of a drawer its component creates once: open it from a menu item or any code (ui-sdk controllers). */
-function useDrawerController(): DrawerController {
-  return useState(createDrawerController)[0];
+/** The controller of a drawer its component creates once; `open({ payload })` tells the content what it opened for. */
+function useDrawerController<Payload = unknown>(): DrawerController<Payload> {
+  return useState(() => createDrawerController<Payload>())[0];
 }
 
 /** What `useDrawerController` gives: pass it to `Drawer` and call its `open()`. */
-type DrawerController = ReturnType<typeof createDrawerController>;
+type DrawerController<Payload = unknown> = DrawerControllerPrimitive<Payload>;
 
 export { useDrawerController };
 

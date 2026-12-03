@@ -7,9 +7,7 @@ import {
 import { useId } from "react";
 
 import type { OwnedWish } from "@wishlist/contracts/wishlists/wish";
-import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { m } from "@wishlist/i18n/messages";
-import { useAlertDialogController } from "@wishlist/ui/alert-dialog";
 import {
   Menu,
   MenuContent,
@@ -17,12 +15,15 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@wishlist/ui/menu";
-import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
-import { ArchiveWishDialog } from "#/modules/wishlists/archive-wish-dialog.tsx";
-import { DeleteWishDialog } from "#/modules/wishlists/delete-wish-dialog.tsx";
 import { WishCardBody } from "#/modules/wishlists/wish-card-body.tsx";
-import { WishDialog } from "#/modules/wishlists/wish-dialog.tsx";
+
+/** What a Wish card's menu does to its Wish: each opens the one dialog of the Wishes for it. */
+export interface WishActions {
+  readonly archive: (wish: OwnedWish) => Promise<void>;
+  readonly edit: (wish: OwnedWish) => Promise<void>;
+  readonly remove: (wish: OwnedWish) => Promise<void>;
+}
 
 const WishCardTrigger = ({
   currency,
@@ -74,42 +75,48 @@ const OpenLinkItem = ({ url }: { readonly url: string }) => (
 
 /** A Wish of My Wishlist as a card: tapping it opens its actions: open its link, edit, archive, delete. */
 export const WishCard = ({
-  wishlist,
+  actions,
+  currency,
   wish,
 }: {
-  readonly wishlist: Wishlist;
+  readonly actions: WishActions;
+  readonly currency: string;
   readonly wish: OwnedWish;
-}) => {
-  // Each item opens its dialog, rendered outside the menu, through the
-  // dialog's controller (ui-sdk: "Opening from a Menu Item").
-  const edit = useResponsiveDialogController();
-  const archive = useResponsiveDialogController();
-  const remove = useAlertDialogController();
-
-  return (
-    <li>
-      <Menu>
-        <WishCardTrigger currency={wishlist.currency} wish={wish} />
-        <MenuContent>
-          {wish.url !== null && <OpenLinkItem url={wish.url} />}
-          <MenuItem onSelect={async () => await edit.open()}>
-            <PencilIcon aria-hidden />
-            {m.wishes_edit()}
-          </MenuItem>
-          <MenuItem onSelect={async () => await archive.open()}>
-            <ArchiveIcon aria-hidden />
-            {m.wishes_archive()}
-          </MenuItem>
-          <MenuSeparator />
-          <MenuItem destructive onSelect={async () => await remove.open()}>
-            <Trash2Icon aria-hidden />
-            {m.wishes_delete()}
-          </MenuItem>
-        </MenuContent>
-      </Menu>
-      <WishDialog controller={edit} wish={wish} wishlist={wishlist} />
-      <ArchiveWishDialog controller={archive} wish={wish} />
-      <DeleteWishDialog controller={remove} wish={wish} />
-    </li>
-  );
-};
+}) => (
+  // The dialogs the items open are the Wishes', outside the menu (ui-sdk:
+  // "Opening from a Menu Item"); each is told the Wish as its payload.
+  <li>
+    <Menu>
+      <WishCardTrigger currency={currency} wish={wish} />
+      <MenuContent>
+        {wish.url !== null && <OpenLinkItem url={wish.url} />}
+        <MenuItem
+          onSelect={async () => {
+            await actions.edit(wish);
+          }}
+        >
+          <PencilIcon aria-hidden />
+          {m.wishes_edit()}
+        </MenuItem>
+        <MenuItem
+          onSelect={async () => {
+            await actions.archive(wish);
+          }}
+        >
+          <ArchiveIcon aria-hidden />
+          {m.wishes_archive()}
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem
+          destructive
+          onSelect={async () => {
+            await actions.remove(wish);
+          }}
+        >
+          <Trash2Icon aria-hidden />
+          {m.wishes_delete()}
+        </MenuItem>
+      </MenuContent>
+    </Menu>
+  </li>
+);
