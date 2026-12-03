@@ -17,6 +17,7 @@ import {
 import { api } from "#/lib/api.ts";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { UserMark } from "#/modules/app/user-mark.tsx";
 
 const SKELETON_ROWS = [0, 1, 2] as const;
 
@@ -37,7 +38,12 @@ const Rows = ({
       <TableBody>
         {users.map((user) => (
           <TableRow key={user.id}>
-            <TableCell>{user.displayName}</TableCell>
+            <TableCell>
+              <span className="flex items-center gap-3">
+                <UserMark pictureHash={null} size="sm" userId={user.id} />
+                {user.displayName}
+              </span>
+            </TableCell>
             <TableCell className="text-muted-foreground">
               {m.common_handle({ handle: user.handle })}
             </TableCell>
