@@ -87,8 +87,22 @@ const pick = async (file: File) => {
 
 const dialog = () => page.getByRole("dialog");
 
-const removeButton = () =>
-  page.getByRole("button", { name: "Remove your Profile picture" });
+const editMenu = () =>
+  page.getByRole("button", { name: "Edit your Profile picture" });
+
+const confirmation = () => page.getByRole("alertdialog");
+
+/** Opens Edit, picks Remove, and waits for the question it asks. */
+const askToRemove = async () => {
+  await editMenu().click();
+  await page.getByRole("menuitem", { name: "Remove" }).click();
+  await expect
+    .element(confirmation().getByText("Remove your Profile picture?"))
+    .toBeVisible();
+};
+
+const confirmRemove = () =>
+  confirmation().getByRole("button", { name: "Remove" });
 
 const save = () => dialog().getByRole("button", { name: "Save" });
 
@@ -236,39 +250,72 @@ describe("the Account page, its Profile picture", () => {
     expect(pictureOf(markOf())).toBeNull();
   });
 
-  it("offers no Remove when the User has no picture", async () => {
+  it("offers Change alone, no Edit menu, when the User has no picture", async () => {
     servePicture();
     await renderAccountPage();
 
-    await expect.element(markOf()).toBeVisible();
-    await expect.element(removeButton()).not.toBeInTheDocument();
+    await expect
+      .element(
+        page.getByRole("button", { name: "Change your Profile picture" })
+      )
+      .toBeVisible();
+    await expect.element(editMenu()).not.toBeInTheDocument();
   });
 
-  it("removes the picture at once, with no confirmation, and shows the generated one", async () => {
+  it("offers Change and Remove, in red, in the Edit menu when the User has a picture", async () => {
+    servePicture();
+    await renderAccountPage(pictured);
+
+    await editMenu().click();
+
+    await expect
+      .element(page.getByRole("menuitem", { name: "Change" }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("menuitem", { name: "Remove" }))
+      .toHaveAttribute("data-destructive");
+  });
+
+  it("asks before removing, and Cancel keeps the picture, sending nothing", async () => {
     const sent = servePicture();
     await renderAccountPage(pictured);
 
-    await removeButton().click();
+    await askToRemove();
+    await confirmation().getByRole("button", { name: "Cancel" }).click();
 
-    await expect.element(removeButton()).not.toBeInTheDocument();
+    await expect.element(confirmation()).not.toBeInTheDocument();
+    expect(sent).toStrictEqual([]);
+    expect(pictureOf(markOf())).not.toBeNull();
+  });
+
+  it("removes the picture once confirmed, and shows the generated one", async () => {
+    const sent = servePicture();
+    await renderAccountPage(pictured);
+
+    await askToRemove();
+    await confirmRemove().click();
+
+    await expect.element(confirmation()).not.toBeInTheDocument();
+    await expect.element(editMenu()).not.toBeInTheDocument();
     expect(pictureOf(markOf())).toBeNull();
     await expect.element(markOf().getByRole("presentation")).toBeVisible();
     expect(sent.map(({ method }) => method)).toStrictEqual(["DELETE"]);
-    await expect.element(dialog()).not.toBeInTheDocument();
   });
 
-  it("shows a failed removal as a message, keeping the picture", async () => {
+  it("shows a failed removal as a message, keeping the question open and the picture", async () => {
     servePicture(500);
     await renderAccountPage(pictured);
 
-    await removeButton().click();
+    await askToRemove();
+    await confirmRemove().click();
 
     await expect
       .element(
-        page.getByText("Could not remove your Profile picture. Try again.")
+        confirmation().getByText(
+          "Could not remove your Profile picture. Try again."
+        )
       )
       .toBeVisible();
-    await expect.element(removeButton()).toBeVisible();
     expect(pictureOf(markOf())).not.toBeNull();
   });
 });
