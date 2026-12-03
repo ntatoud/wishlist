@@ -133,12 +133,12 @@ describe("deleting oneself, the dialog", () => {
     await expect
       .element(
         dialog().getByText(
-          /^Your data is erased now, and from our backups within 6 hours\./u
+          /^Your data is erased right away\. Our backups keep it for 6 hours at most, then it is gone from them too\./u
         )
       )
       .toBeVisible();
     await expect
-      .element(dialog().getByRole("link", { name: "How backups work" }))
+      .element(dialog().getByRole("link", { name: "Learn more about backups" }))
       .toHaveAttribute(
         "href",
         "https://neon.com/docs/postgres/backup-restore/history-window"
