@@ -76,6 +76,16 @@ describe("the Legal notice", () => {
   });
 });
 
+describe("the legal pages, their way out", () => {
+  it("open Zenvie from an arrow above the title, with no page to go back to", async () => {
+    await renderPage();
+
+    await expect
+      .element(page.getByRole("link", { name: "Back to Zenvie" }))
+      .toHaveAttribute("href", "/");
+  });
+});
+
 describe("the legal pages, their footer", () => {
   it("has no legal links, which would point at the pages themselves", async () => {
     await renderPage();

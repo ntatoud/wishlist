@@ -465,5 +465,6 @@
   "legal_links_label": "Informations légales",
   "legal_links_privacy": "Confidentialité",
   "auth_sign_up_privacy_notice": "En créant un compte, vous acceptez {link}",
-  "auth_sign_up_privacy_link": "la politique de confidentialité"
+  "auth_sign_up_privacy_link": "la politique de confidentialité",
+  "legal_back": "Retour à Zenvie"
 }
