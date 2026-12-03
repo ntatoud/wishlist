@@ -166,6 +166,19 @@ describe("on a phone", () => {
     await expect.element(mark).toBeVisible();
   });
 
+  it("shows the User's Profile picture in the Account tab", async () => {
+    await page.viewport(PHONE.width, PHONE.height);
+    await renderAt("/", { user: { ...ada, pictureHash: "0123abcd" } });
+
+    expect(
+      page
+        .getByRole("navigation", { name: "Tabs" })
+        .getByRole("link", { name: "Account" })
+        .element()
+        .querySelector('img[src^="/api/"]')
+    ).toHaveAttribute("src", `/api/users/${ada.id}/picture/0123abcd`);
+  });
+
   it("opens the page of a tab", async () => {
     await renderOnPhone("/");
 
