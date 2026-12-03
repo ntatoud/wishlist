@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { Deferred, Effect } from "effect";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { page } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { Toaster } from "@wishlist/ui/toast";
@@ -301,5 +301,38 @@ describe("deleting oneself, downloading one's data first", () => {
       "/api/me/export",
       "/api/me/delete",
     ]);
+  });
+
+  it("drops a refusal that answers after the dialog closed", async () => {
+    const refused = Effect.runSync(Deferred.make<undefined>());
+
+    serve({
+      after: Effect.runPromise(Deferred.await(refused)),
+      body: { _tag: "WrongPassword" },
+      status: 403,
+    });
+    await renderSetting();
+
+    await open();
+    await password().fill("not mine");
+    await download().click();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(dialog()).not.toBeInTheDocument();
+    await open();
+
+    Effect.runSync(Deferred.succeed(refused, undefined));
+
+    // Time for the refusal to land; a field shows its error once left.
+    await Effect.runPromise(Effect.sleep("300 millis"));
+    await password().click();
+    await userEvent.keyboard("{Tab}");
+
+    await expect.element(password()).toHaveValue("");
+    await expect
+      .element(password())
+      .not.toHaveAttribute("aria-invalid", "true");
+    await expect
+      .element(dialog().getByText("This is not your password."))
+      .not.toBeInTheDocument();
   });
 });
