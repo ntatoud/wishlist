@@ -3,6 +3,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { ColorForm, OptionalColorForm } from "#/testing/color-form.tsx";
+import { DeliveryForm } from "#/testing/delivery-form.tsx";
 import { ToggleForm } from "#/testing/toggle-form.tsx";
 import { ToppingsForm } from "#/testing/toppings-form.tsx";
 
@@ -279,5 +280,42 @@ describe("field.Checkboxes", () => {
     await page.getByRole("button", { name: "Save" }).click();
 
     await expect.poll(() => submitted).toStrictEqual([["cheese", "peppers"]]);
+  });
+});
+
+describe("field.Segmented", () => {
+  it("is a radio group named by its label, its value checked", async () => {
+    expect.hasAssertions();
+
+    await render(<DeliveryForm onSubmit={vi.fn<() => void>()} />);
+    const group = page.getByRole("radiogroup", { name: "Delivery" });
+
+    await expect
+      .element(group.getByRole("radio", { name: "Pickup" }))
+      .toBeChecked();
+    await expect
+      .element(group.getByRole("radio", { name: "Shipping" }))
+      .not.toBeChecked();
+  });
+
+  it("submits the option checked by a click or the keyboard", async () => {
+    expect.hasAssertions();
+
+    const submitted: string[] = [];
+    await render(
+      <DeliveryForm
+        onSubmit={(delivery) => {
+          submitted.push(delivery);
+        }}
+      />
+    );
+
+    await page.getByRole("radio", { name: "Shipping" }).click();
+    await page.getByRole("button", { name: "Save" }).click();
+    await page.getByRole("radio", { name: "Shipping" }).click();
+    await userEvent.keyboard("{ArrowLeft}");
+    await page.getByRole("button", { name: "Save" }).click();
+
+    await expect.poll(() => submitted).toStrictEqual(["shipping", "pickup"]);
   });
 });

@@ -7,7 +7,6 @@ import {
   WishTitle,
   WishUrl,
 } from "@wishlist/contracts/wishlists/wish";
-import type { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import { optionalText } from "@wishlist/form";
 import {
   currencyFractionDigits,
@@ -80,9 +79,18 @@ export const wishFormSchema = (currency: string) =>
     url: optionalText(WishUrl),
   });
 
+/** The fields of a Wish the form edits, an Owner's Wish or a Secret Wish. */
+export interface WishContent {
+  readonly imageUrl: string | null;
+  readonly note: string | null;
+  readonly price: number | null;
+  readonly title: string;
+  readonly url: string | null;
+}
+
 /** What the form starts from: empty to add a Wish, `wish` to edit it. */
 export const wishFormValues = (
-  wish: OwnedWish | null,
+  wish: WishContent | null,
   currency: string
 ): ReturnType<typeof wishFormSchema>["Encoded"] =>
   wish === null

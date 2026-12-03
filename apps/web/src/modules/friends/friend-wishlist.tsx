@@ -26,6 +26,7 @@ import {
 import { NotAFriend } from "#/modules/friends/not-a-friend.tsx";
 import { NotSharedWithAll } from "#/modules/friends/not-shared-with-all.tsx";
 import { Notice } from "#/modules/friends/notice.tsx";
+import { SecretWishes } from "#/modules/friends/secret-wishes.tsx";
 import { WishCardsSkeleton } from "#/modules/wishlists/wish-cards-skeleton.tsx";
 
 /** A titled section of Wishes; with none, `empty` in their place. */
@@ -154,6 +155,15 @@ const FriendWishlistLoaded = ({
         name={name}
         wishes={wishlist.wishes}
       />
+      <SecretWishes
+        target={{
+          currency: wishlist.currency,
+          handle: owner.handle,
+          ownerName: name,
+          wishlistId: wishlist.id,
+        }}
+        wishes={wishlist.secretWishes}
+      />
     </FriendPageFrame>
   );
 };
@@ -193,8 +203,9 @@ const OpenFriendWishlist = ({
 };
 
 /**
- * A Friend's Wishlist, read only: its Owner and name, with a menu to remove
- * them, then its Wishes, still available and already reserved. An id that
+ * A Friend's Wishlist: its Owner and name, with a menu to remove them, then
+ * its Wishes, still available and already reserved, and below them the
+ * Secret Wishes Friends added, which its Owner never sees. An id that
  * cannot name a Wishlist is not asked for: the same answer as an unknown one.
  */
 export const FriendWishlist = ({
