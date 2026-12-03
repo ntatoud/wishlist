@@ -34,8 +34,9 @@ const lastRelease = (tags: readonly string[]) => {
  * sorts it, hence `-` over semver's `+`.
  *
  * `context` is Netlify's CONTEXT, undefined outside Netlify (a local build).
- * The highest tag stands for the last one: a shallow clone has the tags but
- * not the history `git describe` walks.
+ * `tags` are those the commit contains (`git tag --merged`), and the highest
+ * stands for the last one: `git describe` would need history a shallow clone
+ * lacks. A Deploy Preview without its review ID reads as a branch deploy.
  */
 export const deployVersion = ({
   context,
@@ -57,7 +58,11 @@ export const deployVersion = ({
     }
 
     case "deploy-preview": {
-      return `${release}-pr.${reviewId}.${shortSha}`;
+      if (reviewId !== undefined && reviewId !== "") {
+        return `${release}-pr.${reviewId}.${shortSha}`;
+      }
+
+      return `${release}-branch.${shortSha}`;
     }
 
     case undefined: {

@@ -22,6 +22,12 @@ describe(deployVersion, () => {
     ).toBe("0.4.0-pr.212.3a94b2e");
   });
 
+  it("reads a Deploy Preview without its review ID as a branch deploy", () => {
+    expect(
+      deployVersion({ context: "deploy-preview", sha, tags: ["v0.4.0"] })
+    ).toBe("0.4.0-branch.3a94b2e");
+  });
+
   it("marks a branch deploy", () => {
     expect(
       deployVersion({ context: "branch-deploy", sha, tags: ["v0.4.0"] })

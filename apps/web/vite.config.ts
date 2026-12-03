@@ -121,17 +121,35 @@ const git = (...args: string[]) =>
 
 // The release tags `deployVersion` reads. Netlify may build from a clone it
 // cached before the "Deploy prod" script pushed the tag, so a build there
-// fetches them first. Without git, or offline, no tags: the base 0.0.0.
-const releaseTags = () => {
+// fetches them first; a failed fetch leaves the clone's tags. Without git, no
+// tags: the base 0.0.0.
+const listReleaseTags = (...args: string[]) => {
   try {
-    if (onNetlify) {
-      git("fetch", "--tags", "--force", "--quiet", "origin");
-    }
-
-    return git("tag", "--list", "v*").split("\n").filter(Boolean);
+    return git("tag", "--list", "v*", ...args)
+      .split("\n")
+      .filter(Boolean);
   } catch {
     return [];
   }
+};
+
+const releaseTags = () => {
+  if (onNetlify) {
+    try {
+      git("fetch", "--tags", "--force", "--quiet", "origin");
+    } catch (error) {
+      console.warn(
+        "Could not fetch the release tags, using the clone's",
+        error
+      );
+    }
+  }
+
+  // The tags the built commit contains, so a PR cut before a release does not
+  // take its number. All of them when a shallow clone's history reaches none.
+  const reachable = listReleaseTags("--merged", "HEAD");
+
+  return reachable.length > 0 ? reachable : listReleaseTags();
 };
 
 const commitSha = () => {
