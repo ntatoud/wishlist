@@ -3,6 +3,14 @@ import { useMutation } from "@tanstack/react-query";
 import { DEV_USERS } from "@wishlist/contracts/auth/dev-sign-in";
 import { m } from "@wishlist/i18n/messages";
 import { Button } from "@wishlist/ui/button";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@wishlist/ui/combobox";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
@@ -15,6 +23,27 @@ import { useSwitchUser } from "#/modules/auth/current-user.ts";
  */
 export const DEV_SIGN_IN_OFFERED =
   import.meta.env.DEV || globalThis.__NETLIFY_CONTEXT__ === "deploy-preview";
+
+// The Users signed in as most often get a button; the others are searched for.
+const PINNED_HANDLES = new Set<string>(["user", "friend", "admin"]);
+
+const pinnedUsers = DEV_USERS.filter(({ handle }) =>
+  PINNED_HANDLES.has(handle)
+);
+
+const otherUsers = DEV_USERS.filter(
+  ({ handle }) => !PINNED_HANDLES.has(handle)
+);
+
+const labelOf = ({
+  displayName,
+  email,
+}: {
+  readonly displayName: string;
+  readonly email: string;
+}) => `${displayName} (${email})`;
+
+const noUser: string | null = null;
 
 /**
  * Signs in as a User of `pnpm db:seed` in one click, where `DEV_SIGN_IN_OFFERED`.
@@ -49,20 +78,52 @@ export const DevSignIn = ({
         {m.auth_dev_sign_in_title()}
       </h2>
       <div className="flex flex-wrap gap-2">
-        {DEV_USERS.map(({ displayName, email }) => (
+        {pinnedUsers.map((user) => (
           <Button
             disabled={devSignIn.isPending}
-            key={email}
+            key={user.email}
             onClick={async () => {
-              await signInAs(email);
+              await signInAs(user.email);
             }}
             size="sm"
             variant="outline"
           >
-            {displayName} ({email})
+            {user.displayName}
           </Button>
         ))}
       </div>
+      <Combobox
+        disabled={devSignIn.isPending}
+        onValueChange={(email) => {
+          if (email !== null) {
+            void signInAs(email);
+          }
+        }}
+        // Nothing stays chosen: choosing a User signs in as them.
+        value={noUser}
+      >
+        <ComboboxInput
+          aria-label={m.auth_dev_sign_in_other()}
+          className="w-full"
+          disabled={devSignIn.isPending}
+          placeholder={m.auth_dev_sign_in_other()}
+          size="sm"
+        />
+        <ComboboxContent>
+          <ComboboxEmpty>{m.form_nothing_found()}</ComboboxEmpty>
+          <ComboboxList>
+            {otherUsers.map((user) => (
+              <ComboboxItem
+                key={user.email}
+                label={labelOf(user)}
+                value={user.email}
+              >
+                {labelOf(user)}
+              </ComboboxItem>
+            ))}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
     </section>
   );
 };
