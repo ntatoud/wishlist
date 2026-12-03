@@ -19,12 +19,55 @@ import type { FieldComponents } from "#/use-app-form.ts";
 
 vi.setConfig({ testTimeout: 15_000 });
 
-const Name = Schema.Struct({
-  name: Schema.String.check(Schema.isNonEmpty({ message: "Name is required" })),
-});
-
 function height(element: Element): number {
   return element.getBoundingClientRect().height;
+}
+
+type ValueSchema = Schema.Codec<
+  { readonly value: string },
+  { readonly value: string }
+>;
+
+const Required = (message: string): ValueSchema =>
+  Schema.Struct({
+    value: Schema.String.check(Schema.isNonEmpty({ message })),
+  });
+
+function ignore(): void {
+  // Submits nowhere: the tests that leave out `onSubmit` check the form, not what it sends.
+}
+
+/** A form of one text value, its control and footer chosen by the test. */
+function ValueForm({
+  schema,
+  onSubmit = ignore,
+  inDialogFooter = false,
+  children,
+}: Readonly<{
+  schema: ValueSchema;
+  onSubmit?: () => void | Promise<void>;
+  inDialogFooter?: boolean;
+  children: (field: FieldComponents) => ReactElement;
+}>): ReactElement {
+  const form = useAppForm({
+    ...schemaFormOptions(schema, { value: "" }),
+    onSubmit,
+  });
+
+  const submit = <form.SubmitButton>Save</form.SubmitButton>;
+
+  return (
+    <form.AppForm>
+      <form.Root className="flex w-80 flex-col gap-2 p-4">
+        <form.AppField name="value">{children}</form.AppField>
+        {inDialogFooter ? (
+          <form.DialogFooter>{submit}</form.DialogFooter>
+        ) : (
+          submit
+        )}
+      </form.Root>
+    </form.AppForm>
+  );
 }
 
 function renderDescribedName(field: FieldComponents): ReactElement {
@@ -38,15 +81,10 @@ function renderDescribedName(field: FieldComponents): ReactElement {
 }
 
 function DescribedForm(): ReactElement {
-  const form = useAppForm(schemaFormOptions(Name, { name: "" }));
-
   return (
-    <form.AppForm>
-      <form.Root className="flex w-80 flex-col gap-2 p-4">
-        <form.AppField name="name">{renderDescribedName}</form.AppField>
-        <form.SubmitButton>Save</form.SubmitButton>
-      </form.Root>
-    </form.AppForm>
+    <ValueForm schema={Required("Name is required")}>
+      {renderDescribedName}
+    </ValueForm>
   );
 }
 
@@ -77,12 +115,6 @@ function HandleForm(): ReactElement {
   );
 }
 
-const Credentials = Schema.Struct({
-  password: Schema.String.check(
-    Schema.isNonEmpty({ message: "Password is required" })
-  ),
-});
-
 function renderNewPassword(field: FieldComponents): ReactElement {
   return (
     <field.Root>
@@ -93,15 +125,10 @@ function renderNewPassword(field: FieldComponents): ReactElement {
 }
 
 function PasswordForm(): ReactElement {
-  const form = useAppForm(schemaFormOptions(Credentials, { password: "" }));
-
   return (
-    <form.AppForm>
-      <form.Root className="flex w-80 flex-col gap-2 p-4">
-        <form.AppField name="password">{renderNewPassword}</form.AppField>
-        <form.SubmitButton>Save</form.SubmitButton>
-      </form.Root>
-    </form.AppForm>
+    <ValueForm schema={Required("Password is required")}>
+      {renderNewPassword}
+    </ValueForm>
   );
 }
 
@@ -268,30 +295,23 @@ describe("field.Text, without a field.Root or with a prefix", () => {
   });
 });
 
-const Note = Schema.Struct({
-  note: Schema.String.check(
+const Note: ValueSchema = Schema.Struct({
+  value: Schema.String.check(
     Schema.isMaxLength(5, { message: "Keep it to 5 characters" })
   ),
 });
 
-function NoteForm(): ReactElement {
-  const form = useAppForm(schemaFormOptions(Note, { note: "" }));
-
+function renderNote(field: FieldComponents): ReactElement {
   return (
-    <form.AppForm>
-      <form.Root className="flex w-80 flex-col gap-2 p-4">
-        <form.AppField name="note">
-          {(field) => (
-            <field.Root>
-              <field.Label>Note</field.Label>
-              <field.Textarea />
-            </field.Root>
-          )}
-        </form.AppField>
-        <form.SubmitButton>Save</form.SubmitButton>
-      </form.Root>
-    </form.AppForm>
+    <field.Root>
+      <field.Label>Note</field.Label>
+      <field.Textarea />
+    </field.Root>
   );
+}
+
+function NoteForm(): ReactElement {
+  return <ValueForm schema={Note}>{renderNote}</ValueForm>;
 }
 
 describe("field.Textarea", () => {
@@ -318,8 +338,8 @@ describe("field.Textarea", () => {
 });
 
 // A check of a contract names its message by a key, with the values it shows; the form words it.
-const ShortName = Schema.Struct({
-  name: Schema.String.check(
+const ShortName: ValueSchema = Schema.Struct({
+  value: Schema.String.check(
     Schema.isMaxLength(
       3,
       validationMessage("validation_display_name_too_long", { max: 3 })
@@ -327,24 +347,17 @@ const ShortName = Schema.Struct({
   ),
 });
 
-function ShortNameForm(): ReactElement {
-  const form = useAppForm(schemaFormOptions(ShortName, { name: "" }));
-
+function renderName(field: FieldComponents): ReactElement {
   return (
-    <form.AppForm>
-      <form.Root className="flex w-80 flex-col gap-2 p-4">
-        <form.AppField name="name">
-          {(field) => (
-            <field.Root>
-              <field.Label>Name</field.Label>
-              <field.Text />
-            </field.Root>
-          )}
-        </form.AppField>
-        <form.SubmitButton>Save</form.SubmitButton>
-      </form.Root>
-    </form.AppForm>
+    <field.Root>
+      <field.Label>Name</field.Label>
+      <field.Text />
+    </field.Root>
   );
+}
+
+function ShortNameForm(): ReactElement {
+  return <ValueForm schema={ShortName}>{renderName}</ValueForm>;
 }
 
 describe("the message of a contract check", () => {
@@ -563,27 +576,14 @@ describe("form.Root, a submit that failed", () => {
 function PlacedErrorsForm({
   onSubmit,
 }: Readonly<{ onSubmit: () => Promise<void> }>): ReactElement {
-  const form = useAppForm({
-    ...schemaFormOptions(Name, { name: "" }),
-    onSubmit,
-  });
-
   return (
-    <form.AppForm>
-      <form.Root className="flex w-80 flex-col gap-2 p-4">
-        <form.AppField name="name">
-          {(field) => (
-            <field.Root>
-              <field.Label>Name</field.Label>
-              <field.Text />
-            </field.Root>
-          )}
-        </form.AppField>
-        <form.DialogFooter>
-          <form.SubmitButton>Save</form.SubmitButton>
-        </form.DialogFooter>
-      </form.Root>
-    </form.AppForm>
+    <ValueForm
+      schema={Required("Name is required")}
+      onSubmit={onSubmit}
+      inDialogFooter
+    >
+      {renderName}
+    </ValueForm>
   );
 }
 
@@ -618,6 +618,38 @@ describe("form.DialogFooter, a dialog's footer", () => {
   });
 });
 
+const emailTaken = (): (() => Promise<void>) =>
+  vi
+    .fn<() => Promise<void>>()
+    .mockRejectedValue(
+      new FieldRefusedError("email", "This email is already used.")
+    );
+
+/** An account form whose submit refuses the email, filled in, with the refused email returned. */
+async function fillRefusedAccount(
+  props: Readonly<{ onChange?: () => void }> = {}
+): Promise<Locator> {
+  await render(<AccountForm {...props} onSubmit={emailTaken()} />);
+  const email = page.getByRole("textbox", { name: "Email" });
+
+  await email.fill("taken@example.com");
+  await page.getByLabelText("Password", { exact: true }).fill("long enough");
+
+  return email;
+}
+
+async function expectRefusalClearedByEdit(email: Locator): Promise<void> {
+  await expect.element(email).toHaveAttribute("aria-invalid", "true");
+  await expect
+    .element(email)
+    .toHaveAccessibleDescription("This email is already used.");
+
+  await userEvent.keyboard("s");
+
+  await expect.element(email).not.toHaveAttribute("aria-invalid", "true");
+  expect(shown("This email is already used.")).toStrictEqual([]);
+}
+
 describe("form.Root, a refusal of one field", () => {
   it("shows a refusal of one field on that field, focuses it, and clears it on an edit", async () => {
     expect.hasAssertions();
@@ -647,29 +679,11 @@ describe("form.Root, a refusal of one field", () => {
   it("keeps a refusal on its field when the submit came from another field", async () => {
     expect.hasAssertions();
 
-    const onSubmit = vi
-      .fn<() => Promise<void>>()
-      .mockRejectedValue(
-        new FieldRefusedError("email", "This email is already used.")
-      );
-
-    await render(<AccountForm onSubmit={onSubmit} />);
-    const email = page.getByRole("textbox", { name: "Email" });
-
-    await email.fill("taken@example.com");
-    await page.getByLabelText("Password", { exact: true }).fill("long enough");
+    const email = await fillRefusedAccount();
     await userEvent.keyboard("{Enter}");
 
     await expect.element(email).toHaveFocus();
-    await expect.element(email).toHaveAttribute("aria-invalid", "true");
-    await expect
-      .element(email)
-      .toHaveAccessibleDescription("This email is already used.");
-
-    await userEvent.keyboard("s");
-
-    await expect.element(email).not.toHaveAttribute("aria-invalid", "true");
-    expect(shown("This email is already used.")).toStrictEqual([]);
+    await expectRefusalClearedByEdit(email);
   });
 });
 
@@ -678,25 +692,10 @@ describe("form.Root, a refusal and its edits", () => {
     expect.hasAssertions();
 
     const onChange = vi.fn<() => void>();
-
-    const onSubmit = vi
-      .fn<() => Promise<void>>()
-      .mockRejectedValue(
-        new FieldRefusedError("email", "This email is already used.")
-      );
-
-    await render(<AccountForm onChange={onChange} onSubmit={onSubmit} />);
-    const email = page.getByRole("textbox", { name: "Email" });
-
-    await email.fill("taken@example.com");
-    await page.getByLabelText("Password", { exact: true }).fill("long enough");
+    const email = await fillRefusedAccount({ onChange });
     await page.getByRole("button", { name: "Save" }).click();
-    await expect.element(email).toHaveAttribute("aria-invalid", "true");
 
-    await userEvent.keyboard("s");
-
-    await expect.element(email).not.toHaveAttribute("aria-invalid", "true");
-    expect(shown("This email is already used.")).toStrictEqual([]);
+    await expectRefusalClearedByEdit(email);
     expect(onChange).toHaveBeenCalledWith(expect.anything());
   });
 

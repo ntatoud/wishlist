@@ -3,30 +3,21 @@ import { HttpRouter } from "effect/http";
 import { SqlClient } from "effect/sql";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
-import { InviteLink } from "@wishlist/contracts/friends/friend";
-import {
-  FriendWishlistList,
-  OpenedFriendWishlist,
-} from "@wishlist/contracts/wishlists/friend-wishlist";
-import { MyReservation } from "@wishlist/contracts/wishlists/reservation";
-import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
+import { FriendWishlistList } from "@wishlist/contracts/wishlists/friend-wishlist";
 
 import { AppLayer } from "#/app.ts";
 import {
   apiRequest as request,
-  cookiesOf,
+  befriendUsers,
   lazyWebHandler,
-  signUpRequest,
+  signUpUser,
   TestDatabase,
   TestEnv,
 } from "#/modules/testing/index.ts";
+import type { TestUser } from "#/modules/testing/index.ts";
 
 const decodeList = Schema.decodeUnknownSync(
   Schema.toCodecJson(FriendWishlistList)
-);
-
-const decodeOpened = Schema.decodeUnknownSync(
-  Schema.toCodecJson(OpenedFriendWishlist)
 );
 
 const decodeTagged = Schema.decodeUnknownSync(
@@ -92,33 +83,8 @@ const insertWishlist = async (
     })
   );
 
-const signUp = async (displayName: string) => {
-  const handle = displayName.toLowerCase();
-
-  const response = await handler(
-    signUpRequest({
-      displayName,
-      email: `${handle}@example.com`,
-      handle,
-      password: "correct horse battery",
-    })
-  );
-
-  const { id } = decodeId(await response.json());
-
-  return { cookie: cookiesOf(response), handle, id };
-};
-
-const befriend = async (inviter: string, invitee: string) => {
-  const link = await handler(request("GET", "/friends/invite-link", inviter));
-  const { token } = Schema.decodeUnknownSync(InviteLink)(await link.json());
-
-  const accepted = await handler(
-    request("POST", `/invites/${token}/accept`, invitee)
-  );
-
-  expect(accepted.status).toBe(200);
-};
+const signUp = async (displayName: string) =>
+  await signUpUser(handler, displayName.toLowerCase(), displayName);
 
 const get = async (cookie: string | undefined, path: string) =>
   await handler(request("GET", path, cookie));
@@ -131,14 +97,6 @@ const listOk = async (cookie: string, handle: string) => {
   return decodeList(await response.json());
 };
 
-const openOk = async (cookie: string, handle: string, id: string) => {
-  const response = await get(cookie, `/friends/${handle}/wishlists/${id}`);
-
-  expect(response.status).toBe(200);
-
-  return decodeOpened(await response.json());
-};
-
 /** The status and error tag of a read. */
 const answerTo = async (cookie: string, path: string) => {
   const response = await get(cookie, path);
@@ -149,9 +107,9 @@ const answerTo = async (cookie: string, path: string) => {
 
 const NOT_FOUND = { status: 404, tag: "FriendNotFound" };
 
-let alice = { cookie: "", handle: "", id: "" };
-let bob = { cookie: "", handle: "", id: "" };
-let carol = { cookie: "", handle: "", id: "" };
+let alice: TestUser = { cookie: "", email: "", handle: "", id: "" };
+let bob: TestUser = { cookie: "", email: "", handle: "", id: "" };
+let carol: TestUser = { cookie: "", email: "", handle: "", id: "" };
 
 let wishlists = {
   deleted: "",
@@ -167,8 +125,8 @@ const setUp = async () => {
   alice = await signUp("Alice");
   bob = await signUp("Bob");
   carol = await signUp("Carol");
-  await befriend(alice.cookie, bob.cookie);
-  await befriend(carol.cookie, bob.cookie);
+  await befriendUsers(handler, alice, bob);
+  await befriendUsers(handler, carol, bob);
 
   const insert = async (
     name: string,
@@ -282,87 +240,21 @@ describe("/api/friends/:handle/wishlists/:id", () => {
     await database.dispose();
   });
 
-  it("gives a Friend one Wishlist with its Wishes and Reservations", async () => {
-    const added = await handler(
-      request("POST", `/wishlists/${wishlists.upcoming}/wishes`, alice.cookie, {
-        imageUrl: null,
-        note: null,
-        price: null,
-        title: "A kite",
-        url: null,
-      })
-    );
-
-    expect(added.status).toBe(201);
-
-    const { id: wishId } = Schema.decodeUnknownSync(
-      Schema.toCodecJson(OwnedWish)
-    )(await added.json());
-
-    const reserved = await handler(
-      request("POST", `/wishes/${wishId}/reservation`, bob.cookie, {
-        comment: "Mine",
-      })
-    );
-
-    expect(reserved.status).toBe(201);
-    Schema.decodeUnknownSync(Schema.toCodecJson(MyReservation))(
-      await reserved.json()
-    );
-
-    const seen = await openOk(bob.cookie, "Alice", wishlists.upcoming);
-
-    expect(seen.owner).toStrictEqual({
-      displayName: "Alice",
-      handle: "alice",
-      id: alice.id,
-    });
-    expect(seen.wishlist).toMatchObject({
-      currency: "EUR",
-      id: wishlists.upcoming,
-      name: "Upcoming",
-    });
-    expect(
-      seen.wishlist.wishes.map(({ id, reservation }) => ({ id, reservation }))
-    ).toStrictEqual([
-      {
-        id: wishId,
-        reservation: {
-          comment: "Mine",
-          isMine: true,
-          reserver: { displayName: "Bob", id: bob.id },
-          updatedSinceReserved: false,
-        },
-      },
-    ]);
-  });
-
-  it("answers the same 404 to a stranger, to the Owner, for an unknown Handle, and for a Wishlist deleted, unknown or another Owner's", async () => {
+  // Who may read, and a deleted Wishlist, are pinned in friend-wishlist.test.ts.
+  it("answers the same 404 for an unknown Wishlist and for another Owner's", async () => {
     const carolWishlist = await insertWishlist(carol.id, {
       createdAt: "2026-01-01T00:00:00Z",
       eventDate: null,
       name: "Carol's",
     });
 
-    const paths = [
-      [
-        carol.cookie,
-        `/friends/${alice.handle}/wishlists/${wishlists.upcoming}`,
-      ],
-      [
-        alice.cookie,
-        `/friends/${alice.handle}/wishlists/${wishlists.upcoming}`,
-      ],
-      [bob.cookie, `/friends/${NO_HANDLE}/wishlists/${wishlists.upcoming}`],
-      [bob.cookie, `/friends/${alice.handle}/wishlists/${wishlists.deleted}`],
-      [bob.cookie, `/friends/${alice.handle}/wishlists/${UNKNOWN_ID}`],
-      [bob.cookie, `/friends/${alice.handle}/wishlists/${carolWishlist}`],
-    ] as const;
-
     const answers = await Promise.all(
-      paths.map(async ([cookie, path]) => await answerTo(cookie, path))
+      [UNKNOWN_ID, carolWishlist].map(
+        async (id) =>
+          await answerTo(bob.cookie, `/friends/${alice.handle}/wishlists/${id}`)
+      )
     );
 
-    expect(answers).toStrictEqual(paths.map(() => NOT_FOUND));
+    expect(answers).toStrictEqual([NOT_FOUND, NOT_FOUND]);
   });
 });

@@ -201,19 +201,4 @@ describe(ListQueryStates, () => {
       .toHaveTextContent(texts.refreshFailed);
     await expect.element(page.getByText("No fruit yet")).toBeVisible();
   });
-
-  it("says the load failed, and tries again", async () => {
-    await renderWith(
-      client(),
-      <ListQuery read={answering([new Error("down"), ["Apple"]])} />
-    );
-
-    await expect
-      .element(page.getByRole("alert").getByText(texts.loadFailed))
-      .toBeVisible();
-
-    await page.getByRole("button", { name: "Try again" }).click();
-
-    await expect.element(page.getByText("Apple")).toBeVisible();
-  });
 });

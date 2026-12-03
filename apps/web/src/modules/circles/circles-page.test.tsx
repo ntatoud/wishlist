@@ -59,14 +59,16 @@ interface Answer {
 
 /**
  * Serves `/api/circles` from `circles`, which a create, a rename and a delete
- * change as the server would, unless `refusal` answers them instead. Returns
- * the requests other than reads.
+ * change as the server would, unless `refusal` answers them instead; reads
+ * fail when `loadFails`. Returns the requests other than reads.
  */
 const serve = ({
   circles: initial,
+  loadFails = false,
   refusal,
 }: {
   readonly circles: readonly WireCircle[];
+  readonly loadFails?: boolean;
   readonly refusal?: Answer;
 }) => {
   let circles = [...initial];
@@ -106,7 +108,9 @@ const serve = ({
       const { pathname } = new URL(request.url);
 
       if (request.method === "GET") {
-        return Response.json(circles);
+        return loadFails
+          ? Response.json({ message: "down" }, { status: 500 })
+          : Response.json(circles);
       }
 
       const text = await request.text();
@@ -131,7 +135,11 @@ const renderPage = async () => {
   });
 
   await render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } })
+      }
+    >
       <RouterProvider router={router} />
       <Toaster />
     </QueryClientProvider>
@@ -208,6 +216,18 @@ describe("the Circles page, its list", () => {
     expect(sent).toStrictEqual([
       { body: { name: "Family" }, method: "POST", path: "/api/circles" },
     ]);
+  });
+
+  it("offers to try again when the load fails", async () => {
+    serve({ circles: [], loadFails: true });
+    await renderPage();
+
+    await expect
+      .element(page.getByText("Could not load your Circles."))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Try again" }))
+      .toBeVisible();
   });
 });
 

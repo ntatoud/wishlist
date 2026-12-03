@@ -11,14 +11,13 @@ import {
 
 import { AppLayer } from "#/app.ts";
 import {
-  browserHeaders,
-  cookiesOf,
+  apiRequest as request,
   lazyWebHandler,
-  signUpRequest,
-  TEST_APP_URL,
+  signUpUser,
   TestDatabase,
   TestEnv,
 } from "#/modules/testing/index.ts";
+import type { TestUser } from "#/modules/testing/index.ts";
 
 const decodeFriends = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.Array(Friend))
@@ -31,16 +30,10 @@ const decodeInvite = Schema.decodeUnknownSync(Invite);
 const decodeAccepted = Schema.decodeUnknownSync(AcceptedInvite);
 
 const get = (path: string, cookie?: string): Request =>
-  new Request(`${TEST_APP_URL}/api${path}`, {
-    headers: cookie === undefined ? {} : { cookie },
-  });
+  request("GET", path, cookie);
 
 const post = (path: string, cookie?: string): Request =>
-  new Request(`${TEST_APP_URL}/api${path}`, {
-    headers:
-      cookie === undefined ? browserHeaders : { ...browserHeaders, cookie },
-    method: "POST",
-  });
+  request("POST", path, cookie);
 
 const { handler, dispose } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
@@ -49,25 +42,9 @@ const { handler, dispose } = lazyWebHandler(() =>
   )
 );
 
-/** Signs a new User up, their Handle their name in lowercase; their Session cookie, id and Handle. */
-const signUp = async (displayName: string) => {
-  const handle = displayName.toLowerCase();
-
-  const response = await handler(
-    signUpRequest({
-      displayName,
-      email: `${handle}@example.com`,
-      handle,
-      password: "correct horse battery",
-    })
-  );
-
-  const { id } = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }))(
-    await response.json()
-  );
-
-  return { cookie: cookiesOf(response), handle, id };
-};
+/** Signs a new User up, their Handle their name in lowercase. */
+const signUp = async (displayName: string): Promise<TestUser> =>
+  await signUpUser(handler, displayName.toLowerCase(), displayName);
 
 const inviteTokenOf = async (cookie: string): Promise<string> => {
   const response = await handler(get("/friends/invite-link", cookie));
@@ -89,9 +66,9 @@ const friendsOf = async (cookie: string) => {
 const accept = async (token: string, cookie?: string) =>
   await handler(post(`/invites/${token}/accept`, cookie));
 
-let alice = { cookie: "", handle: "", id: "" };
-let bob = { cookie: "", handle: "", id: "" };
-let carol = { cookie: "", handle: "", id: "" };
+let alice: TestUser;
+let bob: TestUser;
+let carol: TestUser;
 
 const setUp = async () => {
   alice = await signUp("Alice");
@@ -208,7 +185,7 @@ describe("/api/friends and /api/invites, accepting twice or one's own", () => {
 });
 
 describe("regenerating the Invite link", () => {
-  let erin = { cookie: "", handle: "", id: "" };
+  let erin: TestUser;
   let old = "";
   let token = "";
 
@@ -263,8 +240,8 @@ describe("/api/friends and /api/invites, listing and Sessions", () => {
     ["read the Invite link", get("/friends/invite-link")],
     ["regenerate the Invite link", post("/friends/invite-link")],
     ["accept an invite", post("/invites/AAAAAAAAAAAAAAAAAAAAAA/accept")],
-  ])("refuses to %s without a Session", async (_action, request) => {
-    const response = await handler(request);
+  ])("refuses to %s without a Session", async (_action, req) => {
+    const response = await handler(req);
 
     expect(response.status).toBe(401);
   });

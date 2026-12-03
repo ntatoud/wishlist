@@ -65,7 +65,7 @@ const serve = (
   wishlists: readonly ListedWishlistJson[],
   { full = false }: { readonly full?: boolean } = {}
 ) => {
-  const created: unknown[] = [];
+  const created: (typeof NewWishlist.Type)[] = [];
 
   onTestFinished(() => {
     vi.unstubAllGlobals();

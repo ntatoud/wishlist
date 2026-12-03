@@ -9,13 +9,14 @@ import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 
 import { AppLayer } from "#/app.ts";
 import {
+  apiRequest as request,
   cookiesOf,
   lazyWebHandler,
   signUpRequest,
-  TEST_APP_URL,
   TestDatabase,
   TestEnv,
 } from "#/modules/testing/index.ts";
+import type { ApiBody } from "#/modules/testing/index.ts";
 
 const decodeWishlist = Schema.decodeUnknownSync(Schema.toCodecJson(Wishlist));
 
@@ -24,9 +25,6 @@ const decodeWish = Schema.decodeUnknownSync(Schema.toCodecJson(OwnedWish));
 const decodeWishes = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.Array(OwnedWish))
 );
-
-// What a client may send, valid or not.
-type WishBody = Readonly<Record<string, string | number | null>>;
 
 const decodeFields = Schema.decodeUnknownSync(
   Schema.Array(Schema.Record(Schema.String, Schema.Unknown))
@@ -38,34 +36,13 @@ const decodeTagged = Schema.decodeUnknownSync(
 
 const NO_ID = "0190a0a0-0000-7000-8000-000000000000";
 
-const request = (
-  method: string,
-  path: string,
-  cookie: string | undefined,
-  body?: WishBody
-): Request => {
-  const headers = new Headers({ "content-type": "application/json" });
-
-  if (cookie !== undefined) {
-    headers.set("cookie", cookie);
-  }
-
-  const init: RequestInit = { headers, method };
-
-  if (body !== undefined) {
-    init.body = JSON.stringify(body);
-  }
-
-  return new Request(`${TEST_APP_URL}/api${path}`, init);
-};
-
 const list = (cookie: string | undefined, wishlistId: string) =>
   request("GET", `/wishlists/${wishlistId}/wishes`, cookie);
 
-const add = (cookie: string | undefined, wishlistId: string, body: WishBody) =>
+const add = (cookie: string | undefined, wishlistId: string, body: ApiBody) =>
   request("POST", `/wishlists/${wishlistId}/wishes`, cookie, body);
 
-const edit = (cookie: string | undefined, wishId: string, body: WishBody) =>
+const edit = (cookie: string | undefined, wishId: string, body: ApiBody) =>
   request("PUT", `/wishes/${wishId}`, cookie, body);
 
 const remove = (cookie: string | undefined, wishId: string) =>
@@ -77,7 +54,7 @@ const bike = {
   price: 24_999,
   title: "A bike",
   url: "https://example.com/bike",
-} satisfies WishBody;
+} satisfies ApiBody;
 
 const book = {
   imageUrl: null,
@@ -85,7 +62,7 @@ const book = {
   price: null,
   title: "A book",
   url: null,
-} satisfies WishBody;
+} satisfies ApiBody;
 
 const { handler, dispose } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
@@ -122,7 +99,7 @@ const owner = async () => {
   return { session, wishlistId: wishlist.id };
 };
 
-const addOne = async (session: string, wishlistId: string, body: WishBody) => {
+const addOne = async (session: string, wishlistId: string, body: ApiBody) => {
   const response = await handler(add(session, wishlistId, body));
 
   expect(response.status).toBe(201);

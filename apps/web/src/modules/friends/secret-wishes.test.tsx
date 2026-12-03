@@ -1,46 +1,36 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRouter,
-  RouterProvider,
-} from "@tanstack/react-router";
-import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
-import { render } from "vitest-browser-react";
-
-import { Toaster } from "@wishlist/ui/toast";
 
 import { FriendWishlist } from "#/modules/friends/friend-wishlist.tsx";
+import {
+  ALICE,
+  BOB,
+  friendWishlist,
+  ME,
+  renderRoutes,
+  reservation,
+  stubApi,
+  WISHLIST_ID,
+} from "#/modules/friends/test-utils.tsx";
+import type { Answer, SecretWishJson } from "#/modules/friends/test-utils.tsx";
 
 vi.setConfig({ testTimeout: 15_000 });
 
-const WISHLIST_ID = "0196f0c4-0000-7000-8000-00000000000a";
-
-const ME = { displayName: "Me", id: "0196f0c4-0000-7000-8000-0000000000e0" };
-
-const BOB = { displayName: "Bob", id: "0196f0c4-0000-7000-8000-0000000000b0" };
-
-const scarf = {
+const scarf: SecretWishJson = {
   addedBy: ME,
-  contentUpdatedAt: "2026-11-30T10:00:00.000Z",
-  createdAt: "2026-11-30T10:00:00.000Z",
+  contentUpdatedAt: new Date("2026-11-30T10:00:00.000Z"),
+  createdAt: new Date("2026-11-30T10:00:00.000Z"),
   id: "0196f0c4-0000-7000-8000-000000000c01",
   imageUrl: null,
   isMine: true,
   note: "The red one she saw",
   price: 2500,
-  reservation: {
-    comment: null,
-    isMine: false,
-    reserver: BOB,
-    updatedSinceReserved: false,
-  },
+  reservation: reservation(),
   title: "A scarf",
   url: null,
 };
 
-const book = {
+const book: SecretWishJson = {
   ...scarf,
   addedBy: BOB,
   id: "0196f0c4-0000-7000-8000-000000000c02",
@@ -51,84 +41,29 @@ const book = {
   title: "A book",
 };
 
-type SecretWish = Omit<typeof scarf, "note" | "price" | "reservation"> & {
-  readonly note: string | null;
-  readonly price: number | null;
-  readonly reservation: (typeof scarf)["reservation"] | null;
-};
-
-interface Sent {
-  readonly method: string;
-  readonly path: string;
-  readonly body: unknown;
-}
-
 /**
  * Serves a Wishlist of Alice with no Wish of hers and `secretWishes`, and
  * answers every other request with `answer`. Returns those requests.
  */
 const serveSecretWishes = (
-  secretWishes: readonly SecretWish[],
-  answer: { readonly status: number; readonly body?: unknown }
-) => {
-  const sent: Sent[] = [];
-
-  onTestFinished(() => {
-    vi.unstubAllGlobals();
-  });
-  vi.stubGlobal(
-    "fetch",
-    vi.fn<typeof fetch>(async (input, init) => {
-      const request = new Request(input, init);
-
-      if (request.method === "GET") {
-        return Response.json({
-          owner: { displayName: "Alice", handle: "alice", id: "0196f0c4-a11c" },
-          wishlist: {
-            currency: "EUR",
-            id: WISHLIST_ID,
-            name: "Birthday",
-            secretWishes,
-            sharedWithAllFriends: true,
-            wishes: [],
-          },
-        });
-      }
-
-      const text = await request.text();
-
-      sent.push({
-        body: text === "" ? undefined : JSON.parse(text),
-        method: request.method,
-        path: new URL(request.url).pathname,
-      });
-
-      return answer.body === undefined
-        ? new Response(null, { status: answer.status })
-        : Response.json(answer.body, { status: answer.status });
-    })
+  secretWishes: readonly SecretWishJson[],
+  answer: Answer
+) =>
+  stubApi(({ method }) =>
+    method === "GET"
+      ? { body: friendWishlist({ secretWishes }), status: 200 }
+      : answer
   );
 
-  return sent;
-};
-
-const renderPage = async () => {
-  const router = createRouter({
-    history: createMemoryHistory({ initialEntries: ["/"] }),
-    routeTree: createRootRoute({
-      component: () => (
-        <FriendWishlist handle="alice" wishlistId={WISHLIST_ID} />
+const renderPage = async () =>
+  await renderRoutes(
+    {
+      "/": () => (
+        <FriendWishlist handle={ALICE.handle} wishlistId={WISHLIST_ID} />
       ),
-    }),
-  });
-
-  await render(
-    <QueryClientProvider client={new QueryClient()}>
-      <RouterProvider router={router} />
-      <Toaster />
-    </QueryClientProvider>
+    },
+    { toasts: true }
   );
-};
 
 const section = () => page.getByRole("region", { name: "Added by Friends" });
 
@@ -300,7 +235,6 @@ describe("changing a Secret Wish I added", () => {
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
     expect(sent).toStrictEqual([
       {
-        body: undefined,
         method: "DELETE",
         path: `/api/secret-wishes/${scarf.id}`,
       },

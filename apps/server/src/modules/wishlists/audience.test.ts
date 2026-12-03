@@ -4,20 +4,19 @@ import { SqlClient } from "effect/sql";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { Circle } from "@wishlist/contracts/circles/circle";
-import { InviteLink } from "@wishlist/contracts/friends/friend";
 import { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 
 import { AppLayer } from "#/app.ts";
 import {
   apiRequest as request,
-  cookiesOf,
+  befriendUsers,
   lazyWebHandler,
-  signUpRequest,
+  signUpUser,
   TestDatabase,
   TestEnv,
 } from "#/modules/testing/index.ts";
-import type { ApiBody } from "#/modules/testing/index.ts";
+import type { ApiBody, TestUser } from "#/modules/testing/index.ts";
 
 const decodeWishlist = Schema.decodeUnknownSync(Schema.toCodecJson(Wishlist));
 
@@ -27,17 +26,9 @@ const decodeListed = Schema.decodeUnknownSync(
 
 const decodeCircle = Schema.decodeUnknownSync(Schema.toCodecJson(Circle));
 
-const decodeId = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }));
-
 const decodeTag = Schema.decodeUnknownSync(
   Schema.Struct({ _tag: Schema.String })
 );
-
-interface User {
-  readonly cookie: string;
-  readonly handle: string;
-  readonly id: string;
-}
 
 // One MemoMap: the app and `database` share one PGlite database, so a test
 // can leave a Some naming nobody, as two racing deletes can (ADR 0010).
@@ -84,35 +75,17 @@ const ok = async (req: Request, status = 200) => {
 
 let users = 0;
 
-const signUp = async (): Promise<User> => {
+const signUp = async () => {
   users += 1;
 
-  const handle = `audience_${users}`;
-
-  const response = await ok(
-    signUpRequest({
-      displayName: `User ${users}`,
-      email: `${handle}@example.com`,
-      handle,
-      password: "correct horse battery",
-    }),
-    201
-  );
-
-  const { id } = decodeId(await response.json());
-
-  return { cookie: cookiesOf(response), handle, id };
+  return await signUpUser(handler, `audience_${users}`, `User ${users}`);
 };
 
-const befriend = async (inviter: User, invitee: User) => {
-  const link = await ok(request("GET", "/friends/invite-link", inviter.cookie));
-
-  const { token } = Schema.decodeUnknownSync(InviteLink)(await link.json());
-
-  await ok(request("POST", `/invites/${token}/accept`, invitee.cookie));
+const befriend = async (inviter: TestUser, invitee: TestUser) => {
+  await befriendUsers(handler, inviter, invitee);
 };
 
-const createCircle = async (owner: User, name: string) => {
+const createCircle = async (owner: TestUser, name: string) => {
   const response = await ok(
     request("POST", "/circles", owner.cookie, { name }),
     201
@@ -121,7 +94,7 @@ const createCircle = async (owner: User, name: string) => {
   return decodeCircle(await response.json()).id;
 };
 
-const create = async (owner: User, audience?: ApiBody) => {
+const create = async (owner: TestUser, audience?: ApiBody) => {
   const body: ApiBody =
     audience === undefined
       ? { currency: "EUR", name: "Birthday" }
@@ -130,7 +103,7 @@ const create = async (owner: User, audience?: ApiBody) => {
   return await handler(request("POST", "/wishlists", owner.cookie, body));
 };
 
-const createWishlist = async (owner: User, audience?: ApiBody) => {
+const createWishlist = async (owner: TestUser, audience?: ApiBody) => {
   const response = await create(owner, audience);
 
   expect(response.status).toBe(201);
@@ -138,13 +111,17 @@ const createWishlist = async (owner: User, audience?: ApiBody) => {
   return decodeWishlist(await response.json());
 };
 
-const setAudience = async (owner: User, id: string, audience: ApiBody) =>
+const setAudience = async (owner: TestUser, id: string, audience: ApiBody) =>
   await handler(
     request("PUT", `/wishlists/${id}/audience`, owner.cookie, { audience })
   );
 
 /** Sets the Audience of `id`, and returns the one the response carries. */
-const changeAudience = async (owner: User, id: string, audience: ApiBody) => {
+const changeAudience = async (
+  owner: TestUser,
+  id: string,
+  audience: ApiBody
+) => {
   const response = await setAudience(owner, id, audience);
 
   expect(response.status).toBe(200);
@@ -159,7 +136,7 @@ const statusOf = async (response: Promise<Response>) => {
 };
 
 /** The Audience of `id` as its Owner lists it. */
-const listedAudience = async (owner: User, id: string) => {
+const listedAudience = async (owner: TestUser, id: string) => {
   const response = await ok(request("GET", "/wishlists", owner.cookie));
   const listed = decodeListed(await response.json());
 
@@ -170,9 +147,9 @@ const tagOf = async (response: Response) =>
   decodeTag(await response.json())._tag;
 
 describe("the Audience of a Wishlist", () => {
-  let owner: User = { cookie: "", handle: "", id: "" };
-  let friend: User = { cookie: "", handle: "", id: "" };
-  let stranger: User = { cookie: "", handle: "", id: "" };
+  let owner: TestUser = { cookie: "", email: "", handle: "", id: "" };
+  let friend: TestUser = { cookie: "", email: "", handle: "", id: "" };
+  let stranger: TestUser = { cookie: "", email: "", handle: "", id: "" };
 
   beforeAll(async () => {
     [owner, friend, stranger] = [

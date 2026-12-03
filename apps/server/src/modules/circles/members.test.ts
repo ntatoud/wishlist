@@ -3,17 +3,18 @@ import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { Circle } from "@wishlist/contracts/circles/circle";
-import { Friend, InviteLink } from "@wishlist/contracts/friends/friend";
+import { Friend } from "@wishlist/contracts/friends/friend";
 
 import { AppLayer } from "#/app.ts";
 import {
   apiRequest as request,
-  cookiesOf,
+  befriendUsers,
   lazyWebHandler,
-  signUpRequest,
+  signUpUser,
   TestDatabase,
   TestEnv,
 } from "#/modules/testing/index.ts";
+import type { TestUser as User } from "#/modules/testing/index.ts";
 
 const decodeCircle = Schema.decodeUnknownSync(Schema.toCodecJson(Circle));
 
@@ -25,19 +26,11 @@ const decodeFriends = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.Array(Friend))
 );
 
-const decodeId = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }));
-
 const decodeTag = Schema.decodeUnknownSync(
   Schema.Struct({ _tag: Schema.String })
 );
 
-interface User {
-  readonly cookie: string;
-  readonly handle: string;
-  readonly id: string;
-}
-
-const NOBODY: User = { cookie: "", handle: "", id: "" };
+const NOBODY: User = { cookie: "", email: "", handle: "", id: "" };
 
 const UNKNOWN_ID = "0190a0a0-0000-7000-8000-000000000000";
 
@@ -52,36 +45,16 @@ let users = 0;
 
 const signUp = async (): Promise<User> => {
   users += 1;
-  const handle = `member_${users}`;
 
-  const response = await handler(
-    signUpRequest({
-      displayName: `Member ${String(users).padStart(2, "0")}`,
-      email: `member${users}@example.com`,
-      handle,
-      password: "correct horse battery",
-    })
+  return await signUpUser(
+    handler,
+    `member_${users}`,
+    `Member ${String(users).padStart(2, "0")}`
   );
-
-  expect(response.status).toBe(201);
-
-  const { id } = decodeId(await response.json());
-
-  return { cookie: cookiesOf(response), handle, id };
 };
 
 const befriend = async (inviter: User, invitee: User) => {
-  const link = await handler(
-    request("GET", "/friends/invite-link", inviter.cookie)
-  );
-
-  const { token } = Schema.decodeUnknownSync(InviteLink)(await link.json());
-
-  const accepted = await handler(
-    request("POST", `/invites/${token}/accept`, invitee.cookie)
-  );
-
-  expect(accepted.status).toBe(200);
+  await befriendUsers(handler, inviter, invitee);
 };
 
 const unfriend = async (user: User, friend: User) => {

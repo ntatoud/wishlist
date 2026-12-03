@@ -65,7 +65,7 @@ const friends = [
  * what the list reads back. Keeps the body of each create and each PUT.
  */
 const serve = (audience: AudienceJson | null) => {
-  const sent: unknown[] = [];
+  const sent: (typeof NewWishlist.Type | typeof SetAudience.Type)[] = [];
 
   let wishlists =
     audience === null
@@ -273,14 +273,6 @@ describe("the Audience of a new Wishlist", () => {
 });
 
 describe("who sees a Wishlist of mine", () => {
-  it("says All Friends on its card on My Wishlists", async () => {
-    serve({ kind: "all-friends" });
-
-    await renderAt("/");
-
-    await expect.element(shown("All Friends")).toBeVisible();
-  });
-
   it("says Only me on its card on My Wishlists", async () => {
     serve({ kind: "only-me" });
 

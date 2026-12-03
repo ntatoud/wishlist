@@ -162,18 +162,34 @@ const secretsSeenBy = async (viewer: TestUser, owner: TestUser, id: string) => {
   return secretWishes;
 };
 
-const reservedIdsOf = async (user: TestUser) =>
+/** `user` reserves `wishId` with no comment. */
+const reserveAs = async (user: TestUser, wishId: string) => {
+  await expectStatus(
+    await call(user, "POST", `/wishes/${wishId}/reservation`, {
+      comment: null,
+    }),
+    201
+  );
+};
+
+const reservationsOf = async (user: TestUser) =>
   decodeReserved(
     await expectStatus(await call(user, "GET", "/reservations"), 200)
-  ).flatMap(({ reservations }) => reservations.map(({ wishId }) => wishId));
+  ).flatMap(({ reservations }) => reservations);
+
+const reservedIdsOf = async (user: TestUser) => {
+  const reservations = await reservationsOf(user);
+
+  return reservations.map(({ wishId }) => wishId);
+};
 
 /** Where `user`'s Reservation of `wishId` stands in their Reserved, if they hold one. */
-const reservedStateOf = async (user: TestUser, wishId: string) =>
-  decodeReserved(
-    await expectStatus(await call(user, "GET", "/reservations"), 200)
-  )
-    .flatMap(({ reservations }) => reservations)
-    .find((reservation) => reservation.wishId === wishId)?.state._tag;
+const reservedStateOf = async (user: TestUser, wishId: string) => {
+  const reservations = await reservationsOf(user);
+
+  return reservations.find((reservation) => reservation.wishId === wishId)
+    ?.state._tag;
+};
 
 /**
  * Three new Users: an Owner, `host`, and two of their Friends, `creator` and
@@ -202,12 +218,7 @@ const trioWithReservedSecrets = async () => {
   const creatorReserved = await secretOf(creator, host, id);
   const otherReserved = await secretOf(creator, host, id, { reserve: false });
 
-  await expectStatus(
-    await call(other, "POST", `/wishes/${otherReserved.id}/reservation`, {
-      comment: null,
-    }),
-    201
-  );
+  await reserveAs(other, otherReserved.id);
 
   return {
     ...trio,
@@ -272,12 +283,7 @@ describe("Secret Wishes", () => {
 
       expect(secret.reservation).toBeNull();
 
-      await expectStatus(
-        await call(bob, "POST", `/wishes/${secret.id}/reservation`, {
-          comment: null,
-        }),
-        201
-      );
+      await reserveAs(bob, secret.id);
 
       const seen = await openedBy(alice, owner, id);
 
@@ -414,18 +420,16 @@ describe("Secret Wishes", () => {
       const { id } = await wishlistOf(owner);
       const secret = await secretOf(alice, owner, id, { reserve: false });
 
-      await expectStatus(
-        await call(bob, "POST", `/wishes/${secret.id}/reservation`, {
-          comment: null,
-        }),
-        201
-      );
+      await reserveAs(bob, secret.id);
 
       await expect(
         statusAndTag(
-          await call(bob, "PUT", `/secret-wishes/${secret.id}`, {
-            ...wishFields("Bob's"),
-          })
+          await call(
+            bob,
+            "PUT",
+            `/secret-wishes/${secret.id}`,
+            wishFields("Bob's")
+          )
         )
       ).resolves.toStrictEqual({ status: 404, tag: "WishNotFound" });
 
@@ -464,12 +468,7 @@ describe("Secret Wishes", () => {
       const { id } = await wishlistOf(owner);
       const secret = await secretOf(alice, owner, id, { reserve: false });
 
-      await expectStatus(
-        await call(bob, "POST", `/wishes/${secret.id}/reservation`, {
-          comment: null,
-        }),
-        201
-      );
+      await reserveAs(bob, secret.id);
 
       await expect(
         statusAndTag(await call(alice, "DELETE", `/secret-wishes/${secret.id}`))
@@ -512,12 +511,7 @@ describe("Secret Wishes", () => {
     it("lists a reserved one under its Owner with its Wishlist's name, marked as a Secret Wish, and cancels it", async () => {
       const { id, wishId } = await wishlistOf(owner);
       const secret = await secretOf(alice, owner, id);
-      await expectStatus(
-        await call(alice, "POST", `/wishes/${wishId}/reservation`, {
-          comment: null,
-        }),
-        201
-      );
+      await reserveAs(alice, wishId);
 
       const { name } = await openedBy(alice, owner, id);
 

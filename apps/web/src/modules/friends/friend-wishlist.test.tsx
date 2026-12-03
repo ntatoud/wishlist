@@ -1,133 +1,55 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRouter,
-  RouterProvider,
-} from "@tanstack/react-router";
-import { Schema } from "effect";
-import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
-import { render } from "vitest-browser-react";
-
-import { OpenedFriendWishlist } from "@wishlist/contracts/wishlists/friend-wishlist";
 
 import { FriendWishlist } from "#/modules/friends/friend-wishlist.tsx";
+import {
+  ALICE,
+  friendWish,
+  friendWishlist,
+  myReservation,
+  renderRoutes,
+  reservation,
+  stubApi,
+  WISHLIST_ID,
+} from "#/modules/friends/test-utils.tsx";
+import type {
+  ErrorBody,
+  FriendWishlistJson,
+} from "#/modules/friends/test-utils.tsx";
 
 vi.setConfig({ testTimeout: 15_000 });
 
-const FriendWishlistJson = Schema.toCodecJson(OpenedFriendWishlist);
-
-const FRIEND_ID = "0196f0c4-0000-7000-8000-00000000a11c";
-
-const HANDLE = "alice";
-
-const WISHLIST_ID = "0196f0c4-0000-7000-8000-00000000000a";
-
-const owner = { displayName: "Alice", handle: HANDLE, id: FRIEND_ID };
-
-const headphones = {
-  contentUpdatedAt: "2026-11-30T10:00:00.000Z",
-  createdAt: "2026-11-30T10:00:00.000Z",
-  id: "0196f0c4-0000-7000-8000-000000000b01",
-  imageUrl: null,
+const headphones = friendWish({
   note: "Black, over-ear",
   price: 24_999,
-  reservation: null,
   title: "Headphones",
   url: "https://www.example.com/headphones",
-};
-
-const teapot = {
-  ...headphones,
-  id: "0196f0c4-0000-7000-8000-000000000b02",
-  note: null,
-  price: null,
-  reservation: {
-    comment: "Split with Carol",
-    isMine: false,
-    reserver: {
-      displayName: "Bob",
-      id: "0196f0c4-0000-7000-8000-0000000000b0",
-    },
-    updatedSinceReserved: false,
-  },
-  title: "Teapot",
-  url: null,
-};
-
-const novel = {
-  ...teapot,
-  id: "0196f0c4-0000-7000-8000-000000000b03",
-  reservation: {
-    comment: null,
-    isMine: true,
-    reserver: { displayName: "Me", id: "0196f0c4-0000-7000-8000-0000000000e0" },
-    updatedSinceReserved: false,
-  },
-  title: "A novel",
-};
-
-/** Answers every request with `body` and `status`. */
-/** What the API answers: a Friend's Wishlist as JSON, or an error. */
-type Answer =
-  | typeof FriendWishlistJson.Encoded
-  | { readonly _tag: string }
-  | { readonly message: string };
-
-const serve = (body: Answer, status = 200) => {
-  onTestFinished(() => {
-    vi.unstubAllGlobals();
-  });
-  vi.stubGlobal(
-    "fetch",
-    vi.fn<typeof fetch>(async () => {
-      await Promise.resolve();
-
-      return Response.json(body, { status });
-    })
-  );
-};
-
-const withWishes = (
-  wishes: readonly (typeof headphones | typeof teapot | typeof novel)[]
-) => ({
-  owner,
-  wishlist: {
-    currency: "EUR",
-    id: WISHLIST_ID,
-    name: "Birthday",
-    secretWishes: [],
-    sharedWithAllFriends: true,
-    wishes,
-  },
 });
 
-// A router around it, for the link back to Friends. No delay before a retry.
-const renderWishlist = async (wishlistId = WISHLIST_ID) => {
-  const router = createRouter({
-    history: createMemoryHistory({ initialEntries: ["/"] }),
-    routeTree: createRootRoute({
-      component: () => (
-        <FriendWishlist handle={HANDLE} wishlistId={wishlistId} />
-      ),
-    }),
-  });
+const teapot = friendWish({
+  id: "0196f0c4-0000-7000-8000-000000000b02",
+  reservation: reservation({ comment: "Split with Carol" }),
+  title: "Teapot",
+});
 
-  await render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } })
-      }
-    >
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  );
-};
+const novel = friendWish({
+  id: "0196f0c4-0000-7000-8000-000000000b03",
+  reservation: myReservation(),
+  title: "A novel",
+});
+
+/** Answers every request with `body` and `status`. */
+const serve = (body: FriendWishlistJson | ErrorBody, status = 200) =>
+  stubApi(() => ({ body, status }));
+
+const renderWishlist = async (wishlistId = WISHLIST_ID) =>
+  await renderRoutes({
+    "/": () => <FriendWishlist handle={ALICE.handle} wishlistId={wishlistId} />,
+  });
 
 describe("a Friend's Wishlist, its Wishes", () => {
   it("titles the page with the Wishlist's name, whose it is under it", async () => {
-    serve(withWishes([headphones]));
+    serve(friendWishlist({ wishes: [headphones] }));
 
     await renderWishlist();
 
@@ -140,7 +62,7 @@ describe("a Friend's Wishlist, its Wishes", () => {
   });
 
   it("links back to the Friend's Wishlists", async () => {
-    serve(withWishes([headphones]));
+    serve(friendWishlist({ wishes: [headphones] }));
 
     await renderWishlist();
 
@@ -150,7 +72,7 @@ describe("a Friend's Wishlist, its Wishes", () => {
   });
 
   it("shows available and reserved Wishes in their own section", async () => {
-    serve(withWishes([headphones, teapot, novel]));
+    serve(friendWishlist({ wishes: [headphones, teapot, novel] }));
 
     await renderWishlist();
 
@@ -174,7 +96,7 @@ describe("a Friend's Wishlist, its Wishes", () => {
   });
 
   it("says so when nothing is reserved yet", async () => {
-    serve(withWishes([headphones]));
+    serve(friendWishlist({ wishes: [headphones] }));
 
     await renderWishlist();
 
@@ -186,11 +108,9 @@ describe("a Friend's Wishlist, its Wishes", () => {
 
 describe("a Friend's Wishlist, its Audience", () => {
   it("notes it is not shared with all of the Friend's Friends, naming nobody else", async () => {
-    const answer = withWishes([headphones]);
-    serve({
-      ...answer,
-      wishlist: { ...answer.wishlist, sharedWithAllFriends: false },
-    });
+    serve(
+      friendWishlist({ sharedWithAllFriends: false, wishes: [headphones] })
+    );
 
     await renderWishlist();
 
@@ -200,7 +120,7 @@ describe("a Friend's Wishlist, its Audience", () => {
   });
 
   it("says nothing of its Audience when it is shared with all Friends", async () => {
-    serve(withWishes([headphones]));
+    serve(friendWishlist({ wishes: [headphones] }));
 
     await renderWishlist();
 
@@ -213,7 +133,7 @@ describe("a Friend's Wishlist, its Audience", () => {
 
 describe("a Friend's Wishlist, when there is nothing to show", () => {
   it("says so when the Wishlist has no Wish", async () => {
-    serve(withWishes([]));
+    serve(friendWishlist());
 
     await renderWishlist();
 
@@ -239,7 +159,7 @@ describe("a Friend's Wishlist, when there is nothing to show", () => {
   });
 
   it("tells the same when the Wishlist id in the URL is malformed, without asking the API", async () => {
-    serve(withWishes([]));
+    serve(friendWishlist());
 
     await renderWishlist("abc");
 

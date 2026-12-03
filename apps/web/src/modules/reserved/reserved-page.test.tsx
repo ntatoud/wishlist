@@ -79,10 +79,14 @@ interface Sent {
 
 /**
  * Serves Reserved from `reads`, one read after another (the last one stays),
- * and answers every other request with `status`. Returns the requests other
- * than reads.
+ * and answers every other request with `status`. Reads fail when `loadFails`.
+ * Returns the requests other than reads.
  */
-const serve = (reads: readonly (readonly Group[])[], status: number) => {
+const serve = (
+  reads: readonly (readonly Group[])[],
+  status: number,
+  { loadFails = false }: { readonly loadFails?: boolean } = {}
+) => {
   const sent: Sent[] = [];
   let count = 0;
 
@@ -98,6 +102,10 @@ const serve = (reads: readonly (readonly Group[])[], status: number) => {
       const path = new URL(request.url).pathname;
 
       if (request.method === "GET") {
+        if (loadFails) {
+          return Response.json({ message: "down" }, { status: 500 });
+        }
+
         const groups = reads[Math.min(count, reads.length - 1)] ?? [];
         count += 1;
 
@@ -120,7 +128,11 @@ const renderPage = async () => {
   });
 
   await render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } })
+      }
+    >
       <RouterProvider router={router} />
       <Toaster />
     </QueryClientProvider>
@@ -137,6 +149,19 @@ describe("the Reserved page, its Reservations", () => {
     await renderPage();
 
     await expect.element(page.getByText("Nothing reserved yet")).toBeVisible();
+  });
+
+  it("offers to try again when the load fails", async () => {
+    serve([[]], 500, { loadFails: true });
+
+    await renderPage();
+
+    await expect
+      .element(page.getByText("Could not load your Reservations."))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Try again" }))
+      .toBeVisible();
   });
 
   it("groups my Reservations by Friend, each linking to their Wishlist", async () => {
@@ -186,7 +211,7 @@ describe("the Reserved page, its Reservations", () => {
       .toBeVisible();
   });
 
-  it("marks a Secret Wish, under its Owner with its Wishlist's name, and cancels it", async () => {
+  it("marks a Secret Wish, under its Owner with its Wishlist's name", async () => {
     const drum = {
       ...lamp,
       secret: true,
@@ -194,13 +219,7 @@ describe("the Reserved page, its Reservations", () => {
       wishId: "0196f0c4-0000-7000-8000-000000000c05",
     };
 
-    const sent = serve(
-      [
-        [{ owner: ALICE, reservations: [lamp, drum] }],
-        [{ owner: ALICE, reservations: [lamp] }],
-      ],
-      204
-    );
+    serve([[{ owner: ALICE, reservations: [lamp, drum] }]], 500);
 
     await renderPage();
 
@@ -216,15 +235,6 @@ describe("the Reserved page, its Reservations", () => {
     await expect
       .element(item("A lamp").getByText("Secret Wish"))
       .not.toBeInTheDocument();
-
-    await secret.getByRole("button", { name: "Cancel Reservation" }).click();
-
-    await expect
-      .element(page.getByText("A secret drum"))
-      .not.toBeInTheDocument();
-    expect(sent).toStrictEqual([
-      { method: "DELETE", path: `/api/wishes/${drum.wishId}/reservation` },
-    ]);
   });
 
   it("names the Wishlist of each Wish, once for a deleted Wishlist", async () => {

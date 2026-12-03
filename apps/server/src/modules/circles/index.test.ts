@@ -3,17 +3,17 @@ import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { Circle } from "@wishlist/contracts/circles/circle";
-import { InviteLink } from "@wishlist/contracts/friends/friend";
 
 import { AppLayer } from "#/app.ts";
 import {
   apiRequest as request,
-  cookiesOf,
+  befriendUsers,
   lazyWebHandler,
-  signUpRequest,
+  signUpUser,
   TestDatabase,
   TestEnv,
 } from "#/modules/testing/index.ts";
+import type { TestUser as User } from "#/modules/testing/index.ts";
 
 const decodeCircle = Schema.decodeUnknownSync(Schema.toCodecJson(Circle));
 
@@ -21,17 +21,9 @@ const decodeCircles = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.Array(Circle))
 );
 
-const decodeId = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }));
-
 const decodeTag = Schema.decodeUnknownSync(
   Schema.Struct({ _tag: Schema.String })
 );
-
-interface User {
-  readonly cookie: string;
-  readonly handle: string;
-  readonly id: string;
-}
 
 const { handler, dispose } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
@@ -44,22 +36,8 @@ let users = 0;
 
 const signUp = async (): Promise<User> => {
   users += 1;
-  const handle = `circle_owner_${users}`;
 
-  const response = await handler(
-    signUpRequest({
-      displayName: `Owner ${users}`,
-      email: `owner${users}@example.com`,
-      handle,
-      password: "correct horse battery",
-    })
-  );
-
-  expect(response.status).toBe(201);
-
-  const { id } = decodeId(await response.json());
-
-  return { cookie: cookiesOf(response), handle, id };
+  return await signUpUser(handler, `circle_owner_${users}`, `Owner ${users}`);
 };
 
 const list = async (owner: User) => {
@@ -117,18 +95,10 @@ const addMember = async (owner: User, circleId: string, friend: User) => {
 };
 
 const befriend = async (inviter: User, invitee: User) => {
-  const link = await handler(
-    request("GET", "/friends/invite-link", inviter.cookie)
-  );
-
-  const { token } = Schema.decodeUnknownSync(InviteLink)(await link.json());
-
-  const accepted = await handler(
-    request("POST", `/invites/${token}/accept`, invitee.cookie)
-  );
-
-  expect(accepted.status).toBe(200);
+  await befriendUsers(handler, inviter, invitee);
 };
+
+const NOBODY: User = { cookie: "", email: "", handle: "", id: "" };
 
 const UNKNOWN_ID = "0190a0a0-0000-7000-8000-000000000000";
 
@@ -138,7 +108,7 @@ describe("/api/circles", () => {
   });
 
   describe("GET and POST /api/circles", () => {
-    let owner: User = { cookie: "", handle: "", id: "" };
+    let owner: User = NOBODY;
 
     beforeAll(async () => {
       owner = await signUp();
@@ -230,7 +200,7 @@ describe("/api/circles", () => {
   });
 
   describe("20 Circles per Owner", () => {
-    let owner: User = { cookie: "", handle: "", id: "" };
+    let owner: User = NOBODY;
 
     beforeAll(async () => {
       owner = await signUp();
@@ -274,7 +244,7 @@ describe("/api/circles", () => {
   });
 
   describe("PUT /api/circles/:id/name", () => {
-    let owner: User = { cookie: "", handle: "", id: "" };
+    let owner: User = NOBODY;
 
     beforeAll(async () => {
       owner = await signUp();
@@ -344,7 +314,7 @@ describe("/api/circles", () => {
   });
 
   describe("DELETE /api/circles/:id", () => {
-    let owner: User = { cookie: "", handle: "", id: "" };
+    let owner: User = NOBODY;
 
     beforeAll(async () => {
       owner = await signUp();
@@ -370,9 +340,9 @@ describe("/api/circles", () => {
   });
 
   describe("A Circle and its Friends", () => {
-    let owner: User = { cookie: "", handle: "", id: "" };
-    let friend: User = { cookie: "", handle: "", id: "" };
-    let other: User = { cookie: "", handle: "", id: "" };
+    let owner: User = NOBODY;
+    let friend: User = NOBODY;
+    let other: User = NOBODY;
 
     let circle = decodeCircle({
       createdAt: new Date().toISOString(),

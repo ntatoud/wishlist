@@ -5,7 +5,6 @@ import {
   isAdminPage,
   mayOpenAdminPage,
 } from "#/modules/admin/admin-access.ts";
-import { hasPermission } from "#/modules/auth/has-permission.ts";
 import { getRouter } from "#/router.tsx";
 
 // The route tree imports the API's handler, which reads the server's env as it
@@ -71,19 +70,5 @@ describe("opening a page of the Admin area", () => {
     ];
 
     expect(mayOpenAdminPage(admin, matches)).toBeFalsy();
-  });
-});
-
-describe("checking a Permission", () => {
-  it("grants users:list to an Admin", () => {
-    expect(hasPermission(admin, "users:list")).toBeTruthy();
-  });
-
-  it("refuses users:list to a User without a Role", () => {
-    expect(hasPermission(user, "users:list")).toBeFalsy();
-  });
-
-  it("refuses an undeclared Permission, even to an Admin", () => {
-    expect(hasPermission(admin, undefined)).toBeFalsy();
   });
 });

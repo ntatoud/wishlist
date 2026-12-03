@@ -19,7 +19,23 @@ const wishlist = Schema.decodeUnknownSync(Wishlist)({
   name: "Birthday",
 });
 
-const bike = {
+interface WishJson {
+  readonly contentUpdatedAt: string;
+  readonly createdAt: string;
+  readonly id: string;
+  readonly imageUrl: string | null;
+  readonly note: string | null;
+  readonly price: number | null;
+  readonly title: string;
+  readonly url: string | null;
+}
+
+interface ArchivedWishJson extends WishJson {
+  readonly archiveReason: string;
+  readonly archivedAt: string;
+}
+
+const bike: WishJson = {
   contentUpdatedAt: "2026-11-30T10:00:00.000Z",
   createdAt: "2026-11-30T10:00:00.000Z",
   id: "0196f0c4-0000-7000-8000-000000000b01",
@@ -30,7 +46,7 @@ const bike = {
   url: "https://www.example.com/bike",
 };
 
-const book = {
+const book: WishJson = {
   ...bike,
   id: "0196f0c4-0000-7000-8000-000000000b02",
   imageUrl: null,
@@ -40,13 +56,13 @@ const book = {
   url: null,
 };
 
-const archivedBike = {
+const archivedBike: ArchivedWishJson = {
   ...bike,
   archiveReason: "Received",
   archivedAt: "2026-11-30T12:00:00.000Z",
 };
 
-const archivedBook = {
+const archivedBook: ArchivedWishJson = {
   ...book,
   archiveReason: "NoLongerWanted",
   archivedAt: "2026-11-29T12:00:00.000Z",
@@ -63,7 +79,10 @@ interface Sent {
  * `history` would, and keeps what the page sent. A POST answers a Wish of its
  * own: the tests read what was sent.
  */
-const serve = (wishes: readonly object[], history: readonly object[] = []) => {
+const serve = (
+  wishes: readonly WishJson[],
+  history: readonly ArchivedWishJson[] = []
+) => {
   const sent: Sent[] = [];
 
   onTestFinished(() => {

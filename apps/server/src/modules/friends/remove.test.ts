@@ -2,24 +2,21 @@ import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
-import {
-  Friend,
-  FriendRemoval,
-  InviteLink,
-} from "@wishlist/contracts/friends/friend";
+import { Friend, FriendRemoval } from "@wishlist/contracts/friends/friend";
 import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 
 import { AppLayer } from "#/app.ts";
 import {
   apiRequest as request,
-  cookiesOf,
+  befriendUsers,
   lazyWebHandler,
-  signUpRequest,
+  reservationSeenBy,
+  signUpUser,
   TestDatabase,
   TestEnv,
-  reservationSeenBy,
 } from "#/modules/testing/index.ts";
+import type { TestUser as User } from "#/modules/testing/index.ts";
 
 const decodeFriends = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.Array(Friend))
@@ -30,14 +27,6 @@ const decodeWishlist = Schema.decodeUnknownSync(Schema.toCodecJson(Wishlist));
 const decodeWish = Schema.decodeUnknownSync(Schema.toCodecJson(OwnedWish));
 
 const decodeRemoval = Schema.decodeUnknownSync(FriendRemoval);
-
-const decodeId = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }));
-
-interface User {
-  readonly cookie: string;
-  readonly handle: string;
-  readonly id: string;
-}
 
 const { handler, dispose } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
@@ -54,29 +43,11 @@ const ok = async (req: Request, status = 200) => {
   return response;
 };
 
-const signUp = async (displayName: string): Promise<User> => {
-  const handle = displayName.toLowerCase();
-
-  const response = await handler(
-    signUpRequest({
-      displayName,
-      email: `${handle}@example.com`,
-      handle,
-      password: "correct horse battery",
-    })
-  );
-
-  const { id } = decodeId(await response.json());
-
-  return { cookie: cookiesOf(response), handle, id };
-};
+const signUp = async (displayName: string): Promise<User> =>
+  await signUpUser(handler, displayName.toLowerCase(), displayName);
 
 const befriend = async (inviter: User, invitee: User) => {
-  const link = await ok(request("GET", "/friends/invite-link", inviter.cookie));
-
-  const { token } = Schema.decodeUnknownSync(InviteLink)(await link.json());
-
-  await ok(request("POST", `/invites/${token}/accept`, invitee.cookie));
+  await befriendUsers(handler, inviter, invitee);
 };
 
 const createWishlist = async (owner: User) => {

@@ -1,89 +1,34 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRouter,
-  RouterProvider,
-} from "@tanstack/react-router";
-import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
-import { render } from "vitest-browser-react";
-
-import { Toaster } from "@wishlist/ui/toast";
 
 import { FriendWishlist } from "#/modules/friends/friend-wishlist.tsx";
+import {
+  ALICE,
+  friendWish,
+  friendWishlist,
+  myReservation,
+  renderRoutes,
+  reservation,
+  stubApi,
+  WISHLIST_ID,
+} from "#/modules/friends/test-utils.tsx";
+import type { Answer, FriendWishJson } from "#/modules/friends/test-utils.tsx";
 
 vi.setConfig({ testTimeout: 15_000 });
 
-const HANDLE = "alice";
+const lamp = friendWish();
 
-const WISHLIST_ID = "0196f0c4-0000-7000-8000-00000000000a";
-
-const ME = { displayName: "Me", id: "0196f0c4-0000-7000-8000-0000000000e0" };
-
-const BOB = { displayName: "Bob", id: "0196f0c4-0000-7000-8000-0000000000b0" };
-
-const lamp = {
-  contentUpdatedAt: "2026-11-30T10:00:00.000Z",
-  createdAt: "2026-11-30T10:00:00.000Z",
-  id: "0196f0c4-0000-7000-8000-000000000b01",
-  imageUrl: null,
-  note: null,
-  price: null,
-  reservation: null,
-  title: "A lamp",
-  url: null,
-};
-
-const kite = {
-  ...lamp,
+const kite = friendWish({
   id: "0196f0c4-0000-7000-8000-000000000b02",
-  reservation: {
-    comment: "Blue one",
-    isMine: true,
-    reserver: ME,
-    updatedSinceReserved: false,
-  },
+  reservation: myReservation({ comment: "Blue one" }),
   title: "A kite",
-};
-
-const teapot = {
-  ...lamp,
-  id: "0196f0c4-0000-7000-8000-000000000b03",
-  reservation: {
-    comment: null,
-    isMine: false,
-    reserver: BOB,
-    updatedSinceReserved: false,
-  },
-  title: "A teapot",
-};
-
-type Wish = Omit<typeof lamp, "reservation" | "url"> & {
-  readonly reservation:
-    | (typeof kite)["reservation"]
-    | (typeof teapot)["reservation"]
-    | null;
-  readonly url: string | null;
-};
-
-const wishlistOf = (wishes: readonly Wish[]) => ({
-  owner: { displayName: "Alice", handle: HANDLE, id: "0196f0c4-a11c" },
-  wishlist: {
-    currency: "EUR",
-    id: WISHLIST_ID,
-    name: "Birthday",
-    secretWishes: [],
-    sharedWithAllFriends: true,
-    wishes,
-  },
 });
 
-interface Sent {
-  readonly method: string;
-  readonly path: string;
-  readonly body: unknown;
-}
+const teapot = friendWish({
+  id: "0196f0c4-0000-7000-8000-000000000b03",
+  reservation: reservation(),
+  title: "A teapot",
+});
 
 /**
  * Serves the Wishlist from `wishlists`, one read after another (the last one
@@ -91,64 +36,32 @@ interface Sent {
  * other than reads.
  */
 const serve = (
-  wishlists: readonly (readonly Wish[])[],
-  answer: { readonly status: number; readonly body?: unknown }
+  wishlists: readonly (readonly FriendWishJson[])[],
+  answer: Answer
 ) => {
-  const sent: Sent[] = [];
   let reads = 0;
 
-  onTestFinished(() => {
-    vi.unstubAllGlobals();
+  return stubApi(({ method }) => {
+    if (method !== "GET") {
+      return answer;
+    }
+
+    const wishes = wishlists[Math.min(reads, wishlists.length - 1)] ?? [];
+    reads += 1;
+
+    return { body: friendWishlist({ wishes }), status: 200 };
   });
-  vi.stubGlobal(
-    "fetch",
-    vi.fn<typeof fetch>(async (input, init) => {
-      await Promise.resolve();
-
-      const request = new Request(input, init);
-      const path = new URL(request.url).pathname;
-
-      if (request.method === "GET") {
-        const wishes = wishlists[Math.min(reads, wishlists.length - 1)] ?? [];
-        reads += 1;
-
-        return Response.json(wishlistOf(wishes));
-      }
-
-      const text = await request.text();
-
-      sent.push({
-        body: text === "" ? undefined : JSON.parse(text),
-        method: request.method,
-        path,
-      });
-
-      return answer.body === undefined
-        ? new Response(null, { status: answer.status })
-        : Response.json(answer.body, { status: answer.status });
-    })
-  );
-
-  return sent;
 };
 
-const renderWishlist = async () => {
-  const router = createRouter({
-    history: createMemoryHistory({ initialEntries: ["/"] }),
-    routeTree: createRootRoute({
-      component: () => (
-        <FriendWishlist handle={HANDLE} wishlistId={WISHLIST_ID} />
+const renderWishlist = async () =>
+  await renderRoutes(
+    {
+      "/": () => (
+        <FriendWishlist handle={ALICE.handle} wishlistId={WISHLIST_ID} />
       ),
-    }),
-  });
-
-  await render(
-    <QueryClientProvider client={new QueryClient()}>
-      <RouterProvider router={router} />
-      <Toaster />
-    </QueryClientProvider>
+    },
+    { toasts: true }
   );
-};
 
 const card = (title: string) => page.getByRole("article", { name: title });
 
@@ -183,11 +96,15 @@ describe("what a Friend's Wishlist offers on a Wish", () => {
   });
 
   it("tells me, and only me, that the Owner changed a Wish I reserved", async () => {
-    const changed = {
-      reservation: { ...kite.reservation, updatedSinceReserved: true },
-    };
+    const changedKite = friendWish({
+      ...kite,
+      reservation: myReservation({
+        comment: "Blue one",
+        updatedSinceReserved: true,
+      }),
+    });
 
-    serve([[{ ...kite, ...changed }, teapot]], { status: 500 });
+    serve([[changedKite, teapot]], { status: 500 });
 
     await renderWishlist();
 
@@ -245,15 +162,9 @@ describe("opening a Wish of a Friend's Wishlist", () => {
 
 describe("reserving a Wish of a Friend's Wishlist", () => {
   it("reserves with the comment typed in the dialog", async () => {
-    const reservedLamp = {
-      ...lamp,
-      reservation: {
-        comment: "With Sam",
-        isMine: true,
-        reserver: ME,
-        updatedSinceReserved: false,
-      },
-    };
+    const reservedLamp = friendWish({
+      reservation: myReservation({ comment: "With Sam" }),
+    });
 
     const sent = serve([[lamp], [reservedLamp]], {
       body: { comment: "With Sam", wishId: lamp.id },
@@ -301,15 +212,7 @@ describe("reserving a Wish of a Friend's Wishlist", () => {
 
 describe("reserving a Wish someone reserved first", () => {
   it("reloads the Wishlist with a toast when someone reserved it first", async () => {
-    const takenLamp = {
-      ...lamp,
-      reservation: {
-        comment: null,
-        isMine: false,
-        reserver: BOB,
-        updatedSinceReserved: false,
-      },
-    };
+    const takenLamp = friendWish({ reservation: reservation() });
 
     serve([[lamp], [takenLamp]], {
       body: { _tag: "WishAlreadyReserved" },
@@ -389,7 +292,6 @@ describe("cancelling my Reservation", () => {
       .toBeVisible();
     expect(sent).toStrictEqual([
       {
-        body: undefined,
         method: "DELETE",
         path: `/api/wishes/${kite.id}/reservation`,
       },

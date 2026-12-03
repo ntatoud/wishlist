@@ -89,7 +89,8 @@ describe("the ResponsiveDialog, when it opens", () => {
 });
 
 describe("the ResponsiveDialog, its card and its closing", () => {
-  it("is a card floating over the bottom edge of a phone, its title centered, the page dimmed", async () => {
+  // The card's width, dimmed backdrop and centered title are pinned with the Drawer; here only that a phone gets one.
+  it("is a card over the bottom edge on a phone", async () => {
     expect.hasAssertions();
 
     await openAt(390);
@@ -102,17 +103,7 @@ describe("the ResponsiveDialog, its card and its closing", () => {
         ?.getBoundingClientRect();
 
       expect(Math.round(box?.bottom ?? 0)).toBe(792);
-      expect(Math.round(box?.width ?? 0)).toBe(374);
     });
-    await expect
-      .element(page.getByRole("heading", { name: "Rename" }))
-      .toHaveStyle({ textAlign: "center" });
-
-    const backdrop = document
-      .querySelector("[data-slot=drawer-backdrop]")
-      ?.getBoundingClientRect();
-
-    expect([backdrop?.width, backdrop?.height]).toStrictEqual([390, 800]);
   });
 
   it.each([

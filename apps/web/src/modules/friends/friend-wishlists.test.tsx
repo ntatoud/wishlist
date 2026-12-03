@@ -1,102 +1,53 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRouter,
-  RouterProvider,
-} from "@tanstack/react-router";
-import { Schema } from "effect";
-import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
-import { render } from "vitest-browser-react";
 
-import { FriendWishlistList } from "@wishlist/contracts/wishlists/friend-wishlist";
+import type { FriendWishlistList } from "@wishlist/contracts/wishlists/friend-wishlist";
 
 import { FriendWishlists } from "#/modules/friends/friend-wishlists.tsx";
+import { ALICE, renderRoutes, stubApi } from "#/modules/friends/test-utils.tsx";
+import type { ErrorBody } from "#/modules/friends/test-utils.tsx";
 
 vi.setConfig({ testTimeout: 15_000 });
 
-const FriendWishlistListJson = Schema.toCodecJson(FriendWishlistList);
+type Summary = (typeof FriendWishlistList.Encoded)["wishlists"][number];
 
-const HANDLE = "alice";
-
-const owner = {
-  displayName: "Alice",
-  handle: HANDLE,
-  id: "0196f0c4-0000-7000-8000-00000000a11c",
-};
-
-const christmas = {
-  currency: "EUR",
-  eventDate: "2026-12-25",
-  id: "0196f0c4-0000-7000-8000-00000000000a",
-  isPast: false,
-  name: "Christmas",
-  sharedWithAllFriends: true,
-};
-
-const books = {
+const summary = (overrides: Partial<Summary> = {}): Summary => ({
   currency: "EUR",
   eventDate: null,
   id: "0196f0c4-0000-7000-8000-00000000000b",
   isPast: false,
   name: "Books",
   sharedWithAllFriends: true,
-};
+  ...overrides,
+});
 
-const housewarming = {
-  currency: "EUR",
+const christmas = summary({
+  eventDate: "2026-12-25",
+  id: "0196f0c4-0000-7000-8000-00000000000a",
+  name: "Christmas",
+});
+
+const books = summary();
+
+const housewarming = summary({
   eventDate: "2026-03-14",
   id: "0196f0c4-0000-7000-8000-00000000000c",
   isPast: true,
   name: "Housewarming",
-  sharedWithAllFriends: true,
-};
-
-/** What the API answers: a Friend's Wishlists as JSON, or an error. */
-type Answer =
-  | typeof FriendWishlistListJson.Encoded
-  | { readonly _tag: string }
-  | { readonly message: string };
+});
 
 /** Answers every request with `body` and `status`. */
-const serve = (body: Answer, status = 200) => {
-  onTestFinished(() => {
-    vi.unstubAllGlobals();
-  });
-  vi.stubGlobal(
-    "fetch",
-    vi.fn<typeof fetch>(async () => {
-      await Promise.resolve();
+const serve = (
+  body: typeof FriendWishlistList.Encoded | ErrorBody,
+  status = 200
+) => stubApi(() => ({ body, status }));
 
-      return Response.json(body, { status });
-    })
-  );
-};
-
-// A router around it, for its links. No delay before a retry.
-const renderWishlists = async () => {
-  const router = createRouter({
-    history: createMemoryHistory({ initialEntries: ["/"] }),
-    routeTree: createRootRoute({
-      component: () => <FriendWishlists handle={HANDLE} />,
-    }),
-  });
-
-  await render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } })
-      }
-    >
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  );
-};
+const renderWishlists = async () =>
+  await renderRoutes({ "/": () => <FriendWishlists handle={ALICE.handle} /> });
 
 describe("a Friend's Wishlists", () => {
   it("titles the page with the Friend's name, their Handle under it", async () => {
-    serve({ owner, wishlists: [books] });
+    serve({ owner: ALICE, wishlists: [books] });
 
     await renderWishlists();
 
@@ -107,7 +58,7 @@ describe("a Friend's Wishlists", () => {
   });
 
   it("links back to the Friends", async () => {
-    serve({ owner, wishlists: [books] });
+    serve({ owner: ALICE, wishlists: [books] });
 
     await renderWishlists();
 
@@ -117,7 +68,7 @@ describe("a Friend's Wishlists", () => {
   });
 
   it("lists them in the server's order, each with its date and past mark, each opening it", async () => {
-    serve({ owner, wishlists: [christmas, books, housewarming] });
+    serve({ owner: ALICE, wishlists: [christmas, books, housewarming] });
 
     await renderWishlists();
 
@@ -144,7 +95,7 @@ describe("a Friend's Wishlists", () => {
 
   it("notes on a Wishlist's card when it is not shared with all of the Friend's Friends", async () => {
     serve({
-      owner,
+      owner: ALICE,
       wishlists: [christmas, { ...books, sharedWithAllFriends: false }],
     });
 
@@ -161,7 +112,7 @@ describe("a Friend's Wishlists", () => {
   });
 
   it("keeps Remove Friend in reach", async () => {
-    serve({ owner, wishlists: [books] });
+    serve({ owner: ALICE, wishlists: [books] });
 
     await renderWishlists();
 
@@ -175,7 +126,7 @@ describe("a Friend's Wishlists", () => {
 
 describe("a Friend's Wishlists, when there is nothing to show", () => {
   it("says the Friend has no Wishlist to show, with no error", async () => {
-    serve({ owner, wishlists: [] });
+    serve({ owner: ALICE, wishlists: [] });
 
     await renderWishlists();
 

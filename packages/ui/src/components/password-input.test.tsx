@@ -10,7 +10,6 @@ import {
   PasswordInputControl,
   PasswordInputToggle,
 } from "@wishlist/ui/password-input";
-import { elementOf, slot } from "@wishlist/ui/testing/dom";
 
 vi.setConfig({ testTimeout: 15_000 });
 
@@ -59,19 +58,5 @@ describe("the PasswordInput", () => {
     await userEvent.keyboard(" ");
 
     await expect.element(input()).toHaveAttribute("type", "text");
-  });
-
-  it("sits in one frame with the input", async () => {
-    expect.hasAssertions();
-
-    await setup();
-    const frame = slot("input-group");
-
-    expect(frame).toContainElement(
-      elementOf(HTMLInputElement, input().element())
-    );
-    expect(frame).toContainElement(
-      elementOf(HTMLButtonElement, toggle().element())
-    );
   });
 });

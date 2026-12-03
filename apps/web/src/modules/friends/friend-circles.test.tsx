@@ -1,28 +1,13 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  Outlet,
-  RouterProvider,
-} from "@tanstack/react-router";
-import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
-import { render } from "vitest-browser-react";
-
-import { Toaster } from "@wishlist/ui/toast";
 
 import { FriendsList } from "#/modules/friends/friends-list.tsx";
+import { ALICE, renderRoutes, stubApi } from "#/modules/friends/test-utils.tsx";
+import type { Answer } from "#/modules/friends/test-utils.tsx";
 
 vi.setConfig({ testTimeout: 15_000 });
 
-const alice = {
-  displayName: "Alice",
-  friendsSince: "2026-11-30T10:00:00.000Z",
-  handle: "alice",
-  id: "0196f0c4-0000-7000-8000-00000000a11c",
-};
+const alice = { ...ALICE, friendsSince: "2026-11-30T10:00:00.000Z" };
 
 const FAMILY = "0196f0c4-0000-7000-8000-00000000fa01";
 const WORK = "0196f0c4-0000-7000-8000-00000000fa02";
@@ -41,19 +26,13 @@ const circles = [
   circleOf(WORK, "Work"),
 ];
 
-interface Sent {
-  readonly method: string;
-  readonly path: string;
-}
-
 const MEMBER_PATH =
   /^\/api\/circles\/(?<id>[^/]+)\/friends(?:\/(?<handle>[^/]+))?$/u;
 
 /**
  * Serves the Friends, the Circles and who is in each, from `members` (the
  * Circle ids holding Alice), which an add or a remove changes, unless
- * `failWith` answers them instead, with its status and body. Returns the
- * requests other than reads.
+ * `failWith` answers them instead. Returns the requests other than reads.
  */
 const serve = ({
   circles: served = circles,
@@ -61,11 +40,10 @@ const serve = ({
   members: initial,
 }: {
   readonly circles?: readonly ReturnType<typeof circleOf>[];
-  readonly failWith?: { readonly body?: unknown; readonly status: number };
+  readonly failWith?: Answer;
   readonly members: readonly string[];
 }) => {
   const members = new Set(initial);
-  const sent: Sent[] = [];
 
   const read = (path: string) => {
     if (path === "/api/friends") {
@@ -81,70 +59,32 @@ const serve = ({
     return members.has(id) ? [alice] : [];
   };
 
-  onTestFinished(() => {
-    vi.unstubAllGlobals();
+  return stubApi(({ method, path }) => {
+    if (method === "GET") {
+      return { body: read(path), status: 200 };
+    }
+
+    if (failWith !== undefined) {
+      return failWith;
+    }
+
+    const id = MEMBER_PATH.exec(path)?.groups?.id ?? "";
+
+    if (method === "PUT") {
+      members.add(id);
+    } else {
+      members.delete(id);
+    }
+
+    return { status: 204 };
   });
-  vi.stubGlobal(
-    "fetch",
-    vi.fn<typeof fetch>(async (input, init) => {
-      await Promise.resolve();
-
-      const request = new Request(input, init);
-      const path = new URL(request.url).pathname;
-
-      if (request.method === "GET") {
-        return Response.json(read(path));
-      }
-
-      sent.push({ method: request.method, path });
-
-      if (failWith !== undefined) {
-        return failWith.body === undefined
-          ? new Response(null, { status: failWith.status })
-          : Response.json(failWith.body, { status: failWith.status });
-      }
-
-      const id = MEMBER_PATH.exec(path)?.groups?.id ?? "";
-
-      if (request.method === "PUT") {
-        members.add(id);
-      } else {
-        members.delete(id);
-      }
-
-      return new Response(null, { status: 204 });
-    })
-  );
-
-  return sent;
 };
 
-const renderList = async () => {
-  const root = createRootRoute({ component: Outlet });
-
-  const router = createRouter({
-    history: createMemoryHistory({ initialEntries: ["/friends"] }),
-    routeTree: root.addChildren([
-      createRoute({
-        component: FriendsList,
-        getParentRoute: () => root,
-        path: "/friends",
-      }),
-      createRoute({
-        component: () => <p>Circles page</p>,
-        getParentRoute: () => root,
-        path: "/friends/circles",
-      }),
-    ]),
-  });
-
-  await render(
-    <QueryClientProvider client={new QueryClient()}>
-      <RouterProvider router={router} />
-      <Toaster />
-    </QueryClientProvider>
+const renderList = async () =>
+  await renderRoutes(
+    { "/friends": FriendsList },
+    { at: "/friends", toasts: true }
   );
-};
 
 const dialog = () => page.getByRole("dialog");
 
