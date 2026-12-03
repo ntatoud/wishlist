@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { useRouteContext } from "@tanstack/react-router";
 import { Effect, Schema } from "effect";
 import {
   CopyIcon,
@@ -42,6 +43,7 @@ import { toast } from "@wishlist/ui/toast";
 import { api } from "#/lib/api.ts";
 import { QueryStates } from "#/modules/app/query-states.tsx";
 import type { QueryMessages } from "#/modules/app/query-states.tsx";
+import { UserMark } from "#/modules/app/user-mark.tsx";
 import {
   shareTargets,
   shareText,
@@ -113,17 +115,55 @@ const RegenerateDialog = ({
   );
 };
 
-/** The QR code is black on white whatever the theme: some readers miss an inverted one. */
-const InviteQrCode = ({ url }: { readonly url: string }) => (
-  <QRCodeSVG
-    bgColor="#ffffff"
-    className="mx-auto size-44 shrink-0 rounded-2xl"
-    fgColor="#000000"
-    marginSize={2}
-    title={m.friends_invite_qr()}
-    value={url}
-  />
-);
+/** Out of the QR code's 128 units: the hole in its middle, and the User's mark inside it, 4 units narrower. */
+const MARK_HOLE = 32;
+
+/** An empty image: the hole only clears the modules under the mark, which the `UserMark` above draws. */
+const EMPTY_IMAGE =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E";
+
+/**
+ * The QR code is black on white whatever the theme: some readers miss an
+ * inverted one. The User's mark covers its middle; the highest error
+ * correction lets a reader rebuild the modules under it.
+ */
+const InviteQrCode = ({ url }: { readonly url: string }) => {
+  const user = useRouteContext({
+    from: "__root__",
+    select: (context) => context.currentUser,
+  });
+
+  return (
+    <div className="relative mx-auto size-56 shrink-0">
+      <QRCodeSVG
+        bgColor="#ffffff"
+        className="size-full rounded-2xl"
+        fgColor="#000000"
+        imageSettings={
+          user
+            ? {
+                excavate: true,
+                height: MARK_HOLE,
+                src: EMPTY_IMAGE,
+                width: MARK_HOLE,
+              }
+            : undefined
+        }
+        level="H"
+        marginSize={2}
+        title={m.friends_invite_qr()}
+        value={url}
+      />
+      {user ? (
+        <UserMark
+          className="absolute inset-0 m-auto size-13"
+          pictureHash={user.pictureHash}
+          userId={user.id}
+        />
+      ) : null}
+    </div>
+  );
+};
 
 const LinkRow = ({
   onRegenerate,
@@ -310,7 +350,7 @@ const InviteLink = ({
 
 const InviteLinkSkeleton = () => (
   <>
-    <Skeleton aria-hidden="true" className="mx-auto size-44 rounded-2xl" />
+    <Skeleton aria-hidden="true" className="mx-auto size-56 rounded-2xl" />
     <Skeleton aria-hidden="true" className="h-10 w-full rounded-full" />
   </>
 );
