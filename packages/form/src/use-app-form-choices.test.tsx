@@ -245,6 +245,19 @@ describe("field.Checkboxes", () => {
     await expect.element(box).toHaveAccessibleDescription("Black, pitted.");
   });
 
+  it("shows an option's media in its row, the box still named by its label alone", async () => {
+    expect.hasAssertions();
+
+    await render(<ToppingsForm initial={[]} onSubmit={vi.fn<() => void>()} />);
+    const media = page.getByTestId("peppers-media");
+
+    await expect.element(media).toBeInTheDocument();
+    expect(media.element().closest("label")?.textContent).toBe("Peppers");
+    await expect
+      .element(page.getByRole("checkbox", { exact: true, name: "Peppers" }))
+      .toBeInTheDocument();
+  });
+
   it("is a group named by its label, ticked where the value holds the option", async () => {
     expect.hasAssertions();
 

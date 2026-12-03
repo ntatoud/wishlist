@@ -10,7 +10,11 @@ const Toppings = Schema.Struct({ toppings: Schema.Array(Schema.String) });
 const toppings = [
   { label: "Cheese", value: "cheese" },
   { description: "Black, pitted.", label: "Olives", value: "olives" },
-  { label: "Peppers", value: "peppers" },
+  {
+    label: "Peppers",
+    media: <span aria-hidden data-testid="peppers-media" />,
+    value: "peppers",
+  },
 ];
 
 function renderToppings(field: FieldComponents): ReactElement {
