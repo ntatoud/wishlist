@@ -87,7 +87,7 @@ describe("the Account page, its Language", () => {
 });
 
 describe("the Account page, its version", () => {
-  it("ends with the deploy's version, linking to its commit", async () => {
+  it("ends with the deploy's version, linking to its release", async () => {
     onTestFinished(() => {
       globalThis.__APP_VERSION__ = undefined;
       globalThis.__APP_COMMIT__ = undefined;
