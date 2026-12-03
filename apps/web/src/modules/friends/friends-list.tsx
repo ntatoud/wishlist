@@ -7,17 +7,10 @@ import type { Friend } from "@wishlist/contracts/friends/friend";
 import { formatDate } from "@wishlist/i18n/format";
 import { m } from "@wishlist/i18n/messages";
 import { matchListQuery } from "@wishlist/ui-state";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@wishlist/ui/empty";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
+import { EmptyState } from "#/modules/app/empty-state.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { UserMark } from "#/modules/app/user-mark.tsx";
@@ -25,21 +18,6 @@ import { FriendMenu } from "#/modules/friends/friend-menu.tsx";
 import { InviteShare } from "#/modules/friends/invite-share.tsx";
 
 const SKELETON_ROWS = [0, 1, 2] as const;
-
-const NoFriends = () => (
-  <Empty className="border">
-    <EmptyHeader>
-      <EmptyMedia variant="icon">
-        <UsersIcon aria-hidden />
-      </EmptyMedia>
-      <EmptyTitle>{m.friends_empty_title()}</EmptyTitle>
-      <EmptyDescription>{m.friends_empty_description()}</EmptyDescription>
-    </EmptyHeader>
-    <EmptyContent>
-      <InviteShare variant="default" />
-    </EmptyContent>
-  </Empty>
-);
 
 const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => (
   <ul className="bg-card divide-y overflow-hidden rounded-2xl border">
@@ -98,7 +76,13 @@ export const FriendsList = () => {
           error={refreshError}
           message={m.friends_refresh_failed()}
         />
-        <NoFriends />
+        <EmptyState
+          action={<InviteShare variant="default" />}
+          className="border"
+          description={m.friends_empty_description()}
+          icon={<UsersIcon aria-hidden />}
+          title={m.friends_empty_title()}
+        />
       </div>
     ),
     Error: () => (
