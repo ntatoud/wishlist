@@ -88,13 +88,16 @@ const pickAndCrop = async (file: File) => {
 const markOf = () =>
   page.getByRole("region", { name: "Profile" }).getByTestId("profile-picture");
 
+const pictureOf = (mark: ReturnType<typeof markOf>) =>
+  mark.element().querySelector('img[src^="/api/"]');
+
 describe("the Account page, its Profile picture", () => {
-  it("shows the initial when the User has none", async () => {
+  it("shows the generated picture when the User has none", async () => {
     servePicture();
     await renderAccountPage();
 
-    await expect.element(markOf()).toHaveTextContent("A");
-    expect(markOf().element().querySelector("img")).toBeNull();
+    await expect.element(markOf().getByRole("presentation")).toBeVisible();
+    expect(pictureOf(markOf())).toBeNull();
   });
 
   it("crops the picked photo, sends it as a 256×256 WebP, and shows the new picture", async () => {
@@ -106,7 +109,7 @@ describe("the Account page, its Profile picture", () => {
 
     await expect.element(dialog()).not.toBeInTheDocument();
     await expect
-      .poll(() => markOf().element().querySelector("img")?.getAttribute("src"))
+      .poll(() => pictureOf(markOf())?.getAttribute("src"))
       .toBe(
         `/api/users/0196f0c4-0000-7000-8000-000000000001/picture/${NEW_HASH}`
       );
@@ -213,6 +216,6 @@ describe("the Account page, its Profile picture", () => {
           .first()
       )
       .toBeVisible();
-    expect(markOf().element().querySelector("img")).toBeNull();
+    expect(pictureOf(markOf())).toBeNull();
   });
 });

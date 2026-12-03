@@ -215,12 +215,12 @@ describe("from a desktop width", () => {
 });
 
 describe("from a desktop width, the avatar menu", () => {
-  it("shows the User's initial without a Profile picture", async () => {
+  it("shows the User's generated picture without a Profile picture", async () => {
     await renderOnDesktop("/");
 
     const menu = page.getByRole("button", { name: "Account menu" });
-    await expect.element(menu).toHaveTextContent("A");
-    expect(menu.element().querySelector("img")).toBeNull();
+    await expect.element(menu.getByRole("presentation")).toBeVisible();
+    expect(menu.element().querySelector('img[src^="/api/"]')).toBeNull();
   });
 
   it("shows the User's Profile picture", async () => {
@@ -230,7 +230,7 @@ describe("from a desktop width, the avatar menu", () => {
       page
         .getByRole("button", { name: "Account menu" })
         .element()
-        .querySelector("img")
+        .querySelector('img[src^="/api/"]')
     ).toHaveAttribute("src", `/api/users/${ada.id}/picture/0123abcd`);
   });
 

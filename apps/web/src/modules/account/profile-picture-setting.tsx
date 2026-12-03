@@ -65,7 +65,6 @@ export const ProfilePictureSetting = ({
       <div className="flex w-full items-center justify-between gap-3 @xl:justify-end">
         <UserMark
           data-testid="profile-picture"
-          displayName={user.displayName}
           pictureHash={user.pictureHash}
           size="lg"
           userId={user.id}

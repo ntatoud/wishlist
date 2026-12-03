@@ -93,10 +93,7 @@ describe(UserMark, () => {
     );
 
     expect(
-      page
-        .getByTestId("mark")
-        .element()
-        .querySelector('img[src^="/api/"]')
+      page.getByTestId("mark").element().querySelector('img[src^="/api/"]')
     ).toHaveAttribute(
       "src",
       "/api/users/0196f0c4-0000-7000-8000-000000000002/picture/0123abcd"
