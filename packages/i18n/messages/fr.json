@@ -218,6 +218,8 @@
   "account_delete_lost_wishlists": "Vos wishlists et leurs envies sont supprimées, avec toutes les réservations faites dessus.",
   "account_delete_lost_friends": "Vos amitiés prennent fin, et vos réservations sur les wishlists de vos ami·es sont annulées.",
   "account_delete_lost_handle": "Votre identifiant {handle} devient libre pour tout le monde.",
+  "account_delete_backups": "Vos données sont effacées tout de suite. Nos sauvegardes les conservent encore 6 heures au plus, puis elles disparaissent aussi.",
+  "account_delete_backups_link": "En savoir plus sur les sauvegardes",
   "account_delete_password_label": "Votre mot de passe, pour confirmer",
   "account_delete_confirm": "Supprimer mon compte",
   "account_delete_wrong_password": "Ce n'est pas votre mot de passe.",

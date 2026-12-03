@@ -78,6 +78,26 @@ const LostList = ({ handle }: { readonly handle: string }) => (
   </ul>
 );
 
+// Neon keeps the production database's history this long (its history
+// window): a deleted User's rows leave backups once it has passed.
+const BACKUPS_URL =
+  "https://neon.com/docs/postgres/backup-restore/history-window";
+
+/** When a deleted User's data leaves the backups too. */
+const BackupsNotice = () => (
+  <p className="text-muted-foreground text-sm">
+    {m.account_delete_backups()}{" "}
+    <a
+      className="text-foreground font-medium underline underline-offset-4"
+      href={BACKUPS_URL}
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      {m.account_delete_backups_link()}
+    </a>
+  </p>
+);
+
 /**
  * The Account row that deletes the User, behind a dialog that says what is
  * lost and asks for the password again.
@@ -131,6 +151,8 @@ export const DeleteMeSetting = ({ handle }: { readonly handle: string }) => {
                   </field.Root>
                 )}
               </form.AppField>
+              {/* After the password: its link would take the dialog's first focus. */}
+              <BackupsNotice />
               <form.DialogFooter>
                 <form.SubmitButton variant="destructive">
                   {m.account_delete_confirm()}
