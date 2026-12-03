@@ -32,19 +32,49 @@ const alice = friendOf(
 
 const bob = friendOf("Bob", "bob", "0196f0c4-0000-7000-8000-000000000b0b");
 
+const carol = friendOf(
+  "Carol",
+  "carol",
+  "0196f0c4-0000-7000-8000-0000000ca201"
+);
+
+type Friend = ReturnType<typeof friendOf>;
+
 /**
- * Serves one Circle, Family, holding `members`, which a remove changes unless
- * `failWith` answers it instead. Returns the requests other than reads.
+ * Serves `friends`, and one Circle, Family, holding the Friends of `members`,
+ * which an add or a remove changes, unless `failWith` answers it instead.
+ * Returns the requests other than reads.
  */
 const serve = ({
   failWith,
+  friends = [alice, bob, carol],
   members: initial,
 }: {
   readonly failWith?: number;
-  readonly members: readonly ReturnType<typeof friendOf>[];
+  readonly friends?: readonly Friend[];
+  readonly members: readonly Friend[];
 }) => {
-  let members = [...initial];
+  const members = new Set(initial.map(({ handle }) => handle));
   const sent: string[] = [];
+
+  const read = (path: string) => {
+    if (path === "/api/friends") {
+      return friends;
+    }
+
+    if (path === "/api/circles") {
+      return [
+        {
+          createdAt: "2026-12-01T10:00:00.000Z",
+          friendCount: members.size,
+          id: FAMILY,
+          name: "Family",
+        },
+      ];
+    }
+
+    return friends.filter(({ handle }) => members.has(handle));
+  };
 
   onTestFinished(() => {
     vi.unstubAllGlobals();
@@ -58,18 +88,7 @@ const serve = ({
       const path = new URL(request.url).pathname;
 
       if (request.method === "GET") {
-        return Response.json(
-          path === "/api/circles"
-            ? [
-                {
-                  createdAt: "2026-12-01T10:00:00.000Z",
-                  friendCount: members.length,
-                  id: FAMILY,
-                  name: "Family",
-                },
-              ]
-            : members
-        );
+        return Response.json(read(path));
       }
 
       sent.push(`${request.method} ${path}`);
@@ -78,7 +97,13 @@ const serve = ({
         return new Response(null, { status: failWith });
       }
 
-      members = members.filter(({ handle }) => !path.endsWith(`/${handle}`));
+      const handle = path.split("/").at(-1) ?? "";
+
+      if (request.method === "PUT") {
+        members.add(handle);
+      } else {
+        members.delete(handle);
+      }
 
       return new Response(null, { status: 204 });
     })
@@ -103,25 +128,29 @@ const renderList = async () => {
 
 const dialog = () => page.getByRole("dialog");
 
-/** The Friends listed in the open Circle, each as its text, without the avatar. */
-const members = () =>
+const box = (name: string) =>
   dialog()
-    .getByRole("list", { name: "Family" })
-    .getByRole("listitem")
-    .elements()
-    .map((item) =>
-      [...item.querySelectorAll(":scope > :not([aria-hidden])")]
-        .map(({ textContent }) => textContent)
-        .join("")
-    );
+    .getByRole("group", { name: "Friends" })
+    .getByRole("checkbox", { name });
+
+const family = () => page.getByRole("button", { name: /^Family/u });
 
 const openFamily = async () => {
-  await page.getByRole("button", { name: /^Family/u }).click();
+  await family().click();
+};
+
+const save = async () => {
+  await dialog().getByRole("button", { name: "Save" }).click();
+};
+
+const saved = async () => {
+  await expect.element(page.getByText("Family is saved.")).toBeVisible();
+  await expect.element(dialog()).not.toBeInTheDocument();
 };
 
 describe("a Circle, opened from the Circles page", () => {
-  it("lists its Friends", async () => {
-    serve({ members: [alice, bob] });
+  it("lists all the Friends, those in it ticked", async () => {
+    serve({ members: [alice, carol] });
     await renderList();
 
     await openFamily();
@@ -129,77 +158,114 @@ describe("a Circle, opened from the Circles page", () => {
     await expect
       .element(dialog().getByRole("heading"))
       .toHaveTextContent("Family");
-    await expect.poll(members).toStrictEqual(["Alice@alice", "Bob@bob"]);
+    await expect.element(box("Alice")).toBeChecked();
+    await expect.element(box("Bob")).not.toBeChecked();
+    await expect.element(box("Carol")).toBeChecked();
   });
 
-  it("takes a Friend out of it, and counts one Friend less", async () => {
+  it("adds a Friend ticked, and counts one Friend more", async () => {
+    const sent = serve({ members: [alice] });
+    await renderList();
+
+    await openFamily();
+    await box("Bob").click();
+    await save();
+
+    await saved();
+    expect(sent).toStrictEqual([`PUT /api/circles/${FAMILY}/friends/bob`]);
+    await expect.element(family()).toHaveTextContent("Family2 Friends");
+
+    // Read again on the next opening.
+    await openFamily();
+    await expect.element(box("Alice")).toBeChecked();
+    await expect.element(box("Bob")).toBeChecked();
+  });
+
+  it("takes a Friend unticked out of it, and counts one Friend less", async () => {
     const sent = serve({ members: [alice, bob] });
     await renderList();
 
     await openFamily();
-    await dialog()
-      .getByRole("button", { name: "Remove Alice from Family" })
-      .click();
+    await box("Alice").click();
+    await save();
 
-    await expect
-      .element(page.getByText("Alice is out of Family."))
-      .toBeVisible();
-    await expect.poll(members).toStrictEqual(["Bob@bob"]);
+    await saved();
     expect(sent).toStrictEqual([`DELETE /api/circles/${FAMILY}/friends/alice`]);
-
-    await userEvent.keyboard("{Escape}");
-    await expect
-      .element(page.getByRole("button", { name: /^Family/u }))
-      .toHaveTextContent("Family1 Friend");
+    await expect.element(family()).toHaveTextContent("Family1 Friend");
   });
 
-  it("says each removal done when two follow each other", async () => {
+  it("adds and takes out in the same save", async () => {
     const sent = serve({ members: [alice, bob] });
     await renderList();
 
     await openFamily();
-    await dialog()
-      .getByRole("button", { name: "Remove Alice from Family" })
-      .click();
-    await dialog()
-      .getByRole("button", { name: "Remove Bob from Family" })
-      .click();
+    await box("Alice").click();
+    await box("Carol").click();
+    await save();
 
-    await expect
-      .element(page.getByText("Alice is out of Family."))
-      .toBeVisible();
-    await expect.element(page.getByText("Bob is out of Family.")).toBeVisible();
-    await expect.poll(members).toStrictEqual([]);
-    expect(sent).toHaveLength(2);
+    await saved();
+    expect(sent).toStrictEqual([
+      `PUT /api/circles/${FAMILY}/friends/carol`,
+      `DELETE /api/circles/${FAMILY}/friends/alice`,
+    ]);
+
+    await openFamily();
+    await expect.element(box("Alice")).not.toBeChecked();
+    await expect.element(box("Bob")).toBeChecked();
+    await expect.element(box("Carol")).toBeChecked();
   });
 
-  it("says so when it holds nobody", async () => {
-    serve({ members: [] });
+  it("sends nothing when nothing changed", async () => {
+    const sent = serve({ members: [alice] });
     await renderList();
 
     await openFamily();
+    await save();
+
+    await saved();
+    expect(sent).toStrictEqual([]);
+  });
+
+  it("says so and stays open when a save fails", async () => {
+    serve({ failWith: 500, members: [] });
+    await renderList();
+
+    await openFamily();
+    await box("Alice").click();
+    await save();
 
     await expect
       .element(
-        dialog().getByText(
-          "No Friend in Family yet. Add one from a Friend's menu."
-        )
+        // Shown under the form, and said by its live region.
+        page.getByText("Could not save who is in Family. Try again.").first()
       )
       .toBeVisible();
+    await expect.element(box("Alice")).toBeChecked();
   });
 
-  it("keeps the Friend and says so when the remove fails", async () => {
-    serve({ failWith: 500, members: [alice] });
+  it("says so, with nothing to save, when the User has no Friend", async () => {
+    serve({ friends: [], members: [] });
     await renderList();
 
     await openFamily();
-    await dialog()
-      .getByRole("button", { name: "Remove Alice from Family" })
-      .click();
 
     await expect
-      .element(page.getByText("Could not remove Alice from Family. Try again."))
+      .element(dialog().getByText("You have no Friend yet."))
       .toBeVisible();
-    await expect.poll(members).toStrictEqual(["Alice@alice"]);
+    await expect
+      .element(dialog().getByRole("button", { name: "Save" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("closes on Escape without saving", async () => {
+    const sent = serve({ members: [] });
+    await renderList();
+
+    await openFamily();
+    await box("Alice").click();
+    await userEvent.keyboard("{Escape}");
+
+    await expect.element(dialog()).not.toBeInTheDocument();
+    expect(sent).toStrictEqual([]);
   });
 });

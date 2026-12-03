@@ -301,7 +301,6 @@
   "wishlists_not_found_title": "Wishlist introuvable",
   "wishlists_not_found_description": "Elle a été supprimée, ou ce n'est pas l'une des vôtres.",
   "wishlists_back": "Retour à mes wishlists",
-  "wishlists_past": "Passée",
   "wishlists_empty_title": "Pas encore de wishlist",
   "wishlists_empty_description": "Créez-en une pour un anniversaire, Noël, ou toute autre occasion.",
   "wishlists_list_loading": "Chargement de vos wishlists…",
@@ -444,10 +443,10 @@
   "friends_circles_failed": "Impossible d'enregistrer les cercles de {name}. Réessayez.",
   "friends_circles_none": "Vous n'avez pas encore de cercle.",
   "circles_members_description": "Vous seul·e voyez qui fait partie de {name}.",
-  "circles_members_empty": "Pas encore d'ami·e dans {name}. Ajoutez-en depuis le menu d'un·e ami·e.",
-  "circles_members_remove": "Retirer {name} de {circle}",
-  "circles_members_removed": "{name} ne fait plus partie de {circle}.",
-  "circles_members_remove_failed": "Impossible de retirer {name} de {circle}. Réessayez.",
+  "circles_members_empty": "Vous n'avez pas encore d'ami·e.",
   "circles_members_load_failed": "Impossible de charger qui fait partie de {name}.",
-  "circles_members_loading": "Chargement des membres de {name}…"
+  "circles_members_loading": "Chargement des membres de {name}…",
+  "circles_members_save": "Enregistrer",
+  "circles_members_saved": "Le cercle {name} est enregistré.",
+  "circles_members_failed": "Impossible d'enregistrer qui fait partie de {name}. Réessayez."
 }

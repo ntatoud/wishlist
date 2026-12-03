@@ -1,14 +1,15 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Schema } from "effect";
-import { XIcon } from "lucide-react";
+import { Effect, Schema } from "effect";
 
 import type { Circle } from "@wishlist/contracts/circles/circle";
-import { CircleNotFound } from "@wishlist/contracts/circles/circle";
 import type { Friend } from "@wishlist/contracts/friends/friend";
-import { FriendNotFound } from "@wishlist/contracts/friends/friend";
+import {
+  schemaFormOptions,
+  SubmitFailedError,
+  useAppForm,
+} from "@wishlist/form";
 import { m } from "@wishlist/i18n/messages";
-import { matchListQuery } from "@wishlist/ui-state";
-import { Button } from "@wishlist/ui/button";
+import { UiState } from "@wishlist/ui-state";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -22,85 +23,135 @@ import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
-import { UserMark } from "#/modules/app/user-mark.tsx";
+import { membershipChanges } from "#/modules/circles/membership-changes.ts";
 import { refetchCirclesOnSettled } from "#/modules/circles/refetch-circles.ts";
 
-const isCircleNotFound = Schema.is(CircleNotFound);
+const Members = Schema.Struct({ friends: Schema.Array(Schema.String) });
 
-const isFriendNotFound = Schema.is(FriendNotFound);
+interface Loaded {
+  readonly friends: readonly Friend[];
+  /** The Handles of the Friends in the Circle. */
+  readonly ticked: readonly string[];
+}
 
-/** Takes a Friend out of the Circle; they stay a Friend. */
-const useRemoveFromCircle = (
-  { id, name: circle }: Circle,
-  controller: ResponsiveDialogController
-) => {
-  const removal = useMutation(
-    api.circles.removeFriend.mutationOptions(refetchCirclesOnSettled)
+/** The User's Friends, and which of them the Circle holds. */
+const useMembers = (circle: Circle) => {
+  const friends = useQuery(api.friends.list.queryOptions());
+
+  const members = useQuery(
+    api.circles.friends.queryOptions({ input: { params: { id: circle.id } } })
   );
 
-  // Each removal handles its own outcome: `mutate`'s per-call callbacks
-  // would run for the latest call alone.
-  return async ({ displayName: name, handle }: Friend) => {
-    try {
-      await removal.mutateAsync({ params: { handle, id } });
-      toast.success(m.circles_members_removed({ circle, name }));
-    } catch (error) {
-      if (isCircleNotFound(error)) {
-        controller.close();
-        toast.error(m.circles_gone());
+  const retry = async () => {
+    await Promise.all([friends.refetch(), members.refetch()]);
+  };
 
-        return;
-      }
-
-      // No longer a Friend: out of every Circle already.
-      if (!isFriendNotFound(error)) {
-        toast.error(m.circles_members_remove_failed({ circle, name }));
-      }
+  const state = (() => {
+    if (friends.isLoadingError || members.isLoadingError) {
+      return UiState.error<unknown, Loaded>(friends.error ?? members.error);
     }
+
+    if (friends.data === undefined || members.data === undefined) {
+      return UiState.pending<Loaded, unknown>();
+    }
+
+    if (friends.data.length === 0) {
+      return UiState.empty<unknown, Loaded>();
+    }
+
+    return UiState.success<Loaded, unknown>({
+      friends: friends.data,
+      ticked: members.data.map(({ handle }) => handle),
+    });
+  })();
+
+  return {
+    isFetching: friends.isFetching || members.isFetching,
+    retry,
+    state,
   };
 };
 
-const Members = ({
+/** Adds and removes, so the Circle holds the Friends of `wanted` alone. */
+const useSaveMembers = ({ id }: Circle) => {
+  // Saved or not, some may have changed: the counts and members are read again.
+  const add = useMutation(
+    api.circles.addFriend.mutationOptions(refetchCirclesOnSettled)
+  );
+
+  const remove = useMutation(
+    api.circles.removeFriend.mutationOptions(refetchCirclesOnSettled)
+  );
+
+  return async (before: readonly string[], wanted: readonly string[]) => {
+    const { added, removed } = membershipChanges(before, wanted);
+
+    await Promise.all([
+      ...added.map(async (handle) => {
+        await add.mutateAsync({ params: { handle, id } });
+      }),
+      ...removed.map(async (handle) => {
+        await remove.mutateAsync({ params: { handle, id } });
+      }),
+    ]);
+  };
+};
+
+const MembersForm = ({
   circle,
-  friends,
-  remove,
+  controller,
+  loaded,
 }: {
   readonly circle: Circle;
-  readonly friends: readonly Friend[];
-  readonly remove: (friend: Friend) => Promise<void>;
-}) => (
-  <ul
-    aria-label={circle.name}
-    className="bg-card divide-y overflow-hidden rounded-2xl border"
-  >
-    {friends.map((friend) => (
-      <li className="flex items-center gap-3 py-2 pr-2 pl-3" key={friend.id}>
-        <UserMark aria-hidden pictureHash={null} userId={friend.id} />
-        <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
-          <span className="truncate text-sm font-medium">
-            {friend.displayName}
-          </span>
-          <span className="text-muted-foreground truncate text-sm">
-            {m.common_handle({ handle: friend.handle })}
-          </span>
-        </span>
-        <Button
-          aria-label={m.circles_members_remove({
-            circle: circle.name,
-            name: friend.displayName,
-          })}
-          onClick={async () => {
-            await remove(friend);
-          }}
-          size="icon"
-          variant="ghost"
-        >
-          <XIcon aria-hidden />
-        </Button>
-      </li>
-    ))}
-  </ul>
-);
+  readonly controller: ResponsiveDialogController;
+  readonly loaded: Loaded;
+}) => {
+  const save = useSaveMembers(circle);
+  const { name } = circle;
+
+  const form = useAppForm({
+    ...schemaFormOptions(Members, { friends: loaded.ticked }),
+    onSubmit: async ({ value }) => {
+      await Effect.runPromise(
+        Effect.tryPromise({
+          catch: (error) =>
+            new SubmitFailedError(m.circles_members_failed({ name }), {
+              cause: error,
+            }),
+          try: async () => {
+            await save(loaded.ticked, value.friends);
+          },
+        })
+      );
+      controller.close();
+      toast.success(m.circles_members_saved({ name }));
+    },
+  });
+
+  const options = loaded.friends.map((friend) => ({
+    description: m.common_handle({ handle: friend.handle }),
+    label: friend.displayName,
+    value: friend.handle,
+  }));
+
+  return (
+    <form.AppForm>
+      <form.Root className="flex flex-col gap-6">
+        <form.AppField name="friends">
+          {(field) => (
+            <field.Root>
+              <field.Label className="sr-only">{m.friends_title()}</field.Label>
+              <field.Checkboxes options={options} />
+            </field.Root>
+          )}
+        </form.AppField>
+        <form.DialogFooter>
+          <form.SubmitButton>{m.circles_members_save()}</form.SubmitButton>
+        </form.DialogFooter>
+      </form.Root>
+    </form.AppForm>
+  );
+};
 
 // Mounted only while the dialog is open: each opening reads who is in it.
 const CircleFriendsBody = ({
@@ -110,26 +161,18 @@ const CircleFriendsBody = ({
   readonly circle: Circle;
   readonly controller: ResponsiveDialogController;
 }) => {
-  const friends = useQuery(
-    api.circles.friends.queryOptions({ input: { params: { id: circle.id } } })
-  );
-
-  const remove = useRemoveFromCircle(circle, controller);
+  const { isFetching, retry, state } = useMembers(circle);
   const { name } = circle;
 
-  const retry = async () => {
-    await friends.refetch();
-  };
-
-  return matchListQuery(friends, {
+  return UiState.match(state, {
     Empty: () => (
       <p className="text-muted-foreground text-sm">
-        {m.circles_members_empty({ name })}
+        {m.circles_members_empty()}
       </p>
     ),
     Error: () => (
       <RetryAlert
-        isRetrying={friends.isFetching}
+        isRetrying={isFetching}
         message={m.circles_members_load_failed({ name })}
         onRetry={retry}
       />
@@ -139,16 +182,16 @@ const CircleFriendsBody = ({
         <output className="sr-only">
           {m.circles_members_loading({ name })}
         </output>
-        <Skeleton aria-hidden="true" className="h-14 rounded-2xl" />
+        <Skeleton aria-hidden="true" className="h-20 rounded-2xl" />
       </>
     ),
     Success: ({ data }) => (
-      <Members circle={circle} friends={data} remove={remove} />
+      <MembersForm circle={circle} controller={controller} loaded={data} />
     ),
   });
 };
 
-/** The Friends in the Circle, each to take out of it. */
+/** All the User's Friends, those in the Circle ticked, to change and save. */
 export const CircleFriendsDialog = ({
   circle,
   controller,

@@ -23,6 +23,7 @@ import { toast } from "@wishlist/ui/toast";
 import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { friendCount } from "#/modules/circles/friend-count.ts";
+import { membershipChanges } from "#/modules/circles/membership-changes.ts";
 import { refetchCirclesOnSettled } from "#/modules/circles/refetch-circles.ts";
 import type { NamedFriend } from "#/modules/friends/named-friend.ts";
 
@@ -94,16 +95,15 @@ const useSaveMemberships = (handle: string) => {
   );
 
   return async (before: readonly string[], wanted: readonly string[]) => {
-    const was = new Set(before);
-    const want = new Set(wanted);
+    const { added, removed } = membershipChanges(before, wanted);
 
     await Promise.all([
-      ...wanted.flatMap((id) =>
-        was.has(id) ? [] : [add.mutateAsync({ params: { handle, id } })]
-      ),
-      ...before.flatMap((id) =>
-        want.has(id) ? [] : [remove.mutateAsync({ params: { handle, id } })]
-      ),
+      ...added.map(async (id) => {
+        await add.mutateAsync({ params: { handle, id } });
+      }),
+      ...removed.map(async (id) => {
+        await remove.mutateAsync({ params: { handle, id } });
+      }),
     ]);
   };
 };
