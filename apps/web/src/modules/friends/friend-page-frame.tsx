@@ -9,13 +9,14 @@ import type { NamedFriend } from "#/modules/friends/named-friend.ts";
 /**
  * A Friend's page once loaded: a failed refresh, then its header, with a way
  * back on its left and the menu to remove the Friend on its right, then
- * `children`.
+ * `children`. A `mark` goes before the title.
  */
 export const FriendPageFrame = ({
   back,
   children,
   description,
   friend,
+  mark,
   onRemoved,
   refreshError,
   refreshFailed,
@@ -26,6 +27,7 @@ export const FriendPageFrame = ({
   readonly children: ReactNode;
   readonly description: string;
   readonly friend: NamedFriend;
+  readonly mark?: ReactNode;
   readonly onRemoved: () => Promise<void>;
   readonly refreshError: Option.Option<unknown>;
   /** What the alert says when a refresh fails. */
@@ -38,6 +40,7 @@ export const FriendPageFrame = ({
       action={<FriendMenu edge friend={friend} onRemoved={onRemoved} />}
       back={back}
       description={description}
+      mark={mark}
       title={title}
     />
     {children}
