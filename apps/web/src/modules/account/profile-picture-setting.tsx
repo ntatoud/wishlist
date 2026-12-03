@@ -82,7 +82,8 @@ export const ProfilePictureSetting = ({
         <input
           accept={ACCEPTED_TYPES.join(",")}
           aria-label={m.account_picture_file_label()}
-          className="sr-only"
+          // Change opens it: it is no control of its own.
+          hidden
           onChange={(event) => {
             const [file] = event.currentTarget.files ?? [];
             // The same file, picked again, is a change too.
@@ -93,7 +94,6 @@ export const ProfilePictureSetting = ({
             }
           }}
           ref={input}
-          tabIndex={-1}
           type="file"
         />
       </div>
