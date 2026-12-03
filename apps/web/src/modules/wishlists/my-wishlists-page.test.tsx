@@ -256,7 +256,12 @@ describe("My Wishlists, creating one", () => {
 
     await expect.element(page.getByText("One Wishlist")).toBeVisible();
     expect(created).toStrictEqual([
-      { currency: "EUR", eventDate: "2026-12-25", name: "Christmas" },
+      {
+        audience: { kind: "all-friends" },
+        currency: "EUR",
+        eventDate: "2026-12-25",
+        name: "Christmas",
+      },
     ]);
   });
 
