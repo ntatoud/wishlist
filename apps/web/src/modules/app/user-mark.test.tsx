@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, onTestFinished } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
@@ -79,7 +79,7 @@ describe(UserMark, () => {
 
     // The value `sprout-picture.test.ts` checks on Node.
     expect(sha256).toBe(
-      "21a6be1df371fd3145f9866a883fa1d2f7103a0bbce8ffec2cd600ccd173191e"
+      "7fb59884e5f66d0ae748859601393496d371cf7d0c092725c9c019dfea123d6b"
     );
   });
 
@@ -107,5 +107,23 @@ describe(UserMark, () => {
     // Its licence names URLs as text; every reference points inside the SVG.
     expect(svg).toMatch(/href="#/u);
     expect(svg).not.toMatch(/(?:href|src)="(?!#)|url\((?!#)|@import/u);
+  });
+
+  it("paints its mark in the Christmas theme's colors while its Feature flag is on", async () => {
+    const [src = ""] = await picturesOf("user-1");
+    const picture = document.querySelector(`img[src="${src}"]`);
+
+    const background = (): string =>
+      picture === null ? "" : getComputedStyle(picture).backgroundColor;
+
+    const usual = background();
+
+    onTestFinished(() => {
+      delete document.documentElement.dataset.christmasTheme;
+    });
+    document.documentElement.dataset.christmasTheme = "";
+
+    expect(usual).toMatch(/^oklch\(.* 267\)$/u);
+    expect(background()).toMatch(/^oklch\(.* 22\)$/u);
   });
 });

@@ -45,9 +45,9 @@
   --chart-3: oklch(0.7 0.16 272);
   --chart-4: oklch(0.65 0.12 200);
   --chart-5: oklch(0.3 0.1 272);
-  /* The backgrounds of a User's generated picture (`sproutPicture` in apps/web, in hex): tints
-     of the primary, so a list of Users stays in its color, and none the primary itself, so a
-     mark on a filled tab still shows. Kept in both schemes and themes: the picture is drawn once. */
+  /* The backgrounds of a User's generated picture (`UserMark` in apps/web): tints of the
+     primary, so a list of Users stays in its color, and none the primary itself, so a mark on
+     a filled tab still shows. Kept in both schemes: each reads on either page. */
   --mark-1: oklch(0.9 0.05 267);
   --mark-2: oklch(0.82 0.09 267);
   --mark-3: oklch(0.72 0.13 267);
@@ -97,6 +97,10 @@
   --shade: light-dark(oklch(0.24 0.045 160 / 0.08), oklch(0 0 0 / 0.6));
   --logo-box: var(--primary);
   --logo-bow: light-dark(oklch(0.52 0.14 150), oklch(0.72 0.16 150));
+  --mark-1: oklch(0.9 0.05 22);
+  --mark-2: oklch(0.82 0.09 22);
+  --mark-3: oklch(0.72 0.13 22);
+  --mark-4: oklch(0.6 0.17 22);
   /* Only the Christmas theme draws these: the white of a candy cane, and the snow, a pale
      blue that shows on the cream page. */
   --candy: light-dark(oklch(1 0 0), oklch(0.97 0.012 85));
