@@ -32,13 +32,15 @@ build() {
   echo "Production build of $1 started: https://app.netlify.com/projects/zenvie/deploys"
 }
 
-if last=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' "$head" 2>/dev/null); then
+if last=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' --exclude 'v*-*' "$head" 2>/dev/null); then
   subjects=$(git log --format=%s "$last..$head")
   if [ -z "$subjects" ]; then
     # A failed hook call or build leaves the tag up with nothing shipped: build it again.
     printf 'origin/main is already %s. Build %s again? [y/N] ' "$last" "$last"
-    read -r again
+    read -r again || { echo 'No answer on stdin.'; exit 1; }
     [ "$again" = y ] || { echo 'Cancelled.'; exit 1; }
+    git ls-remote --exit-code -q origin "refs/tags/$last" >/dev/null ||
+      { echo "$last is not on origin: delete it (git tag -d $last) and run it again."; exit 1; }
     main_unmoved
     build "$last"
     exit 0
@@ -59,7 +61,7 @@ fi
 
 echo 'Enter takes the suggested version; type another to override it, Ctrl-C to cancel.'
 printf 'Deploy origin/main (%s) to production as version [%s]: ' "$(git log -1 --format='%h %s' "$head")" "$suggested"
-read -r answer
+read -r answer || { echo 'No answer on stdin.'; exit 1; }
 version=${answer:-$suggested}
 version=${version#v}
 [[ $version =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || { echo "Not a version (X.Y.Z): $version"; exit 1; }
@@ -67,8 +69,11 @@ tag="v$version"
 git rev-parse -q --verify "refs/tags/$tag" >/dev/null && { echo "$tag already exists."; exit 1; }
 
 main_unmoved
+# A tag left local would become the next run's last version: drop it unless the push lands.
+trap 'git tag -d "$tag" >/dev/null 2>&1; exit 130' INT TERM
 git tag -a "$tag" -m "$tag" "$head"
 git push -q origin "refs/tags/$tag" || { git tag -d "$tag" >/dev/null; echo "Could not push $tag."; exit 1; }
+trap - INT TERM
 echo "Tagged $tag on $(git rev-parse --short "$head") and pushed it."
 
 build "$tag"
