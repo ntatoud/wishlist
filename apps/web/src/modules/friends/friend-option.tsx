@@ -8,11 +8,11 @@ import { UserMark } from "#/modules/app/user-mark.tsx";
  * and their Handle under it. `value` is what the field holds for them.
  */
 export const friendOption = (
-  { displayName, handle, id }: Friend,
+  { displayName, handle, id, pictureHash }: Friend,
   value: string
 ) => ({
   description: m.common_handle({ handle }),
   label: displayName,
-  media: <UserMark aria-hidden pictureHash={null} userId={id} />,
+  media: <UserMark aria-hidden pictureHash={pictureHash} userId={id} />,
   value,
 });

@@ -1,14 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
-import {
-  getRouteApi,
-  Link,
-  useNavigate,
-  useRouter,
-} from "@tanstack/react-router";
+import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { Schema } from "effect";
 import { UserPlusIcon } from "lucide-react";
 
 import { InviteNotFound } from "@wishlist/contracts/friends/friend";
+import type { Inviter } from "@wishlist/contracts/friends/friend";
 import { m } from "@wishlist/i18n/messages";
 import { Button, buttonVariants } from "@wishlist/ui/button";
 import { toast } from "@wishlist/ui/toast";
@@ -16,8 +12,6 @@ import { toast } from "@wishlist/ui/toast";
 import { api } from "#/lib/api.ts";
 import { UserMark } from "#/modules/app/user-mark.tsx";
 import { PublicLayout } from "#/modules/auth/public-layout.tsx";
-
-const route = getRouteApi("/invite/$token");
 
 const isInviteNotFound = Schema.is(InviteNotFound);
 
@@ -109,31 +103,34 @@ const SignInOrUp = ({ token }: { readonly token: string }) => {
  * An Invite link: who invites, then Accept for a signed-in User, or Sign in
  * and Sign up for a visitor. No Wish shows before the Friendship.
  */
-export const InvitePage = ({ token }: { readonly token: string }) => {
-  const { inviter } = route.useLoaderData();
-  const { currentUser } = route.useRouteContext();
-
-  return (
-    <PublicLayout>
-      <div className="flex flex-col items-center gap-5 text-center">
-        <UserMark pictureHash={null} size="lg" userId={inviter.id} />
-        <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight text-balance">
-            {m.invite_title({ name: inviter.displayName })}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {m.common_handle({ handle: inviter.handle })}
-          </p>
-          <p className="text-muted-foreground text-sm text-pretty">
-            {m.invite_description()}
-          </p>
-        </div>
-        {currentUser === null ? (
-          <SignInOrUp token={token} />
-        ) : (
-          <AcceptButton token={token} />
-        )}
+export const InvitePage = ({
+  inviter,
+  signedIn,
+  token,
+}: {
+  readonly inviter: typeof Inviter.Type;
+  readonly signedIn: boolean;
+  readonly token: string;
+}) => (
+  <PublicLayout>
+    <div className="flex flex-col items-center gap-5 text-center">
+      <UserMark
+        pictureHash={inviter.pictureHash}
+        size="lg"
+        userId={inviter.id}
+      />
+      <div className="flex flex-col gap-1">
+        <h1 className="font-heading text-2xl font-semibold tracking-tight text-balance">
+          {m.invite_title({ name: inviter.displayName })}
+        </h1>
+        <p className="text-muted-foreground text-sm">
+          {m.common_handle({ handle: inviter.handle })}
+        </p>
+        <p className="text-muted-foreground text-sm text-pretty">
+          {m.invite_description()}
+        </p>
       </div>
-    </PublicLayout>
-  );
-};
+      {signedIn ? <AcceptButton token={token} /> : <SignInOrUp token={token} />}
+    </div>
+  </PublicLayout>
+);

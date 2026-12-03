@@ -50,12 +50,14 @@ const friends = [
     friendsSince: "2026-11-01T10:00:00.000Z",
     handle: "alex",
     id: ALEX,
+    pictureHash: null,
   },
   {
     displayName: "Sam",
     friendsSince: "2026-11-01T10:00:00.000Z",
     handle: "sam",
     id: SAM,
+    pictureHash: null,
   },
 ];
 
