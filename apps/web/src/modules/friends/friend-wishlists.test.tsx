@@ -45,7 +45,36 @@ const serve = (
 const renderWishlists = async () =>
   await renderRoutes({ "/": () => <FriendWishlists handle={ALICE.handle} /> });
 
+/** The Profile picture in the page's header, or null for none. */
+const headerPicture = () =>
+  page
+    .getByRole("heading", { level: 1 })
+    .element()
+    .closest("header")
+    ?.querySelector('img[src^="/api/"]') ?? null;
+
 describe("a Friend's Wishlists", () => {
+  it("shows the Friend's Profile picture in the header", async () => {
+    serve({ owner: { ...ALICE, pictureHash: "0123abcd" }, wishlists: [books] });
+
+    await renderWishlists();
+
+    await expect.element(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(headerPicture()).toHaveAttribute(
+      "src",
+      `/api/users/${ALICE.id}/picture/0123abcd`
+    );
+  });
+
+  it("shows the Friend's generated picture in the header without a Profile picture", async () => {
+    serve({ owner: ALICE, wishlists: [books] });
+
+    await renderWishlists();
+
+    await expect.element(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(headerPicture()).toBeNull();
+  });
+
   it("titles the page with the Friend's name, their Handle under it", async () => {
     serve({ owner: ALICE, wishlists: [books] });
 

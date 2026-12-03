@@ -12,19 +12,21 @@ const NOT_INDEXED = { content: "noindex, nofollow", name: "robots" };
 
 const InviteRoute = () => {
   const { token } = Route.useParams();
+  const { inviter } = Route.useLoaderData();
+  const { currentUser } = Route.useRouteContext();
 
-  return <InvitePage token={token} />;
+  return (
+    <InvitePage
+      inviter={inviter}
+      signedIn={currentUser !== null}
+      token={token}
+    />
+  );
 };
 
 /** An Invite link, reached signed in or out (`assertInviteOpens`). */
 export const Route = createFileRoute("/invite/$token")({
-  loader: async ({ context: { currentUser }, params: { token } }) => {
-    const invite = await getInvite({ data: token });
-
-    assertInviteOpens(invite, currentUser);
-
-    return invite;
-  },
+  component: InviteRoute,
   head: ({ loaderData }) => {
     const title =
       loaderData === undefined
@@ -35,6 +37,12 @@ export const Route = createFileRoute("/invite/$token")({
       meta: [{ title }, { content: title, property: "og:title" }, NOT_INDEXED],
     };
   },
-  component: InviteRoute,
+  loader: async ({ context: { currentUser }, params: { token } }) => {
+    const invite = await getInvite({ data: token });
+
+    assertInviteOpens(invite, currentUser);
+
+    return invite;
+  },
   notFoundComponent: InviteNotFoundPage,
 });
