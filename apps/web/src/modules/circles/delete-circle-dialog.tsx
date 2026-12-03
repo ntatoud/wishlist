@@ -9,7 +9,7 @@ import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { ConfirmDialog } from "#/modules/app/confirm-dialog.tsx";
-import { removalOptions } from "#/modules/app/removal-options.ts";
+import { settleOptions } from "#/modules/app/settle-options.ts";
 import { refetchCircles } from "#/modules/circles/refetch-circles.ts";
 
 const isNotFound = Schema.is(CircleNotFound);
@@ -43,7 +43,7 @@ export const DeleteCircleDialog = ({
         </>
       }
       mutation={api.circles.delete.mutationOptions(
-        removalOptions({
+        settleOptions({
           failed: m.circles_delete_failed({ name }),
           isGone: isNotFound,
           settle,

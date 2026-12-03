@@ -91,4 +91,22 @@ describe(ConfirmDialog, () => {
     await expect.element(destructive).toBeDisabled();
     expect(send).toHaveBeenCalledOnce();
   });
+
+  it("still waits for its request when closed and opened again", async () => {
+    // Never settles: the request stays under way.
+    const send = vi.fn<Send>(async () => {
+      await Effect.runPromise(Effect.never);
+    });
+
+    await openWith(send);
+    await page.getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Open" }).click();
+
+    await expect
+      .element(page.getByRole("button", { name: "Delete" }))
+      .toBeDisabled();
+    expect(send).toHaveBeenCalledOnce();
+  });
 });

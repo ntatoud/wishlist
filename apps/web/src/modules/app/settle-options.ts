@@ -7,18 +7,18 @@ interface Context {
 }
 
 /**
- * The options of a mutation that removes something the server may already
- * have lost: removed, or already gone, `settle` runs, since either way it is
- * no more; any other error shows `failed`.
+ * The options of a mutation that runs `settle` once it succeeds, and shows
+ * `failed` when it fails. An error `isGone` accepts settles too: removing
+ * what the server already lost leaves it gone either way.
  */
-export const removalOptions = <E>({
-  isGone,
-  settle,
+export const settleOptions = <E>({
   failed,
+  settle,
+  isGone = () => false,
 }: {
-  readonly isGone: (error: E) => boolean;
-  readonly settle: (context: Context) => Promise<void>;
   readonly failed: string;
+  readonly settle: (context: Context) => Promise<void>;
+  readonly isGone?: (error: E) => boolean;
 }) => ({
   // Only the error and the context matter: the data, variables and result
   // are whatever the mutation's are.

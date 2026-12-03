@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import { Schema } from "effect";
 import { BookmarkXIcon } from "lucide-react";
@@ -12,7 +12,7 @@ import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { ConfirmPanel } from "#/modules/app/confirm-panel.tsx";
-import { removalOptions } from "#/modules/app/removal-options.ts";
+import { settleOptions } from "#/modules/app/settle-options.ts";
 import { refetchCircles } from "#/modules/circles/refetch-circles.ts";
 import { friendWishlistsQuery } from "#/modules/friends/friend-wishes.ts";
 import type { NamedFriend } from "#/modules/friends/named-friend.ts";
@@ -56,7 +56,7 @@ const removeFriendOptions = (
   };
 
   return api.friends.remove.mutationOptions(
-    removalOptions({
+    settleOptions({
       failed: m.friends_remove_failed({ name }),
       isGone: isFriendNotFound,
       settle,
@@ -86,16 +86,14 @@ const CancelledReservations = ({
 
 // Mounted only while the dialog is open: the count is read on each opening.
 const RemoveFriendBody = ({
-  controller,
-  friend,
-  onRemoved,
+  friend: { displayName: name, handle },
+  pending,
+  onConfirm,
 }: {
-  readonly controller: AlertDialogController;
   readonly friend: NamedFriend;
-  readonly onRemoved?: (() => Promise<void>) | undefined;
+  readonly pending: boolean;
+  readonly onConfirm: () => void;
 }) => {
-  const { displayName: name, handle } = friend;
-
   const removal = useQuery(
     api.friends.removal.queryOptions({
       // Dropped once the dialog closes: a reopening never shows an old count.
@@ -122,10 +120,9 @@ const RemoveFriendBody = ({
       details={
         <CancelledReservations lines={cancelled} pending={removal.isPending} />
       }
-      mutation={removeFriendOptions(controller, friend, onRemoved)}
+      onConfirm={onConfirm}
+      pending={pending || removal.isPending}
       title={m.friends_remove_title({ name })}
-      variables={{ params: { handle } }}
-      waiting={removal.isPending}
     />
   );
 };
@@ -143,14 +140,24 @@ export const RemoveFriendDialog = ({
   readonly controller: AlertDialogController;
   readonly friend: NamedFriend;
   readonly onRemoved?: (() => Promise<void>) | undefined;
-}) => (
-  <AlertDialog controller={controller}>
-    <AlertDialogContent>
-      <RemoveFriendBody
-        controller={controller}
-        friend={friend}
-        onRemoved={onRemoved}
-      />
-    </AlertDialogContent>
-  </AlertDialog>
-);
+}) => {
+  // Held here, not in the body, which unmounts on close: a removal still
+  // under way keeps the button disabled when the dialog opens again.
+  const remove = useMutation(
+    removeFriendOptions(controller, friend, onRemoved)
+  );
+
+  return (
+    <AlertDialog controller={controller}>
+      <AlertDialogContent>
+        <RemoveFriendBody
+          friend={friend}
+          onConfirm={() => {
+            remove.mutate({ params: { handle: friend.handle } });
+          }}
+          pending={remove.isPending}
+        />
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+};

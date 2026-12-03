@@ -1,8 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 
-import { toast } from "@wishlist/ui/toast";
-
 import { api } from "#/lib/api.ts";
+import { settleOptions } from "#/modules/app/settle-options.ts";
 
 /**
  * Called by the `onSuccess` of every mutation of a Wishlist, with its
@@ -36,21 +35,11 @@ export const refetchWishes = async ({
  * The options of a mutation of a Wish: an error shows `failed`; a success
  * runs `done`, such as closing its dialog, then reads the Wishes again.
  */
-export const wishMutationOptions = (failed: string, done?: () => void) => ({
-  onError: () => {
-    toast.error(failed);
-  },
-  // Only the context matters: the data, variables and result are whatever
-  // the mutation's are.
-  onSuccess: async (
-    ...[_data, _variables, _result, context]: readonly [
-      unknown,
-      unknown,
-      unknown,
-      { readonly client: QueryClient },
-    ]
-  ) => {
-    done?.();
-    await refetchWishes(context);
-  },
-});
+export const wishMutationOptions = (failed: string, done?: () => void) =>
+  settleOptions({
+    failed,
+    settle: async (context) => {
+      done?.();
+      await refetchWishes(context);
+    },
+  });
