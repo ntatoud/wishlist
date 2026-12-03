@@ -1,39 +1,34 @@
-import { useQuery } from "@tanstack/react-query";
 import { SearchXIcon } from "lucide-react";
 
 import { m } from "@wishlist/i18n/messages";
-import { matchQuery } from "@wishlist/ui-state";
+import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { BackButton } from "#/modules/app/back-button.tsx";
 import { DeadEnd } from "#/modules/app/dead-end.tsx";
+import { QueryStates } from "#/modules/app/query-states.tsx";
+import type { QueryMessages } from "#/modules/app/query-states.tsx";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
-import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { OwnedWishlist } from "#/modules/wishlists/owned-wishlist.tsx";
 import { wishlistByIdQueryOptions } from "#/modules/wishlists/wishlist-by-id-query.ts";
-import { WishlistPending } from "#/modules/wishlists/wishlist-pending.tsx";
+
+const MESSAGES = {
+  loadFailed: m.wishlists_load_failed,
+  loading: m.wishlists_loading,
+} satisfies QueryMessages;
 
 /**
  * One Wishlist of the User's, found by `id` among their live ones. An id none
  * of them has, a malformed one included, shows a not-found page.
  */
-export const WishlistById = ({ id }: { readonly id: string }) => {
-  const wishlist = useQuery(wishlistByIdQueryOptions(id));
-
-  const retry = async () => {
-    await wishlist.refetch();
-  };
-
-  return matchQuery(wishlist, {
-    Error: () => (
-      <RetryAlert
-        isRetrying={wishlist.isFetching}
-        message={m.wishlists_load_failed()}
-        onRetry={retry}
-      />
-    ),
-    Pending: () => <WishlistPending />,
-    Success: ({ data, refreshError }) =>
-      data === null ? (
+export const WishlistById = ({ id }: { readonly id: string }) => (
+  <QueryStates
+    messages={MESSAGES}
+    options={wishlistByIdQueryOptions(id)}
+    skeleton={<Skeleton aria-hidden="true" className="h-9 w-1/2" />}
+  >
+    {(wishlist, refreshError) =>
+      // The not-found page fills the height, so no alert sits above it.
+      wishlist === null ? (
         <DeadEnd
           back={m.wishlists_back()}
           description={m.wishlists_not_found_description()}
@@ -48,9 +43,10 @@ export const WishlistById = ({ id }: { readonly id: string }) => {
           />
           <OwnedWishlist
             back={<BackButton label={m.wishlists_back()} to="/" />}
-            wishlist={data}
+            wishlist={wishlist}
           />
         </div>
-      ),
-  });
-};
+      )
+    }
+  </QueryStates>
+);

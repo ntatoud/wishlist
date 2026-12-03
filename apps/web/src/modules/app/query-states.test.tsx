@@ -1,7 +1,7 @@
 import {
   QueryClient,
   QueryClientProvider,
-  useQuery,
+  queryOptions,
 } from "@tanstack/react-query";
 import { Effect } from "effect";
 import { describe, expect, it } from "vite-plus/test";
@@ -9,12 +9,23 @@ import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { ListQueryStates, QueryStates } from "#/modules/app/query-states.tsx";
+import type { QueryMessages } from "#/modules/app/query-states.tsx";
 
-const messages = {
+const texts = {
   loadFailed: "Could not load the fruits.",
   loading: "Loading the fruits",
   refreshFailed: "Could not refresh the fruits.",
 };
+
+const loading = {
+  loadFailed: () => texts.loadFailed,
+  loading: () => texts.loading,
+};
+
+const messages = {
+  ...loading,
+  refreshFailed: () => texts.refreshFailed,
+} as const satisfies QueryMessages;
 
 const skeleton = <div aria-hidden="true">skeleton</div>;
 
@@ -45,19 +56,19 @@ const Fruits = ({ fruits }: { readonly fruits: readonly string[] }) => (
   </ul>
 );
 
-const useFruits = (read: () => Promise<readonly string[]>) =>
-  useQuery({ queryFn: read, queryKey: ["fruits"], retry: false });
+const fruitsQuery = (read: () => Promise<readonly string[]>) =>
+  queryOptions({ queryFn: read, queryKey: ["fruits"], retry: false });
 
 const OneQuery = ({
   read,
   refreshFailed,
 }: {
   readonly read: () => Promise<readonly string[]>;
-  readonly refreshFailed?: string;
+  readonly refreshFailed?: boolean;
 }) => (
   <QueryStates
-    messages={{ ...messages, refreshFailed }}
-    query={useFruits(read)}
+    messages={refreshFailed === true ? messages : loading}
+    options={fruitsQuery(read)}
     skeleton={skeleton}
   >
     {(fruits) => <Fruits fruits={fruits} />}
@@ -72,7 +83,7 @@ const ListQuery = ({
   <ListQueryStates
     empty={<p>No fruit yet</p>}
     messages={messages}
-    query={useFruits(read)}
+    options={fruitsQuery(read)}
     skeleton={skeleton}
   >
     {(fruits) => <Fruits fruits={fruits} />}
@@ -95,7 +106,7 @@ describe(QueryStates, () => {
 
     await expect
       .element(page.getByRole("status"))
-      .toHaveTextContent(messages.loading);
+      .toHaveTextContent(texts.loading);
     await expect
       .element(page.getByText("skeleton"))
       .toHaveAttribute("aria-hidden", "true");
@@ -115,7 +126,7 @@ describe(QueryStates, () => {
     );
 
     await expect
-      .element(page.getByRole("alert").getByText(messages.loadFailed))
+      .element(page.getByRole("alert").getByText(texts.loadFailed))
       .toBeVisible();
 
     await page.getByRole("button", { name: "Try again" }).click();
@@ -129,7 +140,7 @@ describe(QueryStates, () => {
       queryClient,
       <OneQuery
         read={answering([["Apple"], new Error("down")])}
-        refreshFailed={messages.refreshFailed}
+        refreshFailed
       />
     );
     await expect.element(page.getByText("Apple")).toBeVisible();
@@ -138,7 +149,7 @@ describe(QueryStates, () => {
 
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent(messages.refreshFailed);
+      .toHaveTextContent(texts.refreshFailed);
     await expect.element(page.getByText("Apple")).toBeVisible();
   });
 
@@ -187,7 +198,7 @@ describe(ListQueryStates, () => {
 
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent(messages.refreshFailed);
+      .toHaveTextContent(texts.refreshFailed);
     await expect.element(page.getByText("No fruit yet")).toBeVisible();
   });
 
@@ -198,7 +209,7 @@ describe(ListQueryStates, () => {
     );
 
     await expect
-      .element(page.getByRole("alert").getByText(messages.loadFailed))
+      .element(page.getByRole("alert").getByText(texts.loadFailed))
       .toBeVisible();
 
     await page.getByRole("button", { name: "Try again" }).click();

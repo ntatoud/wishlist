@@ -1,37 +1,25 @@
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon, GiftIcon, PlusIcon } from "lucide-react";
 
 import type { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
 import { formatDay } from "@wishlist/i18n/format";
 import { m } from "@wishlist/i18n/messages";
-import { matchListQuery } from "@wishlist/ui-state";
 import { Badge } from "@wishlist/ui/badge";
 import { Button } from "@wishlist/ui/button";
 import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
 import { EmptyState } from "#/modules/app/empty-state.tsx";
-import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
-import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { ListSkeleton } from "#/modules/app/list-skeleton.tsx";
+import { ListQueryStates } from "#/modules/app/query-states.tsx";
+import type { QueryMessages } from "#/modules/app/query-states.tsx";
 import { AudienceLine } from "#/modules/wishlists/audience-line.tsx";
 
-const SKELETON_ROWS = [0, 1, 2] as const;
-
-const NoWishlists = ({ onCreate }: { readonly onCreate: () => void }) => (
-  <EmptyState
-    action={
-      <Button onClick={onCreate}>
-        <PlusIcon aria-hidden data-icon="inline-start" />
-        {m.wishlists_create()}
-      </Button>
-    }
-    className="border"
-    description={m.wishlists_empty_description()}
-    icon={<GiftIcon aria-hidden />}
-    title={m.wishlists_empty_title()}
-  />
-);
+const MESSAGES = {
+  loadFailed: m.wishlists_list_load_failed,
+  loading: m.wishlists_list_loading,
+  refreshFailed: m.wishlists_list_refresh_failed,
+} satisfies QueryMessages;
 
 const WishlistItem = ({ wishlist }: { readonly wishlist: ListedWishlist }) => (
   <li className="has-[a:hover]:bg-muted/60 has-[a:active]:bg-muted transition-colors">
@@ -64,6 +52,29 @@ const WishlistItem = ({ wishlist }: { readonly wishlist: ListedWishlist }) => (
   </li>
 );
 
+const NoWishlists = ({ onCreate }: { readonly onCreate: () => void }) => (
+  <EmptyState
+    action={
+      <Button onClick={onCreate}>
+        <PlusIcon aria-hidden data-icon="inline-start" />
+        {m.wishlists_create()}
+      </Button>
+    }
+    className="border"
+    description={m.wishlists_empty_description()}
+    icon={<GiftIcon aria-hidden />}
+    title={m.wishlists_empty_title()}
+  />
+);
+
+const SKELETON_ROWS = [0, 1, 2] as const;
+
+const WishlistsSkeleton = () => (
+  <ListSkeleton rowClassName="flex h-16 items-center px-4" rows={SKELETON_ROWS}>
+    <Skeleton className="h-4 w-1/2" />
+  </ListSkeleton>
+);
+
 /**
  * The User's live Wishlists, in the order the server gives, each with who
  * sees it; tapping one opens it. With none, the empty state offers to create one.
@@ -72,58 +83,19 @@ export const WishlistsList = ({
   onCreate,
 }: {
   readonly onCreate: () => void;
-}) => {
-  const wishlists = useQuery(api.wishlists.list.queryOptions());
-
-  const retry = async () => {
-    await wishlists.refetch();
-  };
-
-  return matchListQuery(wishlists, {
-    Empty: ({ refreshError }) => (
-      <div className="flex flex-col gap-4">
-        <RefreshFailedAlert
-          error={refreshError}
-          message={m.wishlists_list_refresh_failed()}
-        />
-        <NoWishlists onCreate={onCreate} />
-      </div>
-    ),
-    Error: () => (
-      <RetryAlert
-        isRetrying={wishlists.isFetching}
-        message={m.wishlists_list_load_failed()}
-        onRetry={retry}
-      />
-    ),
-    // The skeletons are hidden from a screen reader, which hears the status instead.
-    Pending: () => (
-      <>
-        <output className="sr-only">{m.wishlists_list_loading()}</output>
-        <ul
-          aria-hidden="true"
-          className="bg-card divide-y overflow-hidden rounded-2xl border"
-        >
-          {SKELETON_ROWS.map((row) => (
-            <li className="flex h-16 items-center px-4" key={row}>
-              <Skeleton className="h-4 w-1/2" />
-            </li>
-          ))}
-        </ul>
-      </>
-    ),
-    Success: ({ data, refreshError }) => (
-      <div className="flex flex-col gap-4">
-        <RefreshFailedAlert
-          error={refreshError}
-          message={m.wishlists_list_refresh_failed()}
-        />
-        <ul className="bg-card divide-y overflow-hidden rounded-2xl border">
-          {data.map((wishlist) => (
-            <WishlistItem key={wishlist.id} wishlist={wishlist} />
-          ))}
-        </ul>
-      </div>
-    ),
-  });
-};
+}) => (
+  <ListQueryStates
+    empty={<NoWishlists onCreate={onCreate} />}
+    messages={MESSAGES}
+    options={api.wishlists.list.queryOptions()}
+    skeleton={<WishlistsSkeleton />}
+  >
+    {(wishlists) => (
+      <ul className="bg-card divide-y overflow-hidden rounded-2xl border">
+        {wishlists.map((wishlist) => (
+          <WishlistItem key={wishlist.id} wishlist={wishlist} />
+        ))}
+      </ul>
+    )}
+  </ListQueryStates>
+);

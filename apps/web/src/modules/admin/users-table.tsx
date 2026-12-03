@@ -1,8 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-
 import type { UserListItem } from "@wishlist/contracts/users/user-list-item";
 import { m } from "@wishlist/i18n/messages";
-import { matchQuery } from "@wishlist/ui-state";
 import { Skeleton } from "@wishlist/ui/skeleton";
 import {
   Table,
@@ -15,11 +12,31 @@ import {
 } from "@wishlist/ui/table";
 
 import { api } from "#/lib/api.ts";
-import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
-import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { QueryStates } from "#/modules/app/query-states.tsx";
+import type { QueryMessages } from "#/modules/app/query-states.tsx";
 import { UserMark } from "#/modules/app/user-mark.tsx";
 
+const MESSAGES = {
+  loadFailed: m.admin_users_load_failed,
+  loading: m.admin_users_loading,
+  refreshFailed: m.admin_users_refresh_failed,
+} satisfies QueryMessages;
+
 const SKELETON_ROWS = [0, 1, 2] as const;
+
+const UsersSkeleton = () => (
+  <ul
+    aria-hidden="true"
+    className="bg-card divide-y overflow-hidden rounded-2xl border"
+  >
+    <li className="h-12" />
+    {SKELETON_ROWS.map((row) => (
+      <li className="flex h-12 items-center px-4" key={row}>
+        <Skeleton className="h-4 w-1/2" />
+      </li>
+    ))}
+  </ul>
+);
 
 const Rows = ({
   users,
@@ -57,46 +74,12 @@ const Rows = ({
   </TableContainer>
 );
 
-export const UsersTable = () => {
-  const users = useQuery(api.users.list.queryOptions());
-
-  const retry = async () => {
-    await users.refetch();
-  };
-
-  return matchQuery(users, {
-    Error: () => (
-      <RetryAlert
-        isRetrying={users.isFetching}
-        message={m.admin_users_load_failed()}
-        onRetry={retry}
-      />
-    ),
-    // The skeletons are hidden from a screen reader, which hears the status instead.
-    Pending: () => (
-      <>
-        <output className="sr-only">{m.admin_users_loading()}</output>
-        <ul
-          aria-hidden="true"
-          className="bg-card divide-y overflow-hidden rounded-2xl border"
-        >
-          <li className="h-12" />
-          {SKELETON_ROWS.map((row) => (
-            <li className="flex h-12 items-center px-4" key={row}>
-              <Skeleton className="h-4 w-1/2" />
-            </li>
-          ))}
-        </ul>
-      </>
-    ),
-    Success: ({ data, refreshError }) => (
-      <div className="flex flex-col gap-4">
-        <RefreshFailedAlert
-          error={refreshError}
-          message={m.admin_users_refresh_failed()}
-        />
-        <Rows users={data} />
-      </div>
-    ),
-  });
-};
+export const UsersTable = () => (
+  <QueryStates
+    messages={MESSAGES}
+    options={api.users.list.queryOptions()}
+    skeleton={<UsersSkeleton />}
+  >
+    {(users) => <Rows users={users} />}
+  </QueryStates>
+);

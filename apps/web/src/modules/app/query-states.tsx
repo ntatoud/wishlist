@@ -1,4 +1,9 @@
-import type { QueryObserverResult } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import type {
+  QueryKey,
+  QueryObserverResult,
+  UseQueryOptions,
+} from "@tanstack/react-query";
 import type { Array as Arr, Option } from "effect";
 import type { ReactElement, ReactNode } from "react";
 
@@ -7,17 +12,27 @@ import { matchListQuery, matchQuery } from "@wishlist/ui-state";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 
-/** What the User reads while a query loads, when it fails, and when a refresh fails. */
-interface QueryMessages {
-  readonly loadFailed: string;
-  readonly loading: string;
-  /** Without it, a failed refresh shows nothing: the data stays as it was. */
-  readonly refreshFailed?: string | undefined;
+/**
+ * What the User reads while a query loads, when it fails, and when a refresh
+ * fails: messages of `m`, called at render.
+ */
+export interface QueryMessages {
+  readonly loadFailed: () => string;
+  readonly loading: () => string;
+  /** Without it, the content shows a failed refresh itself, from the error it is given. */
+  readonly refreshFailed?: () => string;
 }
 
 interface StatesProps<Loaded, Failure> {
   readonly messages: QueryMessages;
   readonly query: QueryObserverResult<Loaded, Failure>;
+  readonly skeleton: ReactNode;
+}
+
+interface QueryProps<Fetched, Failure, Loaded, Key extends QueryKey> {
+  readonly messages: QueryMessages;
+  /** The query to run, as `useQuery` takes it. */
+  readonly options: UseQueryOptions<Fetched, Failure, Loaded, Key>;
   /** Stands in for the content while it loads; give its root `aria-hidden="true"`. */
   readonly skeleton: ReactNode;
 }
@@ -31,7 +46,7 @@ const loadingCases = <Loaded, Failure>({
   Error: () => (
     <RetryAlert
       isRetrying={query.isFetching}
-      message={messages.loadFailed}
+      message={messages.loadFailed()}
       onRetry={async () => {
         await query.refetch();
       }}
@@ -40,13 +55,13 @@ const loadingCases = <Loaded, Failure>({
   // The skeleton is hidden from a screen reader, which hears the status instead.
   Pending: () => (
     <>
-      <output className="sr-only">{messages.loading}</output>
+      <output className="sr-only">{messages.loading()}</output>
       {skeleton}
     </>
   ),
 });
 
-/** `content`, under the alert of a failed refresh when `message` names one. */
+/** `children`, under the alert of a failed refresh when `message` names one. */
 const Refreshed = ({
   children,
   error,
@@ -66,40 +81,55 @@ const Refreshed = ({
   );
 
 /** A query's states: its data once loaded, a skeleton until then, a retry when it fails. */
-export const QueryStates = <Loaded, Failure>({
+export const QueryStates = <Fetched, Failure, Loaded, Key extends QueryKey>({
   children,
-  ...props
-}: StatesProps<Loaded, Failure> & {
-  readonly children: (data: Loaded) => ReactElement;
-}) =>
-  matchQuery(props.query, {
-    ...loadingCases(props),
+  messages,
+  options,
+  skeleton,
+}: QueryProps<Fetched, Failure, Loaded, Key> & {
+  readonly children: (
+    data: Loaded,
+    refreshError: Option.Option<Failure>
+  ) => ReactElement;
+}) => {
+  const query = useQuery(options);
+
+  return matchQuery(query, {
+    ...loadingCases({ messages, query, skeleton }),
     Success: ({ data, refreshError }) => (
-      <Refreshed error={refreshError} message={props.messages.refreshFailed}>
-        {children(data)}
+      <Refreshed error={refreshError} message={messages.refreshFailed?.()}>
+        {children(data, refreshError)}
       </Refreshed>
     ),
   });
+};
 
 /** `QueryStates` for a list: `empty` without an item, `children` given at least one. */
-export const ListQueryStates = <Item, Failure>({
+export const ListQueryStates = <Fetched, Failure, Item, Key extends QueryKey>({
   children,
   empty,
-  ...props
-}: StatesProps<readonly Item[], Failure> & {
+  messages,
+  options,
+  skeleton,
+}: QueryProps<Fetched, Failure, readonly Item[], Key> & {
   readonly children: (items: Arr.NonEmptyReadonlyArray<Item>) => ReactElement;
   readonly empty: ReactElement;
-}) =>
-  matchListQuery(props.query, {
-    ...loadingCases(props),
-    Empty: ({ refreshError }) => (
-      <Refreshed error={refreshError} message={props.messages.refreshFailed}>
-        {empty}
-      </Refreshed>
-    ),
-    Success: ({ data, refreshError }) => (
-      <Refreshed error={refreshError} message={props.messages.refreshFailed}>
-        {children(data)}
-      </Refreshed>
-    ),
+}) => {
+  const query = useQuery(options);
+
+  const refreshed = (
+    content: ReactElement,
+    refreshError: Option.Option<Failure>
+  ) => (
+    <Refreshed error={refreshError} message={messages.refreshFailed?.()}>
+      {content}
+    </Refreshed>
+  );
+
+  return matchListQuery(query, {
+    ...loadingCases({ messages, query, skeleton }),
+    Empty: ({ refreshError }) => refreshed(empty, refreshError),
+    Success: ({ data, refreshError }) =>
+      refreshed(children(data), refreshError),
   });
+};
