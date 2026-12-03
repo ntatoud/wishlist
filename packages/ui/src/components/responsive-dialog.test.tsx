@@ -134,3 +134,58 @@ describe("the ResponsiveDialog, its card and its closing", () => {
     await expect.element(dialog()).not.toBeInTheDocument();
   });
 });
+
+function Lists(): ReactElement {
+  const controller = useResponsiveDialogController<string>();
+
+  return (
+    <>
+      {["Birthday", "Wedding"].map((name) => (
+        <Button
+          key={name}
+          onClick={async () => await controller.open({ payload: name })}
+        >
+          {`Rename ${name}`}
+        </Button>
+      ))}
+      <ResponsiveDialog controller={controller}>
+        <ResponsiveDialogContent<string>>
+          {({ payload }) => (
+            <ResponsiveDialogHeader>
+              <ResponsiveDialogTitle>{`Rename ${payload ?? ""}`}</ResponsiveDialogTitle>
+            </ResponsiveDialogHeader>
+          )}
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
+    </>
+  );
+}
+
+describe("the ResponsiveDialog, opened with a payload", () => {
+  it.each([
+    ["a laptop", 1280],
+    ["a phone", 390],
+  ])(
+    "on %s, shows the payload of each open, and gives the focus back to what opened it",
+    async (_, width) => {
+      expect.hasAssertions();
+
+      await page.viewport(width, 800);
+      await render(<Lists />);
+
+      await page.getByRole("button", { name: "Rename Wedding" }).click();
+      await expect
+        .element(page.getByRole("dialog", { name: "Rename Wedding" }))
+        .toBeVisible();
+      await userEvent.keyboard("{Escape}");
+      await expect
+        .element(page.getByRole("button", { name: "Rename Wedding" }))
+        .toHaveFocus();
+
+      await page.getByRole("button", { name: "Rename Birthday" }).click();
+      await expect
+        .element(page.getByRole("dialog", { name: "Rename Birthday" }))
+        .toBeVisible();
+    }
+  );
+});

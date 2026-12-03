@@ -11,12 +11,14 @@ import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
+  AlertDialogConfirm,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
+  useConfirm,
 } from "@wishlist/ui/alert-dialog";
 import { Button } from "@wishlist/ui/button";
 
@@ -128,5 +130,74 @@ describe("the AlertDialog", () => {
     await userEvent.keyboard("{Escape}");
 
     await expect.element(dialog()).not.toBeInTheDocument();
+  });
+});
+
+function DeleteUsers(
+  props: Readonly<{ onAnswer: (name: string, yes: boolean) => void }>
+): ReactElement {
+  const confirm = useConfirm<string>();
+
+  return (
+    <>
+      {["Ada", "Grace"].map((name) => (
+        <Button
+          key={name}
+          onClick={async () => {
+            props.onAnswer(name, await confirm(name));
+          }}
+        >
+          {`Delete ${name}`}
+        </Button>
+      ))}
+      <AlertDialog controller={confirm.controller}>
+        <AlertDialogContent<string>>
+          {({ payload }) => (
+            <>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{`Delete ${payload ?? ""}?`}</AlertDialogTitle>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogConfirm variant="destructive">
+                  Delete
+                </AlertDialogConfirm>
+              </AlertDialogFooter>
+            </>
+          )}
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
+
+describe("the AlertDialog of a confirm", () => {
+  it("asks about its payload, answers yes on its confirm and no on Cancel, and gives the focus back", async () => {
+    expect.hasAssertions();
+
+    const onAnswer = vi.fn<(name: string, yes: boolean) => void>();
+    await render(<DeleteUsers onAnswer={onAnswer} />);
+
+    await page.getByRole("button", { name: "Delete Grace" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Delete Grace?" })
+      .getByRole("button", { name: "Delete" })
+      .click();
+    await vi.waitFor(() => {
+      expect(onAnswer).toHaveBeenLastCalledWith("Grace", true);
+    });
+    await expect
+      .element(page.getByRole("button", { name: "Delete Grace" }))
+      .toHaveFocus();
+
+    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Delete Ada" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Delete Ada?" })
+      .getByRole("button", { name: "Cancel" })
+      .click();
+    await vi.waitFor(() => {
+      expect(onAnswer).toHaveBeenLastCalledWith("Ada", false);
+    });
   });
 });

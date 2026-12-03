@@ -1,5 +1,6 @@
 "use client";
 
+import type { DrawerContentState } from "@ui-sdk/react/drawer";
 import { createContext, use } from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 
@@ -27,12 +28,12 @@ import { useIsMobile } from "#/hooks/use-mobile.ts";
 const AsDrawer = createContext(false);
 
 /** A `Dialog` on a laptop, a `Drawer` on a phone. Its controller opens either. */
-function ResponsiveDialog({
+function ResponsiveDialog<Payload = unknown>({
   controller,
   onOpenChange,
   children,
 }: {
-  controller: ResponsiveDialogController;
+  controller: ResponsiveDialogController<Payload>;
   onOpenChange?: (open: boolean) => void;
   children?: ReactNode;
 }): ReactElement {
@@ -62,15 +63,33 @@ interface PartProps {
   children?: ReactNode;
 }
 
-/** `size` reaches the drawer only: a dialog on a laptop has room. */
-function ResponsiveDialogContent({
+/** What a function child of `ResponsiveDialogContent` gets, as a dialog and as a drawer. */
+type ResponsiveDialogContentState<Payload> = Pick<
+  DrawerContentState<Payload>,
+  "open" | "payload"
+>;
+
+/**
+ * `size` reaches the drawer only: a dialog on a laptop has room. A function child gets the `payload` the
+ * controller opened it with.
+ */
+function ResponsiveDialogContent<Payload = unknown>({
   size,
-  ...props
-}: PartProps & { size?: "default" | "tall" | undefined }): ReactElement {
+  className,
+  children,
+}: {
+  className?: string | undefined;
+  children?:
+    | ReactNode
+    | ((state: ResponsiveDialogContentState<Payload>) => ReactNode);
+  size?: "default" | "tall" | undefined;
+}): ReactElement {
   return use(AsDrawer) ? (
-    <DrawerContent size={size} {...props} />
+    <DrawerContent<Payload> className={className} size={size}>
+      {children}
+    </DrawerContent>
   ) : (
-    <DialogContent {...props} />
+    <DialogContent<Payload> className={className}>{children}</DialogContent>
   );
 }
 
@@ -109,7 +128,7 @@ function ResponsiveDialogDescription(props: PartProps): ReactElement {
 /** A drawer's controller, which a dialog takes too: the one the dialog is created with keeps working across sizes. */
 const useResponsiveDialogController = useDrawerController;
 
-type ResponsiveDialogController = DrawerController;
+type ResponsiveDialogController<Payload = unknown> = DrawerController<Payload>;
 
 export {
   ResponsiveDialog,
