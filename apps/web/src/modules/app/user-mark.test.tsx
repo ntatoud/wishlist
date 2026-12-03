@@ -1,4 +1,3 @@
-import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
@@ -66,14 +65,37 @@ describe(UserMark, () => {
     expect(ada).not.toBe(grace);
   });
 
-  it("renders the same picture on the server as in the browser", async () => {
-    const markup = renderToString(
-      <UserMark pictureHash={null} userId="user-1" />
-    );
-
+  it("draws in the browser the picture the server draws", async () => {
     const [src = ""] = await picturesOf("user-1");
 
-    expect(markup).toContain(src.replaceAll("&", "&amp;"));
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(src)
+    );
+
+    const sha256 = [...new Uint8Array(digest)]
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("");
+
+    // The value `sprout-picture.test.ts` checks on Node.
+    expect(sha256).toBe(
+      "bdf386fbaf8023fe15c7b220b9e5ae4094cd34e0c5fdb67e6d3fe0f7724274e1"
+    );
+  });
+
+  it("shows the same picture when a picture hash is given", async () => {
+    await render(
+      <>
+        <UserMark data-testid="without" pictureHash={null} userId="user-1" />
+        <UserMark data-testid="with" pictureHash="abc123" userId="user-1" />
+      </>
+    );
+
+    const without = page.getByTestId("without").getByRole("presentation");
+    await expect.element(without).toBeInTheDocument();
+    await expect
+      .element(page.getByTestId("with").getByRole("presentation"))
+      .toHaveAttribute("src", without.element().getAttribute("src") ?? "");
   });
 
   it("draws a still picture that fetches nothing", async () => {
