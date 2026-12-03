@@ -14,6 +14,8 @@ type BackAnchorProps = Omit<
    * Going back, where it leads is unknown: it is named Back instead.
    */
   readonly label: string;
+  /** Says where it leads next to the arrow, where an arrow alone is too quiet (a page with no app around it). */
+  readonly withText?: boolean;
 };
 
 // A plain click: a modified one (a new tab, a download) keeps the link's own behaviour.
@@ -22,7 +24,13 @@ const isPlainClick = (event: MouseEvent) =>
   !(event.metaKey || event.altKey || event.ctrlKey || event.shiftKey);
 
 // Pulled left by its padding, so the arrow lines up with the page's edge.
-const BackAnchor = ({ href, label, onClick, ...props }: BackAnchorProps) => {
+const BackAnchor = ({
+  href,
+  label,
+  onClick,
+  withText = false,
+  ...props
+}: BackAnchorProps) => {
   const canGoBack = useCanGoBack();
   const { history } = useRouter();
 
@@ -36,20 +44,27 @@ const BackAnchor = ({ href, label, onClick, ...props }: BackAnchorProps) => {
     onClick?.(event);
   };
 
+  const name = canGoBack ? m.common_back() : label;
+
   return (
     <a
       {...props}
-      aria-label={canGoBack ? m.common_back() : label}
+      aria-label={withText ? undefined : name}
       // Always there: the router's link gives it.
       href={href}
       className={buttonVariants({
-        className: "-ml-2",
-        size: "icon-sm",
+        className: withText ? "-ml-2 self-start" : "-ml-2",
+        size: withText ? "sm" : "icon-sm",
         variant: "ghost",
       })}
       onClick={goBack}
     >
-      <ArrowLeftIcon aria-hidden className="size-5" />
+      <ArrowLeftIcon
+        aria-hidden
+        className={withText ? "size-4" : "size-5"}
+        data-icon={withText ? "inline-start" : undefined}
+      />
+      {withText && name}
     </a>
   );
 };

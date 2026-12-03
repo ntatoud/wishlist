@@ -78,7 +78,7 @@ export const LegalDocument = ({
 }) => (
   <article className="flex flex-col gap-2">
     {/* Back where the reader came from (Sign-up, the Account page), else home. */}
-    <BackButton label={m.legal_back()} to="/" />
+    <BackButton label={m.legal_back()} to="/" withText />
     <PublicPageHeader
       description={m.legal_last_updated({ date: formatDay(updatedOn) })}
       title={title}
