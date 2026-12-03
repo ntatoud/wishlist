@@ -33,7 +33,7 @@ function ImageCropper({
 }: {
   src: string;
   alt: string;
-  /** The frame's width over its height. */
+  /** The frame's width over its height. The mask fills the frame: a circle at 1, an ellipse otherwise. */
   aspectRatio?: number;
   maxZoom?: number;
   disabled?: boolean;
