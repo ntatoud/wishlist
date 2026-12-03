@@ -12,6 +12,7 @@ import {
 } from "@wishlist/ui/table";
 
 import { api } from "#/lib/api.ts";
+import { ListSkeleton } from "#/modules/app/list-skeleton.tsx";
 import { QueryStates } from "#/modules/app/query-states.tsx";
 import type { QueryMessages } from "#/modules/app/query-states.tsx";
 import { UserMark } from "#/modules/app/user-mark.tsx";
@@ -25,17 +26,13 @@ const MESSAGES = {
 const SKELETON_ROWS = [0, 1, 2] as const;
 
 const UsersSkeleton = () => (
-  <ul
-    aria-hidden="true"
-    className="bg-card divide-y overflow-hidden rounded-2xl border"
+  <ListSkeleton
+    leading={<li className="h-12" />}
+    rowClassName="flex h-12 items-center px-4"
+    rows={SKELETON_ROWS}
   >
-    <li className="h-12" />
-    {SKELETON_ROWS.map((row) => (
-      <li className="flex h-12 items-center px-4" key={row}>
-        <Skeleton className="h-4 w-1/2" />
-      </li>
-    ))}
-  </ul>
+    <Skeleton className="h-4 w-1/2" />
+  </ListSkeleton>
 );
 
 const Rows = ({

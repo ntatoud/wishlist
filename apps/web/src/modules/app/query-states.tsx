@@ -19,7 +19,7 @@ import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 export interface QueryMessages {
   readonly loadFailed: () => string;
   readonly loading: () => string;
-  /** Without it, the content shows a failed refresh itself, from the error it is given. */
+  /** Without it, a failed refresh shows nothing: the content stays as it was. */
   readonly refreshFailed?: () => string;
 }
 
@@ -30,6 +30,8 @@ interface StatesProps<Loaded, Failure> {
 }
 
 interface QueryProps<Fetched, Failure, Loaded, Key extends QueryKey> {
+  /** The column that holds the refresh alert above the content; a flex column with a gap by default. */
+  readonly className?: string;
   readonly messages: QueryMessages;
   /** The query to run, as `useQuery` takes it. */
   readonly options: UseQueryOptions<Fetched, Failure, Loaded, Key>;
@@ -64,17 +66,19 @@ const loadingCases = <Loaded, Failure>({
 /** `children`, under the alert of a failed refresh when `message` names one. */
 const Refreshed = ({
   children,
+  className = "flex flex-col gap-4",
   error,
   message,
 }: {
   readonly children: ReactElement;
+  readonly className: string | undefined;
   readonly error: Option.Option<unknown>;
   readonly message: string | undefined;
 }) =>
   message === undefined ? (
     children
   ) : (
-    <div className="flex flex-col gap-4">
+    <div className={className}>
       <RefreshFailedAlert error={error} message={message} />
       {children}
     </div>
@@ -83,22 +87,24 @@ const Refreshed = ({
 /** A query's states: its data once loaded, a skeleton until then, a retry when it fails. */
 export const QueryStates = <Fetched, Failure, Loaded, Key extends QueryKey>({
   children,
+  className,
   messages,
   options,
   skeleton,
 }: QueryProps<Fetched, Failure, Loaded, Key> & {
-  readonly children: (
-    data: Loaded,
-    refreshError: Option.Option<Failure>
-  ) => ReactElement;
+  readonly children: (data: Loaded) => ReactElement;
 }) => {
   const query = useQuery(options);
 
   return matchQuery(query, {
     ...loadingCases({ messages, query, skeleton }),
     Success: ({ data, refreshError }) => (
-      <Refreshed error={refreshError} message={messages.refreshFailed?.()}>
-        {children(data, refreshError)}
+      <Refreshed
+        className={className}
+        error={refreshError}
+        message={messages.refreshFailed?.()}
+      >
+        {children(data)}
       </Refreshed>
     ),
   });
@@ -107,6 +113,7 @@ export const QueryStates = <Fetched, Failure, Loaded, Key extends QueryKey>({
 /** `QueryStates` for a list: `empty` without an item, `children` given at least one. */
 export const ListQueryStates = <Fetched, Failure, Item, Key extends QueryKey>({
   children,
+  className,
   empty,
   messages,
   options,
@@ -121,7 +128,11 @@ export const ListQueryStates = <Fetched, Failure, Item, Key extends QueryKey>({
     content: ReactElement,
     refreshError: Option.Option<Failure>
   ) => (
-    <Refreshed error={refreshError} message={messages.refreshFailed?.()}>
+    <Refreshed
+      className={className}
+      error={refreshError}
+      message={messages.refreshFailed?.()}
+    >
       {content}
     </Refreshed>
   );

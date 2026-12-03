@@ -7,13 +7,13 @@ import { BackButton } from "#/modules/app/back-button.tsx";
 import { DeadEnd } from "#/modules/app/dead-end.tsx";
 import { QueryStates } from "#/modules/app/query-states.tsx";
 import type { QueryMessages } from "#/modules/app/query-states.tsx";
-import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { OwnedWishlist } from "#/modules/wishlists/owned-wishlist.tsx";
 import { wishlistByIdQueryOptions } from "#/modules/wishlists/wishlist-by-id-query.ts";
 
 const MESSAGES = {
   loadFailed: m.wishlists_load_failed,
   loading: m.wishlists_loading,
+  refreshFailed: m.wishlists_refresh_failed,
 } satisfies QueryMessages;
 
 /**
@@ -21,13 +21,14 @@ const MESSAGES = {
  * of them has, a malformed one included, shows a not-found page.
  */
 export const WishlistById = ({ id }: { readonly id: string }) => (
+  // `flex-1`: the not-found page fills the height it is given.
   <QueryStates
+    className="flex flex-1 flex-col gap-6"
     messages={MESSAGES}
     options={wishlistByIdQueryOptions(id)}
     skeleton={<Skeleton aria-hidden="true" className="h-9 w-1/2" />}
   >
-    {(wishlist, refreshError) =>
-      // The not-found page fills the height, so no alert sits above it.
+    {(wishlist) =>
       wishlist === null ? (
         <DeadEnd
           back={m.wishlists_back()}
@@ -36,16 +37,10 @@ export const WishlistById = ({ id }: { readonly id: string }) => (
           title={m.wishlists_not_found_title()}
         />
       ) : (
-        <div className="flex flex-col gap-6">
-          <RefreshFailedAlert
-            error={refreshError}
-            message={m.wishlists_refresh_failed()}
-          />
-          <OwnedWishlist
-            back={<BackButton label={m.wishlists_back()} to="/" />}
-            wishlist={wishlist}
-          />
-        </div>
+        <OwnedWishlist
+          back={<BackButton label={m.wishlists_back()} to="/" />}
+          wishlist={wishlist}
+        />
       )
     }
   </QueryStates>
