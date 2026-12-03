@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { getRouteApi } from "@tanstack/react-router";
 
 import { m } from "@wishlist/i18n/messages";
 
@@ -7,12 +6,8 @@ import { usePageTitle } from "#/modules/app/use-page-title.ts";
 import { wishlistByIdQueryOptions } from "#/modules/wishlists/wishlist-by-id-query.ts";
 import { WishlistById } from "#/modules/wishlists/wishlist-by-id.tsx";
 
-const route = getRouteApi("/_authenticated/wishlists/$id");
-
 /** One Wishlist of the User's, its tab titled with its name once it is read. */
-export const WishlistPage = () => {
-  const { id } = route.useParams();
-
+export const WishlistPage = ({ id }: { readonly id: string }) => {
   // The same query as the Wishlist's: read once.
   const name = useQuery(wishlistByIdQueryOptions(id)).data?.name;
 
