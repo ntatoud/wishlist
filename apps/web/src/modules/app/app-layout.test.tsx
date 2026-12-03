@@ -11,9 +11,11 @@ import { describe, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
+import type { User } from "@wishlist/contracts/auth/current-user";
+
 import { AppLayout } from "#/modules/app/app-layout.tsx";
 
-const ada = {
+const ada: typeof User.Type = {
   displayName: "Ada Lovelace",
   email: "ada@example.com",
   handle: "ada",
@@ -22,12 +24,12 @@ const ada = {
 };
 
 /** An Admin: her Role grants `users:list`, the Permission of Admin. */
-const grace = {
+const grace: typeof User.Type = {
   displayName: "Grace Hopper",
   email: "grace@example.com",
   handle: "grace",
   id: "0196f0c4-0000-7000-8000-000000000002",
-  role: "admin" as const,
+  role: "admin",
 };
 
 const PAGES = [
@@ -44,7 +46,7 @@ const renderAt = async (
     user = ada,
     christmas = false,
   }: {
-    readonly user?: typeof ada | typeof grace;
+    readonly user?: typeof User.Type;
     readonly christmas?: boolean;
   } = {}
 ) => {
@@ -87,10 +89,35 @@ const renderAt = async (
 const PHONE = { height: 800, width: 390 };
 const DESKTOP = { height: 800, width: 1280 };
 
+/** `renderAt` on a phone. */
+const renderOnPhone = async (path: string) => {
+  await page.viewport(PHONE.width, PHONE.height);
+
+  return await renderAt(path);
+};
+
+/** `renderAt` from a desktop width. */
+const renderOnDesktop = async (
+  path: string,
+  options?: Parameters<typeof renderAt>[1]
+) => {
+  await page.viewport(DESKTOP.width, DESKTOP.height);
+
+  return await renderAt(path, options);
+};
+
+/** The `href` of the bottom tabs marked as the current page. */
+const currentTabs = () =>
+  page
+    .getByRole("navigation", { name: "Tabs" })
+    .getByRole("link")
+    .elements()
+    .filter((link) => link.getAttribute("aria-current") === "page")
+    .map((link) => link.getAttribute("href"));
+
 describe("on a phone", () => {
   it("shows a bottom tab per page, and no top bar", async () => {
-    await page.viewport(PHONE.width, PHONE.height);
-    await renderAt("/");
+    await renderOnPhone("/");
 
     const tabs = page.getByRole("navigation", { name: "Tabs" });
 
@@ -115,36 +142,19 @@ describe("on a phone", () => {
   });
 
   it.each(PAGES)("marks the tab of $path as current", async ({ path }) => {
-    await page.viewport(PHONE.width, PHONE.height);
-    await renderAt(path);
+    await renderOnPhone(path);
 
-    const current = page
-      .getByRole("navigation", { name: "Tabs" })
-      .getByRole("link")
-      .elements()
-      .filter((link) => link.getAttribute("aria-current") === "page")
-      .map((link) => link.getAttribute("href"));
-
-    expect(current).toStrictEqual([path]);
+    expect(currentTabs()).toStrictEqual([path]);
   });
 
   it("marks My Wishlists as current on one of my Wishlists", async () => {
-    await page.viewport(PHONE.width, PHONE.height);
-    await renderAt("/wishlists/0196f0c4-0000-7000-8000-00000000000a");
+    await renderOnPhone("/wishlists/0196f0c4-0000-7000-8000-00000000000a");
 
-    const current = page
-      .getByRole("navigation", { name: "Tabs" })
-      .getByRole("link")
-      .elements()
-      .filter((link) => link.getAttribute("aria-current") === "page")
-      .map((link) => link.getAttribute("href"));
-
-    expect(current).toStrictEqual(["/"]);
+    expect(currentTabs()).toStrictEqual(["/"]);
   });
 
   it("shows the User's mark in the Account tab", async () => {
-    await page.viewport(PHONE.width, PHONE.height);
-    await renderAt("/");
+    await renderOnPhone("/");
 
     const mark = page
       .getByRole("navigation", { name: "Tabs" })
@@ -155,8 +165,7 @@ describe("on a phone", () => {
   });
 
   it("opens the page of a tab", async () => {
-    await page.viewport(PHONE.width, PHONE.height);
-    await renderAt("/");
+    await renderOnPhone("/");
 
     const tabs = page.getByRole("navigation", { name: "Tabs" });
     await tabs.getByRole("link", { name: "Reserved" }).click();
@@ -172,8 +181,7 @@ describe("on a phone", () => {
 
 describe("from a desktop width", () => {
   it("shows a top bar with the app name and the pages, and no bottom tabs", async () => {
-    await page.viewport(DESKTOP.width, DESKTOP.height);
-    await renderAt("/friends");
+    await renderOnDesktop("/friends");
 
     const main = page.getByRole("navigation", { name: "Main" });
 
@@ -206,8 +214,7 @@ describe("from a desktop width", () => {
 
 describe("from a desktop width, the avatar menu", () => {
   it("opens Account from the avatar menu", async () => {
-    await page.viewport(DESKTOP.width, DESKTOP.height);
-    await renderAt("/");
+    await renderOnDesktop("/");
 
     await page.getByRole("button", { name: "Account menu" }).click();
     await page.getByRole("menuitem", { name: "Account" }).click();
@@ -218,8 +225,7 @@ describe("from a desktop width, the avatar menu", () => {
   });
 
   it("offers Sign out in the avatar menu", async () => {
-    await page.viewport(DESKTOP.width, DESKTOP.height);
-    await renderAt("/");
+    await renderOnDesktop("/");
 
     await page.getByRole("button", { name: "Account menu" }).click();
 
@@ -229,8 +235,7 @@ describe("from a desktop width, the avatar menu", () => {
   });
 
   it("offers Admin in the avatar menu to a User who holds its Permission", async () => {
-    await page.viewport(DESKTOP.width, DESKTOP.height);
-    await renderAt("/", { user: grace });
+    await renderOnDesktop("/", { user: grace });
 
     await page.getByRole("button", { name: "Account menu" }).click();
 
@@ -240,8 +245,7 @@ describe("from a desktop width, the avatar menu", () => {
   });
 
   it("offers no Admin in the avatar menu to a User without it", async () => {
-    await page.viewport(DESKTOP.width, DESKTOP.height);
-    await renderAt("/");
+    await renderOnDesktop("/");
 
     await page.getByRole("button", { name: "Account menu" }).click();
 
@@ -256,8 +260,7 @@ describe("from a desktop width, the avatar menu", () => {
 
 describe("in the Christmas theme", () => {
   it("lets it snow from the logo of the top bar", async () => {
-    await page.viewport(DESKTOP.width, DESKTOP.height);
-    await renderAt("/", { christmas: true });
+    await renderOnDesktop("/", { christmas: true });
 
     await expect
       .element(page.getByRole("button", { name: "Let it snow" }))
@@ -265,8 +268,7 @@ describe("in the Christmas theme", () => {
   });
 
   it("keeps the logo a picture without it", async () => {
-    await page.viewport(DESKTOP.width, DESKTOP.height);
-    await renderAt("/");
+    await renderOnDesktop("/");
 
     await expect
       .element(page.getByRole("img", { name: "Zenvie" }))

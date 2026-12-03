@@ -2,22 +2,21 @@ import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
-import { InviteLink } from "@wishlist/contracts/friends/friend";
 import { ReservedGroup } from "@wishlist/contracts/wishlists/reserved";
 import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 
 import { AppLayer } from "#/app.ts";
 import {
-  browserHeaders,
-  cookiesOf,
+  apiRequest as request,
+  befriendUsers,
   lazyWebHandler,
-  signUpRequest,
-  TEST_APP_URL,
+  reservationSeenBy,
+  signUpUser,
   TestDatabase,
   TestEnv,
-  reservationSeenBy,
 } from "#/modules/testing/index.ts";
+import type { ApiBody, TestUser } from "#/modules/testing/index.ts";
 
 const decodeReserved = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.Array(ReservedGroup))
@@ -31,39 +30,8 @@ const decodeTagged = Schema.decodeUnknownSync(
   Schema.Struct({ _tag: Schema.String })
 );
 
-const decodeId = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }));
-
 /** A Wish id no Wish has. */
 const UNKNOWN_WISH = "0190a4c4-0000-7000-8000-000000000000";
-
-type Body = Readonly<Record<string, string | number | null>>;
-
-interface User {
-  readonly cookie: string;
-  readonly handle: string;
-  readonly id: string;
-}
-
-const request = (
-  method: string,
-  path: string,
-  cookie: string | undefined,
-  body?: Body
-): Request => {
-  const headers = new Headers(browserHeaders);
-
-  if (cookie !== undefined) {
-    headers.set("cookie", cookie);
-  }
-
-  const init: RequestInit = { headers, method };
-
-  if (body !== undefined) {
-    init.body = JSON.stringify(body);
-  }
-
-  return new Request(`${TEST_APP_URL}/api${path}`, init);
-};
 
 /** The status and error tag of an answer. */
 const refusal = async (response: Response) => {
@@ -72,7 +40,7 @@ const refusal = async (response: Response) => {
   return { status: response.status, tag };
 };
 
-const wish = (title: string, fields: Partial<Body> = {}) => ({
+const wish = (title: string, fields: Partial<ApiBody> = {}) => ({
   imageUrl: null,
   note: null,
   price: null,
@@ -88,38 +56,10 @@ const { handler, dispose } = lazyWebHandler(() =>
   )
 );
 
-const signUp = async (displayName: string): Promise<User> => {
-  const handle = displayName.toLowerCase();
+const signUp = async (displayName: string) =>
+  await signUpUser(handler, displayName.toLowerCase(), displayName);
 
-  const response = await handler(
-    signUpRequest({
-      displayName,
-      email: `${handle}@example.com`,
-      handle,
-      password: "correct horse battery",
-    })
-  );
-
-  const { id } = decodeId(await response.json());
-
-  return { cookie: cookiesOf(response), handle, id };
-};
-
-const befriend = async (inviter: User, invitee: User) => {
-  const link = await handler(
-    request("GET", "/friends/invite-link", inviter.cookie)
-  );
-
-  const { token } = Schema.decodeUnknownSync(InviteLink)(await link.json());
-
-  const accepted = await handler(
-    request("POST", `/invites/${token}/accept`, invitee.cookie)
-  );
-
-  expect(accepted.status).toBe(200);
-};
-
-const createWishlist = async (owner: User, name: string) => {
+const createWishlist = async (owner: TestUser, name: string) => {
   const created = await handler(
     request("POST", "/wishlists", owner.cookie, { currency: "EUR", name })
   );
@@ -130,10 +70,10 @@ const createWishlist = async (owner: User, name: string) => {
 };
 
 const addWish = async (
-  owner: User,
+  owner: TestUser,
   wishlistId: string,
   title: string,
-  fields: Partial<Body> = {}
+  fields: Partial<ApiBody> = {}
 ) => {
   const response = await handler(
     request(
@@ -151,17 +91,21 @@ const addWish = async (
 
 /** Sends the Owner's write, which must succeed. */
 const write = async (
-  owner: User,
+  owner: TestUser,
   method: string,
   path: string,
-  body?: Body
+  body?: ApiBody
 ) => {
   const response = await handler(request(method, path, owner.cookie, body));
 
   expect(response.ok).toBeTruthy();
 };
 
-const reserve = async (user: User, wishId: string, comment: string | null) => {
+const reserve = async (
+  user: TestUser,
+  wishId: string,
+  comment: string | null
+) => {
   const response = await handler(
     request("POST", `/wishes/${wishId}/reservation`, user.cookie, {
       comment,
@@ -171,7 +115,7 @@ const reserve = async (user: User, wishId: string, comment: string | null) => {
   expect(response.status).toBe(201);
 };
 
-const reservedOf = async (user: User) => {
+const reservedOf = async (user: TestUser) => {
   const response = await handler(request("GET", "/reservations", user.cookie));
 
   expect(response.status).toBe(200);
@@ -180,7 +124,7 @@ const reservedOf = async (user: User) => {
 };
 
 /** The caller's Reservation of `wishId` in Reserved, if any. */
-const entry = async (user: User, wishId: string) => {
+const entry = async (user: TestUser, wishId: string) => {
   const groups = await reservedOf(user);
 
   return groups
@@ -188,27 +132,27 @@ const entry = async (user: User, wishId: string) => {
     .find((reservation) => reservation.wishId === wishId);
 };
 
-const dismiss = async (user: User, wishId: string) =>
+const dismiss = async (user: TestUser, wishId: string) =>
   await handler(request("DELETE", `/reservations/${wishId}`, user.cookie));
 
-let alice: User;
-let bob: User;
-let carol: User;
+let alice: TestUser;
+let bob: TestUser;
+let carol: TestUser;
 let wishlistId = "";
 
 const setUp = async () => {
   alice = await signUp("Alice");
   bob = await signUp("Bob");
   carol = await signUp("Carol");
-  await befriend(alice, bob);
-  await befriend(alice, carol);
+  await befriendUsers(handler, alice, bob);
+  await befriendUsers(handler, alice, carol);
   wishlistId = await createWishlist(alice, "Birthday");
 };
 
 describe("/api/reservations", () => {
   beforeAll(setUp);
 
-  it("answers an empty list to a User who reserved nothing", async () => {
+  it("answers an empty list to a TestUser who reserved nothing", async () => {
     const nobody = await signUp("Nobody");
 
     await expect(reservedOf(nobody)).resolves.toStrictEqual([]);
@@ -218,8 +162,8 @@ describe("/api/reservations", () => {
     const erin = await signUp("Erin");
     const gus = await signUp("Gus");
     const hana = await signUp("Hana");
-    await befriend(gus, erin);
-    await befriend(hana, erin);
+    await befriendUsers(handler, gus, erin);
+    await befriendUsers(handler, hana, erin);
 
     const gusList = await createWishlist(gus, "Gus's list");
     const hanaList = await createWishlist(hana, "Hana's list");
@@ -356,7 +300,7 @@ describe("/api/reservations, an archived Wish", () => {
   it("orders a group active first, then archived, then deleted", async () => {
     const ivy = await signUp("Ivy");
     const jon = await signUp("Jon");
-    await befriend(jon, ivy);
+    await befriendUsers(handler, jon, ivy);
 
     const list = await createWishlist(jon, "Jon's list");
     const gone = await addWish(jon, list, "Gone");
@@ -442,7 +386,7 @@ describe("/api/reservations, a deleted Wish or Wishlist", () => {
   it("keeps every Reservation of a deleted Wishlist, with its name, until dismissed", async () => {
     const kim = await signUp("Kim");
     const lou = await signUp("Lou");
-    await befriend(lou, kim);
+    await befriendUsers(handler, lou, kim);
 
     const list = await createWishlist(lou, "Christmas");
     const scarf = await addWish(lou, list, "A scarf");
@@ -466,11 +410,10 @@ describe("/api/reservations, without a Session", () => {
   afterAll(dispose);
 
   it("answers 401 without a Session", async () => {
-    const listed = await handler(request("GET", "/reservations", undefined));
+    const listed = await handler(request("GET", "/reservations"));
 
-    const dismissed = await dismiss(
-      { cookie: "", handle: "", id: "" },
-      UNKNOWN_WISH
+    const dismissed = await handler(
+      request("DELETE", `/reservations/${UNKNOWN_WISH}`)
     );
 
     expect(listed.status).toBe(401);

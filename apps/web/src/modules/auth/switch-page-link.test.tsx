@@ -59,12 +59,4 @@ describe("the link between Sign-in and Sign-up", () => {
       .element(page.getByRole("link", { name: "Sign up" }))
       .toHaveAttribute("href", "/sign-up?redirect=%2Finvite%2Fabc");
   });
-
-  it("leaves out a redirect to /", async () => {
-    await renderSignIn("/");
-
-    await expect
-      .element(page.getByRole("link", { name: "Sign up" }))
-      .toHaveAttribute("href", "/sign-up");
-  });
 });

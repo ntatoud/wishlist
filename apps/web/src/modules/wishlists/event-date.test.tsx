@@ -31,7 +31,7 @@ const ID = "0196f0c4-0000-7000-8000-00000000000a";
  */
 const serve = (eventDate: string | null) => {
   let current = eventDate;
-  const sent: unknown[] = [];
+  const sent: (typeof SetEventDate.Type)[] = [];
 
   const wishlist = () => ({
     audience: { kind: "all-friends" },

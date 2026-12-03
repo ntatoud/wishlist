@@ -1,23 +1,21 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { m } from "@wishlist/i18n/messages";
-
 import { headTitle, pageTitle } from "#/modules/app/page-title.ts";
 
 describe(pageTitle, () => {
   it("is the app's name alone without a segment", () => {
-    expect(pageTitle()).toBe(m.common_app_name());
+    expect(pageTitle()).toBe("Zenvie");
   });
 
   it("names the page first, then the pages that lead to it, then the app", () => {
     expect(pageTitle("Alice's Wishlist", "Friends")).toBe(
-      `Alice's Wishlist | Friends | ${m.common_app_name()}`
+      "Alice's Wishlist | Friends | Zenvie"
     );
   });
 
   it("drops a blank segment", () => {
     expect(pageTitle("Users", " ", "", undefined, "Admin")).toBe(
-      `Users | Admin | ${m.common_app_name()}`
+      "Users | Admin | Zenvie"
     );
   });
 });

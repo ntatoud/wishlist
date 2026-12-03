@@ -7,13 +7,14 @@ import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 
 import { AppLayer } from "#/app.ts";
 import {
+  apiRequest as request,
   cookiesOf,
   lazyWebHandler,
   signUpRequest,
-  TEST_APP_URL,
   TestDatabase,
   TestEnv,
 } from "#/modules/testing/index.ts";
+import type { ApiBody } from "#/modules/testing/index.ts";
 
 const decodeWishlist = Schema.decodeUnknownSync(Schema.toCodecJson(Wishlist));
 
@@ -25,33 +26,9 @@ const decodeList = Schema.decodeUnknownSync(
   Schema.toCodecJson(Schema.Array(ListedWishlist))
 );
 
-// What a client may send, valid or not.
-type Body = Readonly<Record<string, string | null>>;
-
-const request = (
-  method: string,
-  path: string,
-  cookie: string | undefined,
-  body?: Body
-): Request => {
-  const headers = new Headers({ "content-type": "application/json" });
-
-  if (cookie !== undefined) {
-    headers.set("cookie", cookie);
-  }
-
-  const init: RequestInit = { headers, method };
-
-  if (body !== undefined) {
-    init.body = JSON.stringify(body);
-  }
-
-  return new Request(`${TEST_APP_URL}/api${path}`, init);
-};
-
 const list = (cookie?: string) => request("GET", "/wishlists", cookie);
 
-const create = (cookie: string | undefined, body: Body) =>
+const create = (cookie: string | undefined, body: ApiBody) =>
   request("POST", "/wishlists", cookie, body);
 
 const rename = (cookie: string | undefined, id: string, name: string) =>

@@ -28,20 +28,23 @@ const renderInstallAppButton = async () => {
   await render(<InstallAppButton />);
 };
 
+/** Renders the button and presses it. */
+const pressInstallAppButton = async () => {
+  await renderInstallAppButton();
+
+  await page.getByRole("button", { name: "Install the app" }).click();
+};
+
 describe("InstallAppButton, in the browser", () => {
   it("opens the browser's install dialog when the browser offers one", async () => {
     const prompt = offerInstallPrompt();
-    await renderInstallAppButton();
-
-    await page.getByRole("button", { name: "Install the app" }).click();
+    await pressInstallAppButton();
 
     expect(prompt).toHaveBeenCalledOnce();
   });
 
   it("shows Chrome's menu when Chrome offers no dialog, as after the app was removed", async () => {
-    await renderInstallAppButton();
-
-    await page.getByRole("button", { name: "Install the app" }).click();
+    await pressInstallAppButton();
 
     await expect
       .element(page.getByText("Cast, save and share", { exact: false }))
@@ -54,9 +57,7 @@ describe("InstallAppButton, beyond Chrome", () => {
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
       "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)"
     );
-    await renderInstallAppButton();
-
-    await page.getByRole("button", { name: "Install the app" }).click();
+    await pressInstallAppButton();
 
     await expect
       .element(page.getByText("tap the Share button", { exact: false }))
@@ -67,9 +68,7 @@ describe("InstallAppButton, beyond Chrome", () => {
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
     );
-    await renderInstallAppButton();
-
-    await page.getByRole("button", { name: "Install the app" }).click();
+    await pressInstallAppButton();
 
     await expect
       .element(page.getByText("Add to Dock", { exact: false }))

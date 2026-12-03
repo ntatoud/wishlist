@@ -40,6 +40,14 @@ async function setup(
   };
 }
 
+/** The Feature flag marks the page until the test ends. */
+function markChristmas(): void {
+  onTestFinished(() => {
+    delete document.documentElement.dataset["christmasTheme"];
+  });
+  document.documentElement.dataset["christmasTheme"] = "";
+}
+
 const lightBackground = "oklch(0.985 0.006 95)";
 const darkBackground = "oklch(0.17 0.03 275)";
 const christmasLightBackground = "oklch(0.98 0.012 85)";
@@ -122,10 +130,7 @@ describe("the theme, its system and its parts", () => {
     "dresses for Christmas in %s while its Feature flag marks the page",
     async (choice, background) => {
       expect.hasAssertions();
-      onTestFinished(() => {
-        delete document.documentElement.dataset["christmasTheme"];
-      });
-      document.documentElement.dataset["christmasTheme"] = "";
+      markChristmas();
       const box = await setup(choice, "light");
 
       expect(box.background()).toBe(background);
@@ -134,10 +139,7 @@ describe("the theme, its system and its parts", () => {
 
   it("dresses a part of the page with its own scheme for Christmas too", async () => {
     expect.hasAssertions();
-    onTestFinished(() => {
-      delete document.documentElement.dataset["christmasTheme"];
-    });
-    document.documentElement.dataset["christmasTheme"] = "";
+    markChristmas();
     await setup("light", "light");
     await render(
       <div data-color-scheme="dark">

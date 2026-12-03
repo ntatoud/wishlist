@@ -10,7 +10,6 @@ import {
 import { describe, expect, it } from "vite-plus/test";
 import { render } from "vitest-browser-react";
 
-import { pageTitle } from "#/modules/app/page-title.ts";
 import { usePageTitle } from "#/modules/app/use-page-title.ts";
 
 /** The route's own title; a Language switch changes it. */
@@ -23,7 +22,7 @@ const FriendPage = () => {
 };
 
 /** The `head` of both routes: the same title. */
-const head = () => ({ meta: [{ title: pageTitle(friendsLabel) }] });
+const head = () => ({ meta: [{ title: `${friendsLabel} | Zenvie` }] });
 
 /** Friends, and a Friend's page whose `head` gives the same title. */
 const renderAt = async (path: string) => {
@@ -66,7 +65,7 @@ describe(usePageTitle, () => {
 
     await expect
       .poll(() => document.title)
-      .toBe(pageTitle("Alice's Wishlist", "Friends"));
+      .toBe("Alice's Wishlist | Friends | Zenvie");
   });
 
   it("gives the tab back to the route's title when the page leaves", async () => {
@@ -75,11 +74,11 @@ describe(usePageTitle, () => {
 
     await expect
       .poll(() => document.title)
-      .toBe(pageTitle("Alice's Wishlist", "Friends"));
+      .toBe("Alice's Wishlist | Friends | Zenvie");
 
     await router.navigate({ to: "/friends" });
 
-    await expect.poll(() => document.title).toBe(pageTitle("Friends"));
+    await expect.poll(() => document.title).toBe("Friends | Zenvie");
   });
 
   it("titles the tab again once the route's head is retitled", async () => {
@@ -88,7 +87,7 @@ describe(usePageTitle, () => {
 
     await expect
       .poll(() => document.title)
-      .toBe(pageTitle("Alice's Wishlist", "Friends"));
+      .toBe("Alice's Wishlist | Friends | Zenvie");
 
     // A Language switch: every `head` runs again with new words.
     friendsLabel = "Ami·es";
@@ -96,6 +95,6 @@ describe(usePageTitle, () => {
 
     await expect
       .poll(() => document.title)
-      .toBe(pageTitle("Alice's Wishlist", "Ami·es"));
+      .toBe("Alice's Wishlist | Ami·es | Zenvie");
   });
 });

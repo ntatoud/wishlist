@@ -12,10 +12,12 @@ import { slot } from "@wishlist/ui/testing/dom";
 
 vi.setConfig({ testTimeout: 15_000 });
 
-const onViewChange = vi.fn<() => void>();
+function ignore(): void {
+  // Nothing listens: the tests that leave out `onValueChange` check the control, not what it reports.
+}
 
 function Views({
-  onValueChange = vi.fn<() => void>(),
+  onValueChange = ignore,
   dir = "ltr",
 }: Readonly<{
   onValueChange?: () => void;
@@ -50,6 +52,7 @@ describe("the SegmentedControl", () => {
   it("is one tab stop, and the arrows check the next item", async () => {
     expect.hasAssertions();
 
+    const onViewChange = vi.fn<() => void>();
     await render(<Views onValueChange={onViewChange} />);
 
     await userEvent.keyboard("{Tab}");

@@ -2,10 +2,7 @@ import type { AnyRoute } from "@tanstack/react-router";
 import { Schema } from "effect";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { m } from "@wishlist/i18n/messages";
-
 import { isAdminPage } from "#/modules/admin/admin-access.ts";
-import { pageTitle } from "#/modules/app/page-title.ts";
 import { getRouter } from "#/router.tsx";
 
 // The route tree imports the API's handler, which reads the server's env as it
@@ -14,9 +11,10 @@ vi.mock(import("@wishlist/server/handler"), () => ({
   handler: vi.fn<() => never>(),
 }));
 
-// Its tags read the request, which a test without Start has none of.
-vi.mock(import("#/modules/open-graph/open-graph-meta.ts"), () => ({
-  openGraphMeta: () => [],
+// The Open Graph tags read the request's origin, which a test without Start has
+// none of.
+vi.mock(import("@tanstack/react-start/server"), () => ({
+  getRequest: () => new Request("https://zenvie.test/"),
 }));
 
 const router = getRouter();
@@ -107,7 +105,7 @@ describe("every Admin page", () => {
     expect(titles).toStrictEqual(
       adminPages.map((route) => ({
         id: String(route.id),
-        title: pageTitle(m.auth_forbidden_title()),
+        title: "You may not open this page | Zenvie",
       }))
     );
   });

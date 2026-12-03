@@ -1,58 +1,87 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  Outlet,
-  RouterProvider,
-} from "@tanstack/react-router";
-import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
-import { render } from "vitest-browser-react";
 
 import { FriendsPage } from "#/modules/friends/friends-page.tsx";
+import { ALICE, renderRoutes, stubApi } from "#/modules/friends/test-utils.tsx";
+import type { ErrorBody } from "#/modules/friends/test-utils.tsx";
+
+interface FriendJson {
+  readonly displayName: string;
+  readonly friendsSince: string;
+  readonly handle: string;
+  readonly id: string;
+}
+
+const alice: FriendJson = {
+  ...ALICE,
+  friendsSince: "2026-11-30T10:00:00.000Z",
+};
+
+const bob: FriendJson = {
+  displayName: "Bob",
+  friendsSince: "2026-10-01T10:00:00.000Z",
+  handle: "bob",
+  id: "0196f0c4-0000-7000-8000-000000000b0b",
+};
+
+/** Answers every request with `body` and `status`. */
+const serve = (body: readonly FriendJson[] | ErrorBody, status = 200) =>
+  stubApi(() => ({ body, status }));
+
+const renderPage = async () =>
+  await renderRoutes(
+    {
+      "/friends": FriendsPage,
+      "/friends/circles": () => <p>Circles page</p>,
+    },
+    { at: "/friends" }
+  );
 
 describe("the Friends page", () => {
   it("links to the User's Circles", async () => {
-    onTestFinished(() => {
-      vi.unstubAllGlobals();
-    });
-    vi.stubGlobal(
-      "fetch",
-      vi.fn<typeof fetch>(async () => {
-        await Promise.resolve();
+    serve([]);
 
-        return Response.json([]);
-      })
-    );
-
-    const root = createRootRoute({ component: Outlet });
-
-    const router = createRouter({
-      history: createMemoryHistory({ initialEntries: ["/friends"] }),
-      routeTree: root.addChildren([
-        createRoute({
-          component: FriendsPage,
-          getParentRoute: () => root,
-          path: "/friends",
-        }),
-        createRoute({
-          component: () => <p>Circles page</p>,
-          getParentRoute: () => root,
-          path: "/friends/circles",
-        }),
-      ]),
-    });
-
-    await render(
-      <QueryClientProvider client={new QueryClient()}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    );
-
+    await renderPage();
     await page.getByRole("link", { name: "Circles" }).click();
 
     await expect.element(page.getByText("Circles page")).toBeVisible();
+  });
+
+  it("lists the Friends in the server's order, each with its Handle and date, opening their Wishlists", async () => {
+    serve([alice, bob]);
+
+    await renderPage();
+
+    await expect
+      .element(page.getByRole("link", { name: /Alice/u }))
+      .toHaveTextContent("Alice@aliceFriends since Nov 30, 2026");
+    await expect
+      .element(page.getByRole("link", { name: /Alice/u }))
+      .toHaveAttribute("href", "/friends/alice");
+    await expect
+      .element(page.getByRole("link", { name: /Bob/u }))
+      .toHaveTextContent("Bob@bobFriends since Oct 1, 2026");
+  });
+
+  it("says the User has no Friend yet, with no error", async () => {
+    serve([]);
+
+    await renderPage();
+
+    await expect.element(page.getByText("No Friends yet")).toBeVisible();
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("offers to try again when the load fails", async () => {
+    serve({ message: "boom" }, 500);
+
+    await renderPage();
+
+    await expect
+      .element(page.getByText("Could not load your Friends."))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Try again" }))
+      .toBeVisible();
   });
 });

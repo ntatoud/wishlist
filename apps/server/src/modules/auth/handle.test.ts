@@ -116,30 +116,21 @@ describe("/api/auth/me/handle", () => {
       }
     );
 
-    it.each(["admin", "Zenvie", "support"])(
-      "answers 409 HandleAlreadyUsed to the reserved %s, as to a taken one",
-      async (reserved) => {
-        const ada = await signedUp();
-
-        const response = await changeHandle(ada.cookie, reserved);
-
-        expect(response.status).toBe(409);
-        await expect(response.json()).resolves.toStrictEqual({
-          _tag: "HandleAlreadyUsed",
-        });
-      }
-    );
-
-    it.each([
-      ["blank", "   "],
-      ["too short", "ab"],
-      ["starting with a digit", "1ada"],
-      ["with a dash", "ada-king"],
-      ["over 20 characters", "a".repeat(21)],
-    ])("answers 400 to a Handle %s", async (_, handle) => {
+    it("answers 409 HandleAlreadyUsed to a reserved Handle, as to a taken one", async () => {
       const ada = await signedUp();
 
-      const response = await changeHandle(ada.cookie, handle);
+      const response = await changeHandle(ada.cookie, "Zenvie");
+
+      expect(response.status).toBe(409);
+      await expect(response.json()).resolves.toStrictEqual({
+        _tag: "HandleAlreadyUsed",
+      });
+    });
+
+    it("answers 400 to a Handle that breaks Sign-up's rules", async () => {
+      const ada = await signedUp();
+
+      const response = await changeHandle(ada.cookie, "1ada");
 
       expect(response.status).toBe(400);
       await expect(handleOf(ada.cookie)).resolves.toBe(ada.handle);

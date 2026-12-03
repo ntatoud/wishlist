@@ -101,6 +101,19 @@ const serveDisplayName = (status = 200) => {
   return sent;
 };
 
+const openDisplayNameForm = async () => {
+  await page.getByRole("button", { name: "Edit your display name" }).click();
+
+  return page.getByRole("textbox", { name: "Display name" });
+};
+
+/** Opens the display name's form, fills it with `name` and saves. */
+const changeDisplayName = async (name: string) => {
+  const field = await openDisplayNameForm();
+  await field.fill(name);
+  await page.getByRole("button", { name: "Save" }).click();
+};
+
 describe("the Account page, its Language", () => {
   it("shows the Language switcher, on English", async () => {
     await renderAccountPage();
@@ -167,8 +180,7 @@ describe("the Account page, its display name", () => {
     const sent = serveDisplayName();
     await renderAccountPage();
 
-    await page.getByRole("button", { name: "Edit your display name" }).click();
-    const field = page.getByRole("textbox", { name: "Display name" });
+    const field = await openDisplayNameForm();
     await expect.element(field).toHaveValue("Ada Lovelace");
     await field.fill("  Ada King ");
     await page.getByRole("button", { name: "Save" }).click();
@@ -184,9 +196,7 @@ describe("the Account page, its display name", () => {
     const sent = serveDisplayName();
     await renderAccountPage();
 
-    await page.getByRole("button", { name: "Edit your display name" }).click();
-    await page.getByRole("textbox", { name: "Display name" }).fill("   ");
-    await page.getByRole("button", { name: "Save" }).click();
+    await changeDisplayName("   ");
 
     await expect
       .element(page.getByText("Enter the name others will see."))
@@ -198,9 +208,7 @@ describe("the Account page, its display name", () => {
     serveDisplayName(500);
     await renderAccountPage();
 
-    await page.getByRole("button", { name: "Edit your display name" }).click();
-    await page.getByRole("textbox", { name: "Display name" }).fill("Ada King");
-    await page.getByRole("button", { name: "Save" }).click();
+    await changeDisplayName("Ada King");
 
     // The visible error, ahead of the form's screen-reader <output>, which says it a frame later.
     await expect

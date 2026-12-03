@@ -178,54 +178,19 @@ describe("/api/auth/sign-up, an email taken or racing", () => {
 });
 
 describe("/api/auth/sign-up, the password", () => {
-  it("refuses a password under 12 characters", async () => {
+  it.each([
+    ["under 12 characters", "elevenchars"],
+    // 6 characters, 12 UTF-16 units: counted in characters.
+    ["of 6 emoji, 12 UTF-16 units", "😀".repeat(6)],
+    ["over 1024 characters", "a".repeat(1025)],
+    ["with a lone surrogate", `\uD800${PASSWORD}`],
+  ])("refuses a password %s", async (_case, password) => {
     const response = await signUpHandler(
-      signUp({
-        displayName: "Short",
-        email: "short@example.com",
-        password: "elevenchars",
-      })
+      signUp({ displayName: "Odd", email: "pw@example.com", password })
     );
 
     expect(response.status).toBe(400);
     expect(response.headers.getSetCookie()).toStrictEqual([]);
-  });
-
-  it("counts the password in characters, not UTF-16 units", async () => {
-    // 6 characters, 12 UTF-16 units.
-    const response = await signUpHandler(
-      signUp({
-        displayName: "Emoji",
-        email: "emoji@example.com",
-        password: "😀".repeat(6),
-      })
-    );
-
-    expect(response.status).toBe(400);
-  });
-
-  it("refuses a password over 1024 characters", async () => {
-    const response = await signUpHandler(
-      signUp({
-        displayName: "Long",
-        email: "long@example.com",
-        password: "a".repeat(1025),
-      })
-    );
-
-    expect(response.status).toBe(400);
-  });
-
-  it("refuses a password with a lone surrogate", async () => {
-    const response = await signUpHandler(
-      signUp({
-        displayName: "Lone",
-        email: "lone@example.com",
-        password: `\uD800${PASSWORD}`,
-      })
-    );
-
-    expect(response.status).toBe(400);
   });
 });
 
@@ -244,6 +209,7 @@ describe("/api/auth/sign-up, the display name and email", () => {
   });
 
   it.each([
+    ["without an @", "nope"],
     ["without a dot in its domain", "a@b"],
     ["outside ASCII", "é@x.com"],
     [
@@ -253,14 +219,6 @@ describe("/api/auth/sign-up, the display name and email", () => {
   ])("refuses an email %s", async (_case, email) => {
     const response = await signUpHandler(
       signUp({ displayName: "Odd", email, password: PASSWORD })
-    );
-
-    expect(response.status).toBe(400);
-  });
-
-  it("refuses an email without an @", async () => {
-    const response = await signUpHandler(
-      signUp({ displayName: "Nope", email: "nope", password: PASSWORD })
     );
 
     expect(response.status).toBe(400);

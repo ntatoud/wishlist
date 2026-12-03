@@ -99,6 +99,15 @@ const openHandleForm = async () => {
   return page.getByRole("textbox", { name: "Handle" });
 };
 
+/** Opens the Handle's form, fills it with `handle` and submits. */
+const changeHandle = async (handle: string) => {
+  const field = await openHandleForm();
+  await field.fill(handle);
+  await page.getByRole("button", { name: "Change Handle" }).click();
+
+  return field;
+};
+
 describe("the Account page, its Handle", () => {
   it("warns that the old Handle is freed, then saves the new one, lowercased, and shows it", async () => {
     const sent = serveHandle();
@@ -138,9 +147,7 @@ describe("the Account page, its Handle", () => {
     const sent = serveHandle();
     await renderAccountPage();
 
-    const field = await openHandleForm();
-    await field.fill("ada-king");
-    await page.getByRole("button", { name: "Change Handle" }).click();
+    await changeHandle("ada-king");
 
     await expect
       .element(
@@ -156,9 +163,7 @@ describe("the Account page, its Handle", () => {
     serveHandle({ body: { _tag: "HandleAlreadyUsed" }, status: 409 });
     await renderAccountPage();
 
-    const field = await openHandleForm();
-    await field.fill("grace");
-    await page.getByRole("button", { name: "Change Handle" }).click();
+    const field = await changeHandle("grace");
 
     await expect
       .element(page.getByText("This handle is taken. Pick another one."))
@@ -170,9 +175,7 @@ describe("the Account page, its Handle", () => {
     serveHandle({ body: {}, status: 500 });
     await renderAccountPage();
 
-    const field = await openHandleForm();
-    await field.fill("ada_king");
-    await page.getByRole("button", { name: "Change Handle" }).click();
+    await changeHandle("ada_king");
 
     // The visible error, ahead of the form's screen-reader <output>, which says it a frame later.
     await expect

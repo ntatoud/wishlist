@@ -26,10 +26,14 @@ const roles: Readonly<{ label: string; value: string }>[] = [
   { label: "Guest", value: "guest" },
 ];
 
-async function setup(
-  onValueChange: OnValueChange = vi.fn<OnValueChange>()
-): Promise<RenderResult> {
-  return await render(
+function ignore(): void {
+  // Nothing listens: the tests that leave out `onValueChange` check the list, not what it reports.
+}
+
+function RoleSelect({
+  onValueChange = ignore,
+}: Readonly<{ onValueChange?: OnValueChange }>): ReactElement {
+  return (
     <Select
       items={roles}
       placeholder="Pick a role"
@@ -49,6 +53,12 @@ async function setup(
   );
 }
 
+async function setup(
+  onValueChange: OnValueChange = ignore
+): Promise<RenderResult> {
+  return await render(<RoleSelect onValueChange={onValueChange} />);
+}
+
 function trigger(): Locator {
   return page.getByRole("combobox", { name: "Role" });
 }
@@ -57,25 +67,12 @@ describe("the Select, its list", () => {
   it("opens a list as wide as its trigger in a Field, not as the page", async () => {
     expect.hasAssertions();
 
-    function roleSelect(): ReactElement {
-      return (
-        <Select items={roles} placeholder="Pick a role">
-          <SelectTrigger aria-label="Role">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {roles.map((role) => (
-              <SelectItem key={role.value} value={role.value}>
-                {role.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      );
-    }
-
     await page.viewport(1280, 800);
-    await render(<Field className="w-48">{roleSelect()}</Field>);
+    await render(
+      <Field className="w-48">
+        <RoleSelect />
+      </Field>
+    );
 
     await trigger().click();
     const listbox = page.getByRole("listbox");

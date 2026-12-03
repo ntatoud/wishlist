@@ -44,6 +44,11 @@ function zoom(): Locator {
   return page.getByRole("slider", { name: "Zoom" });
 }
 
+/** The area of a square frame over the whole height of the photo, `x` pixels from its left. */
+function wholeHeightAt(x: number): ImageCropArea {
+  return { height: 200, width: 200, x, y: 0 };
+}
+
 type Point = Readonly<{ x: number; y: number }>;
 
 /** Moves pointers over the frame, from `from` to `to` (one point per pointer), in pixels of the page from the frame's middle. */
@@ -100,7 +105,7 @@ describe("the ImageCropper", () => {
 
     await expect
       .poll(() => onAreaChange.mock.lastCall?.[0])
-      .toStrictEqual({ height: 200, width: 200, x: 100, y: 0 });
+      .toStrictEqual(wholeHeightAt(100));
     await expect
       .element(page.getByRole("group", { name: "Profile picture" }))
       .toBeVisible();
@@ -126,20 +131,10 @@ describe("the ImageCropper", () => {
     await setup(onAreaChange);
 
     await userEvent.keyboard("{Tab}{ArrowLeft}");
-    expect(onAreaChange).toHaveBeenLastCalledWith({
-      height: 200,
-      width: 200,
-      x: 99,
-      y: 0,
-    });
+    expect(onAreaChange).toHaveBeenLastCalledWith(wholeHeightAt(99));
 
     await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}");
-    expect(onAreaChange).toHaveBeenLastCalledWith({
-      height: 200,
-      width: 200,
-      x: 109,
-      y: 0,
-    });
+    expect(onAreaChange).toHaveBeenLastCalledWith(wholeHeightAt(109));
   });
 
   it("never moves the image so far that it leaves the frame uncovered", async () => {
@@ -151,20 +146,10 @@ describe("the ImageCropper", () => {
     await userEvent.keyboard(
       `{Tab}{Shift>}${"{ArrowLeft}".repeat(15)}{ArrowUp}{/Shift}`
     );
-    expect(onAreaChange).toHaveBeenLastCalledWith({
-      height: 200,
-      width: 200,
-      x: 0,
-      y: 0,
-    });
+    expect(onAreaChange).toHaveBeenLastCalledWith(wholeHeightAt(0));
 
     await userEvent.keyboard(`{Shift>}${"{ArrowRight}".repeat(25)}{/Shift}`);
-    expect(onAreaChange).toHaveBeenLastCalledWith({
-      height: 200,
-      width: 200,
-      x: 200,
-      y: 0,
-    });
+    expect(onAreaChange).toHaveBeenLastCalledWith(wholeHeightAt(200));
   });
 
   it("zooms about the middle with the slider, from the keyboard", async () => {
@@ -193,12 +178,7 @@ describe("the ImageCropper", () => {
     await userEvent.keyboard("{Tab}{Tab}{End}{Home}");
 
     await expect.element(zoom()).toHaveAttribute("aria-valuetext", "100%");
-    expect(onAreaChange).toHaveBeenLastCalledWith({
-      height: 200,
-      width: 200,
-      x: 100,
-      y: 0,
-    });
+    expect(onAreaChange).toHaveBeenLastCalledWith(wholeHeightAt(100));
   });
 
   it("says the crop area in the page's language", async () => {
@@ -228,12 +208,7 @@ describe("the ImageCropper", () => {
       // The frame is 300 pixels wide over 200 of the image's: 30 to the right shows 20 more on the left.
       gesture(pointerType, [{ x: 0, y: 0 }], [{ x: 30, y: 0 }]);
 
-      expect(onAreaChange).toHaveBeenLastCalledWith({
-        height: 200,
-        width: 200,
-        x: 80,
-        y: 0,
-      });
+      expect(onAreaChange).toHaveBeenLastCalledWith(wholeHeightAt(80));
     }
   );
 
@@ -320,12 +295,7 @@ describe("the ImageCropper", () => {
     await setup(onAreaChange, "rtl");
 
     await userEvent.keyboard("{Tab}{ArrowLeft}");
-    expect(onAreaChange).toHaveBeenLastCalledWith({
-      height: 200,
-      width: 200,
-      x: 99,
-      y: 0,
-    });
+    expect(onAreaChange).toHaveBeenLastCalledWith(wholeHeightAt(99));
   });
 
   it("dims the image outside a circle that fills the frame", async () => {
@@ -352,11 +322,6 @@ describe("the ImageCropper", () => {
 
     await userEvent.keyboard("{Tab}r{ArrowLeft}");
 
-    expect(onAreaChange).toHaveBeenLastCalledWith({
-      height: 200,
-      width: 200,
-      x: 99,
-      y: 0,
-    });
+    expect(onAreaChange).toHaveBeenLastCalledWith(wholeHeightAt(99));
   });
 });
