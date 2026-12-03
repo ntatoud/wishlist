@@ -181,6 +181,8 @@ describe("the ResponsiveDialog, opened with a payload", () => {
       await expect
         .element(page.getByRole("button", { name: "Rename Wedding" }))
         .toHaveFocus();
+      // A press while the dialog fades out lands on its backdrop.
+      await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
 
       await page.getByRole("button", { name: "Rename Birthday" }).click();
       await expect
