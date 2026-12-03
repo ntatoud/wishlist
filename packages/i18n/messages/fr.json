@@ -453,5 +453,6 @@
   "circles_members_saved": "Le cercle {name} est enregistré.",
   "circles_members_failed": "Impossible d'enregistrer qui fait partie de {name}. Réessayez.",
   "legal_title": "Mentions légales",
-  "legal_last_updated": "Dernière mise à jour : {date}"
+  "legal_last_updated": "Dernière mise à jour : {date}",
+  "privacy_title": "Politique de confidentialité"
 }
