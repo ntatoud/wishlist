@@ -54,6 +54,8 @@ Tests run on PGlite (Postgres in WebAssembly), so they need no server.
 
 Netlify, on a Neon Postgres, with a branch per Deploy Preview (ADR 0005, ADR 0007). `neon env pull --file .env.neon` writes Neon's URLs without touching `.env`.
 
+Production ships by hand: `node scripts/deploy-prod.ts` (the "Deploy prod" T3 Code script, which runs the copy on `origin/main`) tags `origin/main` as the next `vX.Y.Z` and fires the build. It needs the `netlify` CLI, logged in.
+
 ## Lint and format
 
 Rules come from [Ultracite](https://ultracite.ai) (Oxlint + Oxfmt) and live outside `vite.config.ts`:

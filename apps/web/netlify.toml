@@ -8,8 +8,8 @@ publish = "apps/web/dist/client"
 
 # A push to main no longer ships production: its build is skipped (exit 0)
 # unless a build hook started it. Production ships by hand, through the
-# site's "manual-prod" build hook (the "Deploy prod" T3 Code script). Deploy
-# Previews and branch deploys build as before.
+# site's "manual-prod" build hook, which `scripts/deploy-prod.ts` fires after it
+# tags the version. Deploy Previews and branch deploys build as before.
 ignore = '[ "$CONTEXT" = production ] && [ -z "$INCOMING_HOOK_URL" ]'
 
 [build.environment]
