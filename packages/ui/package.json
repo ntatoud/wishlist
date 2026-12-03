@@ -17,8 +17,8 @@
     "test": "vp test run --passWithNoTests"
   },
   "dependencies": {
-    "@ui-sdk/core": "0.1.0-beta.17",
-    "@ui-sdk/react": "0.1.0-beta.17",
+    "@ui-sdk/core": "0.1.0-beta.23",
+    "@ui-sdk/react": "0.1.0-beta.23",
     "@wishlist/brand": "workspace:*",
     "@wishlist/i18n": "workspace:*",
     "class-variance-authority": "0.7.1",
