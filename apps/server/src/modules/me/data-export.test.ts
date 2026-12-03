@@ -136,6 +136,10 @@ describe("exporting one's data", () => {
     expect(keysOf(decodeJsonObject(body))).toStrictEqual([
       "exportedAt",
       "format",
+      "friends",
+      "inviteLink",
+      "reservations",
+      "secretWishes",
       "sessions",
       "user",
       "version",
