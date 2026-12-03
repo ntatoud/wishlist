@@ -54,7 +54,7 @@ Tests run on PGlite (Postgres in WebAssembly), so they need no server.
 
 Netlify, on a Neon Postgres, with a branch per Deploy Preview (ADR 0005, ADR 0007). `neon env pull --file .env.neon` writes Neon's URLs without touching `.env`.
 
-Production ships by hand: `node scripts/deploy-prod.ts` (the "Deploy prod" T3 Code script, which runs the copy on `origin/main`) tags `origin/main` as the next `vX.Y.Z` and fires the build. It needs the `netlify` CLI, logged in.
+Production ships by hand: `node scripts/deploy-prod.ts` (the "Deploy prod" T3 Code script, which runs the copy on `origin/main`) tags `origin/main` as the next `vX.Y.Z` and fires the build. Before you confirm, Claude drafts the version's notes for users from the `feat` and `fix` commits, in English and French; you edit them, and they go up as its [GitHub Release](https://github.com/ntatoud/zenvie/releases), the public changelog. It needs the `netlify` and `gh` CLIs, logged in, and the `claude` CLI for the draft (without it, the draft lists the commit subjects).
 
 ## Lint and format
 

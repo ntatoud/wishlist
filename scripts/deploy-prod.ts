@@ -9,11 +9,19 @@
  * next run suggests the one after it. The suggestion is never a major; type it
  * by hand (1.0.0 at launch). Spec: issue #251, from #211.
  *
+ * Before the last gate it drafts the version's release notes for users, which
+ * the publisher edits, and publishes them as its GitHub Release once the build
+ * starts: the public changelog, https://github.com/ntatoud/zenvie/releases.
+ * It is one file: the T3 Code script runs a copy of it, alone.
+ *
  * Only a human ships production: the script refuses to run without a terminal
  * or inside an agent's shell, and ships only once the publisher types the tag.
  * An agent once shipped it by piping an empty line into the old Enter prompt.
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { createInterface } from "node:readline";
 
 /** Netlify's id of the zenvie site, whose build hooks the script reads. */
@@ -38,6 +46,199 @@ const AGENT_ENV = ["CLAUDECODE", "CODEX_SANDBOX", "CODEX_THREAD_ID"];
 
 /** The exit code of a run Ctrl-C stopped. */
 const INTERRUPTED = 130;
+
+/* Release notes: Claude rewrites the feat and fix commits for the people who use Zenvie, the publisher edits the draft. */
+
+const REPO = "ntatoud/zenvie";
+
+/** `feat(scope)!: subject (#12) (#34)`: the type, then the subject without its PR numbers. */
+const USER_FACING =
+  /^(?:feat|fix)(?:\([^)]*\))?!?:\s*(?<subject>.+?)(?:\s*\(#\d+\))*$/u;
+
+/** A commit body past it says little more to a user: PR evidence, screenshots, test runs. */
+const BODY_LIMIT = 1500;
+
+const CLAUDE_TIMEOUT = 180_000;
+
+const NOTHING_VISIBLE =
+  "Behind-the-scenes improvements: nothing changes on screen.";
+
+const FIRST_RELEASE = "The first release of Zenvie.";
+
+const PROMPT = `You write the release notes of Zenvie, a web app where people keep Wishlists and share them with Friends and Circles; Friends can add Secret Wishes the owner never sees.
+
+Below are the commits of this release (subject, then body), written by and for developers. Turn them into release notes for the people who use the app:
+- Plain words, the user's point of view: what they can now do, or what works better. No code, file, component, endpoint, test or issue names.
+- Leave out what no user sees: developer tooling, dev-only sign-in, CI, tests, refactors, seed data.
+- Name things with the words the app shows, in its message catalogs below (English, then French).
+- Markdown: a "### New" list, then a "### Fixed" list, one short line per item, merging commits that make one change. Drop an empty list.
+- Then the same notes in French, under "## Français", with "### Nouveautés" and "### Corrections".
+- If nothing is visible to users, write only: ${NOTHING_VISIBLE}
+
+Answer with the Markdown alone, no preamble.`;
+
+interface Commit {
+  readonly subject: string;
+  readonly body: string;
+}
+
+/** The feat and fix commits of `range`, the only ones a user may notice. */
+const userFacingCommits = (range: string): readonly Commit[] =>
+  execFileSync("git", ["log", "--format=%s%x1f%b%x1e", range], {
+    encoding: "utf-8",
+  })
+    .split("\u001E")
+    .map((entry) => entry.trim())
+    .filter((entry) => entry !== "")
+    .map((entry) => {
+      const [subject = "", body = ""] = entry.split("\u001F");
+
+      return { body: body.trim().slice(0, BODY_LIMIT), subject };
+    })
+    .filter(({ subject }) => USER_FACING.test(subject));
+
+/** Claude's draft, or undefined when the `claude` CLI is missing or fails. */
+const claudeDraft = (
+  commits: readonly Commit[],
+  head: string
+): string | undefined => {
+  const catalogs = ["en", "fr"]
+    .map((locale) =>
+      git("show", `${head}:packages/i18n/messages/${locale}.json`)
+    )
+    .join("\n\n");
+
+  const log = commits
+    .map(({ subject, body }) => `${subject}\n${body}`)
+    .join("\n\n---\n\n");
+
+  const result = spawnSync(
+    "claude",
+    ["-p", "--tools", "", "--no-session-persistence"],
+    {
+      encoding: "utf-8",
+      input: `${PROMPT}\n\n# Message catalogs\n\n${catalogs}\n\n# Commits\n\n${log}`,
+      timeout: CLAUDE_TIMEOUT,
+    }
+  );
+
+  const draft = result.status === 0 ? result.stdout.trim() : "";
+
+  return draft === "" ? undefined : draft;
+};
+
+/** Without Claude: the commit subjects, sorted into New and Fixed. */
+const subjectsDraft = (commits: readonly Commit[]): string => {
+  const section = (heading: string, type: string): string[] => {
+    const items = commits.flatMap(({ subject }) => {
+      const text = USER_FACING.exec(subject)?.groups?.subject;
+
+      return subject.startsWith(type) && text !== undefined
+        ? [`- ${text.charAt(0).toUpperCase()}${text.slice(1)}`]
+        : [];
+    });
+
+    return items.length === 0 ? [] : [[heading, ...items].join("\n")];
+  };
+
+  return [...section("### New", "feat"), ...section("### Fixed", "fix")].join(
+    "\n\n"
+  );
+};
+
+/** The draft notes of the commits in `range`; undefined `range` is the first release. */
+const draft = (range: string | undefined): string => {
+  if (range === undefined) {
+    return FIRST_RELEASE;
+  }
+
+  const commits = userFacingCommits(range);
+
+  if (commits.length === 0) {
+    return NOTHING_VISIBLE;
+  }
+
+  console.log("Claude drafts the release notes...");
+
+  const [, head = "HEAD"] = range.split("..");
+
+  return claudeDraft(commits, head) ?? subjectsDraft(commits);
+};
+
+/** Opens `file` in git's editor; spawnSync blocks, so the editor has the terminal alone. */
+const edit = (file: string): void => {
+  const editor = execFileSync("git", ["var", "GIT_EDITOR"], {
+    encoding: "utf-8",
+  }).trim();
+
+  spawnSync("sh", ["-c", `${editor} "$1"`, editor, file], {
+    stdio: "inherit",
+  });
+};
+
+/**
+ * Drafts the notes of `tag` from the commits in `range`, opens them in the
+ * editor, and returns the file they are saved in, or undefined once emptied.
+ */
+const writeReleaseNotes = (
+  tag: string,
+  range: string | undefined
+): string | undefined => {
+  const file = path.join(tmpdir(), `zenvie-${tag}-notes.md`);
+  writeFileSync(file, `${draft(range)}\n`);
+  console.log(
+    `Release notes of ${tag}, for the people who use Zenvie: edit them, save, close the editor. Empty them to publish none.`
+  );
+  edit(file);
+  const notes = readFileSync(file, "utf-8").trim();
+
+  if (notes === "") {
+    console.log("No release notes: none will be published.");
+
+    return undefined;
+  }
+
+  console.log(`\n${notes}\n`);
+
+  return file;
+};
+
+/** Whether `tag` has its GitHub Release. */
+const hasRelease = (tag: string): boolean =>
+  spawnSync("gh", ["release", "view", tag, "--repo", REPO], {
+    stdio: "ignore",
+  }).status === 0;
+
+/**
+ * Publishes the notes in `file`, if any, as the GitHub Release of `tag`,
+ * already on origin. A failure only warns: production is already building.
+ */
+const publishReleaseNotes = (tag: string, file: string | undefined): void => {
+  if (file === undefined) {
+    return;
+  }
+
+  const args = [
+    "release",
+    "create",
+    tag,
+    "--repo",
+    REPO,
+    "--verify-tag",
+    "--title",
+    tag,
+    "--notes-file",
+    file,
+  ];
+
+  const result = spawnSync("gh", args, { encoding: "utf-8" });
+
+  console.log(
+    result.status === 0
+      ? `Release notes of ${tag}: ${result.stdout.trim()}`
+      : `Could not publish the release notes (${result.stderr.trim()}). Publish them with: gh ${args.join(" ")}`
+  );
+};
 
 /** Ends the run with its message and exit code 1. */
 class StopError extends Error {
@@ -125,6 +326,15 @@ const isBuildHook = (value: unknown): value is BuildHook =>
   typeof value.title === "string" &&
   typeof value.url === "string";
 
+/** Stops before anything ships when gh could not publish the release notes after it. */
+const ensureGh = (): void => {
+  if (spawnSync("gh", ["auth", "status"], { stdio: "ignore" }).status !== 0) {
+    throw new StopError(
+      "The gh CLI publishes the release notes: install it and run gh auth login."
+    );
+  }
+};
+
 const hookUrl = (): string => {
   const missing = new StopError(
     `No "${HOOK}" build hook on the zenvie site (or netlify CLI not logged in).`
@@ -201,6 +411,20 @@ const fireBuildHook = async (hook: string, tag: string): Promise<void> => {
   console.log(`Production build of ${tag} started: ${DEPLOYS}`);
 };
 
+/** The notes of a tag left without them by a failed run, from the tag before it. */
+const missingNotes = (tag: string): string | undefined => {
+  if (hasRelease(tag)) {
+    return undefined;
+  }
+
+  const previous = lastTag(`${tag}^`);
+
+  return writeReleaseNotes(
+    tag,
+    previous === undefined ? undefined : `${previous}..${tag}`
+  );
+};
+
 /** A failed hook call or build leaves the tag up with nothing shipped: build it again. */
 const rebuild = async (
   hook: string,
@@ -215,9 +439,11 @@ const rebuild = async (
     );
   }
 
+  const notes = missingNotes(last);
   await confirmShip(last);
   ensureMainUnmoved(head);
   await fireBuildHook(hook, last);
+  publishReleaseNotes(last, notes);
 };
 
 /** Prints what ships since `last`, and suggests its version. */
@@ -292,6 +518,7 @@ const pushTag = (tag: string, head: string): void => {
 
 const deploy = async (): Promise<void> => {
   ensureHuman();
+  ensureGh();
   const hook = hookUrl();
   git("fetch", "-q", "--tags", "origin", "main");
   const head = git("rev-parse", "origin/main");
@@ -307,10 +534,17 @@ const deploy = async (): Promise<void> => {
   }
 
   const tag = await chosenTag(head, showAndSuggest(head, last));
+
+  const notes = writeReleaseNotes(
+    tag,
+    last === undefined ? undefined : `${last}..${head}`
+  );
+
   await confirmShip(tag);
   ensureMainUnmoved(head);
   pushTag(tag, head);
   await fireBuildHook(hook, tag);
+  publishReleaseNotes(tag, notes);
 };
 
 try {

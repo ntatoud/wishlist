@@ -18,7 +18,8 @@
     "packages/i18n/src/catalog-complete.ts",
   ],
   // Installed on the machine, not by a package: the code graph's CLI (root AGENTS.md).
-  "ignoreBinaries": ["graphify"],
+  // Claude Code's CLI, installed by the publisher: drafts the release notes in scripts/deploy-prod.ts.
+  "ignoreBinaries": ["graphify", "claude"],
   "ignoreDependencies": [
     // Loaded by name: oxlint through `selectJsPlugins`, inlang through `project.inlang/settings.json`.
     "oxlint-plugin-react-doctor",
