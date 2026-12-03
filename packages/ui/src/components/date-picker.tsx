@@ -4,11 +4,13 @@ import {
   CalendarDay,
   CalendarGrid,
   CalendarHeading,
+  CalendarMonthSelect,
   CalendarNext,
   CalendarPrevious,
   CalendarWeekday,
   CalendarWeekdays,
   CalendarWeeks,
+  CalendarYearSelect,
   DatePicker as DatePickerPrimitive,
   DatePickerClear,
   DatePickerContent,
@@ -45,6 +47,10 @@ const weekday = (index: number): ReactElement => (
     className="text-muted-foreground size-9 text-[0.8rem] font-normal pointer-coarse:size-10"
   />
 );
+
+// Native selects: a phone opens its own wheel for them.
+const calendarSelectClassName =
+  "hover:bg-accent focus-visible:ring-ring/50 bg-popover h-8 cursor-pointer rounded-2xl px-2 text-sm font-medium capitalize outline-none focus-visible:ring-3 pointer-coarse:text-base";
 
 // ui-sdk marks a picked day `data-selected=""`, which the theme's `data-selected:` (`="true"`) misses: style it by `aria-selected`.
 const day = ({ date }: { date: string }): ReactElement => (
@@ -173,7 +179,18 @@ function DatePicker({
               >
                 <ChevronLeftIcon aria-hidden="true" />
               </CalendarPrevious>
-              <CalendarHeading className="text-sm font-medium first-letter:uppercase" />
+              {/* Hidden, but kept: screen readers hear the month change through it. */}
+              <CalendarHeading className="sr-only" />
+              <div className="flex items-center gap-1">
+                <CalendarMonthSelect
+                  aria-label={m.ui_month()}
+                  className={calendarSelectClassName}
+                />
+                <CalendarYearSelect
+                  aria-label={m.ui_year()}
+                  className={calendarSelectClassName}
+                />
+              </div>
               <CalendarNext
                 render={<Button variant="ghost" size="icon-sm" />}
                 aria-label={m.ui_next_month()}

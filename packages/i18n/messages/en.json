@@ -151,6 +151,8 @@
   "ui_clear_date": "Clear the date",
   "ui_calendar": "Calendar",
   "ui_previous_month": "Previous month",
+  "ui_month": "Month",
+  "ui_year": "Year",
   "ui_next_month": "Next month",
   "form_date_invalid": "Enter a valid date.",
   "form_nothing_found": "Nothing found.",

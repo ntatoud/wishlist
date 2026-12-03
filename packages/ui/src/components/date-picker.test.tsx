@@ -153,6 +153,32 @@ describe("the DatePicker", () => {
       .not.toBeInTheDocument();
   });
 
+  it("jumps to another month and year from its selects, and picks a day there", async () => {
+    expect.hasAssertions();
+
+    const onValueChange = vi.fn<OnValueChange>();
+    await render(
+      <DueDate initial="2026-10-16" onValueChange={onValueChange} />
+    );
+
+    await trigger().click();
+    await userEvent.selectOptions(
+      calendar().getByRole("combobox", { name: "Month" }),
+      "March"
+    );
+    await userEvent.selectOptions(
+      calendar().getByRole("combobox", { name: "Year" }),
+      "2030"
+    );
+    await expect
+      .element(calendar().getByRole("grid"))
+      .toHaveAccessibleName("March 2030");
+
+    await day("Friday, March 15, 2030").click();
+
+    expect(onValueChange).toHaveBeenLastCalledWith("2030-03-15");
+  });
+
   it("speaks French, with French month and weekday names, when the Language is French", async () => {
     expect.hasAssertions();
 
@@ -173,6 +199,12 @@ describe("the DatePicker", () => {
     await expect
       .element(calendar().getByRole("button", { name: "Mois suivant" }))
       .toBeVisible();
+    await expect
+      .element(calendar().getByRole("combobox", { name: "Mois" }))
+      .toHaveDisplayValue("octobre");
+    await expect
+      .element(calendar().getByRole("combobox", { name: "Année" }))
+      .toHaveDisplayValue("2026");
   });
 
   it("rings an invalid date in the destructive color, as the other inputs", async () => {

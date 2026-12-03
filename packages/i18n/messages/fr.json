@@ -151,6 +151,8 @@
   "ui_clear_date": "Effacer la date",
   "ui_calendar": "Calendrier",
   "ui_previous_month": "Mois précédent",
+  "ui_month": "Mois",
+  "ui_year": "Année",
   "ui_next_month": "Mois suivant",
   "form_date_invalid": "Saisissez une date valide.",
   "form_nothing_found": "Aucun résultat.",
