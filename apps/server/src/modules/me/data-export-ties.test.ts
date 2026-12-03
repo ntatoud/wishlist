@@ -77,7 +77,7 @@ const wishFields = (title: string) => ({
 });
 
 const exportOf = async (user: TestUser) => {
-  const response = await send(user, "POST", "/auth/me/export", 200, {
+  const response = await send(user, "POST", "/me/export", 200, {
     password: TEST_PASSWORD,
   });
 
@@ -163,7 +163,7 @@ describe("exporting one's Friends, Invite link, Reservations and Secret Wishes",
     await send(ana, "DELETE", `/secret-wishes/${scarf}`, 204);
 
     const response = await handler(
-      apiRequest("POST", "/auth/me/export", ana.cookie, {
+      apiRequest("POST", "/me/export", ana.cookie, {
         password: TEST_PASSWORD,
       })
     );
