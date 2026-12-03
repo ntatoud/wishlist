@@ -255,7 +255,7 @@ const makeFriendshipQueries = Effect.gen(function* makeFriendshipQueries() {
   // Both ways: the live Secret Wishes each added to the other's live
   // Wishlists. Deleting is soft: another Friend's Reservation on one keeps its
   // "Wish deleted" trace. One on a deleted Wishlist is left as it is, so the
-  // trace stays "Wishlist deleted". The trigger of migration 0012 does the
+  // trace stays "Wishlist deleted". The trigger `wishes_delete_orphaned_secret` does the
   // same when the creator is deleted (ADR 0011).
   const deleteSecretWishesBetween = SqlSchema.void({
     Request: Pair,
