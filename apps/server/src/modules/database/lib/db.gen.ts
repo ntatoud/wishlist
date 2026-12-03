@@ -100,6 +100,11 @@ export interface FeatureFlags {
   updatedAt: Generated<Timestamp>;
 }
 
+export interface FeedbackSends {
+  sentAt: Timestamp;
+  userId: string;
+}
+
 export interface Friendships {
   createdAt: Generated<Timestamp>;
   firstUserId: string;
@@ -182,6 +187,7 @@ export interface DB {
   circleMembers: CircleMembers;
   circles: Circles;
   featureFlags: FeatureFlags;
+  feedbackSends: FeedbackSends;
   friendships: Friendships;
   reservations: Reservations;
   userPictures: UserPictures;
