@@ -68,5 +68,8 @@ export class ProfilePicturesApi extends HttpApiGroup.make("profilePictures")
     OpenApi.annotations({
       description:
         "Profile pictures: a User sets their own, and anyone reads one by its User and its hash.",
+      // Its own group, not UsersApi, whose Session is required on every endpoint;
+      // titled to sit next to it in the docs. An OpenAPI tag name must be unique.
+      title: "users: pictures",
     })
   ) {}
