@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { Effect, Schema } from "effect";
 
 import { EmailAlreadyUsed } from "@wishlist/contracts/auth/email-already-used";
@@ -118,7 +119,19 @@ export const SignUpForm = ({ redirect }: { readonly redirect: string }) => {
             )}
           </form.AppField>
         </div>
-        <form.SubmitButton>{m.auth_sign_up_submit()}</form.SubmitButton>
+        <div className="flex flex-col gap-3">
+          <form.SubmitButton>{m.auth_sign_up_submit()}</form.SubmitButton>
+          {/* Informs: the contract is the legal basis, so no consent and no checkbox. */}
+          <p className="text-muted-foreground text-center text-xs text-pretty">
+            {m.auth_sign_up_privacy_notice()}{" "}
+            <Link
+              className="text-foreground hover:text-primary underline underline-offset-4 transition-colors"
+              to="/privacy"
+            >
+              {m.auth_sign_up_privacy_link()}
+            </Link>
+          </p>
+        </div>
       </form.Root>
     </form.AppForm>
   );

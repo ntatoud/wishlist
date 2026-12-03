@@ -5,6 +5,7 @@ import { Logo } from "@wishlist/brand/logo";
 import { m } from "@wishlist/i18n/messages";
 
 import { Backdrop } from "#/modules/app/backdrop.tsx";
+import { LegalLinks } from "#/modules/legal/legal-links.tsx";
 import { LanguageSwitcher } from "#/modules/preferences/language-switcher.tsx";
 
 const WIDTHS = { narrow: "max-w-sm", wide: "max-w-2xl" } as const;
@@ -15,7 +16,7 @@ const FRAME =
 /**
  * The pages with no app around them (Sign-in, Sign-up, an Invite link): the
  * logo and the Language switcher above a column, centred, over the
- * `Backdrop`.
+ * `Backdrop`, and the legal links under it.
  */
 export const PublicLayout = ({
   children,
@@ -39,12 +40,15 @@ export const PublicLayout = ({
         <LanguageSwitcher />
       </div>
     </header>
-    <main className="px-safe-4 pb-safe-8 flex flex-1 flex-col justify-center pt-8">
+    <main className="px-safe-4 flex flex-1 flex-col justify-center pt-8">
       <div
         className={`motion-safe:animate-rise mx-auto flex w-full flex-col gap-6 ${WIDTHS[width]} ${framed ? FRAME : ""}`}
       >
         {children}
       </div>
     </main>
+    <footer className="px-safe-4 pb-safe-6 flex justify-center pt-8">
+      <LegalLinks />
+    </footer>
   </div>
 );
