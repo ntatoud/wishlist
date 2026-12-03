@@ -9,12 +9,17 @@ import { UserMark } from "#/modules/app/user-mark.tsx";
 const picturesOf = async (
   ...userIds: readonly string[]
 ): Promise<readonly string[]> => {
+  const marks = userIds.map((userId, index) => ({
+    testId: `mark-${index}`,
+    userId,
+  }));
+
   await render(
     <>
-      {userIds.map((userId, index) => (
+      {marks.map(({ testId, userId }) => (
         <UserMark
-          data-testid={`mark-${index}`}
-          key={index}
+          data-testid={testId}
+          key={testId}
           pictureHash={null}
           userId={userId}
         />
@@ -23,10 +28,8 @@ const picturesOf = async (
   );
 
   return await Promise.all(
-    userIds.map(async (_, index) => {
-      const picture = page
-        .getByTestId(`mark-${index}`)
-        .getByRole("presentation");
+    marks.map(async ({ testId }) => {
+      const picture = page.getByTestId(testId).getByRole("presentation");
 
       await expect.element(picture).toBeInTheDocument();
 
