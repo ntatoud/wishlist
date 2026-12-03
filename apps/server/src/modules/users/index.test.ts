@@ -2,6 +2,7 @@ import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
+import { DEV_USERS } from "@wishlist/contracts/auth/dev-sign-in";
 import { UserListItem } from "@wishlist/contracts/users/user-list-item";
 
 import { AppLayer } from "#/app.ts";
@@ -49,12 +50,14 @@ describe("/api/users", () => {
         email,
         handle,
       }))
-    ).toStrictEqual([
-      { displayName: "User", email: "user@wishlist.dev", handle: "user" },
-      { displayName: "Friend", email: "friend@wishlist.dev", handle: "friend" },
-      { displayName: "Admin", email: "admin@wishlist.dev", handle: "admin" },
-    ]);
-    expect(new Set(users.map(({ id }) => id)).size).toBe(3);
+    ).toStrictEqual(
+      DEV_USERS.map(({ displayName, email, handle }) => ({
+        displayName,
+        email,
+        handle,
+      }))
+    );
+    expect(new Set(users.map(({ id }) => id)).size).toBe(DEV_USERS.length);
   });
 
   it("answers 403 Forbidden to a User without a Role", async () => {

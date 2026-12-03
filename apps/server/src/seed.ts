@@ -1,13 +1,17 @@
 import { Effect } from "effect";
 
-import { DEV_USERS } from "@wishlist/contracts/auth/dev-sign-in";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { seedDevUsers } from "#/modules/auth/index.ts";
 import { db } from "#/modules/database/index.ts";
 import { seedReleaseFlags } from "#/modules/feature-flags/index.ts";
-
-const [devUser, devFriend] = DEV_USERS;
+import { CIRCLES, FRIENDSHIPS, WISHLISTS } from "#/seed-data.ts";
+import type {
+  SeedAudience,
+  SeedHandle,
+  SeedWish,
+  SeedWishlist,
+} from "#/seed-data.ts";
 
 /** The first row, which the seed just wrote or found: none is a defect. */
 const first = <A>(rows: readonly A[], what: string) => {
@@ -18,141 +22,236 @@ const first = <A>(rows: readonly A[], what: string) => {
     : Effect.succeed(row);
 };
 
-interface SeedWish {
-  readonly title: string;
-  readonly url: string | null;
-  readonly price: number | null;
-  readonly note: string | null;
-}
+const found = <A>(value: A | undefined, what: string) =>
+  value === undefined
+    ? Effect.die(new Error(`Seed: no ${what}`))
+    : Effect.succeed(value);
 
-/** The Wish of Friend's Wishlist that User reserves, so Reserved is not empty. */
-const RESERVED_TITLE = "Headphones";
+const DAY_MS = 86_400_000;
 
-/** The Wishlist each of these dev Users gets, by email. Prices in cents. */
-const WISHLISTS: readonly {
-  readonly email: string;
-  readonly name: string;
-  readonly wishes: readonly SeedWish[];
-}[] = [
-  {
-    email: devUser.email,
-    name: "Birthday",
-    wishes: [
-      {
-        note: "Any colour but beige",
-        price: 4500,
-        title: "Wool scarf",
-        url: "https://example.com/scarf",
-      },
-      {
-        note: null,
-        price: 2490,
-        title: "The Left Hand of Darkness",
-        url: "https://example.com/book",
-      },
-      { note: "Surprise me", price: null, title: "A board game", url: null },
-    ],
-  },
-  {
-    email: devFriend.email,
-    name: "Christmas",
-    wishes: [
-      {
-        note: null,
-        price: 12_900,
-        title: "Headphones",
-        url: "https://example.com/headphones",
-      },
-      {
-        note: "Size 42",
-        price: 8000,
-        title: "Running shoes",
-        url: "https://example.com/shoes",
-      },
-    ],
-  },
-];
+/** `YYYY-MM-DD`, the date part of an ISO timestamp. */
+const ISO_DATE_LENGTH = 10;
 
-/**
- * `pnpm db:seed`, and the data of a Deploy Preview (ADR 0006): the dev Users,
- * User and Friend as Friends, a Wishlist with Wishes for each of them, one of
- * Friend's Wishes reserved by User, and every Release flag on (ADR 0008). A dev
- * User that already has a Wishlist keeps it, a reserved Wish its Reservation,
- * and a flag already set its state, so it can run again.
- */
-export const seed = Effect.gen(function* seed() {
+/** The UTC calendar date `days` from today. */
+const inDays = (days: number): string =>
+  new Date(Date.now() + days * DAY_MS).toISOString().slice(0, ISO_DATE_LENGTH);
+
+/** Every dev User's id, by Handle. */
+const userIds = Effect.gen(function* userIds() {
   const execute = yield* executor;
 
-  yield* seedDevUsers;
-  yield* seedReleaseFlags;
+  const rows = yield* execute(db.selectFrom("users").select(["id", "handle"]));
 
-  const idOf = Effect.fn(function* idOf(email: string) {
-    const rows = yield* execute(
-      db.selectFrom("users").select("id").where("email", "=", email)
+  const ids = new Map(rows.map(({ handle, id }) => [handle, id]));
+
+  return (handle: SeedHandle) => found(ids.get(handle), `dev User ${handle}`);
+});
+
+type IdOf = Effect.Success<typeof userIds>;
+
+const seedFriendships = Effect.fn(function* seedFriendships(idOf: IdOf) {
+  const execute = yield* executor;
+
+  for (const [a, b] of FRIENDSHIPS) {
+    const aId = yield* idOf(a);
+    const bId = yield* idOf(b);
+
+    // `friendships_ordered_pair`: the smaller id first.
+    const [firstUserId, secondUserId] = aId < bId ? [aId, bId] : [bId, aId];
+
+    yield* execute(
+      db
+        .insertInto("friendships")
+        .values({ firstUserId, secondUserId })
+        .onConflict((conflict) =>
+          conflict.columns(["firstUserId", "secondUserId"]).doNothing()
+        )
     );
+  }
+});
 
-    const { id } = yield* first(rows, `dev User ${email}`);
+/** The Circles, a Circle already there kept with its members; their ids by Owner and name. */
+const seedCircles = Effect.fn(function* seedCircles(idOf: IdOf) {
+  const execute = yield* executor;
+  const ids = new Map<string, string>();
 
-    return id;
-  });
-
-  const userId = yield* idOf(devUser.email);
-  const friendId = yield* idOf(devFriend.email);
-
-  // `friendships_ordered_pair`: the smaller id first.
-  const [firstUserId, secondUserId] =
-    userId < friendId ? [userId, friendId] : [friendId, userId];
-
-  yield* execute(
-    db
-      .insertInto("friendships")
-      .values({ firstUserId, secondUserId })
-      .onConflict((conflict) =>
-        conflict.columns(["firstUserId", "secondUserId"]).doNothing()
-      )
-  );
-
-  for (const { email, name, wishes } of WISHLISTS) {
-    const ownerId = yield* idOf(email);
+  for (const { owner, name, members } of CIRCLES) {
+    const ownerId = yield* idOf(owner);
 
     const existing = yield* execute(
-      db.selectFrom("wishlists").select("id").where("ownerId", "=", ownerId)
+      db
+        .selectFrom("circles")
+        .select("id")
+        .where("ownerId", "=", ownerId)
+        .where("name", "=", name)
     );
 
     if (existing.length > 0) {
+      ids.set(`${owner}/${name}`, (yield* first(existing, name)).id);
       continue;
     }
 
-    const wishlist = yield* first(
+    const circle = yield* first(
       yield* execute(
-        db.insertInto("wishlists").values({ name, ownerId }).returning("id")
+        db.insertInto("circles").values({ name, ownerId }).returning("id")
       ),
-      `Wishlist of ${email}`
+      `Circle ${name} of ${owner}`
     );
 
+    ids.set(`${owner}/${name}`, circle.id);
+
+    for (const member of members) {
+      yield* execute(
+        db
+          .insertInto("circleMembers")
+          .values({ circleId: circle.id, friendId: yield* idOf(member) })
+      );
+    }
+  }
+
+  return (owner: SeedHandle, name: string) =>
+    found(ids.get(`${owner}/${name}`), `Circle ${name} of ${owner}`);
+});
+
+type CircleIdOf = Effect.Success<ReturnType<typeof seedCircles>>;
+
+const seedAudience = Effect.fn(function* seedAudience(
+  ids: { readonly idOf: IdOf; readonly circleIdOf: CircleIdOf },
+  wishlistId: string,
+  owner: SeedHandle,
+  audience: SeedAudience
+) {
+  if (audience.kind !== "some") {
+    return;
+  }
+
+  const execute = yield* executor;
+
+  for (const name of audience.circles ?? []) {
+    const circleId = yield* ids.circleIdOf(owner, name);
+
     yield* execute(
-      db
-        .insertInto("wishes")
-        .values(wishes.map((wish) => ({ ...wish, wishlistId: wishlist.id })))
+      db.insertInto("wishlistAudienceCircles").values({ circleId, wishlistId })
     );
   }
 
-  const reserved = yield* first(
+  for (const friend of audience.friends ?? []) {
+    const friendId = yield* ids.idOf(friend);
+
+    yield* execute(
+      db.insertInto("wishlistAudienceFriends").values({ friendId, wishlistId })
+    );
+  }
+});
+
+/** A Wish, a Secret one when `addedById` is set, and its Reservation. */
+const seedWish = Effect.fn(function* seedWish(
+  idOf: IdOf,
+  wishlistId: string,
+  wish: SeedWish,
+  addedById: string | null
+) {
+  const execute = yield* executor;
+
+  const { id: wishId } = yield* first(
     yield* execute(
       db
-        .selectFrom("wishes")
-        .innerJoin("wishlists", "wishlists.id", "wishes.wishlistId")
-        .select("wishes.id")
-        .where("wishlists.ownerId", "=", friendId)
-        .where("wishes.title", "=", RESERVED_TITLE)
+        .insertInto("wishes")
+        .values({
+          addedById,
+          archiveReason: wish.archived ?? null,
+          archivedAt: wish.archived === undefined ? null : new Date(),
+          note: wish.note ?? null,
+          price: wish.price ?? null,
+          title: wish.title,
+          url: wish.url ?? null,
+          wishlistId,
+        })
+        .returning("id")
     ),
-    `Wish ${RESERVED_TITLE}`
+    `Wish ${wish.title}`
   );
 
-  yield* execute(
+  if (wish.reservedBy !== undefined) {
+    yield* execute(
+      db.insertInto("reservations").values({
+        comment: wish.comment ?? null,
+        userId: yield* idOf(wish.reservedBy),
+        wishId,
+      })
+    );
+  }
+});
+
+/** A Wishlist with its Audience, Wishes and Secret Wishes, unless its Owner holds one of the name. */
+const seedWishlist = Effect.fn(function* seedWishlist(
+  ids: { readonly idOf: IdOf; readonly circleIdOf: CircleIdOf },
+  wishlist: SeedWishlist
+) {
+  const execute = yield* executor;
+  const ownerId = yield* ids.idOf(wishlist.owner);
+
+  const existing = yield* execute(
     db
-      .insertInto("reservations")
-      .values({ userId, wishId: reserved.id })
-      .onConflict((conflict) => conflict.column("wishId").doNothing())
+      .selectFrom("wishlists")
+      .select("id")
+      .where("ownerId", "=", ownerId)
+      .where("name", "=", wishlist.name)
   );
+
+  if (existing.length > 0) {
+    return;
+  }
+
+  const { id: wishlistId } = yield* first(
+    yield* execute(
+      db
+        .insertInto("wishlists")
+        .values({
+          audience: wishlist.audience.kind,
+          eventDate:
+            wishlist.eventInDays === undefined
+              ? null
+              : inDays(wishlist.eventInDays),
+          name: wishlist.name,
+          ownerId,
+        })
+        .returning("id")
+    ),
+    `Wishlist ${wishlist.name} of ${wishlist.owner}`
+  );
+
+  yield* seedAudience(ids, wishlistId, wishlist.owner, wishlist.audience);
+
+  for (const wish of wishlist.wishes) {
+    yield* seedWish(ids.idOf, wishlistId, wish, null);
+  }
+
+  for (const secret of wishlist.secretWishes ?? []) {
+    const addedById = yield* ids.idOf(secret.addedBy);
+
+    yield* seedWish(ids.idOf, wishlistId, secret, addedById);
+  }
+});
+
+/**
+ * `pnpm db:seed`, and the data of a Deploy Preview (ADR 0006): the dev Users,
+ * their Friendships, Circles, and Wishlists with Wishes, Secret Wishes and
+ * Reservations (`seed-data.ts`), and every Release flag on (ADR 0008). A
+ * Circle or Wishlist whose Owner already holds one of the name keeps what it
+ * holds, and a flag already set its state, so it can run again.
+ */
+export const seed = Effect.gen(function* seed() {
+  yield* seedDevUsers;
+  yield* seedReleaseFlags;
+
+  const idOf = yield* userIds;
+
+  yield* seedFriendships(idOf);
+
+  const circleIdOf = yield* seedCircles(idOf);
+
+  for (const wishlist of WISHLISTS) {
+    yield* seedWishlist({ circleIdOf, idOf }, wishlist);
+  }
 }).pipe(Effect.orDie);

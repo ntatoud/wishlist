@@ -1,0 +1,330 @@
+import type { DEV_USERS } from "@wishlist/contracts/auth/dev-sign-in";
+import type { ArchiveReason } from "@wishlist/contracts/wishlists/archived-wish";
+
+/**
+ * The data `pnpm db:seed` writes, by Handle. The seed inserts it straight into
+ * the database, past the services' rules, so it must keep them itself: a
+ * Circle holds only its Owner's Friends, a Secret Wish's creator and a
+ * reserver see the Wishlist, and nobody reserves their own. `seed.test.ts`
+ * checks every rule.
+ */
+export type SeedHandle = (typeof DEV_USERS)[number]["handle"];
+
+export interface SeedWish {
+  readonly title: string;
+  readonly url?: string;
+  /** In cents. */
+  readonly price?: number;
+  readonly note?: string;
+  readonly archived?: typeof ArchiveReason.Type;
+  readonly reservedBy?: SeedHandle;
+  readonly comment?: string;
+}
+
+interface SeedSecretWish extends SeedWish {
+  readonly addedBy: SeedHandle;
+}
+
+export type SeedAudience =
+  | { readonly kind: "all-friends" }
+  | { readonly kind: "only-me" }
+  | {
+      readonly kind: "some";
+      /** Names of the Owner's Circles. */
+      readonly circles?: readonly string[];
+      readonly friends?: readonly SeedHandle[];
+    };
+
+export interface SeedWishlist {
+  readonly owner: SeedHandle;
+  /** Unique per Owner: the seed skips a Wishlist whose Owner holds the name. */
+  readonly name: string;
+  /** Days from the day the seed runs, so an upcoming event stays upcoming. */
+  readonly eventInDays?: number;
+  readonly audience: SeedAudience;
+  readonly wishes: readonly SeedWish[];
+  readonly secretWishes?: readonly SeedSecretWish[];
+}
+
+interface SeedCircle {
+  readonly owner: SeedHandle;
+  readonly name: string;
+  readonly members: readonly SeedHandle[];
+}
+
+/** `hugo` has no Friend, for the empty states; `gabrielle` is a Friend of a Friend of a Friend. */
+export const FRIENDSHIPS: readonly (readonly [SeedHandle, SeedHandle])[] = [
+  ["user", "friend"],
+  ["user", "admin"],
+  ["user", "alice"],
+  ["user", "bastien"],
+  ["user", "chloe"],
+  ["user", "david"],
+  ["user", "emma"],
+  ["friend", "alice"],
+  ["friend", "bastien"],
+  ["alice", "bastien"],
+  ["alice", "chloe"],
+  ["alice", "emma"],
+  ["chloe", "david"],
+  ["emma", "felix"],
+  ["felix", "gabrielle"],
+];
+
+export const CIRCLES: readonly SeedCircle[] = [
+  { members: ["alice", "chloe"], name: "Family", owner: "user" },
+  { members: ["bastien", "david"], name: "Work", owner: "user" },
+  {
+    members: ["friend", "alice", "emma"],
+    name: "Close friends",
+    owner: "user",
+  },
+  { members: ["alice", "bastien"], name: "Climbing", owner: "friend" },
+  {
+    members: ["bastien", "chloe", "emma"],
+    name: "Book club",
+    owner: "alice",
+  },
+  { members: ["felix"], name: "Flatmates", owner: "emma" },
+];
+
+const userWishlists: readonly SeedWishlist[] = [
+  {
+    audience: { kind: "all-friends" },
+    eventInDays: 45,
+    name: "Birthday",
+    owner: "user",
+    secretWishes: [
+      {
+        addedBy: "alice",
+        comment: "Splitting it with Alice",
+        note: "Two seats, for the one in March",
+        price: 11_000,
+        reservedBy: "bastien",
+        title: "Concert tickets",
+      },
+      { addedBy: "friend", price: 3500, title: "A plant for the balcony" },
+    ],
+    wishes: [
+      {
+        note: "Any colour but beige",
+        price: 4500,
+        reservedBy: "alice",
+        title: "Wool scarf",
+        url: "https://example.com/scarf",
+      },
+      {
+        price: 2490,
+        title: "The Left Hand of Darkness",
+        url: "https://example.com/book",
+      },
+      { note: "Surprise me", title: "A board game" },
+      {
+        comment: "Got the white one",
+        price: 8990,
+        reservedBy: "chloe",
+        title: "Instant camera",
+        url: "https://example.com/camera",
+      },
+      {
+        archived: "Received",
+        price: 1800,
+        reservedBy: "friend",
+        title: "Ceramic mug",
+      },
+    ],
+  },
+  {
+    audience: { circles: ["Family"], friends: ["emma"], kind: "some" },
+    eventInDays: 120,
+    name: "Christmas",
+    owner: "user",
+    secretWishes: [
+      { addedBy: "chloe", note: "Train included", title: "A weekend in Lyon" },
+    ],
+    wishes: [
+      { price: 3200, title: "Italian cookbook" },
+      { price: 1500, reservedBy: "chloe", title: "Wool socks" },
+      {
+        note: "One that grinds its own beans",
+        price: 34_900,
+        title: "Espresso machine",
+        url: "https://example.com/espresso",
+      },
+    ],
+  },
+  {
+    audience: { kind: "only-me" },
+    name: "Ideas for later",
+    owner: "user",
+    wishes: [
+      { price: 64_900, title: "Inflatable kayak" },
+      { note: "Evening classes", title: "Japanese course" },
+    ],
+  },
+];
+
+const friendWishlists: readonly SeedWishlist[] = [
+  {
+    audience: { kind: "all-friends" },
+    eventInDays: 22,
+    name: "Christmas",
+    owner: "friend",
+    secretWishes: [
+      {
+        addedBy: "user",
+        price: 4500,
+        reservedBy: "bastien",
+        title: "Climbing gym pass",
+      },
+    ],
+    wishes: [
+      {
+        price: 12_900,
+        reservedBy: "user",
+        title: "Headphones",
+        url: "https://example.com/headphones",
+      },
+      {
+        note: "Size 42",
+        price: 8000,
+        title: "Running shoes",
+        url: "https://example.com/shoes",
+      },
+      { price: 2500, reservedBy: "alice", title: "Chalk bag" },
+    ],
+  },
+  {
+    audience: { circles: ["Climbing"], kind: "some" },
+    eventInDays: -10,
+    name: "Housewarming",
+    owner: "friend",
+    wishes: [
+      { archived: "Received", price: 2900, title: "Doormat" },
+      { price: 4000, reservedBy: "alice", title: "Olive tree" },
+      { archived: "NoLongerWanted", title: "Bar stools" },
+    ],
+  },
+];
+
+const aliceWishlists: readonly SeedWishlist[] = [
+  {
+    audience: { kind: "all-friends" },
+    eventInDays: 200,
+    name: "Wedding registry",
+    owner: "alice",
+    secretWishes: [
+      { addedBy: "user", title: "A framed photo of the two of you" },
+    ],
+    wishes: [
+      {
+        comment: "The orange one, as on the list",
+        price: 27_900,
+        reservedBy: "user",
+        title: "Dutch oven",
+        url: "https://example.com/dutch-oven",
+      },
+      { note: "King size", price: 18_000, title: "Linen sheets" },
+      { note: "Any amount helps", title: "Honeymoon fund" },
+      { price: 15_900, reservedBy: "bastien", title: "Knife set" },
+    ],
+  },
+  {
+    audience: { circles: ["Book club"], kind: "some" },
+    eventInDays: 75,
+    name: "Birthday",
+    owner: "alice",
+    wishes: [
+      { price: 6500, title: "Fountain pen" },
+      { price: 2200, reservedBy: "chloe", title: "Poetry anthology" },
+    ],
+  },
+];
+
+const otherWishlists: readonly SeedWishlist[] = [
+  {
+    audience: { kind: "all-friends" },
+    eventInDays: 12,
+    name: "Birthday",
+    owner: "bastien",
+    wishes: [
+      {
+        note: "Brown switches",
+        price: 13_900,
+        reservedBy: "user",
+        title: "Mechanical keyboard",
+      },
+      { price: 3990, title: "Cascadia" },
+      { archived: "AlreadyHave", price: 2500, title: "Bike lights" },
+    ],
+  },
+  {
+    audience: { friends: ["user", "alice"], kind: "some" },
+    eventInDays: 30,
+    name: "Baby shower",
+    owner: "chloe",
+    secretWishes: [
+      {
+        addedBy: "user",
+        reservedBy: "alice",
+        title: "Three evenings of babysitting",
+      },
+    ],
+    wishes: [
+      { price: 11_900, reservedBy: "alice", title: "Baby carrier" },
+      { price: 2900, title: "Night light" },
+      { note: "Picture books, in French", title: "Books for the little one" },
+    ],
+  },
+  {
+    audience: { kind: "all-friends" },
+    eventInDays: 22,
+    name: "Christmas",
+    owner: "david",
+    wishes: [
+      { note: "Jazz, anything from the 60s", title: "Vinyl records" },
+      { price: 8900, reservedBy: "chloe", title: "Coffee grinder" },
+    ],
+  },
+  {
+    audience: { kind: "all-friends" },
+    eventInDays: 60,
+    name: "Graduation",
+    owner: "emma",
+    wishes: [
+      { price: 3500, title: "Laptop sleeve" },
+      { price: 9900, reservedBy: "felix", title: "Travel backpack" },
+      { archived: "NoLongerWanted", price: 19_900, title: "Earbuds" },
+    ],
+  },
+  {
+    audience: { circles: ["Flatmates"], kind: "some" },
+    name: "Moving out",
+    owner: "emma",
+    wishes: [{ price: 7900, title: "Standing lamp" }],
+  },
+  {
+    audience: { kind: "all-friends" },
+    eventInDays: 5,
+    name: "Birthday",
+    owner: "felix",
+    wishes: [
+      { price: 9500, reservedBy: "gabrielle", title: "Skateboard" },
+      { price: 1500, title: "Sketchbook" },
+    ],
+  },
+  {
+    audience: { kind: "all-friends" },
+    eventInDays: 22,
+    name: "Christmas",
+    owner: "gabrielle",
+    wishes: [{ price: 4200, title: "Tea set" }],
+  },
+];
+
+export const WISHLISTS: readonly SeedWishlist[] = [
+  ...userWishlists,
+  ...friendWishlists,
+  ...aliceWishlists,
+  ...otherWishlists,
+];

@@ -4,6 +4,8 @@ import { assert, describe, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { SqlClient } from "effect/sql";
 
+import { DEV_USERS } from "@wishlist/contracts/auth/dev-sign-in";
+
 import { SeededDatabase, TestDatabase } from "#/modules/testing/index.ts";
 
 // One file per migration, in the database module.
@@ -73,11 +75,7 @@ describe("a SeededDatabase", () => {
         {
           flags: [],
           migrations: migrationCount,
-          users: [
-            "admin@wishlist.dev",
-            "friend@wishlist.dev",
-            "user@wishlist.dev",
-          ],
+          users: DEV_USERS.map(({ email }) => email).toSorted(),
         }
       );
     })
