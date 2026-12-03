@@ -309,7 +309,7 @@ describe("who sees a Wishlist of mine", () => {
 
     await renderAt("/");
 
-    await expect.element(shown("Some: 2 Friends")).toBeVisible();
+    await expect.element(shown("2 Friends")).toBeVisible();
   });
 
   it("changes from the menu, and the header says so", async () => {
@@ -329,7 +329,7 @@ describe("who sees a Wishlist of mine", () => {
     const sent = serve({ circleIds: [], friendIds: [ALEX], kind: "some" });
 
     await renderAt(`/wishlists/${ID}`);
-    await expect.element(shown("Some: 1 Friend")).toBeVisible();
+    await expect.element(shown("1 Friend")).toBeVisible();
     await openAudience();
     await expect
       .element(dialog().getByRole("checkbox", { name: "Alex" }))
@@ -338,7 +338,7 @@ describe("who sees a Wishlist of mine", () => {
     await tick("Alex");
     await dialog().getByRole("button", { name: "Save" }).click();
 
-    await expect.element(shown("Some: 2 Friends")).toBeVisible();
+    await expect.element(shown("2 Friends")).toBeVisible();
     expect(sent).toStrictEqual([
       { audience: { circleIds: [FAMILY], friendIds: [], kind: "some" } },
     ]);
