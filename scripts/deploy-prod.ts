@@ -7,7 +7,11 @@
  *
  * The tag goes up before the build: a failed build burns its number, and the
  * next run suggests the one after it. The suggestion is never a major; type it
- * by hand (1.0.0 at launch). Spec: issue #211.
+ * by hand (1.0.0 at launch). Spec: issue #251, from #211.
+ *
+ * Only a human ships production: the script refuses to run without a terminal
+ * or inside an agent's shell, and ships only once the publisher types the tag.
+ * An agent once shipped it by piping an empty line into the old Enter prompt.
  */
 import { execFileSync } from "node:child_process";
 import { createInterface } from "node:readline";
@@ -25,6 +29,9 @@ const VERSION = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/u;
 const FEAT = /^feat(?:\([^)]*\))?!?:/u;
 
 const DEPLOYS = "https://app.netlify.com/projects/zenvie/deploys";
+
+/** Set in the shell of a coding agent: Claude Code, Codex. */
+const AGENT_ENV = ["CLAUDECODE", "CODEX_SANDBOX", "CODEX_THREAD_ID"];
 
 /** The exit code of a run Ctrl-C stopped. */
 const INTERRUPTED = 130;
@@ -66,6 +73,32 @@ const ask = async (prompt: string): Promise<string> => {
   }
 
   return line.value.trim();
+};
+
+/** Stops unless a human runs the script: a terminal on both ends, no agent's shell. */
+const ensureHuman = (): void => {
+  const agent = AGENT_ENV.find((name) => process.env[name] !== undefined);
+
+  if (agent !== undefined) {
+    throw new StopError(
+      `Deploy prod ships production: an agent never runs it (${agent} is set). Ask the human to run "Deploy prod".`
+    );
+  }
+
+  if (!process.stdin.isTTY || !process.stdout.isTTY) {
+    throw new StopError(
+      'Deploy prod ships production: run it yourself, in a terminal (the "Deploy prod" T3 Code script).'
+    );
+  }
+};
+
+/** The last gate: the publisher types the tag itself, so no default answer ships. */
+const confirmShip = async (tag: string): Promise<void> => {
+  const typed = await ask(`Type ${tag} to ship it to production: `);
+
+  if (typed !== tag) {
+    throw new StopError("Cancelled: nothing tagged, nothing shipped.");
+  }
 };
 
 interface BuildHook {
@@ -174,13 +207,7 @@ const rebuild = async (
   head: string,
   last: string
 ): Promise<void> => {
-  const again = await ask(
-    `origin/main is already ${last}. Build ${last} again? [y/N] `
-  );
-
-  if (again !== "y") {
-    throw new StopError("Cancelled.");
-  }
+  console.log(`origin/main is already ${last}: nothing new to tag.`);
 
   if (!gitSucceeds("ls-remote", "--exit-code", "origin", `refs/tags/${last}`)) {
     throw new StopError(
@@ -188,6 +215,7 @@ const rebuild = async (
     );
   }
 
+  await confirmShip(last);
   ensureMainUnmoved(head);
   await build(hook, last);
 };
@@ -265,6 +293,7 @@ const pushTag = (tag: string, head: string): void => {
 };
 
 const deploy = async (): Promise<void> => {
+  ensureHuman();
   const hook = hookUrl();
   git("fetch", "-q", "--tags", "origin", "main");
   const head = git("rev-parse", "origin/main");
@@ -280,6 +309,7 @@ const deploy = async (): Promise<void> => {
   }
 
   const tag = await chosenTag(head, suggestion(head, last));
+  await confirmShip(tag);
   ensureMainUnmoved(head);
   pushTag(tag, head);
   await build(hook, tag);

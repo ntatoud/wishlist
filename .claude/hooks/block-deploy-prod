@@ -1,0 +1,22 @@
+#!/bin/sh
+# PreToolUse hook on Bash: refuses an agent's command that would ship
+# production, that is run scripts/deploy-prod.ts or reach a Netlify build hook.
+# Only the human ships, from the "Deploy prod" T3 Code script; an agent once
+# shipped by piping an empty line into the script. The script refuses an
+# agent's shell too: this hook stops the attempt before it starts.
+event=$(cat)
+
+if command -v jq >/dev/null 2>&1; then
+  command=$(printf '%s' "$event" | jq -r '.tool_input.command // ""')
+else
+  command=$event
+fi
+
+runs_script='(^|[^[:alnum:]_])(node|bash|sh|zsh|tsx|bun|deno)( +-[^ ]+)* +[^ ;|&]*deploy-prod\.m?[jt]s'
+copies_script='show +[^ ]*:scripts/deploy-prod'
+build_hooks='listSiteBuildHooks|api\.netlify\.com/build_hooks|trigger_title='
+
+if printf '%s' "$command" | grep -Eq "$runs_script|$copies_script|$build_hooks"; then
+  echo 'Refused: this ships production. Only the human runs "Deploy prod" (scripts/deploy-prod.ts); ask them.' >&2
+  exit 2
+fi

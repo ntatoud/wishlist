@@ -47,3 +47,4 @@ An `AGENTS.md` holds what an agent would get wrong from reading the code alone: 
 - No barrel files inside an app; a package's entry point is fine.
 - No new TODO or FIXME. For an existing one, do the task, delete it if it's done, or leave it; never reword it to get past the linter.
 - If a rule here fights the task, say so and get a human's sign-off before breaking it.
+- Never ship production: only the human runs "Deploy prod" (`scripts/deploy-prod.ts`). Test it in a throwaway repo with `netlify` stubbed, never against this one; `.claude/hooks/block-deploy-prod` refuses the attempt.
