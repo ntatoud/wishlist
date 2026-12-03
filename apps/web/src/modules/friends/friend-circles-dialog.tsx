@@ -1,4 +1,4 @@
-import { useMutation, useQueries, useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { Effect, Schema } from "effect";
 
 import type { Circle } from "@wishlist/contracts/circles/circle";
@@ -23,8 +23,7 @@ import { toast } from "@wishlist/ui/toast";
 import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { friendCount } from "#/modules/circles/friend-count.ts";
-import { membershipChanges } from "#/modules/circles/membership-changes.ts";
-import { refetchCirclesOnSettled } from "#/modules/circles/refetch-circles.ts";
+import { useSaveMemberships } from "#/modules/circles/save-memberships.ts";
 import type { NamedFriend } from "#/modules/friends/named-friend.ts";
 
 const Memberships = Schema.Struct({ circles: Schema.Array(Schema.String) });
@@ -83,31 +82,6 @@ const useMemberships = (handle: string) => {
   return { isFetching, retry, state };
 };
 
-/** Adds and removes, so the Friend is in the Circles of `wanted` alone. */
-const useSaveMemberships = (handle: string) => {
-  // Saved or not, some may have changed: the counts and members are read again.
-  const add = useMutation(
-    api.circles.addFriend.mutationOptions(refetchCirclesOnSettled)
-  );
-
-  const remove = useMutation(
-    api.circles.removeFriend.mutationOptions(refetchCirclesOnSettled)
-  );
-
-  return async (before: readonly string[], wanted: readonly string[]) => {
-    const { added, removed } = membershipChanges(before, wanted);
-
-    await Promise.all([
-      ...added.map(async (id) => {
-        await add.mutateAsync({ params: { handle, id } });
-      }),
-      ...removed.map(async (id) => {
-        await remove.mutateAsync({ params: { handle, id } });
-      }),
-    ]);
-  };
-};
-
 const MembershipsForm = ({
   controller,
   friend,
@@ -117,7 +91,7 @@ const MembershipsForm = ({
   readonly friend: NamedFriend;
   readonly loaded: Loaded;
 }) => {
-  const save = useSaveMemberships(friend.handle);
+  const save = useSaveMemberships((id) => ({ handle: friend.handle, id }));
   const name = friend.displayName;
 
   const form = useAppForm({
