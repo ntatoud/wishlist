@@ -21,12 +21,15 @@ const picturesOf = async (
       ))}
     </>
   );
-  return Promise.all(
+
+  return await Promise.all(
     userIds.map(async (_, index) => {
       const picture = page
         .getByTestId(`mark-${index}`)
         .getByRole("presentation");
+
       await expect.element(picture).toBeInTheDocument();
+
       return picture.element().getAttribute("src") ?? "";
     })
   );
