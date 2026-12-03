@@ -134,10 +134,19 @@ export const ExportedSecretWish = Schema.Struct({
 });
 
 /**
+ * The User's Profile picture: its WebP bytes, base64 in the JSON, and their
+ * media type, so a reader can show it without guessing.
+ */
+export const ExportedProfilePicture = Schema.Struct({
+  base64: Schema.Uint8ArrayFromBase64,
+  mediaType: Schema.Literal("image/webp"),
+});
+
+/**
  * A Data export: what the app keeps about the User, as JSON a person and
  * another app read. `format` and `version` tell a reader what the file is;
  * later sections join beside the others. `inviteLink` is null while the User
- * has never had one.
+ * has never had one, `profilePicture` while they have none.
  */
 export const DataExport = Schema.Struct({
   circles: Schema.Array(ExportedCircle),
@@ -145,6 +154,7 @@ export const DataExport = Schema.Struct({
   format: Schema.Literal("zenvie-data-export"),
   friends: Schema.Array(ExportedFriend),
   inviteLink: Schema.NullOr(Schema.String),
+  profilePicture: Schema.NullOr(ExportedProfilePicture),
   reservations: Schema.Array(ExportedReservation),
   secretWishes: Schema.Array(ExportedSecretWish),
   sessions: Schema.Array(ExportedSession),

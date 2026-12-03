@@ -1,4 +1,4 @@
-import { DateTime, Effect, Schema } from "effect";
+import { DateTime, Effect, Option, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
 
@@ -6,6 +6,7 @@ import {
   DATA_EXPORT_VERSION,
   DataExport,
   ExportedFriend,
+  ExportedProfilePicture,
   ExportedReservation,
   ExportedSecretWish,
   ExportedSession,
@@ -181,6 +182,35 @@ export const makeDataExportQueries = Effect.gen(
         )
       );
 
+    // The bytes only while the User has a picture: `picture_hash` says so.
+    const pictureBytes = SqlSchema.findOneOption({
+      Request: Schema.String,
+      Result: Schema.Struct({ bytes: Schema.Uint8Array }),
+      execute: (id) =>
+        execute(
+          db
+            .selectFrom("userPictures")
+            .innerJoin("users", "users.id", "userPictures.userId")
+            .select("userPictures.bytes")
+            .where("userPictures.userId", "=", id)
+            .where("users.pictureHash", "is not", null)
+        ),
+    });
+
+    const profilePicture = (id: string) =>
+      pictureBytes(id).pipe(
+        Effect.map(
+          Option.match({
+            onNone: () => null,
+            onSome: ({ bytes }) =>
+              ExportedProfilePicture.make({
+                base64: bytes,
+                mediaType: "image/webp",
+              }),
+          })
+        )
+      );
+
     /** The Data export of the User `id`, made now. */
     const dataExportOf = Effect.fn("DataExport.of")(function* dataExportOf(
       id: string
@@ -190,6 +220,7 @@ export const makeDataExportQueries = Effect.gen(
         exportedAt: DateTime.now,
         friends: friends(id),
         inviteLink: inviteLink(id),
+        profilePicture: profilePicture(id),
         reservations: reservations(id),
         secretWishes: secretWishes(id),
         sessions: sessions(id),

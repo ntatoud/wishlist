@@ -85,6 +85,7 @@ const ADA_EXPORT = {
   format: "zenvie-data-export",
   friends: [],
   inviteLink: null,
+  profilePicture: null,
   reservations: [],
   secretWishes: [],
   sessions: [
