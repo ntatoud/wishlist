@@ -8,7 +8,7 @@ import {
 } from "@wishlist/form";
 import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
-interface EditFormOptions<Values, Decoded, Saved> {
+export interface EditFormOptions<Values, Decoded, Saved> {
   /** The dialog the form is in, closed once the save succeeds. */
   readonly controller: ResponsiveDialogController;
   /** What the form shows: the value as it is now. */

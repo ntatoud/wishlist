@@ -11,9 +11,9 @@ import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog"
 
 import type { useEditForm } from "#/modules/app/use-edit-form.ts";
 
-/** What the dialog uses of the form of `useEditForm`, whatever it edits. */
-type EditForm<Values> = Pick<
-  ReturnType<typeof useEditForm<Values, unknown, unknown>>,
+/** What the dialog uses of the form of `useEditForm`, whatever it edits: `reset` with no values. */
+type EditForm = Pick<
+  ReturnType<typeof useEditForm<never, unknown, unknown>>,
   "AppForm" | "DialogFooter" | "reset" | "Root" | "SubmitButton"
 >;
 
@@ -22,7 +22,7 @@ type EditForm<Values> = Pick<
  * fields are the children, and its footer ends with the submit button, after
  * any `actions`.
  */
-export const EditDialog = <Values,>({
+export const EditDialog = ({
   actions,
   children,
   controller,
@@ -30,24 +30,22 @@ export const EditDialog = <Values,>({
   form,
   submit,
   title,
-  values,
 }: {
   readonly actions?: ReactNode;
   readonly children: ReactNode;
   readonly controller: ResponsiveDialogController;
   readonly description?: string;
-  readonly form: EditForm<Values>;
+  readonly form: EditForm;
   readonly submit: string;
   readonly title: string;
-  /** What the form starts from on each open: the value as it is now. */
-  readonly values: Values;
 }) => (
   <ResponsiveDialog
     controller={controller}
-    // Mounted while closed: each open starts from `values`, not from the last edit.
+    // Mounted while closed: each open starts again from the form's default
+    // values, which `useEditForm` keeps on the value as it is now.
     onOpenChange={(open) => {
       if (open) {
-        form.reset(values);
+        form.reset();
       }
     }}
   >

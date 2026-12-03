@@ -2,16 +2,15 @@ import { useMutation } from "@tanstack/react-query";
 import { Schema } from "effect";
 
 import { EventDate } from "@wishlist/contracts/wishlists/wishlist";
-import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { optionalText } from "@wishlist/form";
 import { m } from "@wishlist/i18n/messages";
 import { Button } from "@wishlist/ui/button";
-import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
 import { EditDialog } from "#/modules/app/edit-dialog.tsx";
-import { useEditForm } from "#/modules/app/use-edit-form.ts";
-import { refetchWishlists } from "#/modules/wishlists/wishlist-mutations.ts";
+import { TextField } from "#/modules/app/text-field.tsx";
+import { useWishlistEditForm } from "#/modules/wishlists/use-wishlist-edit-form.ts";
+import type { WishlistEditDialogProps } from "#/modules/wishlists/use-wishlist-edit-form.ts";
 
 // A blank field clears the date, as the Remove button does.
 const EventDateForm = Schema.Struct({ eventDate: optionalText(EventDate) });
@@ -23,27 +22,18 @@ const EventDateForm = Schema.Struct({ eventDate: optionalText(EventDate) });
 export const EventDateDialog = ({
   wishlist,
   controller,
-}: {
-  readonly wishlist: Wishlist;
-  readonly controller: ResponsiveDialogController;
-}) => {
+}: WishlistEditDialogProps) => {
   const setEventDate = useMutation(
-    api.wishlists.setEventDate.mutationOptions({
-      onSuccess: async (_data, _variables, _onMutateResult, context) => {
-        await refetchWishlists(context);
-      },
-    })
+    api.wishlists.setEventDate.mutationOptions()
   );
 
-  const values = { eventDate: wishlist.eventDate ?? "" };
-
-  const form = useEditForm({
+  const form = useWishlistEditForm({
     controller,
     failed: m.wishlists_event_date_failed(),
     save: async (payload) =>
       await setEventDate.mutateAsync({ params: { id: wishlist.id }, payload }),
     schema: EventDateForm,
-    values,
+    values: { eventDate: wishlist.eventDate ?? "" },
   });
 
   const clear = async () => {
@@ -74,14 +64,14 @@ export const EventDateDialog = ({
       form={form}
       submit={m.wishlists_event_date_save()}
       title={m.wishlists_event_date_title()}
-      values={values}
     >
       <form.AppField name="eventDate">
         {(field) => (
-          <field.Root>
-            <field.Label>{m.wishlists_event_date()}</field.Label>
-            <field.Text type="date" />
-          </field.Root>
+          <TextField
+            field={field}
+            label={m.wishlists_event_date()}
+            type="date"
+          />
         )}
       </form.AppField>
     </EditDialog>

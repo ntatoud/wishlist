@@ -208,7 +208,7 @@ describe("the name of a Wishlist of mine", () => {
     expect(sent).toStrictEqual([{ name: "Christmas" }]);
   });
 
-  it("starts again from the name as it is now on each open", async () => {
+  it("drops an edit left unsaved: the next open starts from the name", async () => {
     serve(null);
 
     await renderWishlist();
@@ -219,6 +219,20 @@ describe("the name of a Wishlist of mine", () => {
     await openFromMenu("Rename");
 
     await expect.element(nameField()).toHaveValue("Birthday");
+  });
+
+  it("opens again on the name it was renamed to", async () => {
+    serve(null);
+
+    await renderWishlist();
+    await openFromMenu("Rename");
+    await nameField().fill("Christmas");
+    await dialog().getByRole("button", { name: "Rename" }).click();
+    await expect.element(heading()).toHaveTextContent("Christmas");
+    await expect.element(dialog()).not.toBeInTheDocument();
+    await openFromMenu("Rename");
+
+    await expect.element(nameField()).toHaveValue("Christmas");
   });
 
   it("says so, and keeps the name, when the server fails to rename it", async () => {
