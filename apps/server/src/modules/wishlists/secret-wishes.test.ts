@@ -16,6 +16,7 @@ import {
   befriendUsers,
   lazyWebHandler,
   signUpUser,
+  TEST_PASSWORD,
   TestDatabase,
   TestEnv,
 } from "#/modules/testing/index.ts";
@@ -165,6 +166,65 @@ const reservedIdsOf = async (user: TestUser) =>
   decodeReserved(
     await expectStatus(await call(user, "GET", "/reservations"), 200)
   ).flatMap(({ reservations }) => reservations.map(({ wishId }) => wishId));
+
+/** Where `user`'s Reservation of `wishId` stands in their Reserved, if they hold one. */
+const reservedStateOf = async (user: TestUser, wishId: string) =>
+  decodeReserved(
+    await expectStatus(await call(user, "GET", "/reservations"), 200)
+  )
+    .flatMap(({ reservations }) => reservations)
+    .find((reservation) => reservation.wishId === wishId)?.state._tag;
+
+/**
+ * Three new Users: an Owner, `host`, and two of their Friends, `creator` and
+ * `other`, who are not Friends.
+ */
+const hostAndTwoFriends = async () => {
+  const [host, creator, other] = [await join(), await join(), await join()];
+
+  await befriendUsers(handler, host, creator);
+  await befriendUsers(handler, host, other);
+
+  return { creator, host, other };
+};
+
+type Trio = Awaited<ReturnType<typeof hostAndTwoFriends>>;
+
+/**
+ * A new trio, and on `host`'s new Wishlist `id` two Secret Wishes of
+ * `creator`: `creatorReserved`, reserved by `creator`, and `otherReserved`,
+ * reserved by `other`.
+ */
+const trioWithReservedSecrets = async () => {
+  const trio = await hostAndTwoFriends();
+  const { creator, host, other } = trio;
+  const { id } = await wishlistOf(host);
+  const creatorReserved = await secretOf(creator, host, id);
+  const otherReserved = await secretOf(creator, host, id, { reserve: false });
+
+  await expectStatus(
+    await call(other, "POST", `/wishes/${otherReserved.id}/reservation`, {
+      comment: null,
+    }),
+    201
+  );
+
+  return {
+    ...trio,
+    creatorReserved: creatorReserved.id,
+    id,
+    otherReserved: otherReserved.id,
+  };
+};
+
+const hostEndsFriendship = async ({ creator, host }: Trio) =>
+  await call(host, "DELETE", `/friends/${creator.handle}`);
+
+const creatorEndsFriendship = async ({ creator, host }: Trio) =>
+  await call(creator, "DELETE", `/friends/${host.handle}`);
+
+const creatorDeletesSelf = async ({ creator }: Trio) =>
+  await call(creator, "POST", "/auth/me/delete", { password: TEST_PASSWORD });
 
 const blank: TestUser = { cookie: "", email: "", handle: "", id: "" };
 
@@ -486,5 +546,107 @@ describe("Secret Wishes", () => {
         204
       );
     });
+  });
+
+  describe("when the Friendship between its creator and the Owner ends", () => {
+    it("deletes it when the Owner ends it; another Friend's Reservation keeps a Wish deleted trace", async () => {
+      const trio = await trioWithReservedSecrets();
+      const { creator, creatorReserved, host, id, other, otherReserved } = trio;
+
+      await expectStatus(await hostEndsFriendship(trio), 204);
+
+      await expect(secretsSeenBy(other, host, id)).resolves.toStrictEqual([]);
+      await expect(reservedStateOf(other, otherReserved)).resolves.toBe(
+        "WishDeleted"
+      );
+      await expect(reservedIdsOf(creator)).resolves.not.toContain(
+        creatorReserved
+      );
+    });
+
+    it("deletes those of both sides when the creator ends it", async () => {
+      const trio = await trioWithReservedSecrets();
+      const { creator, host, id, other, otherReserved } = trio;
+      const creators = await wishlistOf(creator);
+      const hosts = await secretOf(host, creator, creators.id);
+
+      await expectStatus(await creatorEndsFriendship(trio), 204);
+
+      await expect(secretsSeenBy(other, host, id)).resolves.toStrictEqual([]);
+      await expect(reservedStateOf(other, otherReserved)).resolves.toBe(
+        "WishDeleted"
+      );
+      await expect(reservedIdsOf(host)).resolves.not.toContain(hosts.id);
+    });
+
+    it("leaves another Friend's Secret Wishes on the Owner's Wishlist", async () => {
+      const trio = await hostAndTwoFriends();
+      const { creator, host, other } = trio;
+      const { id } = await wishlistOf(host);
+      const others = await secretOf(other, host, id);
+      await secretOf(creator, host, id);
+
+      await expectStatus(await hostEndsFriendship(trio), 204);
+
+      await expect(secretsSeenBy(other, host, id)).resolves.toMatchObject([
+        { id: others.id },
+      ]);
+    });
+
+    it("deletes it when its creator deletes themselves, with the same trace", async () => {
+      const trio = await trioWithReservedSecrets();
+      const { host, id, other, otherReserved } = trio;
+
+      await expectStatus(await creatorDeletesSelf(trio), 204);
+
+      await expect(secretsSeenBy(other, host, id)).resolves.toStrictEqual([]);
+      await expect(reservedStateOf(other, otherReserved)).resolves.toBe(
+        "WishDeleted"
+      );
+
+      const wishes = decodeWishes(
+        await expectStatus(
+          await call(host, "GET", `/wishlists/${id}/wishes`),
+          200
+        )
+      );
+
+      expect(wishes.map((wish) => wish.title)).toStrictEqual(["Own"]);
+    });
+  });
+
+  describe("when the Owner deletes its Wishlist", () => {
+    it("goes too; another Friend's Reservation keeps a Wishlist deleted trace", async () => {
+      const { host, id, other, otherReserved } =
+        await trioWithReservedSecrets();
+
+      await expectStatus(await call(host, "DELETE", `/wishlists/${id}`), 204);
+
+      await expect(reservedStateOf(other, otherReserved)).resolves.toBe(
+        "WishlistDeleted"
+      );
+      await expectStatus(
+        await call(other, "GET", `/friends/${host.handle}/wishlists/${id}`),
+        404
+      );
+    });
+
+    it.each([
+      { end: hostEndsFriendship, name: "the Friendship ends" },
+      { end: creatorDeletesSelf, name: "its creator deletes themselves" },
+    ])(
+      "keeps the Wishlist deleted trace when $name afterwards",
+      async ({ end }) => {
+        const trio = await trioWithReservedSecrets();
+        const { host, id, other, otherReserved } = trio;
+
+        await expectStatus(await call(host, "DELETE", `/wishlists/${id}`), 204);
+        await expectStatus(await end(trio), 204);
+
+        await expect(reservedStateOf(other, otherReserved)).resolves.toBe(
+          "WishlistDeleted"
+        );
+      }
+    );
   });
 });

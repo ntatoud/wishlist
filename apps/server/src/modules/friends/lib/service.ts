@@ -133,6 +133,7 @@ const remove = Effect.fn("Friends.remove")(function* remove(
 
   yield* queries.deleteCircleMembersBetween(pair);
   yield* queries.deleteAudiencesBetween(pair);
+  yield* queries.deleteSecretWishesBetween(pair);
 
   return yield* queries.deleteReservationsBetween(pair);
 });
@@ -141,8 +142,9 @@ const remove = Effect.fn("Friends.remove")(function* remove(
  * Friends and Invite links. Accepting a link makes both Users Friends at once:
  * sending it was the inviter's consent. Already Friends is no error, and a
  * User's own link creates nothing. Either Friend ends the Friendship, which
- * cancels every Reservation across it and takes each out of the other's
- * Circles and the Audiences of their Wishlists, both ways.
+ * cancels every Reservation across it, takes each out of the other's
+ * Circles and the Audiences of their Wishlists, and deletes the Secret Wishes
+ * each added to the other's Wishlists, both ways.
  */
 export class Friends extends Context.Service<
   Friends,
