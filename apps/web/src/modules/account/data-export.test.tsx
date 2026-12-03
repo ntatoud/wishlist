@@ -82,6 +82,10 @@ const catchDownloads = () => {
 const ADA_EXPORT = {
   exportedAt: "2026-12-03T09:30:00.000Z",
   format: "zenvie-data-export",
+  friends: [],
+  inviteLink: null,
+  reservations: [],
+  secretWishes: [],
   sessions: [
     {
       expiresAt: "2026-12-10T09:00:00.000Z",

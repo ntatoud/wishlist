@@ -5,11 +5,15 @@ import { sql } from "kysely";
 import {
   DATA_EXPORT_VERSION,
   DataExport,
+  ExportedFriend,
+  ExportedReservation,
+  ExportedSecretWish,
   ExportedSession,
   ExportedUser,
 } from "@wishlist/contracts/auth/data-export";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
+import { AppUrl } from "#/env.ts";
 import { db } from "#/modules/database/index.ts";
 
 // yielded keeps a Session's dates as epoch milliseconds.
@@ -66,21 +70,132 @@ export const makeDataExportQueries = Effect.gen(
         ),
     });
 
+    // A Friendship holds the pair once, the smaller id first: the Friend is
+    // whichever of the two is not the User.
+    const friends = SqlSchema.findAll({
+      Request: Schema.String,
+      Result: ExportedFriend,
+      execute: (id) =>
+        execute(
+          db
+            .selectFrom("friendships")
+            .innerJoin("users", (join) =>
+              join.on((eb) =>
+                eb.or([
+                  eb.and([
+                    eb("friendships.firstUserId", "=", id),
+                    eb("users.id", "=", eb.ref("friendships.secondUserId")),
+                  ]),
+                  eb.and([
+                    eb("friendships.secondUserId", "=", id),
+                    eb("users.id", "=", eb.ref("friendships.firstUserId")),
+                  ]),
+                ])
+              )
+            )
+            .select([
+              "users.displayName",
+              "friendships.createdAt as friendsSince",
+              "users.handle",
+            ])
+            .orderBy("users.handle")
+        ),
+    });
+
+    const inviteToken = SqlSchema.findOne({
+      Request: Schema.String,
+      Result: Schema.Struct({ inviteToken: Schema.NullOr(Schema.String) }),
+      execute: (id) =>
+        execute(
+          db.selectFrom("users").select("inviteToken").where("id", "=", id)
+        ),
+    });
+
+    // Only the User's own Reservations: never another's, even on a Secret
+    // Wish the User added.
+    const reservations = SqlSchema.findAll({
+      Request: Schema.String,
+      Result: ExportedReservation,
+      execute: (id) =>
+        execute(
+          db
+            .selectFrom("reservations")
+            .innerJoin("wishes", "wishes.id", "reservations.wishId")
+            .innerJoin("wishlists", "wishlists.id", "wishes.wishlistId")
+            .innerJoin("users", "users.id", "wishlists.ownerId")
+            .select((eb) => [
+              eb("wishes.archivedAt", "is not", null).as("archived"),
+              "reservations.comment",
+              eb
+                .or([
+                  eb("wishes.deletedAt", "is not", null),
+                  eb("wishlists.deletedAt", "is not", null),
+                ])
+                .as("deleted"),
+              "users.handle as ownerHandle",
+              "reservations.createdAt as reservedAt",
+              "wishes.title as wishTitle",
+            ])
+            .where("reservations.userId", "=", id)
+            .orderBy("reservations.createdAt")
+            .orderBy("wishes.id")
+        ),
+    });
+
+    const secretWishes = SqlSchema.findAll({
+      Request: Schema.String,
+      Result: ExportedSecretWish,
+      execute: (id) =>
+        execute(
+          db
+            .selectFrom("wishes")
+            .innerJoin("wishlists", "wishlists.id", "wishes.wishlistId")
+            .innerJoin("users", "users.id", "wishlists.ownerId")
+            .select((eb) => [
+              "wishlists.currency",
+              eb
+                .or([
+                  eb("wishes.deletedAt", "is not", null),
+                  eb("wishlists.deletedAt", "is not", null),
+                ])
+                .as("deleted"),
+              "wishes.note",
+              "users.handle as ownerHandle",
+              "wishes.price",
+              "wishes.title",
+              "wishes.url",
+            ])
+            .where("wishes.addedById", "=", id)
+            .orderBy("wishes.createdAt")
+            .orderBy("wishes.id")
+        ),
+    });
+
+    /** The User's Invite link, as they copy it; null while they have none. */
+    const inviteLink = (id: string) =>
+      Effect.all([inviteToken(id), AppUrl]).pipe(
+        Effect.map(([{ inviteToken: token }, appUrl]) =>
+          token === null ? null : new URL(`/invite/${token}`, appUrl).href
+        )
+      );
+
     /** The Data export of the User `id`, made now. */
     const dataExportOf = Effect.fn("DataExport.of")(function* dataExportOf(
       id: string
     ) {
-      const [exportedUser, exportedSessions, exportedAt] = yield* Effect.all([
-        user(id),
-        sessions(id),
-        DateTime.now,
-      ]).pipe(Effect.orDie);
+      const sections = yield* Effect.all({
+        exportedAt: DateTime.now,
+        friends: friends(id),
+        inviteLink: inviteLink(id),
+        reservations: reservations(id),
+        secretWishes: secretWishes(id),
+        sessions: sessions(id),
+        user: user(id),
+      }).pipe(Effect.orDie);
 
       return DataExport.make({
-        exportedAt,
+        ...sections,
         format: "zenvie-data-export",
-        sessions: exportedSessions,
-        user: exportedUser,
         version: DATA_EXPORT_VERSION,
       });
     });

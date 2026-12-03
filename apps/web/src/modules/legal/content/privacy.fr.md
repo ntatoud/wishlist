@@ -15,7 +15,7 @@ Zenvie est édité par Noé Tatoud, un particulier, à titre non professionnel. 
 - **Netlify, Inc.** héberge l'application.
 - **Neon**, un service de Databricks, Inc., héberge la base de données.
 - **GitHub, Inc.** reçoit les retours que vous envoyez.
-- **Les autres utilisateur·rices** voient ce que vous partagez avec eux, comme l'application le montre : vos wishlists à leur audience, votre nom affiché et votre identifiant à vos ami·es.
+- **Les autres utilisateur·rices** voient ce que vous partagez avec eux, comme l'application le montre : vos wishlists à leur audience, votre nom affiché et votre identifiant à vos ami·es, qui les retrouvent aussi dans leur propre export de données.
 
 Vos données ne sont jamais vendues, ni utilisées pour de la publicité.
 
@@ -48,7 +48,7 @@ Aucun cookie de mesure d'audience, de publicité ou de tiers.
 
 Vous avez le droit d'accéder à vos données, de les rectifier et de les effacer, d'en limiter le traitement ou de vous y opposer, et à leur portabilité. Vous pouvez retirer votre consentement à l'envoi d'un retour à tout moment avant de l'envoyer.
 
-- **Accès et portabilité** (art. 15 et 20) : faites un export de vos données, avec **Télécharger mes données** dans les paramètres du compte. Il vous donne tout ce que Zenvie conserve sur vous, dans un fichier JSON.
+- **Accès et portabilité** (art. 15 et 20) : faites un export de vos données, avec **Télécharger mes données** dans les paramètres du compte. Il vous donne tout ce que Zenvie conserve sur vous, dans un fichier JSON. Des autres utilisateur·rices, il ne contient que l'identifiant et le nom affiché de vos ami·es et des propriétaires des wishlists où vous avez réservé des envies ou ajouté des envies secrètes ; jamais ce que l'application vous cache, comme les réservations sur vos propres wishlists.
 - **Effacement** (art. 17) : **Supprimer mon compte** dans les paramètres du compte efface votre compte et ce que vous partagez.
 - **Rectification** (art. 16) : modifiez votre nom affiché et votre identifiant dans les paramètres du compte.
 - Pour toute autre demande, écrivez au contact ci-dessus.
