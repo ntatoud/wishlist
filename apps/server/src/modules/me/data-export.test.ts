@@ -9,13 +9,13 @@ import {
   apiRequest,
   cookiesOf,
   lazyWebHandler,
+  PROFILE_PICTURE,
   signInRequest,
-  pictureRequest,
+  setProfilePicture,
   signUpUser,
   TEST_PASSWORD,
   TestDatabase,
   TestEnv,
-  TEST_PICTURE,
 } from "#/modules/testing/index.ts";
 import type { TestUser } from "#/modules/testing/index.ts";
 
@@ -54,13 +54,6 @@ const sessionIdsOf = async (user: TestUser) => {
   return decodeExport(await response.json())
     .sessions.map(({ id }) => id)
     .toSorted();
-};
-
-/** Sets `user`'s Profile picture to `bytes`. */
-const setPicture = async (user: TestUser, bytes: Uint8Array<ArrayBuffer>) => {
-  const response = await handler(pictureRequest(user.cookie, bytes));
-
-  expect(response.status).toBe(200);
 };
 
 const meStatus = async (cookie: string) => {
@@ -202,7 +195,7 @@ describe("exporting one's data with a Profile picture", () => {
 
   beforeAll(async () => {
     const pia = await signUpUser(handler, "pia");
-    await setPicture(pia, TEST_PICTURE);
+    await setProfilePicture(handler, pia);
     response = await handler(exportRequest(pia.cookie, TEST_PASSWORD));
     body = await response.json();
   });
@@ -211,12 +204,12 @@ describe("exporting one's data with a Profile picture", () => {
     expect(response.status).toBe(200);
     expect(body).toMatchObject({
       profilePicture: {
-        base64: Buffer.from(TEST_PICTURE).toString("base64"),
+        base64: Buffer.from(PROFILE_PICTURE).toString("base64"),
         mediaType: "image/webp",
       },
     });
     expect(decodeExport(body).profilePicture?.base64).toStrictEqual(
-      TEST_PICTURE
+      PROFILE_PICTURE
     );
   });
 });
@@ -224,7 +217,7 @@ describe("exporting one's data with a Profile picture", () => {
 describe("exporting one's data after removing the Profile picture", () => {
   it("says the User has no Profile picture", async () => {
     const rex = await signUpUser(handler, "rex");
-    await setPicture(rex, TEST_PICTURE);
+    await setProfilePicture(handler, rex);
 
     const removed = await handler(
       apiRequest("DELETE", "/me/picture", rex.cookie)
