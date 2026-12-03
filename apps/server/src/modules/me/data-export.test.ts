@@ -221,6 +221,22 @@ describe("exporting one's data with a Profile picture", () => {
   });
 });
 
+describe("exporting one's data after removing the Profile picture", () => {
+  it("says the User has no Profile picture", async () => {
+    const rex = await signUpUser(handler, "rex");
+    await setPicture(rex, TEST_PICTURE);
+
+    const removed = await handler(
+      apiRequest("DELETE", "/me/picture", rex.cookie)
+    );
+
+    const response = await handler(exportRequest(rex.cookie, TEST_PASSWORD));
+
+    expect(removed.ok).toBeTruthy();
+    expect(decodeExport(await response.json()).profilePicture).toBeNull();
+  });
+});
+
 describe("exporting one's data with a wrong password", () => {
   let zed: TestUser;
 
