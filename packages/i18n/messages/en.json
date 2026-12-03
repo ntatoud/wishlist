@@ -32,6 +32,7 @@
   "auth_sign_out_failed": "Could not sign you out. Try again.",
   "auth_dev_sign_in_title": "Dev sign-in",
   "auth_dev_sign_in_failed": "Could not sign in as {email}. Run pnpm db:seed first.",
+  "auth_dev_sign_in_other": "Another seeded User",
   "friends_title": "Friends",
   "friends_share": "Share",
   "friends_invite_title": "Invite a Friend",

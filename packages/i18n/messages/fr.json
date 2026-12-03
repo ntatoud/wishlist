@@ -32,6 +32,7 @@
   "auth_sign_out_failed": "Impossible de vous déconnecter. Réessayez.",
   "auth_dev_sign_in_title": "Connexion de développement",
   "auth_dev_sign_in_failed": "Impossible de se connecter en tant que {email}. Lancez d'abord pnpm db:seed.",
+  "auth_dev_sign_in_other": "Un autre utilisateur du seed",
   "friends_title": "Ami·es",
   "friends_share": "Partager",
   "friends_invite_title": "Inviter un·e ami·e",
