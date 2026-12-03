@@ -239,6 +239,7 @@
   "account_delete_backups": "Your data is erased right away. Our backups keep it for 6 hours at most, then it is gone from them too.",
   "account_delete_backups_link": "Learn more about backups",
   "account_password_label": "Your password, to confirm",
+  "account_dev_fill_password": "Fill in the dev password",
   "account_delete_confirm": "Delete my account",
   "account_wrong_password": "This is not your password.",
   "account_delete_failed": "Could not delete your account. Try again.",

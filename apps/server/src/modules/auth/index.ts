@@ -8,9 +8,6 @@ import { AuthHttp } from "#/modules/auth/lib/http.ts";
 import { AuthLive } from "#/modules/auth/lib/live.ts";
 import { Users } from "#/modules/auth/lib/service.ts";
 
-/** The password of every User `pnpm db:seed` creates. */
-export { DEV_USER_PASSWORD } from "#/modules/auth/lib/dev-users.ts";
-
 /** Creates the dev Users on the SqlClient in context; `pnpm db:seed` runs it. */
 export { seedDevUsers } from "#/modules/auth/lib/seed.ts";
 

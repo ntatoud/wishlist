@@ -1,7 +1,8 @@
 import { NodeRuntime } from "@effect/platform-node";
 import { Effect } from "effect";
 
-import { DEV_USER_PASSWORD } from "#/modules/auth/index.ts";
+import { DEV_USER_PASSWORD } from "@wishlist/contracts/auth/dev-sign-in";
+
 import { Database } from "#/modules/database/index.ts";
 import { seed } from "#/seed.ts";
 

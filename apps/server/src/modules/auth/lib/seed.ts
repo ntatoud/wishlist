@@ -1,10 +1,12 @@
 import { Auth, Operations } from "@yielded/auth";
 import { Effect, Option } from "effect";
 
-import { DEV_USERS } from "@wishlist/contracts/auth/dev-sign-in";
+import {
+  DEV_USER_PASSWORD,
+  DEV_USERS,
+} from "@wishlist/contracts/auth/dev-sign-in";
 
 import { AppAuth } from "#/modules/auth/lib/auth.ts";
-import { DEV_USER_PASSWORD } from "#/modules/auth/lib/dev-users.ts";
 import { AuthLive } from "#/modules/auth/lib/live.ts";
 import { makeUserQueries } from "#/modules/auth/lib/queries.ts";
 

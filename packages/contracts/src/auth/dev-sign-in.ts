@@ -4,9 +4,16 @@ import { Email } from "#/auth/sign-up.ts";
 
 /**
  * The Users `pnpm db:seed` creates, for development only, one of them an
- * Admin. They share one password, known to the server alone; the web app signs in as one of them
+ * Admin. They share `DEV_USER_PASSWORD`; the web app signs in as one of them
  * with Dev sign-in, by email.
  */
+/**
+ * The password of every User `pnpm db:seed` creates. Not a secret: those Users
+ * exist only in development and Deploy Previews (ADR 0006). The web app fills
+ * it into a password confirmation there.
+ */
+export const DEV_USER_PASSWORD = "wishlist-dev-password";
+
 export const DEV_USERS = [
   {
     displayName: "User",
