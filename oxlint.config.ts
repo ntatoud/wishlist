@@ -109,10 +109,6 @@ export default defineConfig({
     ],
     // Object keys go in alphabetical order, as the Review used to ask by hand.
     "sort-keys": "error",
-    // Ultracite 8.3.2 turns it on, but oxlint-tsgolint 7.0.2009 (latest) does
-    // not implement it yet: linting fails with "unknown rule". Drop this line
-    // once a tsgolint release ships the rule.
-    "typescript/no-unsafe-class-instance-assignment": "off",
     // A false positive on Effect's documented API: it fires on the class
     // factories `Schema.TaggedError<Self>()(...)` and `Data.taggedEnum`'s
     // constructors, which are calls, not throws (as mattpocock/cookout does).
