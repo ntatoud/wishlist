@@ -117,7 +117,11 @@ const serve = (audience: AudienceJson | null) => {
 
     if (pathname === "/api/wishlists") {
       return Response.json(
-        wishlists.map((wishlist) => ({ ...wishlist, isPast: false }))
+        wishlists.map((wishlist) => ({
+          ...wishlist,
+          isPast: false,
+          wishCount: 0,
+        }))
       );
     }
 

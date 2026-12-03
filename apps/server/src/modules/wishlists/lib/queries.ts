@@ -1,21 +1,43 @@
 import { Effect, Option, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
+import type { ExpressionBuilder, Kysely } from "kysely";
 
 import { AudienceKind } from "@wishlist/contracts/wishlists/audience";
 import { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
 import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
-import { db, makeCountOf, makeLockUser } from "#/modules/database/index.ts";
+import {
+  countColumn,
+  db,
+  makeCountOf,
+  makeLockUser,
+} from "#/modules/database/index.ts";
 import { audienceColumn } from "#/modules/wishlists/lib/audience-queries.ts";
 import { inV1Order, isPast } from "#/modules/wishlists/lib/order.ts";
+
+type Tables = typeof db extends Kysely<infer Schema> ? Schema : never;
 
 // The driver reads a `date` as a Date at local midnight, which another time
 // zone shifts by a day: Postgres prints it as text instead.
 export const eventDateColumn = sql<
   string | null
 >`to_char(event_date, 'YYYY-MM-DD')`.as("eventDate");
+
+/**
+ * How many live Wishes the Wishlist holds, neither deleted nor archived: the
+ * Owner's only, a Secret Wish never counts.
+ */
+export const wishCountColumn = (eb: ExpressionBuilder<Tables, "wishlists">) =>
+  eb
+    .selectFrom("wishes")
+    .select(countColumn)
+    .whereRef("wishes.wishlistId", "=", "wishlists.id")
+    .where("wishes.addedById", "is", null)
+    .where("wishes.deletedAt", "is", null)
+    .where("wishes.archivedAt", "is", null)
+    .as("wishCount");
 
 const columns = [
   "id",
@@ -74,7 +96,7 @@ const makeWishlistReadQueries = Effect.gen(function* makeWishlistReadQueries() {
     execute: ({ ownerId, today }) =>
       execute(
         liveWishlists(ownerId)
-          .select([...columns, isPast(today)])
+          .select([...columns, isPast(today), wishCountColumn])
           .$call(inV1Order(today))
       ),
   });

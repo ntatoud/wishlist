@@ -80,12 +80,14 @@ export const OpenedFriendWishlist = Schema.Struct({
 
 /**
  * A Friend's live Wishlist in a list: `eventDate` is `YYYY-MM-DD` or `null`,
- * and `isPast` is true once that date is before today (UTC).
+ * and `isPast` is true once that date is before today (UTC). `wishCount`
+ * counts its Owner's live Wishes, never a Secret Wish.
  */
 export const FriendWishlistSummary = Schema.Struct({
   ...FriendWishlistHeader.fields,
   eventDate: Schema.NullOr(Schema.String),
   isPast: Schema.Boolean,
+  wishCount: Schema.Int,
 });
 
 /**

@@ -21,6 +21,7 @@ import {
   useLeaveToFriends,
 } from "#/modules/friends/friend-wishes.ts";
 import { NotSharedWithAll } from "#/modules/friends/not-shared-with-all.tsx";
+import { WishCountLine } from "#/modules/wishlists/wish-count-line.tsx";
 
 const SKELETON_ROWS = [0, 1, 2] as const;
 
@@ -41,39 +42,47 @@ const Wishlists = ({ owner, wishlists }: Data) => (
     aria-label={m.friends_wishlists_label({ name: owner.displayName })}
     className="bg-card divide-y overflow-hidden rounded-2xl border"
   >
-    {wishlists.map(({ eventDate, id, isPast, name, sharedWithAllFriends }) => (
-      <li
-        className="has-[a:hover]:bg-muted/60 has-[a:active]:bg-muted transition-colors"
-        key={id}
-      >
-        <Link
-          className="group focus-visible:ring-ring/50 flex min-w-0 items-center gap-3 px-4 py-3 outline-none focus-visible:ring-3 focus-visible:ring-inset"
-          params={{ handle: owner.handle, wishlistId: id }}
-          to="/friends/$handle/$wishlistId"
+    {wishlists.map(
+      ({ eventDate, id, isPast, name, sharedWithAllFriends, wishCount }) => (
+        <li
+          className="has-[a:hover]:bg-muted/60 has-[a:active]:bg-muted transition-colors"
+          key={id}
         >
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="truncate text-sm font-medium">{name}</span>
-            {eventDate === null ? null : (
-              <span className="text-muted-foreground flex items-center gap-2 text-xs">
-                <time dateTime={eventDate}>{formatDay(eventDate)}</time>
-                {isPast ? (
-                  <Badge variant="secondary">
-                    {m.friends_wishlists_past()}
-                  </Badge>
-                ) : null}
+          <Link
+            className="group focus-visible:ring-ring/50 flex min-w-0 items-center gap-3 px-4 py-3 outline-none focus-visible:ring-3 focus-visible:ring-inset"
+            params={{ handle: owner.handle, wishlistId: id }}
+            to="/friends/$handle/$wishlistId"
+          >
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="truncate text-sm font-medium">{name}</span>
+              <span className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                {eventDate === null ? null : (
+                  <span className="flex items-center gap-2">
+                    <time dateTime={eventDate}>{formatDay(eventDate)}</time>
+                    {isPast ? (
+                      <Badge variant="secondary">
+                        {m.friends_wishlists_past()}
+                      </Badge>
+                    ) : null}
+                  </span>
+                )}
+                <WishCountLine count={wishCount} />
               </span>
-            )}
-            {sharedWithAllFriends ? null : (
-              <NotSharedWithAll className="text-xs" name={owner.displayName} />
-            )}
-          </span>
-          <ChevronRightIcon
-            aria-hidden
-            className="text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-          />
-        </Link>
-      </li>
-    ))}
+              {sharedWithAllFriends ? null : (
+                <NotSharedWithAll
+                  className="text-xs"
+                  name={owner.displayName}
+                />
+              )}
+            </span>
+            <ChevronRightIcon
+              aria-hidden
+              className="text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+            />
+          </Link>
+        </li>
+      )
+    )}
   </ul>
 );
 

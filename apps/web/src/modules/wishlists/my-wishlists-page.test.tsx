@@ -27,6 +27,7 @@ interface ListedWishlistJson {
   readonly id: string;
   readonly isPast: boolean;
   readonly name: string;
+  readonly wishCount: number;
 }
 
 const birthday: ListedWishlistJson = {
@@ -37,6 +38,7 @@ const birthday: ListedWishlistJson = {
   id: "0196f0c4-0000-7000-8000-00000000000a",
   isPast: false,
   name: "Birthday",
+  wishCount: 0,
 };
 
 const christmas: ListedWishlistJson = {
@@ -44,6 +46,7 @@ const christmas: ListedWishlistJson = {
   eventDate: "2026-12-25",
   id: "0196f0c4-0000-7000-8000-00000000000b",
   name: "Christmas",
+  wishCount: 1,
 };
 
 const wedding: ListedWishlistJson = {
@@ -52,6 +55,7 @@ const wedding: ListedWishlistJson = {
   id: "0196f0c4-0000-7000-8000-00000000000c",
   isPast: true,
   name: "Wedding",
+  wishCount: 3,
 };
 
 const CREATED_ID = "0196f0c4-0000-7000-8000-00000000000d";
@@ -145,7 +149,7 @@ const submitCreate = async () => {
 };
 
 describe("My Wishlists, listed", () => {
-  it("lists each Wishlist in the order the server gives, its event date when set, marks a past one, and says who sees it", async () => {
+  it("lists each Wishlist in the order the server gives, its event date when set, marks a past one, counts its Wishes, and says who sees it", async () => {
     serve([christmas, birthday, wedding]);
 
     await renderPage();
@@ -154,7 +158,8 @@ describe("My Wishlists, listed", () => {
       .element(page.getByRole("heading", { level: 1 }))
       .toHaveTextContent("My Wishlists");
 
-    // Each row: its name, its event date when set, then the mark of a past one.
+    // Each row: its name, its event date when set, the mark of a past one,
+    // how many Wishes it holds, then who sees it.
     await expect
       .poll(() =>
         page
@@ -163,9 +168,9 @@ describe("My Wishlists, listed", () => {
           .map((item) => item.textContent)
       )
       .toStrictEqual([
-        "ChristmasDec 25, 2026All Friends",
-        "BirthdayAll Friends",
-        "WeddingJun 13, 2026PastAll Friends",
+        "ChristmasDec 25, 20261 WishAll Friends",
+        "BirthdayNo Wish yetAll Friends",
+        "WeddingJun 13, 2026Past3 WishesAll Friends",
       ]);
   });
 

@@ -18,6 +18,7 @@ const summary = (overrides: Partial<Summary> = {}): Summary => ({
   isPast: false,
   name: "Books",
   sharedWithAllFriends: true,
+  wishCount: 0,
   ...overrides,
 });
 
@@ -25,6 +26,7 @@ const christmas = summary({
   eventDate: "2026-12-25",
   id: "0196f0c4-0000-7000-8000-00000000000a",
   name: "Christmas",
+  wishCount: 1,
 });
 
 const books = summary();
@@ -34,6 +36,7 @@ const housewarming = summary({
   id: "0196f0c4-0000-7000-8000-00000000000c",
   isPast: true,
   name: "Housewarming",
+  wishCount: 4,
 });
 
 /** Answers every request with `body` and `status`. */
@@ -96,7 +99,7 @@ describe("a Friend's Wishlists", () => {
       .toHaveAttribute("href", "/friends");
   });
 
-  it("lists them in the server's order, each with its date and past mark, each opening it", async () => {
+  it("lists them in the server's order, each with its date, past mark and Wish count, each opening it", async () => {
     serve({ owner: ALICE, wishlists: [christmas, books, housewarming] });
 
     await renderWishlists();
@@ -110,9 +113,9 @@ describe("a Friend's Wishlists", () => {
         .elements()
         .map((item) => item.textContent)
     ).toStrictEqual([
-      "ChristmasDec 25, 2026",
-      "Books",
-      "HousewarmingMar 14, 2026Past",
+      "ChristmasDec 25, 20261 Wish",
+      "BooksNo Wish yet",
+      "HousewarmingMar 14, 2026Past4 Wishes",
     ]);
     await expect
       .element(list.getByRole("link", { name: /Christmas/u }))
@@ -134,7 +137,9 @@ describe("a Friend's Wishlists", () => {
 
     await expect
       .element(list.getByRole("link", { name: /Books/u }))
-      .toHaveTextContent("BooksNot shared with all of Alice's Friends");
+      .toHaveTextContent(
+        "BooksNo Wish yetNot shared with all of Alice's Friends"
+      );
     await expect
       .element(list.getByRole("link", { name: /Christmas/u }))
       .not.toHaveTextContent("Not shared with all");

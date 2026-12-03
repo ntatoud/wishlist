@@ -31,6 +31,7 @@ interface ListedWishlistJson {
   readonly id: string;
   readonly isPast: boolean;
   readonly name: string;
+  readonly wishCount: number;
 }
 
 const birthday: ListedWishlistJson = {
@@ -41,6 +42,7 @@ const birthday: ListedWishlistJson = {
   id: BIRTHDAY_ID,
   isPast: false,
   name: "Birthday",
+  wishCount: 0,
 };
 
 const christmas: ListedWishlistJson = {

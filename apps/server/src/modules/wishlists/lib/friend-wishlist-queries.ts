@@ -17,6 +17,7 @@ import { inV1Order, isPast, todayUtc } from "#/modules/wishlists/lib/order.ts";
 import {
   eventDateColumn,
   liveWishlists,
+  wishCountColumn,
 } from "#/modules/wishlists/lib/queries.ts";
 import { updatedSinceReserved } from "#/modules/wishlists/lib/reservation-queries.ts";
 import { wishColumns } from "#/modules/wishlists/lib/wish-queries.ts";
@@ -102,6 +103,7 @@ export const makeFriendWishlistQueries = Effect.gen(
               eventDateColumn,
               isPast(owner.today),
               sharedWithAllFriendsColumn,
+              wishCountColumn,
             ])
             .$call(inV1Order(owner.today))
         ),
