@@ -5,27 +5,12 @@ import { sql } from "kysely";
 import {
   DATA_EXPORT_VERSION,
   DataExport,
+  ExportedSession,
+  ExportedUser,
 } from "@wishlist/contracts/auth/data-export";
-import { Role } from "@wishlist/contracts/auth/permissions";
 import { executor } from "@wishlist/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
-
-const ExportedUserRow = Schema.Struct({
-  displayName: Schema.String,
-  email: Schema.String,
-  handle: Schema.String,
-  id: Schema.String,
-  role: Schema.NullOr(Role),
-  signedUpAt: Schema.DateTimeUtcFromDate,
-});
-
-const ExportedSessionRow = Schema.Struct({
-  expiresAt: Schema.DateTimeUtcFromDate,
-  id: Schema.String,
-  lastsUntil: Schema.DateTimeUtcFromDate,
-  signedInAt: Schema.DateTimeUtcFromDate,
-});
 
 // yielded keeps a Session's dates as epoch milliseconds.
 const fromMillis = (column: string) =>
@@ -44,7 +29,7 @@ export const makeDataExportQueries = Effect.gen(
 
     const user = SqlSchema.findOne({
       Request: Schema.String,
-      Result: ExportedUserRow,
+      Result: ExportedUser,
       execute: (id) =>
         execute(
           db
@@ -63,7 +48,7 @@ export const makeDataExportQueries = Effect.gen(
 
     const sessions = SqlSchema.findAll({
       Request: Schema.String,
-      Result: ExportedSessionRow,
+      Result: ExportedSession,
       execute: (id) =>
         execute(
           db

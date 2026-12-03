@@ -13,7 +13,7 @@ export const DataExportInput = Schema.Struct({ password: CurrentPassword });
 export const DATA_EXPORT_VERSION = 1;
 
 /** The User's details, as the app keeps them. */
-const ExportedUser = Schema.Struct({
+export const ExportedUser = Schema.Struct({
   displayName: Schema.String,
   email: Schema.String,
   handle: Schema.String,
@@ -26,7 +26,7 @@ const ExportedUser = Schema.Struct({
  * One of the User's Sessions, as the app keeps it: no device or IP is stored,
  * and its credential never leaves the server.
  */
-const ExportedSession = Schema.Struct({
+export const ExportedSession = Schema.Struct({
   expiresAt: Schema.DateTimeUtcFromDate,
   id: Schema.String,
   lastsUntil: Schema.DateTimeUtcFromDate,

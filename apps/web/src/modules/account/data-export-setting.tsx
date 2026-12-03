@@ -19,7 +19,6 @@ import {
   useResponsiveDialogController,
 } from "@wishlist/ui/responsive-dialog";
 import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
-import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { AccountSetting } from "#/modules/account/account-setting.tsx";
@@ -57,7 +56,6 @@ const useDataExportForm = (controller: ResponsiveDialogController) => {
         JSON.stringify(encodeDataExport(dataExport), null, JSON_INDENT),
         "application/json"
       );
-      toast.success(m.account_exported());
       controller.close();
     },
   });

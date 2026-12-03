@@ -217,7 +217,6 @@
   "account_export_summary": "Un fichier JSON de vos informations et de vos connexions, que vous ou une autre app pouvez lire. Il ne contient jamais votre mot de passe.",
   "account_export_confirm": "Télécharger mes données",
   "account_export_failed": "Impossible d'exporter vos données. Réessayez.",
-  "account_exported": "Vos données sont téléchargées.",
   "account_delete_label": "Supprimer mon compte",
   "account_delete_description": "Efface tout ce qui vous concerne, définitivement.",
   "account_delete_open": "Supprimer",

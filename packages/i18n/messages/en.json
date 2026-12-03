@@ -217,7 +217,6 @@
   "account_export_summary": "A JSON file of your details and your sign-ins, which you or another app can read. It never holds your password.",
   "account_export_confirm": "Download my data",
   "account_export_failed": "Could not export your data. Try again.",
-  "account_exported": "Your data is downloaded.",
   "account_delete_label": "Delete my account",
   "account_delete_description": "Erases everything of yours, for good.",
   "account_delete_open": "Delete",

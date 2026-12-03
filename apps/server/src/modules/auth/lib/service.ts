@@ -167,6 +167,8 @@ const revokeSession = (
 // yielded has no check of a password alone: the check is a Sign-in, under
 // Sign-in's limits. Its new Session is revoked at once and its cookie never
 // reaches the response, so the User's Sessions are the same after as before.
+// The revoke is a finalizer: an aborted request or a defect after the Session
+// was issued still revokes it.
 const confirmPassword = Effect.fn("Users.confirmPassword")(
   function* confirmPassword(
     auth: AuthClient,
@@ -194,12 +196,19 @@ const confirmPassword = Effect.fn("Users.confirmPassword")(
         error._tag === "PasswordRejected"
           ? Effect.fail(WrongPassword.make({}))
           : Effect.die(error)
+      ),
+      Effect.ensuring(
+        Ref.get(issued).pipe(
+          Effect.flatMap((credentials) =>
+            Effect.forEach(
+              credentials,
+              (credential) => revokeSession(auth, request, credential),
+              { discard: true }
+            )
+          )
+        )
       )
     );
-
-    for (const credential of yield* Ref.get(issued)) {
-      yield* revokeSession(auth, request, credential);
-    }
   }
 );
 

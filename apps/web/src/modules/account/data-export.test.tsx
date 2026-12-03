@@ -3,8 +3,6 @@ import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { Toaster } from "@wishlist/ui/toast";
-
 import { DataExportSetting } from "#/modules/account/data-export-setting.tsx";
 
 vi.setConfig({ testTimeout: 15_000 });
@@ -107,7 +105,6 @@ const renderSetting = async () => {
   await render(
     <QueryClientProvider client={new QueryClient()}>
       <DataExportSetting />
-      <Toaster />
     </QueryClientProvider>
   );
 };
@@ -171,9 +168,6 @@ describe("downloading one's data", () => {
     await password().fill("correct horse battery");
     await confirm().click();
 
-    await expect
-      .element(page.getByText("Your data is downloaded."))
-      .toBeVisible();
     await expect.element(dialog()).not.toBeInTheDocument();
     expect(sent).toStrictEqual([
       {
