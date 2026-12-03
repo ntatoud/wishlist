@@ -19,6 +19,12 @@ import type { Templates } from "#/modules/testing/templates.ts";
 // Tests build the app as the host does (`src/handler.ts`).
 export { lazyWebHandler } from "#/web-handler.ts";
 
+// Race tests: a database of their own on a real Postgres.
+export {
+  hasRacePostgres,
+  makeRaceDatabase,
+} from "#/modules/testing/postgres.ts";
+
 /**
  * Loads a copy of the PGlite data directory `global-setup.ts` saved once for
  * the run, so no suite pays for `initdb`, the migrations or the dev Users'
