@@ -12,6 +12,7 @@ import {
 import { CirclesModule } from "#/modules/circles/index.ts";
 import { FeatureFlagsModule } from "#/modules/feature-flags/index.ts";
 import { FriendsModule } from "#/modules/friends/index.ts";
+import { ProfilePicturesModule } from "#/modules/profile-pictures/index.ts";
 import { SystemModule } from "#/modules/system/index.ts";
 import { UsersModule } from "#/modules/users/index.ts";
 import { WishlistsModule } from "#/modules/wishlists/index.ts";
@@ -27,6 +28,7 @@ const ApiRoutes = HttpApiBuilder.layer(Api, {
     FriendsModule,
     CirclesModule,
     FeatureFlagsModule,
+    ProfilePicturesModule,
   ]),
   // The middleware of every endpoint only a signed-in User reaches.
   Layer.provide(AuthenticatedLive),

@@ -20,8 +20,18 @@ const SignedInUserRow = Schema.Struct({
   email: Schema.String,
   handle: Schema.String,
   id: Schema.String,
+  pictureHash: Schema.NullOr(Schema.String),
   role: Schema.NullOr(Role),
 });
+
+const signedInUserColumns = [
+  "id",
+  "displayName",
+  "email",
+  "handle",
+  "pictureHash",
+  "role",
+] as const;
 
 const userColumns = ["id", "email", "displayName", "handle"] as const;
 
@@ -69,16 +79,7 @@ const makeUserReadQueries = Effect.gen(function* makeUserReadQueries() {
   const signedInUser = SqlSchema.findOneOption({
     Request: Schema.String,
     Result: SignedInUserRow,
-    execute: (id) =>
-      execute(
-        enabledWithId(id).select([
-          "id",
-          "displayName",
-          "email",
-          "handle",
-          "role",
-        ])
-      ),
+    execute: (id) => execute(enabledWithId(id).select(signedInUserColumns)),
   });
 
   return {
@@ -127,7 +128,7 @@ const makeUserWriteQueries = Effect.gen(function* makeUserWriteQueries() {
           .updateTable("users")
           .set({ displayName })
           .where("id", "=", id)
-          .returning(["id", "displayName", "email", "handle", "role"])
+          .returning(signedInUserColumns)
       ),
   });
 
@@ -142,7 +143,7 @@ const makeUserWriteQueries = Effect.gen(function* makeUserWriteQueries() {
           .updateTable("users")
           .set({ handle })
           .where("id", "=", id)
-          .returning(["id", "displayName", "email", "handle", "role"])
+          .returning(signedInUserColumns)
       ),
   });
 

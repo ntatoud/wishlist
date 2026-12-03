@@ -5,6 +5,7 @@ import { executor } from "@wishlist/effect-kysely/kysely";
 import { seedDevUsers } from "#/modules/auth/index.ts";
 import { db } from "#/modules/database/index.ts";
 import { seedReleaseFlags } from "#/modules/feature-flags/index.ts";
+import { seedProfilePictures } from "#/modules/profile-pictures/index.ts";
 import { CIRCLES, FRIENDSHIPS, WISHLISTS } from "#/seed-data.ts";
 import type {
   SeedAudience,
@@ -236,7 +237,7 @@ const seedWishlist = Effect.fn(function* seedWishlist(
 
 /**
  * `pnpm db:seed`, and the data of a Deploy Preview (ADR 0006): the dev Users,
- * their Friendships, Circles, and Wishlists with Wishes, Secret Wishes and
+ * Friend and Admin with a Profile picture, their Friendships, Circles, and Wishlists with Wishes, Secret Wishes and
  * Reservations (`seed-data.ts`), and every Release flag on (ADR 0008). A
  * Circle or Wishlist whose Owner already holds one of the name keeps what it
  * holds, and a flag already set its state, so it can run again.
@@ -246,6 +247,9 @@ export const seed = Effect.gen(function* seed() {
   yield* seedReleaseFlags;
 
   const idOf = yield* userIds;
+
+  // The others keep their generated picture, so both looks of a User show.
+  yield* seedProfilePictures([yield* idOf("friend"), yield* idOf("admin")]);
 
   yield* seedFriendships(idOf);
 

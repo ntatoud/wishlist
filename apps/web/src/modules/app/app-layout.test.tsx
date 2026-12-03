@@ -20,6 +20,7 @@ const ada: typeof User.Type = {
   email: "ada@example.com",
   handle: "ada",
   id: "0196f0c4-0000-7000-8000-000000000001",
+  pictureHash: null,
   role: null,
 };
 
@@ -29,6 +30,7 @@ const grace: typeof User.Type = {
   email: "grace@example.com",
   handle: "grace",
   id: "0196f0c4-0000-7000-8000-000000000002",
+  pictureHash: null,
   role: "admin",
 };
 
@@ -164,6 +166,19 @@ describe("on a phone", () => {
     await expect.element(mark).toBeVisible();
   });
 
+  it("shows the User's Profile picture in the Account tab", async () => {
+    await page.viewport(PHONE.width, PHONE.height);
+    await renderAt("/", { user: { ...ada, pictureHash: "0123abcd" } });
+
+    expect(
+      page
+        .getByRole("navigation", { name: "Tabs" })
+        .getByRole("link", { name: "Account" })
+        .element()
+        .querySelector('img[src^="/api/"]')
+    ).toHaveAttribute("src", `/api/users/${ada.id}/picture/0123abcd`);
+  });
+
   it("opens the page of a tab", async () => {
     await renderOnPhone("/");
 
@@ -213,6 +228,25 @@ describe("from a desktop width", () => {
 });
 
 describe("from a desktop width, the avatar menu", () => {
+  it("shows the User's generated picture without a Profile picture", async () => {
+    await renderOnDesktop("/");
+
+    const menu = page.getByRole("button", { name: "Account menu" });
+    await expect.element(menu.getByRole("presentation")).toBeVisible();
+    expect(menu.element().querySelector('img[src^="/api/"]')).toBeNull();
+  });
+
+  it("shows the User's Profile picture", async () => {
+    await renderOnDesktop("/", { user: { ...ada, pictureHash: "0123abcd" } });
+
+    expect(
+      page
+        .getByRole("button", { name: "Account menu" })
+        .element()
+        .querySelector('img[src^="/api/"]')
+    ).toHaveAttribute("src", `/api/users/${ada.id}/picture/0123abcd`);
+  });
+
   it("opens Account from the avatar menu", async () => {
     await renderOnDesktop("/");
 

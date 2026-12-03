@@ -57,6 +57,7 @@ catalog:
   "@dicebear/core": 11.1.0
   "@dicebear/styles": 11.1.0
   "@tanstack/markdown": 1.2.1
+  "@jsquash/webp": 1.5.0
 
 overrides:
   vite@*: "catalog:"

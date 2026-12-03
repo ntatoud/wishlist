@@ -11,6 +11,7 @@ import { DeleteMeSetting } from "#/modules/account/delete-me-setting.tsx";
 import { DisplayNameSetting } from "#/modules/account/display-name-setting.tsx";
 import { HandleSetting } from "#/modules/account/handle-setting.tsx";
 import { InstallAppSetting } from "#/modules/account/install-app-setting.tsx";
+import { ProfilePictureSetting } from "#/modules/account/profile-picture-setting.tsx";
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { SignOutButton } from "#/modules/auth/sign-out-button.tsx";
 import { WithRole } from "#/modules/auth/with-role.tsx";
@@ -21,7 +22,7 @@ import { AppVersion } from "#/modules/version/app-version.tsx";
 const valueClassName = "text-muted-foreground text-sm break-all";
 
 /**
- * Who is signed in, with Edit on their display name and their Handle, the Language and the Color mode, Admin for an Admin
+ * Who is signed in, with Change on their Profile picture, Edit on their display name and their Handle, the Language and the Color mode, Admin for an Admin
  * (a phone has no avatar menu), Install the app, Sign out, the Data export,
  * deleting oneself, and the version of the deploy at the very bottom.
  */
@@ -30,6 +31,7 @@ export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
     <PageHeader title={m.account_title()} />
     <div className="flex flex-col gap-8">
       <AccountSection title={m.account_profile_title()}>
+        <ProfilePictureSetting user={user} />
         <DisplayNameSetting user={user} valueClassName={valueClassName} />
         <HandleSetting user={user} valueClassName={valueClassName} />
         <AccountSetting label={m.auth_email_label()}>

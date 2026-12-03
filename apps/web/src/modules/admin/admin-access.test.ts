@@ -18,6 +18,7 @@ const admin = {
   email: "admin@wishlist.dev",
   handle: "admin",
   id: "0196f0c4-0000-7000-8000-000000000001",
+  pictureHash: null,
   role: "admin" as const,
 };
 
@@ -26,6 +27,7 @@ const user = {
   email: "user@wishlist.dev",
   handle: "user",
   id: "0196f0c4-0000-7000-8000-000000000002",
+  pictureHash: null,
   role: null,
 };
 

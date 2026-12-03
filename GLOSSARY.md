@@ -24,6 +24,14 @@ _Avoid_: username, nickname, pseudo
 
 _French_: identifiant
 
+## Profile picture
+
+The square picture a User uploads to be recognised by, shown wherever their display name is, to anyone who can see that name. Optional: a User adds it, changes it or removes it from their account at any time, never at Sign-up. It goes when its User deletes themselves.
+
+_Avoid_: avatar, photo
+
+_French_: photo de profil
+
 ## Session
 
 The period during which a signed-in User is recognised on a device, from sign-in until sign-out, expiry or revocation.

@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 
-import { Avatar, AvatarFallback } from "@wishlist/ui/avatar";
+import { profilePicturePath } from "@wishlist/contracts/profile-pictures/profile-picture";
+import { Avatar, AvatarFallback, AvatarImage } from "@wishlist/ui/avatar";
 
 import type { Mark } from "#/modules/app/sprout-picture.ts";
 import { sproutPicture } from "#/modules/app/sprout-picture.ts";
@@ -14,13 +15,13 @@ const MARK_BACKGROUNDS: Record<Mark, string> = {
 };
 
 /**
- * A User's mark: their generated Sprouts picture, seeded by their id, so a
- * rename keeps it. Decorative: the display name beside it names the User.
- * Takes their picture hash for the Profile picture (#215), which will win
- * over it once it lands.
+ * A User's mark: their Profile picture, or their generated Sprouts picture,
+ * seeded by their id so a rename keeps it, when they have none, while it
+ * loads, and if it fails. Decorative: the display name beside it names the
+ * User.
  */
 export const UserMark = ({
-  pictureHash: _pictureHash,
+  pictureHash,
   userId,
   ...props
 }: Omit<ComponentProps<typeof Avatar>, "children"> & {
@@ -31,6 +32,9 @@ export const UserMark = ({
 
   return (
     <Avatar {...props}>
+      {pictureHash === null ? null : (
+        <AvatarImage alt="" src={profilePicturePath(userId, pictureHash)} />
+      )}
       <AvatarFallback>
         <img
           alt=""

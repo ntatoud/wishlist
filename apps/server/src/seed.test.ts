@@ -20,6 +20,7 @@ const TABLES = [
   "wishlist_audience_friends",
   "wishes",
   "reservations",
+  "user_pictures",
 ] as const;
 
 /** The number of rows of every table the seed fills. */
@@ -117,9 +118,15 @@ const landmarks = Effect.gen(function* landmarks() {
   const audiences = yield* sql<{ readonly audience: string }>`
     SELECT DISTINCT audience FROM wishlists ORDER BY audience`;
 
+  const pictures = yield* sql<{ readonly handle: string }>`
+    SELECT u.handle FROM user_pictures p
+    JOIN users u ON u.id = p.user_id AND u.picture_hash IS NOT NULL
+    ORDER BY u.handle`;
+
   return {
     audiences: audiences.map(({ audience }) => audience),
     lonely: lonely.map(({ handle }) => handle),
+    pictures: pictures.map(({ handle }) => handle),
     userReservations: reservations.map(({ reservation }) => reservation),
   };
 }).pipe(Effect.orDie);
@@ -145,6 +152,7 @@ describe("pnpm db:seed's data", () => {
         assert.deepStrictEqual(yield* landmarks, {
           audiences: ["all-friends", "only-me", "some"],
           lonely: ["hugo"],
+          pictures: ["admin", "friend"],
           userReservations: [
             "user:Dutch oven",
             "user:Headphones",

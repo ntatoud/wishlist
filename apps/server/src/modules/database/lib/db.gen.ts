@@ -114,6 +114,11 @@ export interface Reservations {
   wishId: string;
 }
 
+export interface UserPictures {
+  bytes: Buffer;
+  userId: string;
+}
+
 export interface Users {
   authRevision: string;
   createdAt: Generated<Timestamp>;
@@ -123,6 +128,7 @@ export interface Users {
   handle: string;
   id: Generated<string>;
   inviteToken: string | null;
+  pictureHash: string | null;
   role: string | null;
   updatedAt: Generated<Timestamp>;
 }
@@ -178,6 +184,7 @@ export interface DB {
   featureFlags: FeatureFlags;
   friendships: Friendships;
   reservations: Reservations;
+  userPictures: UserPictures;
   users: Users;
   wishes: Wishes;
   wishlistAudienceCircles: WishlistAudienceCircles;

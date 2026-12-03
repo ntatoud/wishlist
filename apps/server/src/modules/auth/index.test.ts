@@ -625,6 +625,7 @@ describe("/api/auth/me", () => {
       email: "ada@example.com",
       handle: "ada",
       id: user.id,
+      pictureHash: null,
       role: null,
     });
   });
