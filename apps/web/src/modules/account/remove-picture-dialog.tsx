@@ -34,7 +34,7 @@ export const RemovePictureDialog = ({
   const updateCurrentUser = useUpdateCurrentUser();
 
   const remove = useMutation(
-    api.profilePictures.remove.mutationOptions({
+    api.me.removePicture.mutationOptions({
       onError: () => {
         setFailed(true);
       },
