@@ -448,5 +448,7 @@
   "circles_members_loading": "Loading who is in {name}…",
   "circles_members_save": "Save",
   "circles_members_saved": "{name} is saved.",
-  "circles_members_failed": "Could not save who is in {name}. Try again."
+  "circles_members_failed": "Could not save who is in {name}. Try again.",
+  "legal_title": "Legal notice",
+  "legal_last_updated": "Last updated: {date}"
 }
