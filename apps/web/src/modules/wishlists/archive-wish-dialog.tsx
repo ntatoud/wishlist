@@ -11,14 +11,13 @@ import {
   ResponsiveDialogTitle,
 } from "@wishlist/ui/responsive-dialog";
 import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
-import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import {
   ARCHIVE_REASONS,
   archiveChoice,
 } from "#/modules/wishlists/archive-reasons.ts";
-import { refetchWishes } from "#/modules/wishlists/wishlist-mutations.ts";
+import { wishMutationOptions } from "#/modules/wishlists/wishlist-mutations.ts";
 
 /**
  * Asks why the Owner archives the Wish, one button per reason: the button
@@ -32,15 +31,11 @@ export const ArchiveWishDialog = ({
   readonly controller: ResponsiveDialogController;
 }) => {
   const archive = useMutation(
-    api.wishlists.archiveWish.mutationOptions({
-      onError: () => {
-        toast.error(m.wishes_archive_failed());
-      },
-      onSuccess: async (_data, _variables, _onMutateResult, context) => {
+    api.wishlists.archiveWish.mutationOptions(
+      wishMutationOptions(m.wishes_archive_failed(), () => {
         controller.close();
-        await refetchWishes(context);
-      },
-    })
+      })
+    )
   );
 
   return (

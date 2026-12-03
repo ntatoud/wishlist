@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import { Schema } from "effect";
 import { BookmarkXIcon } from "lucide-react";
@@ -6,20 +6,13 @@ import { BookmarkXIcon } from "lucide-react";
 import { FriendNotFound } from "@wishlist/contracts/friends/friend";
 import { m } from "@wishlist/i18n/messages";
 import { matchQuery } from "@wishlist/ui-state";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@wishlist/ui/alert-dialog";
+import { AlertDialog, AlertDialogContent } from "@wishlist/ui/alert-dialog";
 import type { AlertDialogController } from "@wishlist/ui/alert-dialog";
-import { Button } from "@wishlist/ui/button";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
+import { ConfirmPanel } from "#/modules/app/confirm-panel.tsx";
+import { removalOptions } from "#/modules/app/removal-options.ts";
 import { refetchCircles } from "#/modules/circles/refetch-circles.ts";
 import { friendWishlistsQuery } from "#/modules/friends/friend-wishes.ts";
 import type { NamedFriend } from "#/modules/friends/named-friend.ts";
@@ -42,7 +35,7 @@ const mineOf = (reservations: number, name: string): readonly string[] => {
   return [m.friends_remove_warning_mine_many({ count: reservations, name })];
 };
 
-const useRemoveFriend = (
+const removeFriendOptions = (
   controller: AlertDialogController,
   { displayName: name, handle }: NamedFriend,
   onRemoved: (() => Promise<void>) | undefined
@@ -62,20 +55,11 @@ const useRemoveFriend = (
     await refetchCircles({ client });
   };
 
-  return useMutation(
-    api.friends.remove.mutationOptions({
-      onError: async (error, _variables, _onMutateResult, context) => {
-        if (isFriendNotFound(error)) {
-          await settle(context);
-
-          return;
-        }
-
-        toast.error(m.friends_remove_failed({ name }));
-      },
-      onSuccess: async (_data, _variables, _onMutateResult, context) => {
-        await settle(context);
-      },
+  return api.friends.remove.mutationOptions(
+    removalOptions({
+      failed: m.friends_remove_failed({ name }),
+      isGone: isFriendNotFound,
+      settle,
     })
   );
 };
@@ -120,8 +104,6 @@ const RemoveFriendBody = ({
     })
   );
 
-  const remove = useRemoveFriend(controller, friend, onRemoved);
-
   // One line per kind of Reservation cancelled. A count that failed to load
   // still leaves a true, vaguer line.
   const cancelled = matchQuery(removal, {
@@ -134,29 +116,17 @@ const RemoveFriendBody = ({
   });
 
   return (
-    <>
-      {/* Left-aligned at every width, like the list below it, and wrapped
-          plainly: a balanced line breaks early and leaves the dialog half empty. */}
-      <AlertDialogHeader className="place-items-start text-left">
-        <AlertDialogTitle>{m.friends_remove_title({ name })}</AlertDialogTitle>
-        <AlertDialogDescription className="text-wrap md:text-wrap">
-          {m.friends_remove_warning_friendship()}
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <CancelledReservations lines={cancelled} pending={removal.isPending} />
-      <AlertDialogFooter>
-        <AlertDialogCancel>{m.common_cancel()}</AlertDialogCancel>
-        <Button
-          disabled={removal.isPending || remove.isPending}
-          onClick={() => {
-            remove.mutate({ params: { handle } });
-          }}
-          variant="destructive"
-        >
-          {m.friends_remove_confirm()}
-        </Button>
-      </AlertDialogFooter>
-    </>
+    <ConfirmPanel
+      confirm={m.friends_remove_confirm()}
+      description={m.friends_remove_warning_friendship()}
+      details={
+        <CancelledReservations lines={cancelled} pending={removal.isPending} />
+      }
+      mutation={removeFriendOptions(controller, friend, onRemoved)}
+      title={m.friends_remove_title({ name })}
+      variables={{ params: { handle } }}
+      waiting={removal.isPending}
+    />
   );
 };
 

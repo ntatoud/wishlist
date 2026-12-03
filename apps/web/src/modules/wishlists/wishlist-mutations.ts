@@ -1,5 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 
+import { toast } from "@wishlist/ui/toast";
+
 import { api } from "#/lib/api.ts";
 
 /**
@@ -29,3 +31,26 @@ export const refetchWishes = async ({
     client.invalidateQueries({ queryKey: api.wishlists.history.key() }),
   ]);
 };
+
+/**
+ * The options of a mutation of a Wish: an error shows `failed`; a success
+ * runs `done`, such as closing its dialog, then reads the Wishes again.
+ */
+export const wishMutationOptions = (failed: string, done?: () => void) => ({
+  onError: () => {
+    toast.error(failed);
+  },
+  // Only the context matters: the data, variables and result are whatever
+  // the mutation's are.
+  onSuccess: async (
+    ...[_data, _variables, _result, context]: readonly [
+      unknown,
+      unknown,
+      unknown,
+      { readonly client: QueryClient },
+    ]
+  ) => {
+    done?.();
+    await refetchWishes(context);
+  },
+});

@@ -1,24 +1,15 @@
-import { useMutation } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import { Schema } from "effect";
 
 import type { Circle } from "@wishlist/contracts/circles/circle";
 import { CircleNotFound } from "@wishlist/contracts/circles/circle";
 import { m } from "@wishlist/i18n/messages";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@wishlist/ui/alert-dialog";
 import type { AlertDialogController } from "@wishlist/ui/alert-dialog";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
+import { ConfirmDialog } from "#/modules/app/confirm-dialog.tsx";
+import { removalOptions } from "#/modules/app/removal-options.ts";
 import { refetchCircles } from "#/modules/circles/refetch-circles.ts";
 
 const isNotFound = Schema.is(CircleNotFound);
@@ -41,48 +32,25 @@ export const DeleteCircleDialog = ({
     await refetchCircles(context);
   };
 
-  const remove = useMutation(
-    api.circles.delete.mutationOptions({
-      onError: async (error, _variables, _onMutateResult, context) => {
-        if (isNotFound(error)) {
-          await settle(context);
-
-          return;
-        }
-
-        toast.error(m.circles_delete_failed({ name }));
-      },
-      onSuccess: async (_data, _variables, _onMutateResult, context) => {
-        await settle(context);
-      },
-    })
-  );
-
   return (
-    <AlertDialog controller={controller}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {m.circles_delete_title({ name })}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            <span className="block">{m.circles_delete_friends()}</span>
-            <span className="block">{m.circles_delete_audience()}</span>
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{m.common_cancel()}</AlertDialogCancel>
-          <AlertDialogAction
-            disabled={remove.isPending}
-            onClick={() => {
-              remove.mutate({ params: { id } });
-            }}
-            variant="destructive"
-          >
-            {m.circles_delete()}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      confirm={m.circles_delete()}
+      controller={controller}
+      description={
+        <>
+          <span className="block">{m.circles_delete_friends()}</span>
+          <span className="block">{m.circles_delete_audience()}</span>
+        </>
+      }
+      mutation={api.circles.delete.mutationOptions(
+        removalOptions({
+          failed: m.circles_delete_failed({ name }),
+          isGone: isNotFound,
+          settle,
+        })
+      )}
+      title={m.circles_delete_title({ name })}
+      variables={{ params: { id } }}
+    />
   );
 };

@@ -1,22 +1,12 @@
-import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
 import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
 import { m } from "@wishlist/i18n/messages";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@wishlist/ui/alert-dialog";
 import type { AlertDialogController } from "@wishlist/ui/alert-dialog";
 import { toast } from "@wishlist/ui/toast";
 
 import { api } from "#/lib/api.ts";
+import { ConfirmDialog } from "#/modules/app/confirm-dialog.tsx";
 
 /**
  * Asks before deleting the Wishlist, which its Owner never sees again. Once
@@ -31,49 +21,31 @@ export const DeleteDialog = ({
 }) => {
   const navigate = useNavigate();
 
-  const remove = useMutation(
-    api.wishlists.delete.mutationOptions({
-      onError: () => {
-        toast.error(m.wishlists_delete_failed());
-      },
-      onSuccess: async (_data, _variables, _onMutateResult, context) => {
-        controller.close();
-        // Leave before the list changes: this page would show itself not
-        // found. Then drop the Wishlist from it, so `/` and Back find it gone.
-        await navigate({ to: "/" });
-        const { queryKey } = api.wishlists.list.queryOptions();
-        context.client.setQueryData(queryKey, (wishlists) =>
-          wishlists?.filter((each) => each.id !== wishlist.id)
-        );
-        await context.client.invalidateQueries({ queryKey });
-      },
-    })
-  );
+  const remove = api.wishlists.delete.mutationOptions({
+    onError: () => {
+      toast.error(m.wishlists_delete_failed());
+    },
+    onSuccess: async (_data, _variables, _onMutateResult, context) => {
+      controller.close();
+      // Leave before the list changes: this page would show itself not
+      // found. Then drop the Wishlist from it, so `/` and Back find it gone.
+      await navigate({ to: "/" });
+      const { queryKey } = api.wishlists.list.queryOptions();
+      context.client.setQueryData(queryKey, (wishlists) =>
+        wishlists?.filter((each) => each.id !== wishlist.id)
+      );
+      await context.client.invalidateQueries({ queryKey });
+    },
+  });
 
   return (
-    <AlertDialog controller={controller}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {m.wishlists_delete_title({ name: wishlist.name })}
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {m.wishlists_delete_description()}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{m.wishlists_delete_cancel()}</AlertDialogCancel>
-          <AlertDialogAction
-            disabled={remove.isPending}
-            onClick={() => {
-              remove.mutate({ params: { id: wishlist.id } });
-            }}
-            variant="destructive"
-          >
-            {m.wishlists_delete()}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      confirm={m.wishlists_delete()}
+      controller={controller}
+      description={m.wishlists_delete_description()}
+      mutation={remove}
+      title={m.wishlists_delete_title({ name: wishlist.name })}
+      variables={{ params: { id: wishlist.id } }}
+    />
   );
 };
