@@ -10,6 +10,7 @@ import { Badge } from "@wishlist/ui/badge";
 import { Button } from "@wishlist/ui/button";
 
 import { PageHeader } from "#/modules/app/page-header.tsx";
+import { AudienceLine } from "#/modules/wishlists/audience-line.tsx";
 import { WishlistMenu } from "#/modules/wishlists/wishlist-menu.tsx";
 
 /** The event date, marked past once it has passed. */
@@ -24,9 +25,9 @@ const EventDateLine = ({ eventDate }: { readonly eventDate: string }) => (
 );
 
 /**
- * The Owner's Wishlist: `back` left of its name, its event date and currency,
- * the menu to change them and, on a wide screen, the button that adds a Wish (a phone has the
- * floating one).
+ * The Owner's Wishlist: `back` left of its name, its event date, currency and
+ * Audience, the menu to change them and, on a wide screen, the button that
+ * adds a Wish (a phone has the floating one).
  */
 export const OwnedWishlistHeader = ({
   back,
@@ -54,6 +55,7 @@ export const OwnedWishlistHeader = ({
           <EventDateLine eventDate={wishlist.eventDate} />
         )}
         <span>{m.wishlists_prices_in({ currency: wishlist.currency })}</span>
+        <AudienceLine audience={wishlist.audience} />
       </span>
     }
     title={wishlist.name}

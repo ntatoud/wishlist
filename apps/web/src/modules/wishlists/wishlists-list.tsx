@@ -21,6 +21,7 @@ import { Skeleton } from "@wishlist/ui/skeleton";
 import { api } from "#/lib/api.ts";
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { AudienceLine } from "#/modules/wishlists/audience-line.tsx";
 
 const SKELETON_ROWS = [0, 1, 2] as const;
 
@@ -51,19 +52,19 @@ const WishlistItem = ({ wishlist }: { readonly wishlist: ListedWishlist }) => (
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-sm font-medium">{wishlist.name}</span>
-        {wishlist.eventDate === null ? null : (
-          <span className="flex items-center gap-2">
-            <time
-              className="text-muted-foreground text-xs"
-              dateTime={wishlist.eventDate}
-            >
-              {formatDay(wishlist.eventDate)}
-            </time>
-            {wishlist.isPast ? (
-              <Badge variant="secondary">{m.wishlists_past()}</Badge>
-            ) : null}
-          </span>
-        )}
+        <span className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+          {wishlist.eventDate === null ? null : (
+            <span className="flex items-center gap-2">
+              <time dateTime={wishlist.eventDate}>
+                {formatDay(wishlist.eventDate)}
+              </time>
+              {wishlist.isPast ? (
+                <Badge variant="secondary">{m.wishlists_past()}</Badge>
+              ) : null}
+            </span>
+          )}
+          <AudienceLine audience={wishlist.audience} />
+        </span>
       </span>
       <ChevronRightIcon
         aria-hidden
@@ -74,8 +75,8 @@ const WishlistItem = ({ wishlist }: { readonly wishlist: ListedWishlist }) => (
 );
 
 /**
- * The User's live Wishlists, in the order the server gives; tapping one opens
- * it. With none, the empty state offers to create one.
+ * The User's live Wishlists, in the order the server gives, each with who
+ * sees it; tapping one opens it. With none, the empty state offers to create one.
  */
 export const WishlistsList = ({
   onCreate,

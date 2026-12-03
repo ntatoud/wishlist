@@ -27,18 +27,34 @@ import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog"
 
 import { api } from "#/lib/api.ts";
 import { letItSnow } from "#/modules/easter-egg/christmas/let-it-snow.ts";
+import {
+  ALL_FRIENDS_DRAFT,
+  AudienceDraft,
+  audienceOf,
+  namesSomebody,
+} from "#/modules/wishlists/audience-draft.ts";
+import { AudienceFields } from "#/modules/wishlists/audience-fields.tsx";
 import { renderCurrencyField } from "#/modules/wishlists/currency-field.tsx";
 import { refetchWishlists } from "#/modules/wishlists/wishlist-mutations.ts";
 
-/** `NewWishlist` as the form holds it: an empty event date is none. */
+/**
+ * `NewWishlist` as the form holds it: an empty event date is none, and the
+ * Audience a draft, All Friends unless changed.
+ */
 const NewWishlistForm = Schema.Struct({
   ...NewWishlist.fields,
+  audience: AudienceDraft,
   eventDate: optionalText(EventDate),
-});
+}).check(namesSomebody);
 
-const decodeNewWishlist = Schema.decodeSync(NewWishlistForm);
+const decodeNewWishlist = (value: typeof NewWishlistForm.Encoded) => {
+  const decoded = Schema.decodeSync(NewWishlistForm)(value);
+
+  return { ...decoded, audience: audienceOf(decoded.audience) };
+};
 
 const emptyWishlist: typeof NewWishlistForm.Encoded = {
+  audience: ALL_FRIENDS_DRAFT,
   currency: DEFAULT_CURRENCY,
   eventDate: "",
   name: "",
@@ -83,7 +99,7 @@ const useCreateWishlistForm = () => {
 
 /**
  * The form that creates a Wishlist, in a dialog, or a sheet on a phone: a
- * name, a currency and an optional event date. Once created, the Wishlist
+ * name, a currency, an optional event date, and who sees it. Once created, the Wishlist
  * opens.
  */
 export const CreateWishlistDialog = ({
@@ -131,6 +147,7 @@ export const CreateWishlistDialog = ({
                 </field.Root>
               )}
             </form.AppField>
+            <AudienceFields fields="audience" form={form} />
             <form.DialogFooter>
               <form.SubmitButton>
                 {m.wishlists_create_submit()}

@@ -30,7 +30,7 @@ const fieldComponents = {
 /** What `field.` gives in the children of `form.AppField`, for a part of a form rendered by a component of its own. */
 export type FieldComponents = typeof fieldComponents;
 
-export const { useAppForm } = createFormHook({
+export const { useAppForm, withFieldGroup } = createFormHook({
   fieldComponents,
   fieldContext,
   formComponents: {
