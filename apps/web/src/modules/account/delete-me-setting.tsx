@@ -141,7 +141,6 @@ export const DeleteMeSetting = ({ handle }: { readonly handle: string }) => {
           <form.AppForm>
             <form.Root className="flex flex-col gap-6">
               <LostList handle={handle} />
-              <BackupsNotice />
               <form.AppField name="password">
                 {(field) => (
                   <field.Root>
@@ -152,6 +151,8 @@ export const DeleteMeSetting = ({ handle }: { readonly handle: string }) => {
                   </field.Root>
                 )}
               </form.AppField>
+              {/* After the password: its link would take the dialog's first focus. */}
+              <BackupsNotice />
               <form.DialogFooter>
                 <form.SubmitButton variant="destructive">
                   {m.account_delete_confirm()}
