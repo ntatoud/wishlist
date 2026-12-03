@@ -2,7 +2,7 @@ import { Schema } from "effect";
 
 import { nameOf } from "#/name.ts";
 import { validationMessage } from "#/validation-message.ts";
-import { Audience } from "#/wishlists/audience.ts";
+import { Audience, OwnedAudience } from "#/wishlists/audience.ts";
 
 export const NAME_MAX_LENGTH = 100;
 
@@ -74,7 +74,7 @@ export class Wishlist extends Schema.Class<
   { readonly brand: unique symbol }
 >("Wishlist")({
   /** Who among the Owner's Friends sees it. Only its Owner ever reads it. */
-  audience: Audience,
+  audience: OwnedAudience,
   createdAt: Schema.DateTimeUtcFromDate,
   currency: Schema.String,
   /** `YYYY-MM-DD`, or `null` when unset. */

@@ -35,6 +35,23 @@ const ALEX = "0196f0c4-0000-7000-8000-0000000000f1";
 
 const SAM = "0196f0c4-0000-7000-8000-0000000000f2";
 
+/** Who is in Family, as the fake server knows it. */
+const FAMILY_FRIENDS = [ALEX, SAM];
+
+/** An Audience as the server reads it back: a Some counts its Friends once. */
+const readBack = (audience: AudienceJson) =>
+  audience.kind === "some"
+    ? {
+        ...audience,
+        friendCount: new Set([
+          ...audience.friendIds,
+          ...audience.circleIds.flatMap((id) =>
+            id === FAMILY ? FAMILY_FRIENDS : []
+          ),
+        ]).size,
+      }
+    : audience;
+
 const circles = [
   {
     createdAt: "2026-11-01T10:00:00.000Z",
@@ -74,7 +91,7 @@ const serve = (audience: AudienceJson | null) => {
       ? []
       : [
           {
-            audience,
+            audience: readBack(audience),
             createdAt: "2026-11-30T10:00:00.000Z",
             currency: "EUR",
             eventDate: null,
@@ -91,7 +108,7 @@ const serve = (audience: AudienceJson | null) => {
       sent.push(payload);
 
       const created = {
-        audience: payload.audience ?? { kind: "all-friends" },
+        audience: readBack(payload.audience ?? { kind: "all-friends" }),
         createdAt: "2026-12-02T10:00:00.000Z",
         currency: payload.currency,
         eventDate: null,
@@ -109,7 +126,7 @@ const serve = (audience: AudienceJson | null) => {
       sent.push(payload);
       wishlists = wishlists.map((wishlist) => ({
         ...wishlist,
-        audience: payload.audience,
+        audience: readBack(payload.audience),
       }));
 
       return Response.json(wishlists[0]);
@@ -287,12 +304,12 @@ describe("who sees a Wishlist of mine", () => {
     await expect.element(shown("Only me")).toBeVisible();
   });
 
-  it("sums up a Some on its card on My Wishlists", async () => {
+  it("sums up a Some on its card, each Friend once though also in a Circle", async () => {
     serve({ circleIds: [FAMILY], friendIds: [ALEX, SAM], kind: "some" });
 
     await renderAt("/");
 
-    await expect.element(shown("Some: 1 Circle and 2 Friends")).toBeVisible();
+    await expect.element(shown("2 Friends")).toBeVisible();
   });
 
   it("changes from the menu, and the header says so", async () => {
@@ -312,7 +329,7 @@ describe("who sees a Wishlist of mine", () => {
     const sent = serve({ circleIds: [], friendIds: [ALEX], kind: "some" });
 
     await renderAt(`/wishlists/${ID}`);
-    await expect.element(shown("Some: 1 Friend")).toBeVisible();
+    await expect.element(shown("1 Friend")).toBeVisible();
     await openAudience();
     await expect
       .element(dialog().getByRole("checkbox", { name: "Alex" }))
@@ -321,7 +338,7 @@ describe("who sees a Wishlist of mine", () => {
     await tick("Alex");
     await dialog().getByRole("button", { name: "Save" }).click();
 
-    await expect.element(shown("Some: 1 Circle")).toBeVisible();
+    await expect.element(shown("2 Friends")).toBeVisible();
     expect(sent).toStrictEqual([
       { audience: { circleIds: [FAMILY], friendIds: [], kind: "some" } },
     ]);

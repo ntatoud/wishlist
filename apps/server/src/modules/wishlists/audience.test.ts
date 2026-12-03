@@ -65,6 +65,19 @@ const some = (
   friendIds: readonly string[] = []
 ) => ({ circleIds, friendIds, kind: "some" });
 
+type ReadAudience = Wishlist["audience"];
+
+/** Who an Audience names, without the Friend count a Some reads with. */
+const named = (audience: ReadAudience | undefined) => {
+  if (audience?.kind !== "some") {
+    return audience;
+  }
+
+  const { friendCount: _counted, ...names } = audience;
+
+  return names;
+};
+
 const ok = async (req: Request, status = 200) => {
   const response = await handler(req);
 
@@ -126,7 +139,7 @@ const changeAudience = async (
 
   expect(response.status).toBe(200);
 
-  return decodeWishlist(await response.json()).audience;
+  return named(decodeWishlist(await response.json()).audience);
 };
 
 const statusOf = async (response: Promise<Response>) => {
@@ -136,11 +149,38 @@ const statusOf = async (response: Promise<Response>) => {
 };
 
 /** The Audience of `id` as its Owner lists it. */
-const listedAudience = async (owner: TestUser, id: string) => {
+const listed = async (owner: TestUser, id: string) => {
   const response = await ok(request("GET", "/wishlists", owner.cookie));
-  const listed = decodeListed(await response.json());
 
-  return listed.find((wishlist) => wishlist.id === id)?.audience;
+  return decodeListed(await response.json()).find(
+    (wishlist) => wishlist.id === id
+  )?.audience;
+};
+
+/** Who the Audience of `id` names, as its Owner lists it. */
+const listedAudience = async (owner: TestUser, id: string) =>
+  named(await listed(owner, id));
+
+/** How many Friends the Some of `id` lets in, as its Owner lists it. */
+const listedFriendCount = async (owner: TestUser, id: string) => {
+  const audience = await listed(owner, id);
+
+  return audience?.kind === "some" ? audience.friendCount : null;
+};
+
+const addToCircle = async (
+  owner: TestUser,
+  circleId: string,
+  friend: TestUser
+) => {
+  await ok(
+    request(
+      "PUT",
+      `/circles/${circleId}/friends/${friend.handle}`,
+      owner.cookie
+    ),
+    204
+  );
 };
 
 const tagOf = async (response: Response) =>
@@ -169,7 +209,7 @@ describe("the Audience of a Wishlist", () => {
     it("shows a Wishlist to All Friends when the audience is left out", async () => {
       const wishlist = await createWishlist(owner);
 
-      expect(wishlist.audience).toStrictEqual(ALL_FRIENDS);
+      expect(named(wishlist.audience)).toStrictEqual(ALL_FRIENDS);
       await expect(listedAudience(owner, wishlist.id)).resolves.toStrictEqual(
         ALL_FRIENDS
       );
@@ -178,7 +218,7 @@ describe("the Audience of a Wishlist", () => {
     it("creates a Wishlist for Only me", async () => {
       const wishlist = await createWishlist(owner, ONLY_ME);
 
-      expect(wishlist.audience).toStrictEqual(ONLY_ME);
+      expect(named(wishlist.audience)).toStrictEqual(ONLY_ME);
     });
 
     it("creates a Wishlist for Some of the caller's Circles and Friends", async () => {
@@ -189,7 +229,9 @@ describe("the Audience of a Wishlist", () => {
         some([circleId], [friend.id])
       );
 
-      expect(wishlist.audience).toStrictEqual(some([circleId], [friend.id]));
+      expect(named(wishlist.audience)).toStrictEqual(
+        some([circleId], [friend.id])
+      );
       await expect(listedAudience(owner, wishlist.id)).resolves.toStrictEqual(
         some([circleId], [friend.id])
       );
@@ -321,6 +363,61 @@ describe("the Audience of a Wishlist", () => {
       await expect(
         statusOf(setAudience(owner, deleted.id, ONLY_ME))
       ).resolves.toBe(404);
+    });
+  });
+
+  describe("how many Friends a Some lets in", () => {
+    it("counts a Friend named and in a named Circle once", async () => {
+      const [alice, bob, carol] = [
+        await signUp(),
+        await signUp(),
+        await signUp(),
+      ];
+
+      await befriend(alice, bob);
+      await befriend(alice, carol);
+
+      const family = await createCircle(alice, "Family");
+
+      await addToCircle(alice, family, bob);
+      await addToCircle(alice, family, carol);
+
+      const wishlist = await createWishlist(
+        alice,
+        some([family], [bob.id, carol.id])
+      );
+
+      await expect(listedFriendCount(alice, wishlist.id)).resolves.toBe(2);
+    });
+
+    it("counts a Friend in two named Circles once", async () => {
+      const [alice, bob, carol] = [
+        await signUp(),
+        await signUp(),
+        await signUp(),
+      ];
+
+      await befriend(alice, bob);
+      await befriend(alice, carol);
+
+      const family = await createCircle(alice, "Family");
+      const climbing = await createCircle(alice, "Climbing");
+
+      await addToCircle(alice, family, bob);
+      await addToCircle(alice, climbing, bob);
+      await addToCircle(alice, climbing, carol);
+
+      const wishlist = await createWishlist(alice, some([family, climbing]));
+
+      await expect(listedFriendCount(alice, wishlist.id)).resolves.toBe(2);
+    });
+
+    it("counts none for a Circle with nobody in it", async () => {
+      const empty = await createCircle(owner, "Empty");
+
+      const wishlist = await createWishlist(owner, some([empty]));
+
+      await expect(listedFriendCount(owner, wishlist.id)).resolves.toBe(0);
     });
   });
 
