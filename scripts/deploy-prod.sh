@@ -20,9 +20,29 @@ hook=$(netlify api listSiteBuildHooks --data "{\"site_id\":\"$site\"}" |
 git fetch -q --tags origin main
 head=$(git rev-parse origin/main)
 
+# The hook builds the branch's tip, not a commit: stop when main moved since
+# the fetch, or the build would ship a commit its tag does not point at.
+main_unmoved() {
+  [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$head" ] ||
+    { echo 'origin/main moved while you answered: run it again.'; exit 1; }
+}
+
+build() {
+  curl -fsS -X POST -d '{}' "$hook?trigger_title=deploy+$1"
+  echo "Production build of $1 started: https://app.netlify.com/projects/zenvie/deploys"
+}
+
 if last=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' "$head" 2>/dev/null); then
   subjects=$(git log --format=%s "$last..$head")
-  [ -n "$subjects" ] || { echo "origin/main is already $last: nothing to ship."; exit 1; }
+  if [ -z "$subjects" ]; then
+    # A failed hook call or build leaves the tag up with nothing shipped: build it again.
+    printf 'origin/main is already %s. Build %s again? [y/N] ' "$last" "$last"
+    read -r again
+    [ "$again" = y ] || { echo 'Cancelled.'; exit 1; }
+    main_unmoved
+    build "$last"
+    exit 0
+  fi
   IFS=. read -r major minor patch <<<"${last#v}"
   # A feat commit (`feat:`, `feat(scope):`, `feat!:`) gives a minor, anything else a patch.
   if grep -Eq '^feat(\([^)]*\))?!?:' <<<"$subjects"; then
@@ -46,9 +66,9 @@ version=${version#v}
 tag="v$version"
 git rev-parse -q --verify "refs/tags/$tag" >/dev/null && { echo "$tag already exists."; exit 1; }
 
+main_unmoved
 git tag -a "$tag" -m "$tag" "$head"
 git push -q origin "refs/tags/$tag" || { git tag -d "$tag" >/dev/null; echo "Could not push $tag."; exit 1; }
 echo "Tagged $tag on $(git rev-parse --short "$head") and pushed it."
 
-curl -fsS -X POST -d '{}' "$hook?trigger_title=deploy+$tag"
-echo "Production build of $tag started: https://app.netlify.com/projects/zenvie/deploys"
+build "$tag"
