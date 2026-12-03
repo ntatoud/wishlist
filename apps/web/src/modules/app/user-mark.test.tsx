@@ -83,16 +83,40 @@ describe(UserMark, () => {
     );
   });
 
-  it("shows the same picture when a picture hash is given", async () => {
+  it("loads the Profile picture from the URL of its hash", async () => {
+    await render(
+      <UserMark
+        data-testid="mark"
+        pictureHash="0123abcd"
+        userId="0196f0c4-0000-7000-8000-000000000002"
+      />
+    );
+
+    expect(
+      page
+        .getByTestId("mark")
+        .element()
+        .querySelector('img[src^="/api/"]')
+    ).toHaveAttribute(
+      "src",
+      "/api/users/0196f0c4-0000-7000-8000-000000000002/picture/0123abcd"
+    );
+  });
+
+  it("keeps the generated picture when the Profile picture fails to load", async () => {
+    // The test server has no picture: the request fails.
     await render(
       <>
         <UserMark data-testid="without" pictureHash={null} userId="user-1" />
-        <UserMark data-testid="with" pictureHash="abc123" userId="user-1" />
+        <UserMark data-testid="with" pictureHash="gone" userId="user-1" />
       </>
     );
 
     const without = page.getByTestId("without").getByRole("presentation");
     await expect.element(without).toBeInTheDocument();
+    await expect
+      .element(page.getByTestId("with"))
+      .toHaveAttribute("data-loading-status", "error");
     await expect
       .element(page.getByTestId("with").getByRole("presentation"))
       .toHaveAttribute("src", without.element().getAttribute("src") ?? "");

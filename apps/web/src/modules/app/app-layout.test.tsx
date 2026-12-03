@@ -20,6 +20,7 @@ const ada: typeof User.Type = {
   email: "ada@example.com",
   handle: "ada",
   id: "0196f0c4-0000-7000-8000-000000000001",
+  pictureHash: null,
   role: null,
 };
 
@@ -29,6 +30,7 @@ const grace: typeof User.Type = {
   email: "grace@example.com",
   handle: "grace",
   id: "0196f0c4-0000-7000-8000-000000000002",
+  pictureHash: null,
   role: "admin",
 };
 
@@ -213,6 +215,25 @@ describe("from a desktop width", () => {
 });
 
 describe("from a desktop width, the avatar menu", () => {
+  it("shows the User's initial without a Profile picture", async () => {
+    await renderOnDesktop("/");
+
+    const menu = page.getByRole("button", { name: "Account menu" });
+    await expect.element(menu).toHaveTextContent("A");
+    expect(menu.element().querySelector("img")).toBeNull();
+  });
+
+  it("shows the User's Profile picture", async () => {
+    await renderOnDesktop("/", { user: { ...ada, pictureHash: "0123abcd" } });
+
+    expect(
+      page
+        .getByRole("button", { name: "Account menu" })
+        .element()
+        .querySelector("img")
+    ).toHaveAttribute("src", `/api/users/${ada.id}/picture/0123abcd`);
+  });
+
   it("opens Account from the avatar menu", async () => {
     await renderOnDesktop("/");
 
