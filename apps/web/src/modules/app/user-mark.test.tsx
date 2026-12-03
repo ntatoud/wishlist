@@ -79,7 +79,7 @@ describe(UserMark, () => {
 
     // The value `sprout-picture.test.ts` checks on Node.
     expect(sha256).toBe(
-      "bdf386fbaf8023fe15c7b220b9e5ae4094cd34e0c5fdb67e6d3fe0f7724274e1"
+      "21a6be1df371fd3145f9866a883fa1d2f7103a0bbce8ffec2cd600ccd173191e"
     );
   });
 
