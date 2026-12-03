@@ -77,7 +77,6 @@ const Members = ({
       <li className="flex items-center gap-3 py-2 pr-2 pl-3" key={friend.id}>
         <UserMark
           aria-hidden
-          displayName={friend.displayName}
           pictureHash={null}
           userId={friend.id}
         />

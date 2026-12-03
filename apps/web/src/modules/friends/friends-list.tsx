@@ -54,7 +54,6 @@ const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => (
           to="/friends/$handle"
         >
           <UserMark
-            displayName={friend.displayName}
             pictureHash={null}
             userId={friend.id}
           />

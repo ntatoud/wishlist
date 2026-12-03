@@ -108,7 +108,6 @@ export const InvitePage = ({ token }: { readonly token: string }) => {
     <PublicLayout>
       <div className="flex flex-col items-center gap-5 text-center">
         <UserMark
-          displayName={inviter.displayName}
           pictureHash={null}
           size="lg"
           userId={inviter.id}

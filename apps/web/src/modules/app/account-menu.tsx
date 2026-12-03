@@ -42,7 +42,6 @@ export const AccountMenu = ({ user }: { readonly user: typeof User.Type }) => {
         }
       >
         <UserMark
-          displayName={user.displayName}
           pictureHash={null}
           userId={user.id}
         />

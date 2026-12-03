@@ -2,21 +2,29 @@ import type { ComponentProps } from "react";
 
 import { Avatar, AvatarFallback } from "@wishlist/ui/avatar";
 
+import { sproutPicture } from "#/modules/app/sprout-picture.ts";
+
 /**
- * A User's mark: the first letter of their display name. Takes their id and
- * picture hash for the Profile picture (#215), unused until it lands.
+ * A User's mark: their generated Sprouts picture, seeded by their id, so a
+ * rename keeps it. Decorative: the display name beside it names the User.
+ * Takes their picture hash for the Profile picture (#215), which will win
+ * over it once it lands.
  */
 export const UserMark = ({
-  displayName,
   pictureHash: _pictureHash,
-  userId: _userId,
+  userId,
   ...props
 }: Omit<ComponentProps<typeof Avatar>, "children"> & {
-  readonly displayName: string;
   readonly pictureHash: string | null;
   readonly userId: string;
 }) => (
   <Avatar {...props}>
-    <AvatarFallback>{displayName.slice(0, 1)}</AvatarFallback>
+    <AvatarFallback>
+      <img
+        alt=""
+        className="size-full rounded-full"
+        src={sproutPicture(userId)}
+      />
+    </AvatarFallback>
   </Avatar>
 );
