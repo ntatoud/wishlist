@@ -4,30 +4,108 @@ import { render } from "vitest-browser-react";
 
 import { UserMark } from "#/modules/app/user-mark.tsx";
 
+/** Renders one mark per id, side by side, and reads the picture each shows. */
+const picturesOf = async (
+  ...userIds: readonly string[]
+): Promise<readonly string[]> => {
+  const marks = userIds.map((userId, index) => ({
+    testId: `mark-${index}`,
+    userId,
+  }));
+
+  await render(
+    <>
+      {marks.map(({ testId, userId }) => (
+        <UserMark
+          data-testid={testId}
+          key={testId}
+          pictureHash={null}
+          userId={userId}
+        />
+      ))}
+    </>
+  );
+
+  return await Promise.all(
+    marks.map(async ({ testId }) => {
+      const picture = page.getByTestId(testId).getByRole("presentation");
+
+      await expect.element(picture).toBeInTheDocument();
+
+      return picture.element().getAttribute("src") ?? "";
+    })
+  );
+};
+
+const svgOf = (src: string): string =>
+  decodeURIComponent(src.slice(src.indexOf(",") + 1));
+
 describe(UserMark, () => {
-  it("shows the first letter of the display name", async () => {
+  it("shows a decorative generated picture", async () => {
     await render(
-      <UserMark
-        data-testid="mark"
-        displayName="Ada Lovelace"
-        pictureHash={null}
-        userId="user-1"
-      />
+      <UserMark data-testid="mark" pictureHash={null} userId="user-1" />
     );
 
-    await expect.element(page.getByTestId("mark")).toHaveTextContent("A");
+    const picture = page.getByTestId("mark").getByRole("presentation");
+    await expect.element(picture).toHaveAttribute("alt", "");
+    await expect
+      .element(picture)
+      .toHaveAttribute("src", expect.stringMatching(/^data:image\/svg\+xml/u));
   });
 
-  it("shows the same letter when a picture hash is given", async () => {
-    await render(
-      <UserMark
-        data-testid="mark"
-        displayName="Grace"
-        pictureHash="abc123"
-        userId="user-2"
-      />
+  it("gives the same User the same picture on every render", async () => {
+    const [first, second] = await picturesOf("user-1", "user-1");
+
+    expect(first).toBe(second);
+  });
+
+  it("gives two Users different pictures", async () => {
+    const [ada, grace] = await picturesOf("user-1", "user-2");
+
+    expect(ada).not.toBe(grace);
+  });
+
+  it("draws in the browser the picture the server draws", async () => {
+    const [src = ""] = await picturesOf("user-1");
+
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(src)
     );
 
-    await expect.element(page.getByTestId("mark")).toHaveTextContent("G");
+    const sha256 = [...new Uint8Array(digest)]
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("");
+
+    // The value `sprout-picture.test.ts` checks on Node.
+    expect(sha256).toBe(
+      "bdf386fbaf8023fe15c7b220b9e5ae4094cd34e0c5fdb67e6d3fe0f7724274e1"
+    );
+  });
+
+  it("shows the same picture when a picture hash is given", async () => {
+    await render(
+      <>
+        <UserMark data-testid="without" pictureHash={null} userId="user-1" />
+        <UserMark data-testid="with" pictureHash="abc123" userId="user-1" />
+      </>
+    );
+
+    const without = page.getByTestId("without").getByRole("presentation");
+    await expect.element(without).toBeInTheDocument();
+    await expect
+      .element(page.getByTestId("with").getByRole("presentation"))
+      .toHaveAttribute("src", without.element().getAttribute("src") ?? "");
+  });
+
+  it("draws a still picture that fetches nothing", async () => {
+    const [src = ""] = await picturesOf("user-1");
+    const svg = svgOf(src);
+
+    expect(svg).toMatch(/^<svg/u);
+    expect(svg).not.toMatch(/<animate|@keyframes|animation/u);
+    // Its licence names URLs as text; every reference points inside the SVG.
+    expect(svg).toMatch(/href="#/u);
+    expect(svg).not.toMatch(/(?:href|src)="(?!#)|url\((?!#)|@import/u);
   });
 });
