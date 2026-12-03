@@ -12,6 +12,7 @@ import { Skeleton } from "@wishlist/ui/skeleton";
 
 import { BackButton } from "#/modules/app/back-button.tsx";
 import { EmptyState } from "#/modules/app/empty-state.tsx";
+import { UserMark } from "#/modules/app/user-mark.tsx";
 import { FriendLoadError } from "#/modules/friends/friend-load-error.tsx";
 import { FriendPageFrame } from "#/modules/friends/friend-page-frame.tsx";
 import { FriendPagePending } from "#/modules/friends/friend-page-pending.tsx";
@@ -77,7 +78,7 @@ const Wishlists = ({ owner, wishlists }: Data) => (
 );
 
 const FriendWishlistsPending = () => (
-  <FriendPagePending label={m.friends_wishlists_loading()}>
+  <FriendPagePending label={m.friends_wishlists_loading()} withMark>
     <ul className="bg-card divide-y overflow-hidden rounded-2xl border">
       {SKELETON_ROWS.map((row) => (
         <li className="flex h-16 flex-col justify-center gap-2 px-4" key={row}>
@@ -105,6 +106,9 @@ const FriendWishlistsLoaded = ({
       back={<BackButton label={m.friends_back()} to="/friends" />}
       description={m.common_handle({ handle: owner.handle })}
       friend={owner}
+      mark={
+        <UserMark className="size-9" pictureHash={null} userId={owner.id} />
+      }
       onRemoved={onRemoved}
       refreshError={refreshError}
       refreshFailed={m.friends_wishlists_refresh_failed()}
