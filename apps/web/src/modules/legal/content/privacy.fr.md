@@ -1,6 +1,6 @@
 ## Responsable du traitement
 
-Zenvie est édité par Noé Tatoud, un particulier, à titre non professionnel. Écrivez à [privacy@zenvie.example](mailto:privacy@zenvie.example) pour toute question sur vos données, ou pour exercer vos droits. Aucun délégué à la protection des données n'est désigné.
+Zenvie est édité par Noé Tatoud, un particulier, à titre non professionnel. Écrivez à [zenvie.handstand384@simplelogin.com](mailto:zenvie.handstand384@simplelogin.com) pour toute question sur vos données, ou pour exercer vos droits. Aucun délégué à la protection des données n'est désigné.
 
 ## Ce que nous conservons et pourquoi
 

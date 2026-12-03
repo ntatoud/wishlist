@@ -1,6 +1,6 @@
 ## Controller
 
-Zenvie is run by Noé Tatoud, a private individual, on a non-professional basis. Write to [privacy@zenvie.example](mailto:privacy@zenvie.example) for any question about your data, or to exercise your rights. No data protection officer is appointed.
+Zenvie is run by Noé Tatoud, a private individual, on a non-professional basis. Write to [zenvie.handstand384@simplelogin.com](mailto:zenvie.handstand384@simplelogin.com) for any question about your data, or to exercise your rights. No data protection officer is appointed.
 
 ## What we keep and why
 
