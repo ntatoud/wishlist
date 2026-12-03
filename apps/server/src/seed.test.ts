@@ -2,61 +2,154 @@ import { assert, describe, it } from "@effect/vitest";
 import { Duration, Effect } from "effect";
 import { SqlClient } from "effect/sql";
 
+import { DEV_USERS } from "@wishlist/contracts/auth/dev-sign-in";
+
 import { replaceDataOnce } from "#/modules/database/index.ts";
 import { TestDatabase } from "#/modules/testing/index.ts";
 import { seed } from "#/seed.ts";
 
 const timeout = Duration.toMillis(Duration.seconds(60));
 
-const summary = Effect.gen(function* summary() {
+const TABLES = [
+  "users",
+  "friendships",
+  "circles",
+  "circle_members",
+  "wishlists",
+  "wishlist_audience_circles",
+  "wishlist_audience_friends",
+  "wishes",
+  "reservations",
+] as const;
+
+/** The number of rows of every table the seed fills. */
+const counts = Effect.gen(function* counts() {
+  const sql = yield* SqlClient.SqlClient;
+  const result: Record<string, number> = {};
+
+  for (const table of TABLES) {
+    const [row] = yield* sql<{ readonly count: number }>`
+      SELECT count(*)::int AS count FROM ${sql(table)}`;
+
+    result[table] = row?.count ?? 0;
+  }
+
+  return result;
+}).pipe(Effect.orDie);
+
+// Who sees each live Wishlist, as its Audience says.
+const VISIBLE = `
+  WITH friends AS (
+    SELECT first_user_id AS a, second_user_id AS b FROM friendships
+    UNION ALL
+    SELECT second_user_id, first_user_id FROM friendships
+  ),
+  visible AS (
+    SELECT l.id AS wishlist_id, f.b AS user_id
+    FROM wishlists l JOIN friends f ON f.a = l.owner_id
+    WHERE l.audience = 'all-friends'
+      OR (l.audience = 'some' AND (
+        EXISTS (SELECT 1 FROM wishlist_audience_friends af
+          WHERE af.wishlist_id = l.id AND af.friend_id = f.b)
+        OR EXISTS (SELECT 1 FROM wishlist_audience_circles ac
+          JOIN circle_members m ON m.circle_id = ac.circle_id
+          WHERE ac.wishlist_id = l.id AND m.friend_id = f.b)))
+  )`;
+
+/** Rows that break a rule the services hold, each named; none expected. */
+const broken = Effect.gen(function* broken() {
   const sql = yield* SqlClient.SqlClient;
 
-  const friends = yield* sql<{ readonly pair: string }>`
-    SELECT a.handle || '+' || b.handle AS pair FROM friendships
-    JOIN users a ON a.id = first_user_id
-    JOIN users b ON b.id = second_user_id`;
+  const rows = yield* sql.unsafe<{ readonly rule: string }>(`
+    ${VISIBLE}
+    SELECT 'Circle member not a Friend of its Owner' AS rule
+    FROM circle_members m JOIN circles c ON c.id = m.circle_id
+    WHERE NOT EXISTS (SELECT 1 FROM friends WHERE a = c.owner_id AND b = m.friend_id)
+    UNION ALL
+    SELECT 'Audience member not a Friend of the Owner'
+    FROM wishlist_audience_friends af JOIN wishlists l ON l.id = af.wishlist_id
+    WHERE NOT EXISTS (SELECT 1 FROM friends WHERE a = l.owner_id AND b = af.friend_id)
+    UNION ALL
+    SELECT 'Audience Circle of another Owner'
+    FROM wishlist_audience_circles ac
+    JOIN wishlists l ON l.id = ac.wishlist_id
+    JOIN circles c ON c.id = ac.circle_id
+    WHERE c.owner_id <> l.owner_id
+    UNION ALL
+    SELECT 'Audience some naming nobody'
+    FROM wishlists l WHERE l.audience = 'some'
+      AND NOT EXISTS (SELECT 1 FROM wishlist_audience_friends WHERE wishlist_id = l.id)
+      AND NOT EXISTS (SELECT 1 FROM wishlist_audience_circles WHERE wishlist_id = l.id)
+    UNION ALL
+    SELECT 'Secret Wish by someone who does not see its Wishlist'
+    FROM wishes w
+    WHERE w.added_by_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM visible v
+      WHERE v.wishlist_id = w.wishlist_id AND v.user_id = w.added_by_id)
+    UNION ALL
+    SELECT 'Reservation by someone who does not see its Wishlist'
+    FROM reservations r JOIN wishes w ON w.id = r.wish_id
+    WHERE NOT EXISTS (SELECT 1 FROM visible v
+      WHERE v.wishlist_id = w.wishlist_id AND v.user_id = r.user_id)
+    UNION ALL
+    SELECT 'Secret Wish reserved by its creator'
+    FROM reservations r JOIN wishes w ON w.id = r.wish_id
+    WHERE w.added_by_id = r.user_id
+  `);
 
-  const wishlists = yield* sql<{
-    readonly handle: string;
-    readonly wishes: number;
-  }>`
-    SELECT u.handle, count(w.id)::int AS wishes FROM wishlists l
-    JOIN users u ON u.id = l.owner_id
-    LEFT JOIN wishes w ON w.wishlist_id = l.id
-    GROUP BY u.handle ORDER BY u.handle`;
+  return rows.map(({ rule }) => rule);
+}).pipe(Effect.orDie);
+
+/** A few rows the dev sign-in pages and the tests above them rely on. */
+const landmarks = Effect.gen(function* landmarks() {
+  const sql = yield* SqlClient.SqlClient;
 
   const reservations = yield* sql<{ readonly reservation: string }>`
     SELECT u.handle || ':' || w.title AS reservation FROM reservations r
     JOIN users u ON u.id = r.user_id
-    JOIN wishes w ON w.id = r.wish_id`;
+    JOIN wishes w ON w.id = r.wish_id
+    WHERE u.handle = 'user' ORDER BY w.title`;
 
-  const flags = yield* sql<{
-    readonly name: string;
-    readonly enabled: boolean;
-  }>`
-    SELECT name, enabled FROM feature_flags ORDER BY name`;
+  const lonely = yield* sql<{ readonly handle: string }>`
+    SELECT handle FROM users u WHERE NOT EXISTS (
+      SELECT 1 FROM friendships
+      WHERE first_user_id = u.id OR second_user_id = u.id)`;
+
+  const audiences = yield* sql<{ readonly audience: string }>`
+    SELECT DISTINCT audience FROM wishlists ORDER BY audience`;
 
   return {
-    flags: flags.map(({ name, enabled }) => `${name}:${enabled}`),
-    friends: friends.map(({ pair }) => pair.split("+").toSorted().join("+")),
-    reservations: reservations.map(({ reservation }) => reservation),
-    wishlists: wishlists.map(({ handle, wishes }) => `${handle}:${wishes}`),
+    audiences: audiences.map(({ audience }) => audience),
+    lonely: lonely.map(({ handle }) => handle),
+    userReservations: reservations.map(({ reservation }) => reservation),
   };
 }).pipe(Effect.orDie);
 
 describe("pnpm db:seed's data", () => {
   it.effect(
-    "makes User and Friend Friends, each with a Wishlist of Wishes, User reserving one of Friend's, and runs again without doubling them",
+    "fills every table, keeps the services' rules, and runs again without doubling a row",
     () =>
       Effect.gen(function* seeds() {
         yield* seed;
+        const once = yield* counts;
+
         yield* seed;
 
-        assert.deepStrictEqual(yield* summary, {
-          flags: [],
-          friends: ["friend+user"],
-          reservations: ["user:Headphones"],
-          wishlists: ["friend:2", "user:3"],
+        assert.deepStrictEqual(yield* counts, once);
+        assert.strictEqual(once.users, DEV_USERS.length);
+
+        for (const table of TABLES) {
+          assert.isAbove(once[table] ?? 0, 0, table);
+        }
+
+        assert.deepStrictEqual(yield* broken, []);
+        assert.deepStrictEqual(yield* landmarks, {
+          audiences: ["all-friends", "only-me", "some"],
+          lonely: ["hugo"],
+          userReservations: [
+            "user:Dutch oven",
+            "user:Headphones",
+            "user:Mechanical keyboard",
+          ],
         });
       }).pipe(Effect.provide(TestDatabase)),
     timeout
@@ -68,12 +161,8 @@ describe("pnpm db:seed's data", () => {
       Effect.gen(function* fillsPreview() {
         assert.isTrue(yield* replaceDataOnce(seed));
 
-        assert.deepStrictEqual(yield* summary, {
-          flags: [],
-          friends: ["friend+user"],
-          reservations: ["user:Headphones"],
-          wishlists: ["friend:2", "user:3"],
-        });
+        assert.strictEqual((yield* counts).users, DEV_USERS.length);
+        assert.deepStrictEqual(yield* broken, []);
       }).pipe(Effect.provide(TestDatabase)),
     timeout
   );
