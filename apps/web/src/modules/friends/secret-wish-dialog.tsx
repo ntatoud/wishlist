@@ -12,7 +12,10 @@ import {
   settleStaleRefusal,
 } from "#/modules/friends/friend-wishes.ts";
 import { WishFormDialog } from "#/modules/wishlists/wish-form-dialog.tsx";
-import type { WishSubmission } from "#/modules/wishlists/wish-form-dialog.tsx";
+import type {
+  WishFormSetup,
+  WishSubmission,
+} from "#/modules/wishlists/wish-form-dialog.tsx";
 
 /** The Friend's Wishlist a Secret Wish is added to, and its Owner's name. */
 export interface SecretWishTarget {
@@ -22,10 +25,11 @@ export interface SecretWishTarget {
   readonly wishlistId: string;
 }
 
+type SecretWish = typeof FriendSecretWish.Type;
+
 const useSecretWishMutation = (
   target: SecretWishTarget,
-  wish: typeof FriendSecretWish.Type | null,
-  controller: ResponsiveDialogController
+  controller: ResponsiveDialogController<SecretWish | null>
 ) => {
   const add = useMutation(
     api.wishlists.addSecretWish.mutationOptions({
@@ -49,75 +53,70 @@ const useSecretWishMutation = (
     })
   );
 
+  const description = m.friends_secret_wish_add_description({
+    name: target.ownerName,
+  });
+
   // One branch picks the request, the choice and the words together.
-  if (wish === null) {
+  return (wish: SecretWish | null): WishFormSetup => {
+    if (wish === null) {
+      return {
+        offerGiving: true,
+        onSubmit: async ({ giving, payload }: WishSubmission) => {
+          await orSubmitFailed(
+            add.mutateAsync({
+              params: { handle: target.handle, id: target.wishlistId },
+              payload: { ...payload, reserve: giving },
+            }),
+            m.friends_secret_wish_add_failed()
+          );
+        },
+        words: {
+          description,
+          submit: m.wishes_add_submit(),
+          title: m.friends_secret_wish_add(),
+        },
+      };
+    }
+
     return {
-      offerGiving: true,
-      submit: async ({ giving, payload }: WishSubmission) => {
+      offerGiving: false,
+      onSubmit: async ({ payload }: WishSubmission) => {
         await orSubmitFailed(
-          add.mutateAsync({
-            params: { handle: target.handle, id: target.wishlistId },
-            payload: { ...payload, reserve: giving },
-          }),
-          m.friends_secret_wish_add_failed()
+          edit.mutateAsync({ params: { id: wish.id }, payload }),
+          m.friends_secret_wish_edit_failed()
         );
       },
       words: {
-        submit: m.wishes_add_submit(),
-        title: m.friends_secret_wish_add(),
+        description,
+        submit: m.wishes_edit_submit(),
+        title: m.friends_secret_wish_edit_title(),
       },
     };
-  }
-
-  return {
-    offerGiving: false,
-    submit: async ({ payload }: WishSubmission) => {
-      await orSubmitFailed(
-        edit.mutateAsync({ params: { id: wish.id }, payload }),
-        m.friends_secret_wish_edit_failed()
-      );
-    },
-    words: {
-      submit: m.wishes_edit_submit(),
-      title: m.friends_secret_wish_edit_title(),
-    },
   };
 };
 
 /**
- * The form of a Secret Wish, in a dialog, or a sheet on a phone: it adds one
- * to the Wishlist of `target` when `wish` is `null`, with the choice of
- * giving it or leaving it free, and edits `wish` otherwise. An edit refused
- * because the page is out of date closes it, and the Wishlist is read again.
+ * The form of a Secret Wish, in a dialog, or a sheet on a phone: opened with
+ * `null`, it adds one to the Wishlist of `target`, with the choice of giving
+ * it or leaving it free; opened with a Secret Wish, it edits that one. An
+ * edit refused because the page is out of date closes it, and the Wishlist is
+ * read again.
  */
 export const SecretWishDialog = ({
   controller,
   target,
-  wish,
 }: {
-  readonly controller: ResponsiveDialogController;
+  readonly controller: ResponsiveDialogController<SecretWish | null>;
   readonly target: SecretWishTarget;
-  readonly wish: typeof FriendSecretWish.Type | null;
 }) => {
-  const { offerGiving, submit, words } = useSecretWishMutation(
-    target,
-    wish,
-    controller
-  );
+  const setup = useSecretWishMutation(target, controller);
 
   return (
     <WishFormDialog
       controller={controller}
       currency={target.currency}
-      offerGiving={offerGiving}
-      onSubmit={submit}
-      wish={wish}
-      words={{
-        description: m.friends_secret_wish_add_description({
-          name: target.ownerName,
-        }),
-        ...words,
-      }}
+      setup={setup}
     />
   );
 };

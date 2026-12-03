@@ -8,10 +8,13 @@ import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog"
 
 import { api } from "#/lib/api.ts";
 import { WishFormDialog } from "#/modules/wishlists/wish-form-dialog.tsx";
-import type { WishSubmission } from "#/modules/wishlists/wish-form-dialog.tsx";
+import type {
+  WishFormSetup,
+  WishSubmission,
+} from "#/modules/wishlists/wish-form-dialog.tsx";
 import { refetchWishes } from "#/modules/wishlists/wishlist-mutations.ts";
 
-const useWishMutation = (wishlist: Wishlist, wish: OwnedWish | null) => {
+const useWishMutation = (wishlist: Wishlist) => {
   const add = useMutation(
     api.wishlists.addWish.mutationOptions({
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
@@ -28,46 +31,51 @@ const useWishMutation = (wishlist: Wishlist, wish: OwnedWish | null) => {
     })
   );
 
-  return async ({ payload }: WishSubmission) => {
-    await (wish === null
-      ? orSubmitFailed(
-          add.mutateAsync({ params: { id: wishlist.id }, payload }),
-          m.wishes_add_failed()
-        )
-      : orSubmitFailed(
+  return (wish: OwnedWish | null): WishFormSetup => {
+    if (wish === null) {
+      return {
+        offerGiving: false,
+        onSubmit: async ({ payload }: WishSubmission) => {
+          await orSubmitFailed(
+            add.mutateAsync({ params: { id: wishlist.id }, payload }),
+            m.wishes_add_failed()
+          );
+        },
+        words: { submit: m.wishes_add_submit(), title: m.wishes_add_title() },
+      };
+    }
+
+    return {
+      offerGiving: false,
+      onSubmit: async ({ payload }: WishSubmission) => {
+        await orSubmitFailed(
           edit.mutateAsync({ params: { id: wish.id }, payload }),
           m.wishes_edit_failed()
-        ));
+        );
+      },
+      words: { submit: m.wishes_edit_submit(), title: m.wishes_edit_title() },
+    };
   };
 };
 
 /**
- * The form of a Wish, in a dialog, or a sheet on a phone: it adds a Wish to `wishlist` when `wish`
- * is `null`, and edits `wish` otherwise.
+ * The form of a Wish, in a dialog, or a sheet on a phone: opened with `null`,
+ * it adds a Wish to `wishlist`; opened with a Wish, it edits that Wish.
  */
 export const WishDialog = ({
   wishlist,
-  wish,
   controller,
 }: {
   readonly wishlist: Wishlist;
-  readonly wish: OwnedWish | null;
-  readonly controller: ResponsiveDialogController;
+  readonly controller: ResponsiveDialogController<OwnedWish | null>;
 }) => {
-  const submit = useWishMutation(wishlist, wish);
+  const setup = useWishMutation(wishlist);
 
   return (
     <WishFormDialog
       controller={controller}
       currency={wishlist.currency}
-      offerGiving={false}
-      onSubmit={submit}
-      wish={wish}
-      words={
-        wish === null
-          ? { submit: m.wishes_add_submit(), title: m.wishes_add_title() }
-          : { submit: m.wishes_edit_submit(), title: m.wishes_edit_title() }
-      }
+      setup={setup}
     />
   );
 };
