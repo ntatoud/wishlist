@@ -52,9 +52,9 @@ interface Sent {
 
 /**
  * Serves the list from `notifications` and answers every other request with
- * 204. Returns the requests other than reads.
+ * `status`, 204 unless told. Returns the requests other than reads.
  */
-const serve = (notifications: readonly NotificationJson[]) => {
+const serve = (notifications: readonly NotificationJson[], status = 204) => {
   const sent: Sent[] = [];
 
   onTestFinished(() => {
@@ -74,7 +74,7 @@ const serve = (notifications: readonly NotificationJson[]) => {
 
       sent.push({ method: request.method, path });
 
-      return new Response(null, { status: 204 });
+      return new Response(null, { status });
     })
   );
 
@@ -224,6 +224,22 @@ describe("the Notifications page", () => {
         },
       ]);
     });
+  });
+
+  it("slides one back when its delete fails after a swipe", async () => {
+    serve([newFriend("alice")], 500);
+    await renderPage();
+    const row = item("@alice");
+    await expect.element(row).toBeVisible();
+
+    swipeLeft(row.element(), 150);
+
+    await expect
+      .element(page.getByText("Could not update your Notifications."))
+      .toBeVisible();
+    await expect
+      .poll(() => row.element().getAttribute("style"))
+      .toContain("--swipe-x: 0px");
   });
 
   it("keeps one swiped too short, and opens nothing", async () => {

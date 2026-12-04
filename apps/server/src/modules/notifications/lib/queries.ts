@@ -11,7 +11,7 @@ import { countColumn, db, makeCountRows } from "#/modules/database/index.ts";
 
 type Tables = typeof db extends Kysely<infer Schema> ? Schema : never;
 
-type Notifications = ExpressionBuilder<Tables, "notifications">;
+type NotificationsTable = ExpressionBuilder<Tables, "notifications">;
 
 /** Past it, a Notification is deleted on its User's next list. */
 const expiry = sql<Date>`now() - interval '90 days'`;
@@ -21,7 +21,7 @@ const expiry = sql<Date>`now() - interval '90 days'`;
  * for a new Friend, while they are still Friends. A kind this does not know
  * is never visible.
  */
-const isVisible = (eb: Notifications) =>
+const isVisible = (eb: NotificationsTable) =>
   eb.and([
     eb("notifications.kind", "=", "new-friend"),
     eb.exists(

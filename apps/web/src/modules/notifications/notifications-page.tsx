@@ -33,7 +33,7 @@ const NoNotifications = () => (
   />
 );
 
-const Notifications = ({
+const NotificationList = ({
   notifications,
 }: {
   readonly notifications: readonly (typeof Notification.Type)[];
@@ -46,9 +46,13 @@ const Notifications = ({
         <NotificationItem
           key={notification.id}
           notification={notification}
-          onDelete={() => {
-            remove.mutate({ params: { id: notification.id } });
-          }}
+          onDelete={async () =>
+            await remove
+              .mutateAsync({ params: { id: notification.id } })
+              .then(() => true)
+              // The mutation's own `onError` tells the User.
+              .catch(() => false)
+          }
           onOpen={() => {
             if (!notification.read) {
               markRead.mutate({ params: { id: notification.id } });
@@ -123,7 +127,7 @@ export const NotificationsPage = () => (
       options={listOptions}
       skeleton={<NotificationsSkeleton />}
     >
-      {(notifications) => <Notifications notifications={notifications} />}
+      {(notifications) => <NotificationList notifications={notifications} />}
     </ListQueryStates>
   </div>
 );

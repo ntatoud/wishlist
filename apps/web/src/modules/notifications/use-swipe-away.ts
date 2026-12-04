@@ -14,11 +14,12 @@ interface Drag {
 }
 
 /**
- * Swipes a row away to the left with a finger, then calls `onSwiped`; a
- * mouse leaves it be, it has the row's × button. A drag that starts upright
- * is a scroll, left to the page. A tap after a drag opens nothing.
+ * Swipes a row away to the left with a finger, then calls `onSwiped`, which
+ * answers whether the row went; one that stays slides back. A mouse leaves it
+ * be, it has the row's × button. A drag that starts upright is a scroll, left
+ * to the page. A tap after a drag opens nothing.
  */
-export const useSwipeAway = (onSwiped: () => void) => {
+export const useSwipeAway = (onSwiped: () => Promise<boolean>) => {
   const [offset, setOffset] = useState(0);
   const drag = useRef<Drag | null>(null);
   const dragged = useRef(false);
@@ -26,6 +27,12 @@ export const useSwipeAway = (onSwiped: () => void) => {
   const reset = () => {
     drag.current = null;
     setOffset(0);
+  };
+
+  const slideBackUnlessRemoved = async () => {
+    if (!(await onSwiped())) {
+      reset();
+    }
   };
 
   return {
@@ -83,7 +90,7 @@ export const useSwipeAway = (onSwiped: () => void) => {
           event.clientX - current.x <= -SWIPE_DISTANCE
         ) {
           drag.current = null;
-          onSwiped();
+          void slideBackUnlessRemoved();
 
           return;
         }

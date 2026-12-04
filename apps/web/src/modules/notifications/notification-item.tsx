@@ -24,7 +24,8 @@ export const NotificationItem = ({
 }: {
   readonly notification: typeof NewFriendNotification.Type;
   readonly onOpen: () => void;
-  readonly onDelete: () => void;
+  /** Answers whether it was deleted. */
+  readonly onDelete: () => Promise<boolean>;
 }) => {
   const { friend, read, updatedAt } = notification;
   const swipe = useSwipeAway(onDelete);
@@ -68,7 +69,9 @@ export const NotificationItem = ({
       </Link>
       <Button
         aria-label={m.notifications_delete()}
-        onClick={onDelete}
+        onClick={() => {
+          void onDelete();
+        }}
         size="icon"
         variant="ghost"
       >
