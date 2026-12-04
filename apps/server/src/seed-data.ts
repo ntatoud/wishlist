@@ -71,6 +71,25 @@ export const FRIENDSHIPS: readonly (readonly [SeedHandle, SeedHandle])[] = [
   ["felix", "gabrielle"],
 ];
 
+interface SeedNotification {
+  /** Who reads it. */
+  readonly user: SeedHandle;
+  /** The new Friend it is about: one of `FRIENDSHIPS`, so it shows. */
+  readonly friend: SeedHandle;
+  readonly hoursAgo: number;
+  readonly read?: boolean;
+}
+
+/** New Friend Notifications of the dev Users the sign-in page offers, read and unread. */
+export const NOTIFICATIONS: readonly SeedNotification[] = [
+  { friend: "emma", hoursAgo: 2, user: "user" },
+  { friend: "chloe", hoursAgo: 26, user: "user" },
+  { friend: "david", hoursAgo: 120, read: true, user: "user" },
+  { friend: "bastien", hoursAgo: 5, user: "friend" },
+  { friend: "alice", hoursAgo: 72, read: true, user: "friend" },
+  { friend: "user", hoursAgo: 30, user: "admin" },
+];
+
 export const CIRCLES: readonly SeedCircle[] = [
   { members: ["alice", "chloe"], name: "Family", owner: "user" },
   { members: ["bastien", "david"], name: "Work", owner: "user" },
