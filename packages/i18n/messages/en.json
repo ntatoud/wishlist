@@ -263,6 +263,8 @@
   "feedback_submit": "Send",
   "feedback_sent": "Thanks, your feedback is sent.",
   "feedback_failed": "Could not send your feedback. Try again.",
+  "feedback_issue_link": "See the issue",
+  "feedback_not_filed": "GitHub could not take your feedback. Try again.",
   "feedback_limit_reached": "You sent a lot of feedback today. You can send more from {retryAt}.",
   "reserved_title": "Reserved",
   "reserved_empty_title": "Nothing reserved yet",

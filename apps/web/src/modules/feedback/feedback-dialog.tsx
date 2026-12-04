@@ -5,6 +5,7 @@ import { DateTime, Effect, Schema } from "effect";
 import {
   FeedbackKind,
   FeedbackLimitReached,
+  FeedbackNotFiled,
   FeedbackText,
 } from "@wishlist/contracts/feedback/feedback";
 import {
@@ -35,6 +36,34 @@ const emptyFeedback: typeof FeedbackForm.Encoded = { kind: "bug", text: "" };
 
 const isLimitReached = Schema.is(FeedbackLimitReached);
 
+const isNotFiled = Schema.is(FeedbackNotFiled);
+
+/** Why a send failed, in the words the User reads above Send. */
+const failureMessage = (
+  error: typeof FeedbackLimitReached.Type | typeof FeedbackNotFiled.Type | null
+): string => {
+  if (error === null) {
+    return m.feedback_failed();
+  }
+
+  // Past the limit, it says when the User can send again.
+  return isLimitReached(error)
+    ? m.feedback_limit_reached({
+        retryAt: formatDateTime(DateTime.toDateUtc(error.retryAt)),
+      })
+    : m.feedback_not_filed();
+};
+
+/** Thanks the User, with a link to the issue when one was filed. */
+const thank = (issueUrl: string | null) => {
+  toast.success(
+    m.feedback_sent(),
+    issueUrl === null
+      ? {}
+      : { action: { href: issueUrl, label: m.feedback_issue_link() } }
+  );
+};
+
 const kinds = () => [
   { label: m.feedback_kind_bug(), value: "bug" },
   { label: m.feedback_kind_idea(), value: "idea" },
@@ -52,29 +81,26 @@ const useFeedbackForm = (controller: ResponsiveDialogController) => {
   return useAppForm({
     ...schemaFormOptions(FeedbackForm, emptyFeedback),
     onSubmit: async ({ value }) => {
-      await Effect.runPromise(
+      const { issueUrl } = await Effect.runPromise(
         Effect.tryPromise({
-          // Past the limit, it says when the User can send again.
           catch: (error) =>
             new SubmitFailedError(
-              isLimitReached(error)
-                ? m.feedback_limit_reached({
-                    retryAt: formatDateTime(DateTime.toDateUtc(error.retryAt)),
-                  })
-                : m.feedback_failed(),
+              failureMessage(
+                isLimitReached(error) || isNotFiled(error) ? error : null
+              ),
               { cause: error }
             ),
-          try: async () => {
+          try: async () =>
             await send.mutateAsync({
               payload: {
                 ...decodeFeedbackForm(value),
                 context: feedbackContext(route),
               },
-            });
-          },
+            }),
         })
       );
-      toast.success(m.feedback_sent());
+
+      thank(issueUrl);
       controller.close();
     },
   });

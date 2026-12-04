@@ -275,7 +275,7 @@ describe("from a desktop width, the avatar menu", () => {
           decodeRoute(await new Request(input, init).json()).context.route
         );
 
-        return new Response(null, { status: 204 });
+        return Response.json({ issueUrl: null });
       })
     );
     await renderOnDesktop("/wishlists/0196f0c4-0000-7000-8000-00000000000a");

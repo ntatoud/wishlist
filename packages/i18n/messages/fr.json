@@ -263,6 +263,8 @@
   "feedback_submit": "Envoyer",
   "feedback_sent": "Merci, votre avis est envoyé.",
   "feedback_failed": "Impossible d'envoyer votre avis. Réessayez.",
+  "feedback_issue_link": "Voir le ticket",
+  "feedback_not_filed": "GitHub n'a pas pu recevoir votre avis. Réessayez.",
   "feedback_limit_reached": "Vous avez envoyé beaucoup d'avis aujourd'hui. Vous pourrez en envoyer d'autres à partir du {retryAt}.",
   "reserved_title": "Réservées",
   "reserved_empty_title": "Aucune réservation pour l'instant",

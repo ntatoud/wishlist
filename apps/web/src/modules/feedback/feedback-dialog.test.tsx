@@ -9,8 +9,9 @@ import { renderAccountPage } from "#/modules/account/testing/render-account-page
 const decodeFeedback = Schema.decodeUnknownSync(FeedbackInput);
 
 /**
- * Answers the Feedback endpoint as the server would, with `answer` for a
- * refusal, and keeps the Feedback the page sent to it.
+ * Answers the Feedback endpoint as the server would, with `answer` for an
+ * issue filed or a refusal, and keeps the Feedback the page sent to it.
+ * Without `answer`, it answers as a local run does: no issue filed.
  */
 const serveFeedback = (answer?: { status: number; body: object }) => {
   const sent: (typeof FeedbackInput.Type)[] = [];
@@ -26,7 +27,7 @@ const serveFeedback = (answer?: { status: number; body: object }) => {
       sent.push(decodeFeedback(await request.json()));
 
       return answer === undefined
-        ? new Response(null, { status: 204 })
+        ? Response.json({ issueUrl: null })
         : Response.json(answer.body, { status: answer.status });
     })
   );
@@ -112,6 +113,39 @@ describe("sending feedback from the Account page", () => {
     ]);
   });
 
+  it("links the thanks to the issue it filed, in a new tab", async () => {
+    serveFeedback({
+      body: { issueUrl: "https://github.com/ntatoud/zenvie/issues/400" },
+      status: 200,
+    });
+    await renderAccountPage();
+
+    await sendFeedback("Bug", "The share link opens a blank page.");
+
+    const link = page
+      .getByRole("listitem", { name: "Thanks, your feedback is sent." })
+      .getByRole("link", { name: "See the issue" });
+
+    await expect
+      .element(link)
+      .toHaveAttribute("href", "https://github.com/ntatoud/zenvie/issues/400");
+    await expect.element(link).toHaveAttribute("target", "_blank");
+  });
+
+  it("offers no link where no issue is filed", async () => {
+    serveFeedback();
+    await renderAccountPage();
+
+    await sendFeedback("Bug", "The share link opens a blank page.");
+
+    const thanks = page.getByRole("listitem", {
+      name: "Thanks, your feedback is sent.",
+    });
+
+    await expect.element(thanks).toBeVisible();
+    await expect.element(thanks.getByRole("link")).not.toBeInTheDocument();
+  });
+
   it("refuses a text under 10 characters without sending it", async () => {
     const sent = serveFeedback();
     await renderAccountPage();
@@ -146,6 +180,24 @@ describe("sending feedback from the Account page", () => {
       )
       .toBeVisible();
     await expect.element(message()).toBeVisible();
+  });
+
+  it("says GitHub failed and keeps the message, when it could not file the issue", async () => {
+    serveFeedback({ body: { _tag: "FeedbackNotFiled" }, status: 502 });
+    await renderAccountPage();
+
+    await sendFeedback("Bug", "The share link opens a blank page.");
+
+    await expect
+      .element(
+        dialog()
+          .getByText("GitHub could not take your feedback. Try again.")
+          .first()
+      )
+      .toBeVisible();
+    await expect
+      .element(message())
+      .toHaveValue("The share link opens a blank page.");
   });
 
   it("says so when the server fails to send it", async () => {
