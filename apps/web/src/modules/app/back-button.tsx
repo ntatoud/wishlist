@@ -1,5 +1,5 @@
+import { RiArrowLeftLine } from "@remixicon/react";
 import { createLink, useCanGoBack, useRouter } from "@tanstack/react-router";
-import { ArrowLeftIcon } from "lucide-react";
 import type { ComponentProps, MouseEvent } from "react";
 
 import { m } from "@zenvie/i18n/messages";
@@ -64,7 +64,7 @@ const BackAnchor = ({
       })}
       onClick={goBack}
     >
-      <ArrowLeftIcon
+      <RiArrowLeftLine
         aria-hidden
         className={withText ? "size-4" : "size-5"}
         data-icon={withText ? "inline-start" : undefined}

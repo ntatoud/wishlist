@@ -15,13 +15,13 @@
     "test": "vp test run --passWithNoTests"
   },
   "dependencies": {
+    "@remixicon/react": "catalog:",
     "@tanstack/react-form": "1.33.6",
     "@tanstack/react-hotkeys": "catalog:",
     "@zenvie/i18n": "workspace:*",
     "@zenvie/ui": "workspace:*",
     "cn": "0.5.2",
-    "effect": "catalog:",
-    "lucide-react": "catalog:"
+    "effect": "catalog:"
   },
   "devDependencies": {
     "@effect/tsgo": "catalog:",

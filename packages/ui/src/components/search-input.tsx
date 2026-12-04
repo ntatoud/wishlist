@@ -1,5 +1,5 @@
+import { RiCloseLine, RiSearchLine } from "@remixicon/react";
 import { InputClear } from "@ui-sdk/react/input";
-import { SearchIcon, XIcon } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactElement, Ref } from "react";
 
@@ -121,7 +121,7 @@ const ClearSearchButton = ({ label }: { label: string }): ReactElement => (
     render={<InputGroupButton size="icon-xs" className="mr-1" />}
     aria-label={label}
   >
-    <XIcon aria-hidden="true" />
+    <RiCloseLine aria-hidden="true" />
   </InputClear>
 );
 
@@ -178,7 +178,7 @@ function SearchInput({
   return (
     <InputGroup size={size} className={className}>
       <InputGroupAddon>
-        <SearchIcon aria-hidden="true" />
+        <RiSearchLine aria-hidden="true" />
       </InputGroupAddon>
       <SearchField
         search={search}

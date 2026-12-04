@@ -1,5 +1,5 @@
+import { RiAddLine, RiGiftLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
-import { GiftIcon, PlusIcon } from "lucide-react";
 
 import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
 import { m } from "@zenvie/i18n/messages";
@@ -26,13 +26,13 @@ const NoWishes = ({ onAdd }: { readonly onAdd: () => Promise<void> }) => (
   <EmptyState
     action={
       <Button onClick={onAdd}>
-        <PlusIcon aria-hidden />
+        <RiAddLine aria-hidden />
         {m.wishes_add()}
       </Button>
     }
     className="border"
     description={m.wishes_empty_description()}
-    icon={<GiftIcon aria-hidden />}
+    icon={<RiGiftLine aria-hidden />}
     title={m.wishes_empty_title()}
   />
 );

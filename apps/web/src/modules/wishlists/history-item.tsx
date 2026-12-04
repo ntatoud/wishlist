@@ -1,6 +1,6 @@
+import { RiResetLeftLine } from "@remixicon/react";
 import { useMutation } from "@tanstack/react-query";
 import { DateTime } from "effect";
-import { RotateCcwIcon } from "lucide-react";
 
 import type { ArchivedWish } from "@zenvie/contracts/wishlists/archived-wish";
 import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
@@ -57,7 +57,7 @@ export const HistoryItem = ({
         size="sm"
         variant="outline"
       >
-        <RotateCcwIcon aria-hidden />
+        <RiResetLeftLine aria-hidden />
         {m.wishes_restore()}
       </Button>
     </li>

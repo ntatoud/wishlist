@@ -1,7 +1,7 @@
+import { RiBookmarkLine } from "@remixicon/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import { Schema } from "effect";
-import { BookmarkXIcon } from "lucide-react";
 
 import { FriendNotFound } from "@zenvie/contracts/friends/friend";
 import { m } from "@zenvie/i18n/messages";
@@ -93,7 +93,7 @@ const CancelledReservations = ({
   >
     {lines.map((line) => (
       <li className="flex gap-2" key={line}>
-        <BookmarkXIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+        <RiBookmarkLine aria-hidden className="mt-0.5 size-4 shrink-0" />
         <span>{line}</span>
       </li>
     ))}

@@ -1,7 +1,7 @@
+import { RiArrowRightSLine, RiGiftLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { Option } from "effect";
-import { ChevronRightIcon, GiftIcon } from "lucide-react";
 
 import type { FriendWishlistList } from "@zenvie/contracts/wishlists/friend-wishlist";
 import { formatDay } from "@zenvie/i18n/format";
@@ -34,7 +34,7 @@ const NoWishlists = ({ name }: { readonly name: string }) => (
   <EmptyState
     className="border"
     description={m.friends_wishlists_empty_description({ name })}
-    icon={<GiftIcon aria-hidden />}
+    icon={<RiGiftLine aria-hidden />}
     title={m.friends_wishlists_empty_title()}
   />
 );
@@ -74,7 +74,7 @@ const Wishlists = ({ owner, wishlists }: Data) => (
                 />
               )}
             </span>
-            <ChevronRightIcon
+            <RiArrowRightSLine
               aria-hidden
               className="text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
             />

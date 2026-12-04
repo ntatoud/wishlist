@@ -1,10 +1,10 @@
 import {
-  EllipsisIcon,
-  EyeOffIcon,
-  PencilIcon,
-  PlusIcon,
-  Trash2Icon,
-} from "lucide-react";
+  RiAddLine,
+  RiDeleteBinLine,
+  RiEyeOffLine,
+  RiMoreLine,
+  RiPencilLine,
+} from "@remixicon/react";
 import { useId } from "react";
 
 import type { FriendSecretWish } from "@zenvie/contracts/wishlists/friend-wishlist";
@@ -67,7 +67,7 @@ const MySecretWishMenu = ({
         />
       }
     >
-      <EllipsisIcon aria-hidden />
+      <RiMoreLine aria-hidden />
     </MenuTrigger>
     <MenuContent>
       <MenuItem
@@ -75,7 +75,7 @@ const MySecretWishMenu = ({
           await actions.edit(wish);
         }}
       >
-        <PencilIcon aria-hidden />
+        <RiPencilLine aria-hidden />
         {m.wishes_edit()}
       </MenuItem>
       <MenuSeparator />
@@ -85,7 +85,7 @@ const MySecretWishMenu = ({
           await actions.remove(wish);
         }}
       >
-        <Trash2Icon aria-hidden />
+        <RiDeleteBinLine aria-hidden />
         {m.wishes_delete()}
       </MenuItem>
     </MenuContent>
@@ -126,7 +126,7 @@ export const SecretWishes = ({
             {m.friends_secret_wishes_title()}
           </h2>
           <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
-            <EyeOffIcon aria-hidden className="size-4 shrink-0" />
+            <RiEyeOffLine aria-hidden className="size-4 shrink-0" />
             {m.friends_secret_wishes_hidden({ name })}
           </p>
         </div>
@@ -138,7 +138,7 @@ export const SecretWishes = ({
           size="sm"
           variant="secondary"
         >
-          <PlusIcon aria-hidden />
+          <RiAddLine aria-hidden />
           {m.friends_secret_wish_add_short()}
         </Button>
       </div>

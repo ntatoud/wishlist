@@ -1,4 +1,4 @@
-import { PlusIcon, SparkleIcon } from "lucide-react";
+import { RiAddLargeLine, RiSparkling2Fill } from "@remixicon/react";
 import type { ReactNode } from "react";
 
 import {
@@ -12,10 +12,10 @@ import {
 /** Confetti scattered around the icon, in the brand colors. */
 const Confetti = () => (
   <div aria-hidden className="pointer-events-none absolute inset-0">
-    <SparkleIcon className="text-logo-bow fill-logo-bow absolute -top-3 -right-5 size-4" />
+    <RiSparkling2Fill className="text-logo-bow absolute -top-3 -right-5 size-4" />
     <span className="bg-primary/60 absolute -bottom-1 -left-5 size-2 rounded-full" />
     <span className="border-chart-4 absolute -top-2 -left-4 size-3 rounded-full border-2" />
-    <PlusIcon className="text-primary/70 absolute -right-6 bottom-1 size-3.5 stroke-3" />
+    <RiAddLargeLine className="text-primary/70 absolute -right-6 bottom-1 size-3.5" />
     <span className="bg-logo-bow absolute top-1/2 -right-9 size-1.5 rounded-full" />
   </div>
 );

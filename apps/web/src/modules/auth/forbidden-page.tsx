@@ -1,4 +1,4 @@
-import { ShieldXIcon } from "lucide-react";
+import { RiShieldCrossLine } from "@remixicon/react";
 
 import { m } from "@zenvie/i18n/messages";
 
@@ -10,7 +10,7 @@ export const ForbiddenPage = () => (
     back={m.auth_forbidden_back()}
     className="border"
     description={m.auth_forbidden_description()}
-    icon={<ShieldXIcon aria-hidden />}
+    icon={<RiShieldCrossLine aria-hidden />}
     title={m.auth_forbidden_title()}
   />
 );

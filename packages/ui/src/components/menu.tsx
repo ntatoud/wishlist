@@ -1,5 +1,6 @@
 "use client";
 
+import { RiArrowRightSLine } from "@remixicon/react";
 import {
   MenuCheckboxItem as MenuCheckboxItemPrimitive,
   MenuContent as MenuContentPrimitive,
@@ -13,7 +14,6 @@ import {
   MenuSubTrigger as MenuSubTriggerPrimitive,
 } from "@ui-sdk/react/menu";
 import { cn } from "cn";
-import { ChevronRightIcon } from "lucide-react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 
 import { MenuCheckboxIndicator } from "#/lib/menu-checkbox-indicator.tsx";
@@ -98,7 +98,7 @@ function MenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon aria-hidden="true" className="ml-auto" />
+      <RiArrowRightSLine aria-hidden="true" className="ml-auto" />
     </MenuSubTriggerPrimitive>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { RiCheckLine } from "@remixicon/react";
 import {
   ComboboxContent as ComboboxContentPrimitive,
   ComboboxEmpty as ComboboxEmptyPrimitive,
@@ -9,7 +10,6 @@ import {
   ComboboxList as ComboboxListPrimitive,
 } from "@ui-sdk/react/combobox";
 import { cn } from "cn";
-import { CheckIcon } from "lucide-react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 
 import { InputGroup, inputGroupInputClassName } from "@zenvie/ui/input-group";
@@ -94,7 +94,7 @@ function ComboboxItem<Value = string>({
     >
       {children}
       <ComboboxItemIndicator className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
-        <CheckIcon aria-hidden="true" />
+        <RiCheckLine aria-hidden="true" />
       </ComboboxItemIndicator>
     </ComboboxItemPrimitive>
   );

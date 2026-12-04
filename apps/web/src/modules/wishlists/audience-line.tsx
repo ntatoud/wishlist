@@ -1,6 +1,6 @@
+import { RiGroupLine, RiLockLine, RiUserFollowLine } from "@remixicon/react";
+import type { RemixiconComponentType } from "@remixicon/react";
 import { cn } from "cn";
-import { LockIcon, UsersIcon, UserRoundCheckIcon } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 
 import type { OwnedAudience } from "@zenvie/contracts/wishlists/audience";
 import { m } from "@zenvie/i18n/messages";
@@ -12,21 +12,21 @@ const someSummary = (friendCount: number): string =>
     : m.wishlists_audience_some_many({ count: friendCount });
 
 interface Line {
-  readonly Icon: LucideIcon;
+  readonly Icon: RemixiconComponentType;
   readonly text: string;
 }
 
 const lineOf = (audience: typeof OwnedAudience.Type): Line => {
   if (audience.kind === "all-friends") {
-    return { Icon: UsersIcon, text: m.wishlists_audience_all_friends() };
+    return { Icon: RiGroupLine, text: m.wishlists_audience_all_friends() };
   }
 
   if (audience.kind === "only-me") {
-    return { Icon: LockIcon, text: m.wishlists_audience_only_me() };
+    return { Icon: RiLockLine, text: m.wishlists_audience_only_me() };
   }
 
   return {
-    Icon: UserRoundCheckIcon,
+    Icon: RiUserFollowLine,
     text: someSummary(audience.friendCount),
   };
 };

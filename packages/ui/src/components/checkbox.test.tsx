@@ -49,13 +49,13 @@ describe("the Checkbox", () => {
     const screen = await render(<Checkbox aria-label="All rows" checked />);
     const control = page.getByRole("checkbox", { name: "All rows" });
 
-    await expect.element(control).toContainHTML("lucide-check");
+    await expect.element(control).toContainHTML('data-icon="check"');
 
     await screen.rerender(
       <Checkbox aria-label="All rows" checked="indeterminate" />
     );
 
     await expect.element(control).toHaveAttribute("aria-checked", "mixed");
-    await expect.element(control).toContainHTML("lucide-minus");
+    await expect.element(control).toContainHTML('data-icon="dash"');
   });
 });

@@ -1,4 +1,4 @@
-import { ImageIcon, Trash2Icon } from "lucide-react";
+import { RiDeleteBinLine, RiImageLine } from "@remixicon/react";
 import { useRef, useState } from "react";
 
 import type { User } from "@zenvie/contracts/auth/current-user";
@@ -112,12 +112,12 @@ export const ProfilePictureSetting = ({
             </MenuTrigger>
             <MenuContent align="end">
               <MenuItem onSelect={pickFile}>
-                <ImageIcon aria-hidden />
+                <RiImageLine aria-hidden />
                 {m.account_picture_change()}
               </MenuItem>
               <MenuSeparator />
               <MenuItem destructive onSelect={async () => await remove.open()}>
-                <Trash2Icon aria-hidden />
+                <RiDeleteBinLine aria-hidden />
                 {m.account_picture_remove()}
               </MenuItem>
             </MenuContent>

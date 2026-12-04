@@ -1,10 +1,10 @@
-import { Link } from "@tanstack/react-router";
 import {
-  LogOutIcon,
-  MessageSquareIcon,
-  ShieldIcon,
-  UserIcon,
-} from "lucide-react";
+  RiLogoutBoxRLine,
+  RiMessage2Line,
+  RiShieldLine,
+  RiUserLine,
+} from "@remixicon/react";
+import { Link } from "@tanstack/react-router";
 
 import type { User } from "@zenvie/contracts/auth/current-user";
 import { m } from "@zenvie/i18n/messages";
@@ -55,17 +55,17 @@ export const AccountMenu = ({ user }: { readonly user: typeof User.Type }) => {
         </MenuTrigger>
         <MenuContent align="end" alignOffset={AVATAR_INSET}>
           <MenuItem render={<Link to="/account" />}>
-            <UserIcon aria-hidden />
+            <RiUserLine aria-hidden />
             {m.app_tab_account()}
           </MenuItem>
           <WithRole role="admin" user={user}>
             <MenuItem render={<Link to="/admin" />}>
-              <ShieldIcon aria-hidden />
+              <RiShieldLine aria-hidden />
               {m.app_admin()}
             </MenuItem>
           </WithRole>
           <MenuItem onSelect={async () => await feedback.open()}>
-            <MessageSquareIcon aria-hidden />
+            <RiMessage2Line aria-hidden />
             {m.feedback_open()}
           </MenuItem>
           <MenuSeparator />
@@ -75,7 +75,7 @@ export const AccountMenu = ({ user }: { readonly user: typeof User.Type }) => {
               await signOut.mutateAsync({ payload: {} });
             }}
           >
-            <LogOutIcon aria-hidden />
+            <RiLogoutBoxRLine aria-hidden />
             {m.auth_sign_out()}
           </MenuItem>
         </MenuContent>

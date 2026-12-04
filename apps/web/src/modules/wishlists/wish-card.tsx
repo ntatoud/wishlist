@@ -1,9 +1,9 @@
 import {
-  ArchiveIcon,
-  ExternalLinkIcon,
-  PencilIcon,
-  Trash2Icon,
-} from "lucide-react";
+  RiArchiveLine,
+  RiDeleteBinLine,
+  RiExternalLinkLine,
+  RiPencilLine,
+} from "@remixicon/react";
 import { useId } from "react";
 
 import type { OwnedWish } from "@zenvie/contracts/wishlists/wish";
@@ -66,7 +66,7 @@ const OpenLinkItem = ({ url }: { readonly url: string }) => (
         />
       }
     >
-      <ExternalLinkIcon aria-hidden />
+      <RiExternalLinkLine aria-hidden />
       {m.wishes_open_link()}
     </MenuItem>
     <MenuSeparator />
@@ -95,7 +95,7 @@ export const WishCard = ({
             await actions.edit(wish);
           }}
         >
-          <PencilIcon aria-hidden />
+          <RiPencilLine aria-hidden />
           {m.wishes_edit()}
         </MenuItem>
         <MenuItem
@@ -103,7 +103,7 @@ export const WishCard = ({
             await actions.archive(wish);
           }}
         >
-          <ArchiveIcon aria-hidden />
+          <RiArchiveLine aria-hidden />
           {m.wishes_archive()}
         </MenuItem>
         <MenuSeparator />
@@ -113,7 +113,7 @@ export const WishCard = ({
             await actions.remove(wish);
           }}
         >
-          <Trash2Icon aria-hidden />
+          <RiDeleteBinLine aria-hidden />
           {m.wishes_delete()}
         </MenuItem>
       </MenuContent>

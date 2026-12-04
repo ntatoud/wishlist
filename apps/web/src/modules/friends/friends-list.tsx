@@ -1,6 +1,6 @@
+import { RiArrowRightSLine, RiGroupLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
 import { DateTime } from "effect";
-import { ChevronRightIcon, UsersIcon } from "lucide-react";
 
 import type { Friend } from "@zenvie/contracts/friends/friend";
 import { formatDate } from "@zenvie/i18n/format";
@@ -28,7 +28,7 @@ const NoFriends = () => (
     action={<InviteShare variant="default" />}
     className="border"
     description={m.friends_empty_description()}
-    icon={<UsersIcon aria-hidden />}
+    icon={<RiGroupLine aria-hidden />}
     title={m.friends_empty_title()}
   />
 );
@@ -64,7 +64,7 @@ const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => (
               })}
             </time>
           </span>
-          <ChevronRightIcon
+          <RiArrowRightSLine
             aria-hidden
             className="text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
           />

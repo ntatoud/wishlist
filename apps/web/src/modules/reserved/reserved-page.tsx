@@ -1,5 +1,5 @@
+import { RiBookmarkLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
-import { BookmarkCheckIcon } from "lucide-react";
 
 import { m } from "@zenvie/i18n/messages";
 import { matchListQuery } from "@zenvie/ui-state";
@@ -18,7 +18,7 @@ const SKELETON_ROWS = [0, 1] as const;
 const NothingReserved = () => (
   <EmptyState
     description={m.reserved_empty_description()}
-    icon={<BookmarkCheckIcon aria-hidden />}
+    icon={<RiBookmarkLine aria-hidden />}
     title={m.reserved_empty_title()}
   />
 );

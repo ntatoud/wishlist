@@ -1,5 +1,5 @@
+import { RiArchiveLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
-import { ArchiveIcon } from "lucide-react";
 
 import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
 import { m } from "@zenvie/i18n/messages";
@@ -27,7 +27,7 @@ const NoHistory = () => (
   <EmptyState
     className="border"
     description={m.wishes_history_empty_description()}
-    icon={<ArchiveIcon aria-hidden />}
+    icon={<RiArchiveLine aria-hidden />}
     title={m.wishes_history_empty_title()}
   />
 );

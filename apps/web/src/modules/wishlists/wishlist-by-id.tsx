@@ -1,4 +1,4 @@
-import { SearchXIcon } from "lucide-react";
+import { RiSearchLine } from "@remixicon/react";
 
 import { m } from "@zenvie/i18n/messages";
 import { Skeleton } from "@zenvie/ui/skeleton";
@@ -25,7 +25,7 @@ const WishlistNotFound = () => (
   <DeadEnd
     back={m.wishlists_back()}
     description={m.wishlists_not_found_description()}
-    icon={<SearchXIcon aria-hidden />}
+    icon={<RiSearchLine aria-hidden />}
     title={m.wishlists_not_found_title()}
   />
 );

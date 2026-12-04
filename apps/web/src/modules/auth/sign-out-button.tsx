@@ -1,4 +1,4 @@
-import { LogOutIcon } from "lucide-react";
+import { RiLogoutBoxRLine } from "@remixicon/react";
 
 import { m } from "@zenvie/i18n/messages";
 import { Button } from "@zenvie/ui/button";
@@ -17,7 +17,7 @@ export const SignOutButton = () => {
       }}
       variant="destructive"
     >
-      <LogOutIcon aria-hidden data-icon="inline-start" />
+      <RiLogoutBoxRLine aria-hidden data-icon="inline-start" />
       {m.auth_sign_out()}
     </Button>
   );

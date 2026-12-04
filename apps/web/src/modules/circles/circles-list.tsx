@@ -1,4 +1,4 @@
-import { CircleDashedIcon } from "lucide-react";
+import { RiCircleLine } from "@remixicon/react";
 
 import type { Circle } from "@zenvie/contracts/circles/circle";
 import { m } from "@zenvie/i18n/messages";
@@ -51,7 +51,7 @@ const NoCircles = () => (
     action={<NewCircleButton variant="default" />}
     className="border"
     description={m.circles_empty_description()}
-    icon={<CircleDashedIcon aria-hidden />}
+    icon={<RiCircleLine aria-hidden />}
     title={m.circles_empty_title()}
   />
 );

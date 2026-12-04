@@ -1,4 +1,4 @@
-import { EllipsisIcon, PencilIcon, XIcon } from "lucide-react";
+import { RiCloseLine, RiMoreLine, RiPencilLine } from "@remixicon/react";
 import { useId } from "react";
 import type { ReactNode } from "react";
 
@@ -46,7 +46,7 @@ const CommentTrigger = ({ comment }: { readonly comment: string | null }) => {
           {comment}
         </span>
       )}
-      <EllipsisIcon aria-hidden className="text-muted-foreground size-4" />
+      <RiMoreLine aria-hidden className="text-muted-foreground size-4" />
     </MenuTrigger>
   );
 };
@@ -77,7 +77,7 @@ const MyReservation = ({
         <CommentTrigger comment={comment} />
         <MenuContent>
           <MenuItem onSelect={async () => await edit.open()}>
-            <PencilIcon aria-hidden />
+            <RiPencilLine aria-hidden />
             {m.friends_wish_edit_comment()}
           </MenuItem>
           <MenuItem
@@ -87,7 +87,7 @@ const MyReservation = ({
               cancel.mutate({ params: { id: wish.id } });
             }}
           >
-            <XIcon aria-hidden />
+            <RiCloseLine aria-hidden />
             {m.friends_wish_cancel()}
           </MenuItem>
         </MenuContent>

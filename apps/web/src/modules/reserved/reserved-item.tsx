@@ -1,5 +1,10 @@
+import {
+  RiCloseLine,
+  RiListUnordered,
+  RiMessage2Line,
+  RiPencilLine,
+} from "@remixicon/react";
 import { useMutation } from "@tanstack/react-query";
-import { ListIcon, MessageSquareIcon, PencilIcon, XIcon } from "lucide-react";
 
 import type {
   ReservedGroup,
@@ -61,7 +66,7 @@ const Heading = ({ reservation }: { readonly reservation: Reservation }) => (
 /** The Wishlist the Wish is on. */
 const WishlistName = ({ name }: { readonly name: string }) => (
   <p className="text-muted-foreground flex items-start gap-1 text-xs break-words">
-    <ListIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
+    <RiListUnordered aria-hidden className="mt-0.5 size-3 shrink-0" />
     <span className="min-w-0">
       {m.reserved_on_wishlist({ wishlist: name })}
     </span>
@@ -78,7 +83,7 @@ const Details = ({ reservation }: { readonly reservation: Reservation }) => (
     )}
     {reservation.comment !== null && (
       <p className="text-muted-foreground flex items-start gap-1 text-xs break-words italic">
-        <MessageSquareIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
+        <RiMessage2Line aria-hidden className="mt-0.5 size-3 shrink-0" />
         <span className="min-w-0">{reservation.comment}</span>
       </p>
     )}
@@ -111,7 +116,7 @@ const ActiveItem = ({
           size="sm"
           variant="outline"
         >
-          <PencilIcon aria-hidden />
+          <RiPencilLine aria-hidden />
           {m.friends_wish_edit_comment()}
         </Button>
         <Button
@@ -195,7 +200,7 @@ const DeletedItem = ({
         size="icon-sm"
         variant="ghost"
       >
-        <XIcon aria-hidden />
+        <RiCloseLine aria-hidden />
       </Button>
     </li>
   );

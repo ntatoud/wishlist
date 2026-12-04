@@ -1,7 +1,7 @@
+import { RiArrowRightSLine, RiMoreLine } from "@remixicon/react";
 import { mergeProps, renderElement } from "@ui-sdk/react/primitive";
 import type { PartProps } from "@ui-sdk/react/primitive";
 import { cn } from "cn";
-import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
 import type { ComponentProps, ReactElement } from "react";
 
 import { m } from "@zenvie/i18n/messages";
@@ -98,7 +98,7 @@ function BreadcrumbSeparator({
       className={cn("[&>svg]:size-3.5", className)}
       {...props}
     >
-      {children ?? <ChevronRightIcon />}
+      {children ?? <RiArrowRightSLine />}
     </li>
   );
 }
@@ -118,7 +118,7 @@ function BreadcrumbEllipsis({
       )}
       {...props}
     >
-      <MoreHorizontalIcon />
+      <RiMoreLine />
       <span className="sr-only">{m.ui_more()}</span>
     </span>
   );

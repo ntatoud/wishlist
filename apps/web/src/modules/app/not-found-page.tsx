@@ -1,4 +1,4 @@
-import { MapPinOffIcon } from "lucide-react";
+import { RiSignpostLine } from "@remixicon/react";
 
 import { m } from "@zenvie/i18n/messages";
 
@@ -9,7 +9,7 @@ export const NotFoundPage = () => (
   <DeadEnd
     back={m.app_not_found_back()}
     description={m.app_not_found_description()}
-    icon={<MapPinOffIcon aria-hidden />}
+    icon={<RiSignpostLine aria-hidden />}
     title={m.app_not_found_title()}
   />
 );

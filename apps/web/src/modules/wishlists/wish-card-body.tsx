@@ -1,4 +1,4 @@
-import { LinkIcon } from "lucide-react";
+import { RiLinkM } from "@remixicon/react";
 import type { ReactNode } from "react";
 
 import { formatPrice } from "@zenvie/i18n/format";
@@ -28,7 +28,7 @@ const WishLink = ({
 }) => {
   const domain = (
     <>
-      <LinkIcon aria-hidden className="size-3 shrink-0" />
+      <RiLinkM aria-hidden className="size-3 shrink-0" />
       <span className="truncate">{linkDomain(url)}</span>
     </>
   );

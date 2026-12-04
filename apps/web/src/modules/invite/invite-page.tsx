@@ -1,7 +1,7 @@
+import { RiUserAddLine } from "@remixicon/react";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { Schema } from "effect";
-import { UserPlusIcon } from "lucide-react";
 
 import { InviteNotFound } from "@zenvie/contracts/friends/friend";
 import type { Inviter } from "@zenvie/contracts/friends/friend";
@@ -60,7 +60,7 @@ const AcceptButton = ({ token }: { readonly token: string }) => {
       }}
       size="lg"
     >
-      <UserPlusIcon aria-hidden />
+      <RiUserAddLine aria-hidden />
       {m.invite_accept()}
     </Button>
   );

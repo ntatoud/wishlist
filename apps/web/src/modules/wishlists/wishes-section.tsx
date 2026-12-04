@@ -1,4 +1,4 @@
-import { PlusIcon } from "lucide-react";
+import { RiAddLine } from "@remixicon/react";
 
 import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
 import { m } from "@zenvie/i18n/messages";
@@ -36,7 +36,7 @@ export const WishesSection = ({
         onClick={onAdd}
         size="icon-lg"
       >
-        <PlusIcon aria-hidden />
+        <RiAddLine aria-hidden />
       </Button>
     </TabsPanel>
     <TabsPanel className="flex flex-col gap-4" value="history">
