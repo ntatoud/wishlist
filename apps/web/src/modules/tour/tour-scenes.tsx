@@ -34,7 +34,7 @@ const NO_ACTIONS: WishActions = {
 };
 
 /**
- * A scene's stage: two tilted tiles in the slide's color behind the app's
+ * A scene's stage: two tilted tiles in a color of the logo behind the app's
  * components, which pop in one after the other, and a sticker that bobs at
  * the corner.
  */
@@ -45,7 +45,7 @@ const Stage = ({
 }: {
   readonly children: ReactNode;
   readonly sticker: ReactNode;
-  /** The tiles' fill: a color of the theme. */
+  /** The tiles' fill: the logo's box or bow, one slide each in turn. */
   readonly tone: string;
 }) => (
   <div className="relative w-full max-w-sm md:max-w-lg">
@@ -53,7 +53,7 @@ const Stage = ({
       className={`absolute inset-0 rotate-3 rounded-4xl opacity-30 ${tone}`}
     />
     <div className={`absolute inset-0 -rotate-2 rounded-4xl ${tone}`} />
-    <div className="motion-safe:animate-pop-in relative flex flex-col gap-3 p-5 md:p-8">
+    <div className="motion-safe:animate-pop-in relative flex flex-col gap-3 p-4 md:p-8">
       {children}
     </div>
     <span className="bg-card text-primary ring-border motion-safe:animate-float absolute -top-5 -right-2 flex size-14 items-center justify-center rounded-full shadow-lg ring-1 *:size-7 md:size-16">
@@ -70,8 +70,13 @@ const Caption = ({ children }: { readonly children: ReactNode }) => (
 );
 
 /** Slide 1: my Wishlist in the list of mine, and its Wishes. */
+// The gift sits 0.15em low in its own box (the headroom of its viewBox, and its
+// `top`), so it is lifted back to the middle of the sticker.
 const WishlistsScene = () => (
-  <Stage sticker={<GiftMark className="text-3xl" />} tone="bg-primary">
+  <Stage
+    sticker={<GiftMark className="-translate-y-[0.15em] text-3xl" />}
+    tone="bg-primary"
+  >
     <ListCard>
       <WishlistItem wishlist={sampleWishlist()} />
     </ListCard>
@@ -100,7 +105,7 @@ const FriendsScene = () => (
 
 /** Slide 3: a reserved Wish as a Friend sees it, and as I see it. */
 const ReservationsScene = () => (
-  <Stage sticker={<BookmarkCheckIcon aria-hidden />} tone="bg-chart-4">
+  <Stage sticker={<BookmarkCheckIcon aria-hidden />} tone="bg-primary">
     <div className="grid grid-cols-2 gap-3">
       <figure className="flex -rotate-2 flex-col gap-2">
         <ul className="flex-1">
@@ -128,7 +133,7 @@ const ReservationsScene = () => (
 
 /** Slide 4: the Secret Wishes of a Friend's Wishlist, one of them mine. */
 const SecretWishesScene = () => (
-  <Stage sticker={<EyeOffIcon aria-hidden />} tone="bg-chart-3">
+  <Stage sticker={<EyeOffIcon aria-hidden />} tone="bg-logo-bow">
     <SecretWishes
       target={sampleSecretWishTarget()}
       wishes={sampleSecretWishes()}

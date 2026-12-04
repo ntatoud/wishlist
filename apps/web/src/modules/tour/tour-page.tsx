@@ -77,14 +77,16 @@ export const TourPage = ({ redirect }: { readonly redirect: string }) => {
   );
 
   // A phone: the scene above the words, the controls at the bottom. From `md`:
-  // the scene on the left, the words and the controls on the right.
+  // the scene on the left, the words and the controls on the right. The scene's
+  // box and the words' keep one size on every slide, in either Language, so
+  // nothing around them moves; the stage inside fits its scene.
   return (
-    <div className="flex flex-1 flex-col gap-8 md:grid md:grid-cols-[3fr_2fr] md:items-center md:gap-16">
+    <div className="flex flex-1 flex-col gap-6 md:grid md:grid-cols-[3fr_2fr] md:items-center md:gap-16">
       {/* The app as it will look, with sample data: the title and description say it. */}
       <div
         key={`scene-${index}`}
         aria-hidden
-        className="order-2 flex flex-1 items-center justify-center px-2 py-6 md:order-1"
+        className="order-2 flex flex-1 items-center justify-center px-2 py-2 md:order-1 md:min-h-108 md:py-6"
         inert
       >
         <Scene />
@@ -100,12 +102,12 @@ export const TourPage = ({ redirect }: { readonly redirect: string }) => {
         </div>
         <div
           key={`words-${index}`}
-          className="motion-safe:animate-rise order-3 flex flex-col gap-2 text-center md:text-left"
+          className="motion-safe:animate-rise order-3 flex min-h-40 flex-col gap-2 text-center md:min-h-66 md:text-left"
         >
           <h1 className="font-heading text-3xl font-bold tracking-tight text-balance md:text-5xl">
             {slide.title()}
           </h1>
-          <p className="text-muted-foreground text-lg text-pretty">
+          <p className="text-muted-foreground text-base text-pretty md:text-lg">
             {slide.description()}
           </p>
         </div>
