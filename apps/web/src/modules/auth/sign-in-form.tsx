@@ -45,22 +45,24 @@ export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
   return (
     <form.AppForm>
       <form.Root className="flex flex-col gap-6">
-        <form.AppField name="login">
-          {(field) => (
-            <field.Root>
-              <field.Label>{m.auth_login_label()}</field.Label>
-              <field.Text autoComplete="username" />
-            </field.Root>
-          )}
-        </form.AppField>
-        <form.AppField name="password">
-          {(field) => (
-            <field.Root>
-              <field.Label>{m.auth_password_label()}</field.Label>
-              <field.Password autoComplete="current-password" />
-            </field.Root>
-          )}
-        </form.AppField>
+        <div className="flex flex-col gap-4">
+          <form.AppField name="login">
+            {(field) => (
+              <field.Root>
+                <field.Label>{m.auth_login_label()}</field.Label>
+                <field.Text autoComplete="username" />
+              </field.Root>
+            )}
+          </form.AppField>
+          <form.AppField name="password">
+            {(field) => (
+              <field.Root>
+                <field.Label>{m.auth_password_label()}</field.Label>
+                <field.Password autoComplete="current-password" />
+              </field.Root>
+            )}
+          </form.AppField>
+        </div>
         <form.SubmitButton>{m.auth_sign_in_submit()}</form.SubmitButton>
       </form.Root>
     </form.AppForm>
