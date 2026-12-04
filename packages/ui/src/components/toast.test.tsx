@@ -37,4 +37,23 @@ describe("the Toaster", () => {
 
     await expect.element(shown).not.toBeInTheDocument();
   });
+
+  it("shows an action with an href as a link that opens in a new tab", async () => {
+    expect.hasAssertions();
+
+    await render(<Toaster />);
+
+    toast.success("Feedback sent", {
+      action: { href: "https://example.com/issues/1", label: "See it" },
+    });
+
+    const link = page
+      .getByRole("listitem", { name: "Feedback sent" })
+      .getByRole("link", { name: "See it" });
+
+    await expect
+      .element(link)
+      .toHaveAttribute("href", "https://example.com/issues/1");
+    await expect.element(link).toHaveAttribute("target", "_blank");
+  });
 });
