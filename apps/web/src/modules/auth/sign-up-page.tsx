@@ -47,10 +47,13 @@ export const SignUpPage = ({
           ref={signUp.stepOneRef}
           className={stepClass(signUp.shownStep === 1)}
         >
-          <PublicPageHeader
-            title={m.auth_sign_up_title()}
-            description={m.auth_sign_up_description()}
-          />
+          <div className="relative">
+            <PublicPageHeader
+              title={m.auth_sign_up_title()}
+              description={m.auth_sign_up_description()}
+            />
+            {DEV_SIGN_IN_OFFERED && <DevSignIn redirect={redirect} />}
+          </div>
           <SignUpCredentialsStep form={signUp.credentialsForm} />
           <SwitchPageLink
             prompt={m.auth_sign_in_prompt()}
@@ -61,13 +64,12 @@ export const SignUpPage = ({
           </SwitchPageLink>
         </div>
         <div className={stepClass(signUp.shownStep === 2)}>
-          {/* Above the title, as on the legal pages. From `sm`, where the
-              column is a card (PublicLayout), above the card instead, out of
-              the flow: the title stays put. 2.5rem is the card's padding
-              (`sm:p-8`) and a gap. Step 2 follows step 1 in this tab: it
-              goes back. */}
-          <div className="flex flex-col gap-2 sm:relative">
-            <div className="flex sm:absolute sm:bottom-[calc(100%+2.5rem)] sm:-left-8">
+          {/* Above the title, out of the flow so the title stays where step
+              1 has it; from `sm`, where the column is a card, above the card
+              (PublicLayout's `sm:p-8`, and a gap). Step 2 follows step 1 in
+              this tab: it goes back. */}
+          <div className="relative">
+            <div className="absolute bottom-full left-0 mb-2 flex sm:-left-8 sm:mb-10">
               <BackButton
                 from="/sign-up"
                 label={m.common_back()}
@@ -84,10 +86,6 @@ export const SignUpPage = ({
           <SignUpProfileStep form={signUp.profileForm} />
         </div>
       </div>
-      {/* Floating, outside the hidden step: shown on step 1 alone. */}
-      {DEV_SIGN_IN_OFFERED && signUp.shownStep === 1 && (
-        <DevSignIn redirect={redirect} />
-      )}
     </>
   );
 };

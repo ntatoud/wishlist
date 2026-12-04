@@ -1,6 +1,4 @@
 import { useMutation } from "@tanstack/react-query";
-import { useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
 
 import { DEV_USERS } from "@zenvie/contracts/auth/dev-sign-in";
 import { m } from "@zenvie/i18n/messages";
@@ -54,21 +52,11 @@ const labelOf = ({
 
 const noUser: string | null = null;
 
-const subscribeNever = () => () => {
-  // `body` never changes: nothing to unsubscribe from.
-};
-
-/** `document.body` in the browser, `null` while rendering on the server. */
-const useBody = () =>
-  useSyncExternalStore(
-    subscribeNever,
-    () => document.body,
-    () => null
-  );
-
 /**
  * Signs in as a User of `pnpm db:seed` in one click, where `DEV_SIGN_IN_OFFERED`.
- * Lands on `redirect`, `/` by default.
+ * Lands on `redirect`, `/` by default. It floats above the page's header, out
+ * of the flow, so the page looks as it does without it: its parent is the
+ * header, `relative`.
  */
 export const DevSignIn = ({
   redirect = "/",
@@ -77,7 +65,6 @@ export const DevSignIn = ({
 }) => {
   const switchUser = useSwitchUser();
   const devSignIn = useMutation(api.auth.devSignIn.mutationOptions());
-  const body = useBody();
 
   const signInAs = async (email: string) => {
     try {
@@ -91,19 +78,13 @@ export const DevSignIn = ({
     await switchUser(redirect);
   };
 
-  // Floating, out of the page's flow: the page looks as it does without it. In
-  // `body`, since the page's column animates with a transform, which would hold
-  // a `fixed` element.
-  if (body === null) {
-    return null;
-  }
-
-  return createPortal(
+  return (
     <Popover>
       <PopoverTrigger
         render={
           <Button
-            className="bottom-safe-4 left-safe-4 fixed z-40 shadow-md"
+            // Above the title; from `sm`, above the card (PublicLayout's `sm:p-8`, and a gap).
+            className="absolute right-0 bottom-full mb-2 sm:-right-8 sm:mb-10"
             size="sm"
             variant="outline"
           />
@@ -111,7 +92,7 @@ export const DevSignIn = ({
       >
         {m.auth_dev_sign_in_title()}
       </PopoverTrigger>
-      <PopoverContent align="start" side="top">
+      <PopoverContent align="end" side="bottom">
         <PopoverHeader>
           <PopoverTitle>{m.auth_dev_sign_in_title()}</PopoverTitle>
         </PopoverHeader>
@@ -163,7 +144,6 @@ export const DevSignIn = ({
           </ComboboxContent>
         </Combobox>
       </PopoverContent>
-    </Popover>,
-    body
+    </Popover>
   );
 };

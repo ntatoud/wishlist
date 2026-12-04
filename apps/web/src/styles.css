@@ -82,14 +82,6 @@ body,
   right: calc(var(--safe-right) + --spacing(--value(number)));
 }
 
-@utility left-safe-* {
-  left: calc(var(--safe-left) + --spacing(--value(number)));
-}
-
-@utility bottom-safe-* {
-  bottom: calc(var(--safe-bottom) + --spacing(--value(number)));
-}
-
 /* Page content clears the bottom tabs, the safe area, and a gap. */
 @utility pb-tab-bar {
   padding-bottom: calc(

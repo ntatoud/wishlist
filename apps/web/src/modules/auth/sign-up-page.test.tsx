@@ -65,7 +65,12 @@ const renderSignUp = async ({
   const rootRoute = createRootRoute();
 
   const signUp = createRoute({
-    component: () => <SignUpPage {...signUp.useSearch()} />,
+    // Room above, as PublicLayout's header gives: Back and Dev sign-in float over the title.
+    component: () => (
+      <div className="pt-16">
+        <SignUpPage {...signUp.useSearch()} />
+      </div>
+    ),
     getParentRoute: () => rootRoute,
     path: "/sign-up",
     search: { middlewares: [stripRedirectHome] },
