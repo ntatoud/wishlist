@@ -105,7 +105,9 @@ describe("the GitHub App", () => {
   it.effect("is none in a Deploy Preview or locally, even with secrets", () =>
     Effect.gen(function* elsewhere() {
       assert.isTrue(
-        Option.isNone(yield* githubAppFrom("deploy-preview", GITHUB_APP_SECRETS))
+        Option.isNone(
+          yield* githubAppFrom("deploy-preview", GITHUB_APP_SECRETS)
+        )
       );
       assert.isTrue(
         Option.isNone(yield* githubAppFrom(undefined, GITHUB_APP_SECRETS))

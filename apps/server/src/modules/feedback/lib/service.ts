@@ -1,4 +1,4 @@
-import { Context, DateTime, Duration, Effect, Layer } from "effect";
+import { Context, DateTime, Duration, Effect, Layer, Option } from "effect";
 import { SqlClient } from "effect/sql";
 
 import {
@@ -6,10 +6,17 @@ import {
   FEEDBACK_WINDOW_HOURS,
   FeedbackLimitReached,
 } from "@wishlist/contracts/feedback/feedback";
-import type { FeedbackInput } from "@wishlist/contracts/feedback/feedback";
+import type {
+  FeedbackInput,
+  FeedbackNotFiled,
+  FeedbackSent,
+} from "@wishlist/contracts/feedback/feedback";
 
+import { GithubApp } from "#/env.ts";
 import { inTransaction } from "#/modules/database/index.ts";
+import { makeGithubIssues } from "#/modules/feedback/lib/github.ts";
 import { feedbackIssue } from "#/modules/feedback/lib/issue.ts";
+import type { FeedbackIssue } from "#/modules/feedback/lib/issue.ts";
 import { makeFeedbackQueries } from "#/modules/feedback/lib/queries.ts";
 
 const WINDOW = Duration.hours(FEEDBACK_WINDOW_HOURS);
@@ -17,8 +24,9 @@ const WINDOW = Duration.hours(FEEDBACK_WINDOW_HOURS);
 /**
  * Feedback from signed-in Users, at most `FEEDBACK_LIMIT` per User in
  * `FEEDBACK_WINDOW_HOURS`, counted from `feedback_sends`, which keeps who
- * sent one and when, never what or which issue. For now a Feedback is only
- * logged as the issue it would file.
+ * sent one and when, never what or which issue. In production a Feedback
+ * files an issue on GitHub; elsewhere it is only logged as the issue it would
+ * file. One GitHub failed to file does not count.
  */
 export class Feedback extends Context.Service<
   Feedback,
@@ -26,7 +34,10 @@ export class Feedback extends Context.Service<
     readonly send: (
       userId: string,
       input: typeof FeedbackInput.Type
-    ) => Effect.Effect<void, typeof FeedbackLimitReached.Type>;
+    ) => Effect.Effect<
+      typeof FeedbackSent.Type,
+      typeof FeedbackLimitReached.Type | typeof FeedbackNotFiled.Type
+    >;
   }
 >()("@wishlist/server/feedback/Feedback") {
   static readonly layer = Layer.effect(
@@ -34,6 +45,17 @@ export class Feedback extends Context.Service<
     Effect.gen(function* layer() {
       const queries = yield* makeFeedbackQueries;
       const sql = yield* SqlClient.SqlClient;
+
+      const fileIssue: (
+        issue: FeedbackIssue
+      ) => Effect.Effect<string | null, typeof FeedbackNotFiled.Type> =
+        yield* Option.match(yield* GithubApp, {
+          onNone: () =>
+            Effect.succeed((issue: FeedbackIssue) =>
+              Effect.logInfo("Feedback not filed", issue).pipe(Effect.as(null))
+            ),
+          onSome: makeGithubIssues,
+        });
 
       // The lock on the User holds the limit when two sends race.
       const reserveSend = Effect.fn("Feedback.reserveSend")(
@@ -77,7 +99,13 @@ export class Feedback extends Context.Service<
           DateTime.toDateUtc(DateTime.subtractDuration(now, WINDOW))
         );
 
-        yield* Effect.logInfo("Feedback not filed", feedbackIssue(input));
+        const issueUrl = yield* fileIssue(feedbackIssue(input)).pipe(
+          Effect.tapError(() =>
+            queries.release(userId, DateTime.toDateUtc(now))
+          )
+        );
+
+        return { issueUrl };
       });
 
       return Feedback.of({ send });

@@ -85,14 +85,16 @@ export const DevTools = devToolsIn(globalThis.__NETLIFY_CONTEXT__);
 
 /** A Redacted base64 text, decoded. */
 const fromBase64 = (encoded: Redacted.Redacted) =>
-  Redacted.make(Buffer.from(Redacted.value(encoded), "base64").toString("utf8"));
+  Redacted.make(
+    Buffer.from(Redacted.value(encoded), "base64").toString("utf-8")
+  );
 
 /**
  * The GitHub App that files Feedback as issues (`zenvie-feedback`): its id,
  * its installation on ntatoud/zenvie, and its private key, a PEM that
  * GITHUB_APP_PRIVATE_KEY holds base64 encoded.
  */
-export const GithubAppEnv = Config.all({
+const GithubAppEnv = Config.all({
   appId: Config.String("GITHUB_APP_ID"),
   installationId: Config.String("GITHUB_APP_INSTALLATION_ID"),
   privateKey: Config.Redacted("GITHUB_APP_PRIVATE_KEY").pipe(
