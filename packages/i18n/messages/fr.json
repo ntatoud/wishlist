@@ -24,6 +24,8 @@
   "auth_sign_up_description": "Inscrivez-vous pour commencer une wishlist.",
   "auth_sign_up_submit": "S'inscrire",
   "auth_sign_up_continue": "Continuer",
+  "auth_sign_up_profile_title": "Parlez-nous de vous",
+  "auth_sign_up_profile_description": "Comment vos proches vous verront et vous trouveront.",
   "auth_sign_up_prompt": "Pas encore de compte ?",
   "auth_sign_up_link": "S'inscrire",
   "auth_password_hint": "Au moins {min} caractères.",

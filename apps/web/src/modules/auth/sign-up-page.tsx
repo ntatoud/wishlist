@@ -9,9 +9,9 @@ import { SignUpProfileStep } from "#/modules/auth/sign-up-profile-step.tsx";
 import { SwitchPageLink } from "#/modules/auth/switch-page-link.tsx";
 import { useSignUp } from "#/modules/auth/use-sign-up.ts";
 
-// Both steps share one grid cell, the one not shown invisible: the column
-// keeps the height of the taller, so the centred title stays put between
-// steps. And it stays mounted: a field that unmounts drops its errors, so the
+// Both steps, each with its own title, share one grid cell, the one not shown
+// invisible: the column keeps the height of the taller, so the centred title
+// stays put between steps. And it stays mounted: a field that unmounts drops its errors, so the
 // email refused on step 2 would not show once back on step 1.
 const stepClass = (shown: boolean) =>
   `col-start-1 row-start-1 flex flex-col gap-6 ${shown ? "" : "invisible"}`;
@@ -41,15 +41,15 @@ export const SignUpPage = ({
           to="."
         />
       )}
-      <PublicPageHeader
-        title={m.auth_sign_up_title()}
-        description={m.auth_sign_up_description()}
-      />
       <div className="grid">
         <div
           ref={signUp.stepOneRef}
           className={stepClass(signUp.shownStep === 1)}
         >
+          <PublicPageHeader
+            title={m.auth_sign_up_title()}
+            description={m.auth_sign_up_description()}
+          />
           <SignUpCredentialsStep form={signUp.credentialsForm} />
           <SwitchPageLink
             prompt={m.auth_sign_in_prompt()}
@@ -60,6 +60,10 @@ export const SignUpPage = ({
           </SwitchPageLink>
         </div>
         <div className={stepClass(signUp.shownStep === 2)}>
+          <PublicPageHeader
+            title={m.auth_sign_up_profile_title()}
+            description={m.auth_sign_up_profile_description()}
+          />
           <SignUpProfileStep form={signUp.profileForm} />
         </div>
       </div>

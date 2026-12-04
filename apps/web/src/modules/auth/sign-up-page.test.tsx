@@ -112,6 +112,9 @@ describe("Sign-up, step 1", () => {
   it("asks for the email and password, next to Sign in and Dev sign-in", async () => {
     await renderSignUp();
 
+    await expect
+      .element(page.getByRole("heading", { name: "Sign up" }))
+      .toBeVisible();
     await expect.element(page.getByLabelText("Email")).toBeVisible();
     await expect.element(page.getByLabelText("Password")).toBeVisible();
     await expect
@@ -145,6 +148,9 @@ describe("Sign-up, step 1", () => {
 
     await fillStepOne();
 
+    await expect
+      .element(page.getByRole("heading", { name: "Tell us about you" }))
+      .toBeVisible();
     await expect.element(page.getByLabelText("Display name")).toBeVisible();
     await expect
       .element(page.getByRole("link", { name: "the privacy policy" }))
