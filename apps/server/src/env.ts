@@ -1,4 +1,4 @@
-import { Config, Effect, Exit, Redacted, Schema } from "effect";
+import { Config, Effect, Exit, Option, Redacted, Schema } from "effect";
 
 const PositiveInt = Schema.Int.check(Schema.isGreaterThan(0));
 
@@ -83,6 +83,39 @@ export const devToolsIn = (netlifyContext: string | undefined) =>
 
 export const DevTools = devToolsIn(globalThis.__NETLIFY_CONTEXT__);
 
+/** A Redacted base64 text, decoded. */
+const fromBase64 = (encoded: Redacted.Redacted) =>
+  Redacted.make(
+    Buffer.from(Redacted.value(encoded), "base64").toString("utf-8")
+  );
+
+/**
+ * The GitHub App that files Feedback as issues (`zenvie-feedback`): its id,
+ * its installation on ntatoud/zenvie, and its private key, a PEM that
+ * GITHUB_APP_PRIVATE_KEY holds base64 encoded.
+ */
+const GithubAppEnv = Config.all({
+  appId: Config.String("GITHUB_APP_ID"),
+  installationId: Config.String("GITHUB_APP_INSTALLATION_ID"),
+  privateKey: Config.Redacted("GITHUB_APP_PRIVATE_KEY").pipe(
+    Config.map(fromBase64)
+  ),
+});
+
+export type GithubAppConfig = Config.Success<typeof GithubAppEnv>;
+
+/**
+ * The GitHub App, in a bundle built for `netlifyContext`: only production
+ * files Feedback, and only it has the secrets. Elsewhere none, and Feedback
+ * is only logged.
+ */
+export const githubAppIn = (netlifyContext: string | undefined) =>
+  netlifyContext === "production"
+    ? GithubAppEnv.pipe(Config.map(Option.some))
+    : Config.succeed(Option.none<GithubAppConfig>());
+
+export const GithubApp = githubAppIn(globalThis.__NETLIFY_CONTEXT__);
+
 /**
  * Every environment variable the server reads, for `assertEnv` to check them
  * all at startup. Nothing else in the server reads the environment: code that
@@ -92,6 +125,7 @@ const Env = Config.all({
   appUrl: AppUrl,
   database: DatabaseEnv,
   devTools: DevTools,
+  githubApp: GithubApp,
 });
 
 /**

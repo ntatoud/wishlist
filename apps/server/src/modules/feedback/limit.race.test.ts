@@ -55,6 +55,6 @@ describe.skipIf(!hasRacePostgres)("racing two Feedback sends", () => {
       .map(({ status }) => status)
       .toSorted((a, b) => a - b);
 
-    expect(statuses).toStrictEqual([204, 429]);
+    expect(statuses).toStrictEqual([200, 429]);
   });
 });

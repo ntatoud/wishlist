@@ -80,7 +80,7 @@ const statusOf = async (user: User | undefined, body = feedbackBody()) => {
   return response.status;
 };
 
-const ACCEPTED_TO_LIMIT = Array.from({ length: FEEDBACK_LIMIT }, () => 204);
+const ACCEPTED_TO_LIMIT = Array.from({ length: FEEDBACK_LIMIT }, () => 200);
 
 const decodeLimitReached = Schema.decodeUnknownSync(
   Schema.TaggedStruct("FeedbackLimitReached", { retryAt: Schema.String })
@@ -112,7 +112,17 @@ describe("feedback", () => {
     it("accepts a Feedback from a signed-in User", async () => {
       const user = await signUp();
 
-      await expect(statusOf(user)).resolves.toBe(204);
+      await expect(statusOf(user)).resolves.toBe(200);
+    });
+
+    it("answers no issue URL outside production, where it only logs", async () => {
+      const user = await signUp();
+
+      const response = await handler(
+        request("POST", "/feedback", user.cookie, feedbackBody())
+      );
+
+      await expect(response.json()).resolves.toStrictEqual({ issueUrl: null });
     });
 
     it("answers 401 without a Session", async () => {
@@ -134,7 +144,7 @@ describe("feedback", () => {
         texts.map(async (text) => await statusOf(user, feedbackBody({ text })))
       );
 
-      expect(statuses).toStrictEqual([400, 400, 400, 204, 204]);
+      expect(statuses).toStrictEqual([400, 400, 400, 200, 200]);
     });
 
     it("refuses a kind other than Bug, Idea or Other", async () => {
@@ -179,7 +189,7 @@ describe("feedback", () => {
       await sendFeedbackTimes(handler, full, FEEDBACK_LIMIT);
 
       expect([await statusOf(full), await statusOf(other)]).toStrictEqual([
-        429, 204,
+        429, 200,
       ]);
     });
 
@@ -189,7 +199,7 @@ describe("feedback", () => {
       await sendFeedbackTimes(handler, user, FEEDBACK_LIMIT);
       shift = PAST_THE_DAY;
 
-      await expect(statusOf(user)).resolves.toBe(204);
+      await expect(statusOf(user)).resolves.toBe(200);
     });
 
     it("does not count a refused send", async () => {

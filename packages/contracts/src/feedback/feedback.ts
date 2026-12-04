@@ -76,3 +76,18 @@ export const FeedbackLimitReached = Schema.TaggedStruct(
   "FeedbackLimitReached",
   { retryAt: Schema.DateTimeUtcFromDate }
 );
+
+/**
+ * Feedback sent: the URL of the issue it filed, or null where Feedback is
+ * only logged (Deploy Previews and local runs).
+ */
+export const FeedbackSent = Schema.Struct({
+  issueUrl: Schema.NullOr(Schema.String),
+});
+
+/**
+ * Feedback not sent: GitHub failed to file its issue. It does not count
+ * toward the limit, so the User can try again, unless GitHub may have filed
+ * it all the same (a timeout, a lost answer).
+ */
+export const FeedbackNotFiled = Schema.TaggedStruct("FeedbackNotFiled", {});

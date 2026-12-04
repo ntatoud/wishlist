@@ -8,3 +8,4 @@ export const HTTP_PAYLOAD_TOO_LARGE = 413;
 export const HTTP_UNSUPPORTED_MEDIA_TYPE = 415;
 export const HTTP_UNPROCESSABLE_CONTENT = 422;
 export const HTTP_TOO_MANY_REQUESTS = 429;
+export const HTTP_BAD_GATEWAY = 502;
