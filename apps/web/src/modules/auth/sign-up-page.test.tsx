@@ -118,7 +118,7 @@ describe("Sign-up, step 1", () => {
       .element(page.getByRole("link", { name: "Sign in" }))
       .toBeVisible();
     await expect
-      .element(page.getByRole("heading", { name: "Dev sign-in" }))
+      .element(page.getByRole("button", { name: "Dev sign-in" }))
       .toBeVisible();
     await expect.element(page.getByLabelText("Display name")).not.toBeVisible();
     await expect.element(page.getByLabelText("Handle")).not.toBeVisible();
@@ -150,6 +150,9 @@ describe("Sign-up, step 1", () => {
       .element(page.getByRole("link", { name: "the privacy policy" }))
       .toBeVisible();
     await expect.element(page.getByLabelText("Email")).not.toBeVisible();
+    expect(
+      page.getByRole("button", { name: "Dev sign-in" }).elements()
+    ).toHaveLength(0);
     expect({ ...router.state.location.search }).toStrictEqual({
       redirect: "/home",
       step: 2,
@@ -186,7 +189,7 @@ describe("Sign-up, between its steps", () => {
     await renderSignUp();
 
     await fillStepOne();
-    await page.getByRole("link", { name: "Back" }).click();
+    await page.getByRole("button", { name: "Back" }).click();
 
     await expect
       .element(page.getByLabelText("Email"))
