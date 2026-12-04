@@ -11,6 +11,7 @@ import { render } from "vitest-browser-react";
 
 import type { User } from "@wishlist/contracts/auth/current-user";
 import { cookieName } from "@wishlist/i18n/runtime";
+import { Toaster } from "@wishlist/ui/toast";
 
 import { AccountPage } from "#/modules/account/account-page.tsx";
 import { currentUserQueryOptions } from "#/modules/auth/current-user.ts";
@@ -70,6 +71,7 @@ export const renderAccountPage = async (
   await render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      <Toaster />
     </QueryClientProvider>
   );
 };
