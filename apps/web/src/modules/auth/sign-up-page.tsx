@@ -7,6 +7,7 @@ import { DevSignIn, DEV_SIGN_IN_OFFERED } from "#/modules/auth/dev-sign-in.tsx";
 import { PublicPageHeader } from "#/modules/auth/public-page-header.tsx";
 import { SignUpCredentialsStep } from "#/modules/auth/sign-up-credentials-step.tsx";
 import { SignUpProfileStep } from "#/modules/auth/sign-up-profile-step.tsx";
+import { withStep } from "#/modules/auth/sign-up-search.ts";
 import { SwitchPageLink } from "#/modules/auth/switch-page-link.tsx";
 import { useSignUp } from "#/modules/auth/use-sign-up.ts";
 
@@ -35,25 +36,22 @@ export const SignUpPage = ({
   return (
     <>
       {signUp.showsStepOneInstead && (
-        <Navigate
-          from="/sign-up"
-          replace
-          search={(previous) => ({ ...previous, step: undefined })}
-          to="."
-        />
+        <Navigate from="/sign-up" replace search={withStep(undefined)} to="." />
       )}
       <div className="grid">
         <div
           ref={signUp.stepOneRef}
           className={stepClass(signUp.shownStep === 1)}
         >
-          <div className="relative">
-            <PublicPageHeader
-              title={m.auth_sign_up_title()}
-              description={m.auth_sign_up_description()}
-            />
-            {DEV_SIGN_IN_OFFERED && <DevSignIn redirect={redirect} />}
-          </div>
+          <PublicPageHeader
+            description={m.auth_sign_up_description()}
+            end={
+              DEV_SIGN_IN_OFFERED ? (
+                <DevSignIn redirect={redirect} />
+              ) : undefined
+            }
+            title={m.auth_sign_up_title()}
+          />
           <SignUpCredentialsStep form={signUp.credentialsForm} />
           <SwitchPageLink
             prompt={m.auth_sign_in_prompt()}
@@ -64,25 +62,20 @@ export const SignUpPage = ({
           </SwitchPageLink>
         </div>
         <div className={stepClass(signUp.shownStep === 2)}>
-          {/* Above the title, out of the flow so the title stays where step
-              1 has it; from `sm`, where the column is a card, above the card
-              (PublicLayout's `sm:p-8`, and a gap). Step 2 follows step 1 in
-              this tab: it goes back. */}
-          <div className="relative">
-            <div className="absolute bottom-full left-0 mb-2 flex sm:-left-8 sm:mb-10">
+          <PublicPageHeader
+            description={m.auth_sign_up_profile_description()}
+            start={
+              // Step 2 follows step 1 in this tab: it goes back.
               <BackButton
                 from="/sign-up"
                 label={m.common_back()}
-                search={(previous) => ({ ...previous, step: undefined })}
+                search={withStep(undefined)}
                 to="."
                 withText
               />
-            </div>
-            <PublicPageHeader
-              title={m.auth_sign_up_profile_title()}
-              description={m.auth_sign_up_profile_description()}
-            />
-          </div>
+            }
+            title={m.auth_sign_up_profile_title()}
+          />
           <SignUpProfileStep form={signUp.profileForm} />
         </div>
       </div>

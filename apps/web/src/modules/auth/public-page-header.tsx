@@ -1,11 +1,33 @@
+import type { ReactNode } from "react";
+
+// Above the title, out of the flow, so the title sits where it does without
+// them; from `sm`, where PublicLayout frames the column as a card
+// (`sm:p-8`), above the card, with a gap.
+const CORNER = "absolute bottom-full mb-2 flex sm:mb-10";
+
+/**
+ * A public page's title. `start` and `end` float above it, on the left and on
+ * the right (a Back button, Dev sign-in): the title stays put whether they
+ * show or not.
+ */
 export const PublicPageHeader = ({
   description,
+  end,
+  start,
   title,
 }: {
   readonly description?: string;
+  readonly end?: ReactNode;
+  readonly start?: ReactNode;
   readonly title: string;
 }) => (
-  <header className="flex flex-col gap-1">
+  <header className="relative flex flex-col gap-1">
+    {start !== undefined && (
+      <div className={`${CORNER} left-0 sm:-left-8`}>{start}</div>
+    )}
+    {end !== undefined && (
+      <div className={`${CORNER} right-0 sm:-right-8`}>{end}</div>
+    )}
     <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance">
       {title}
     </h1>

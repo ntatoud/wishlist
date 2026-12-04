@@ -14,10 +14,12 @@ export const SignInPage = () => {
 
   return (
     <>
-      <div className="relative">
-        <PublicPageHeader title={m.auth_sign_in_title()} />
-        {DEV_SIGN_IN_OFFERED && <DevSignIn redirect={redirect} />}
-      </div>
+      <PublicPageHeader
+        end={
+          DEV_SIGN_IN_OFFERED ? <DevSignIn redirect={redirect} /> : undefined
+        }
+        title={m.auth_sign_in_title()}
+      />
       <SignInForm redirect={redirect} />
       <SwitchPageLink
         prompt={m.auth_sign_up_prompt()}

@@ -13,6 +13,7 @@ import {
 import type { SubmitFailedError } from "@zenvie/form";
 
 import { useSwitchUser } from "#/modules/auth/current-user.ts";
+import { withStep } from "#/modules/auth/sign-up-search.ts";
 import { useSignUpRequest } from "#/modules/auth/use-sign-up-request.ts";
 
 /** Step 1: how the User signs in. */
@@ -55,7 +56,7 @@ export const useSignUp = ({
 
   const toStep = async (to: 2 | undefined) => {
     await navigate({
-      search: (previous) => ({ ...previous, step: to }),
+      search: withStep(to),
       to: ".",
     });
   };

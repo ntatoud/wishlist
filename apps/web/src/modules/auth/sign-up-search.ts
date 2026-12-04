@@ -16,3 +16,8 @@ export const SignUpSearch = Schema.Struct({
   ...RedirectSearch.fields,
   step: Schema.optionalKey(Step),
 });
+
+/** Moves `/sign-up`'s search to `step`, its other params kept. */
+export const withStep =
+  (step: 2 | undefined) =>
+  <Search extends object>(previous: Search) => ({ ...previous, step });

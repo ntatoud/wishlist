@@ -54,9 +54,8 @@ const noUser: string | null = null;
 
 /**
  * Signs in as a User of `pnpm db:seed` in one click, where `DEV_SIGN_IN_OFFERED`.
- * Lands on `redirect`, `/` by default. It floats above the page's header, out
- * of the flow, so the page looks as it does without it: its parent is the
- * header, `relative`.
+ * Lands on `redirect`, `/` by default. Pages float it above their title
+ * (`PublicPageHeader`'s `end`): the page looks as it does without it.
  */
 export const DevSignIn = ({
   redirect = "/",
@@ -80,16 +79,7 @@ export const DevSignIn = ({
 
   return (
     <Popover>
-      <PopoverTrigger
-        render={
-          <Button
-            // Above the title; from `sm`, above the card (PublicLayout's `sm:p-8`, and a gap).
-            className="absolute right-0 bottom-full mb-2 sm:-right-8 sm:mb-10"
-            size="sm"
-            variant="outline"
-          />
-        }
-      >
+      <PopoverTrigger render={<Button size="sm" variant="outline" />}>
         {m.auth_dev_sign_in_title()}
       </PopoverTrigger>
       <PopoverContent align="end" side="bottom">
