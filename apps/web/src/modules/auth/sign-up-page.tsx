@@ -21,17 +21,20 @@ const stepClass = (shown: boolean) =>
 /**
  * Sign-up, in two steps (`step`): step 1 the email and password, step 2 the
  * display name and Handle, then the one request. A visitor becomes a User,
- * signed in, and lands on `redirect`. In development, Dev sign-in offers the
- * seeded Users on step 1.
+ * signed in, and lands on `landing`, `redirect` by default. In development,
+ * Dev sign-in offers the seeded Users on step 1.
  */
 export const SignUpPage = ({
+  landing,
   redirect,
   step,
 }: {
+  /** Where the new User lands, when not on `redirect` (the Tour). */
+  readonly landing?: string;
   readonly redirect: string;
   readonly step?: 2;
 }) => {
-  const signUp = useSignUp({ redirect, step });
+  const signUp = useSignUp({ landing: landing ?? redirect, step });
 
   return (
     <>

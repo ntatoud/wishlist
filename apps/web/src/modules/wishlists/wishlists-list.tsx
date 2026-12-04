@@ -23,7 +23,11 @@ const MESSAGES = {
   refreshFailed: m.wishlists_list_refresh_failed,
 } satisfies QueryMessages;
 
-const WishlistItem = ({ wishlist }: { readonly wishlist: ListedWishlist }) => (
+export const WishlistItem = ({
+  wishlist,
+}: {
+  readonly wishlist: ListedWishlist;
+}) => (
   <li className="has-[a:hover]:bg-muted/60 has-[a:active]:bg-muted transition-colors">
     <Link
       className="group focus-visible:ring-ring/50 flex min-w-0 items-center gap-3 px-4 py-3 outline-none focus-visible:ring-3 focus-visible:ring-inset"

@@ -5,7 +5,9 @@ import { m } from "@zenvie/i18n/messages";
 import { adminPageTitle } from "#/modules/admin/admin-page-title.ts";
 import { FeatureFlagsPage } from "#/modules/admin/feature-flags-page.tsx";
 
-export const Route = createFileRoute("/_authenticated/admin/feature-flags")({
+export const Route = createFileRoute(
+  "/_authenticated/_app/admin/feature-flags"
+)({
   component: FeatureFlagsPage,
   head: ({ match }) => ({
     meta: [

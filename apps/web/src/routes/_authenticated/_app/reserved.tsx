@@ -7,7 +7,7 @@ import { prefetchInBrowser } from "#/lib/prefetch-in-browser.ts";
 import { pageTitle } from "#/modules/app/page-title.ts";
 import { ReservedPage } from "#/modules/reserved/reserved-page.tsx";
 
-export const Route = createFileRoute("/_authenticated/reserved")({
+export const Route = createFileRoute("/_authenticated/_app/reserved")({
   component: ReservedPage,
   loader: ({ context }) => {
     prefetchInBrowser(

@@ -42,10 +42,11 @@ const isEmailRefusal = (
  * URL, an edit after going back), step 2 shows step 1 instead.
  */
 export const useSignUp = ({
-  redirect,
+  landing,
   step,
 }: {
-  readonly redirect: string;
+  /** Where the new User lands. */
+  readonly landing: string;
   readonly step: 2 | undefined;
 }) => {
   const navigate = useNavigate({ from: "/sign-up" });
@@ -109,7 +110,7 @@ export const useSignUp = ({
         requestSignUp({ ...emptyCredentials, ...credentials, ...value }).pipe(
           Effect.andThen(
             Effect.promise(async () => {
-              await switchUser(redirect);
+              await switchUser(landing);
             })
           ),
           Effect.catchIf(isEmailRefusal, (refusal) =>

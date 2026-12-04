@@ -31,7 +31,7 @@ const Layout = () => {
  * lacking it gets the Forbidden page in place, at the same URL, with a 403
  * on the server render (ADR 0003).
  */
-export const Route = createFileRoute("/_authenticated/admin")({
+export const Route = createFileRoute("/_authenticated/_app/admin")({
   // Typed: `matches` holds this route, whose context it returns.
   beforeLoad: ({ context, matches }): AdminAreaContext => {
     const forbidden = !mayOpenAdminPage(context.currentUser, matches);

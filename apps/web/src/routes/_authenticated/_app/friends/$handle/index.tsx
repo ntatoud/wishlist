@@ -13,7 +13,7 @@ const FriendWishlistsRoute = () => {
   return <FriendWishlistsPage handle={handle} />;
 };
 
-export const Route = createFileRoute("/_authenticated/friends/$handle/")({
+export const Route = createFileRoute("/_authenticated/_app/friends/$handle/")({
   component: FriendWishlistsRoute,
   loader: ({ context, params: { handle } }) => {
     prefetchInBrowser(context.queryClient, friendWishlistsQuery(handle));

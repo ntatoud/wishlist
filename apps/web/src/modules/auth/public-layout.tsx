@@ -8,9 +8,17 @@ import { Backdrop } from "#/modules/app/backdrop.tsx";
 import { LegalLinks } from "#/modules/legal/legal-links.tsx";
 import { LanguageSwitcher } from "#/modules/preferences/language-switcher.tsx";
 
-const WIDTHS = { narrow: "max-w-sm", wide: "max-w-2xl" } as const;
+const WIDTHS = {
+  narrow: "max-w-sm",
+  screen: "max-w-sm md:max-w-5xl",
+  wide: "max-w-2xl",
+} as const;
 
-const JUSTIFY = { narrow: "justify-center", wide: "justify-start" } as const;
+const JUSTIFY = {
+  narrow: "justify-center",
+  screen: "justify-center",
+  wide: "justify-start",
+} as const;
 
 const FRAME =
   "sm:bg-card/80 sm:max-w-md sm:rounded-3xl sm:border sm:p-8 sm:shadow-xl sm:backdrop-blur-md";
@@ -22,17 +30,24 @@ const FRAME =
  */
 export const PublicLayout = ({
   children,
+  fill = false,
   framed = true,
   legalLinks = true,
   width = "narrow",
 }: {
   readonly children: ReactNode;
+  /** The column takes the height left under the header, for a page that spreads over the screen. */
+  readonly fill?: boolean;
   /** In a card from `sm`; a dead end stands on the page without one. */
   readonly framed?: boolean;
   /** Off on the legal pages themselves, which would link to themselves. */
   readonly legalLinks?: boolean;
-  /** `wide` for a page of text, which a form's column would cramp; it starts at the top, as a page of text reads. */
-  readonly width?: "narrow" | "wide";
+  /**
+   * `wide` for a page of text, which a form's column would cramp; it starts at
+   * the top, as a page of text reads. `screen`: a phone's column, then the
+   * width of the app's top bar from `md`, for a page laid out in columns there.
+   */
+  readonly width?: "narrow" | "screen" | "wide";
 }) => (
   <div className="relative isolate flex min-h-dvh flex-col">
     <Backdrop />
@@ -49,7 +64,7 @@ export const PublicLayout = ({
       className={`px-safe-4 flex flex-1 flex-col pt-8 ${JUSTIFY[width]} ${legalLinks ? "" : "pb-safe-8"}`}
     >
       <div
-        className={`motion-safe:animate-rise mx-auto flex w-full flex-col gap-6 ${WIDTHS[width]} ${framed ? FRAME : ""}`}
+        className={`motion-safe:animate-rise mx-auto flex w-full flex-col gap-6 ${WIDTHS[width]} ${framed ? FRAME : ""} ${fill ? "flex-1" : ""}`}
       >
         {children}
       </div>

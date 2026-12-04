@@ -11,7 +11,7 @@ const Account = () => {
   return <AccountPage user={currentUser} />;
 };
 
-export const Route = createFileRoute("/_authenticated/account")({
+export const Route = createFileRoute("/_authenticated/_app/account")({
   component: Account,
   head: () => ({ meta: [{ title: pageTitle(m.account_title()) }] }),
 });

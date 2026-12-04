@@ -7,8 +7,19 @@ import { pageTitle } from "#/modules/app/page-title.ts";
 import { stripRedirectHome } from "#/modules/auth/redirect.ts";
 import { SignUpPage } from "#/modules/auth/sign-up-page.tsx";
 import { SignUpSearch } from "#/modules/auth/sign-up-search.ts";
+import { landingAfterSignUp } from "#/modules/tour/landing.ts";
 
-const SignUpRoute = () => <SignUpPage {...Route.useSearch()} />;
+const SignUpRoute = () => {
+  const search = Route.useSearch();
+  const { featureFlags } = Route.useRouteContext();
+
+  return (
+    <SignUpPage
+      {...search}
+      landing={landingAfterSignUp(search.redirect, featureFlags)}
+    />
+  );
+};
 
 export const Route = createFileRoute("/_public/sign-up")({
   validateSearch: Schema.toStandardSchemaV1(SignUpSearch),

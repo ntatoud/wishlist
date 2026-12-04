@@ -33,7 +33,11 @@ const NoFriends = () => (
   />
 );
 
-const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => (
+export const Friends = ({
+  friends,
+}: {
+  readonly friends: readonly Friend[];
+}) => (
   <ListCard>
     {friends.map((friend) => (
       <li

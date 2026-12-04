@@ -9,7 +9,7 @@ const WishlistRoute = () => {
   return <WishlistPage id={id} />;
 };
 
-export const Route = createFileRoute("/_authenticated/wishlists/$id")({
+export const Route = createFileRoute("/_authenticated/_app/wishlists/$id")({
   component: WishlistRoute,
   ...wishlistsRouteOptions,
 });

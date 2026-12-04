@@ -56,6 +56,7 @@ describe("/api/feature-flags", () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toStrictEqual({
       "christmas-theme": false,
+      tour: false,
     });
   });
 
@@ -65,10 +66,14 @@ describe("/api/feature-flags", () => {
     const on = await handler(set("christmas-theme", true, admin));
 
     expect(on.status).toBe(200);
-    await expect(on.json()).resolves.toStrictEqual({ "christmas-theme": true });
+    await expect(on.json()).resolves.toStrictEqual({
+      "christmas-theme": true,
+      tour: false,
+    });
     const afterOn = await handler(list());
     await expect(afterOn.json()).resolves.toStrictEqual({
       "christmas-theme": true,
+      tour: false,
     });
 
     await handler(set("christmas-theme", false, admin));
@@ -76,6 +81,7 @@ describe("/api/feature-flags", () => {
     const afterOff = await handler(list());
     await expect(afterOff.json()).resolves.toStrictEqual({
       "christmas-theme": false,
+      tour: false,
     });
   });
 });
