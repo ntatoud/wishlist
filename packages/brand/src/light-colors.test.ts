@@ -1,14 +1,10 @@
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vite-plus/test";
 
-import { emailColors } from "#/theme.ts";
+import { LIGHT_COLORS } from "@zenvie/brand/light-colors";
 
-const themeCss = readFileSync(
-  fileURLToPath(import.meta.resolve("@zenvie/brand/theme.css")),
-  "utf-8"
-);
+const themeCss = readFileSync(new URL("theme.css", import.meta.url), "utf-8");
 
 /** The light `oklch()` of `--<name>` in the default theme, the first block of `theme.css`. */
 const lightOklch = (name: string) => {
@@ -54,9 +50,9 @@ const oklchToHex = ([lightness, chroma, hue]: readonly [
   return `#${rgb.map((channel) => toSrgbByte(channel).toString(16).padStart(2, "0")).join("")}`;
 };
 
-describe("the email colors", () => {
-  it.each(Object.entries(emailColors))(
-    "%s is the light color of @zenvie/brand",
+describe("the light colors in hex", () => {
+  it.each(Object.entries(LIGHT_COLORS))(
+    "%s is the light color of theme.css",
     (name, hex) => {
       expect(hex).toBe(oklchToHex(lightOklch(name)));
     }

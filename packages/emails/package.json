@@ -16,6 +16,7 @@
     "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
+    "@zenvie/brand": "workspace:*",
     "@zenvie/i18n": "workspace:*",
     "react": "catalog:",
     "react-email": "catalog:"
@@ -23,9 +24,7 @@
   "devDependencies": {
     "@effect/tsgo": "catalog:",
     "@react-email/ui": "catalog:",
-    "@types/node": "catalog:",
     "@types/react": "catalog:",
-    "@zenvie/brand": "workspace:*",
     "portless": "catalog:",
     "vite-plus": "catalog:"
   }
