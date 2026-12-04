@@ -1,5 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { LogOutIcon, ShieldIcon, UserIcon } from "lucide-react";
+import {
+  LogOutIcon,
+  MessageSquareIcon,
+  ShieldIcon,
+  UserIcon,
+} from "lucide-react";
 
 import type { User } from "@wishlist/contracts/auth/current-user";
 import { m } from "@wishlist/i18n/messages";
@@ -11,60 +16,72 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@wishlist/ui/menu";
+import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
 
 import { UserMark } from "#/modules/app/user-mark.tsx";
 import { useSignOut } from "#/modules/auth/use-sign-out.ts";
 import { WithRole } from "#/modules/auth/with-role.tsx";
+import { FeedbackDialog } from "#/modules/feedback/feedback-dialog.tsx";
 
 // From the edge of the 40px button to its 32px avatar: the menu ends level with the avatar.
 const AVATAR_INSET = 4;
 
 /**
- * The avatar of the top bar, with Account, Admin for an Admin, and Sign out.
+ * The avatar of the top bar, with Account, Admin for an Admin, Send feedback,
+ * and Sign out.
  */
 export const AccountMenu = ({ user }: { readonly user: typeof User.Type }) => {
   const signOut = useSignOut();
+  const feedback = useResponsiveDialogController();
 
   return (
-    <Menu>
-      <MenuTrigger
-        render={
-          <button
-            aria-label={m.app_account_menu()}
-            // Pulled out by the padding around the avatar, so the avatar lines up with the page's right edge.
-            className={buttonVariants({
-              className: "-mr-1",
-              size: "icon-lg",
-              variant: "ghost",
-            })}
-            type="button"
-          />
-        }
-      >
-        <UserMark pictureHash={user.pictureHash} userId={user.id} />
-      </MenuTrigger>
-      <MenuContent align="end" alignOffset={AVATAR_INSET}>
-        <MenuItem render={<Link to="/account" />}>
-          <UserIcon aria-hidden />
-          {m.app_tab_account()}
-        </MenuItem>
-        <WithRole role="admin" user={user}>
-          <MenuItem render={<Link to="/admin" />}>
-            <ShieldIcon aria-hidden />
-            {m.app_admin()}
-          </MenuItem>
-        </WithRole>
-        <MenuSeparator />
-        <MenuItem
-          destructive
-          onSelect={async () => {
-            await signOut.mutateAsync({ payload: {} });
-          }}
+    <>
+      <Menu>
+        <MenuTrigger
+          render={
+            <button
+              aria-label={m.app_account_menu()}
+              // Pulled out by the padding around the avatar, so the avatar lines up with the page's right edge.
+              className={buttonVariants({
+                className: "-mr-1",
+                size: "icon-lg",
+                variant: "ghost",
+              })}
+              type="button"
+            />
+          }
         >
-          <LogOutIcon aria-hidden />
-          {m.auth_sign_out()}
-        </MenuItem>
-      </MenuContent>
-    </Menu>
+          <UserMark pictureHash={user.pictureHash} userId={user.id} />
+        </MenuTrigger>
+        <MenuContent align="end" alignOffset={AVATAR_INSET}>
+          <MenuItem render={<Link to="/account" />}>
+            <UserIcon aria-hidden />
+            {m.app_tab_account()}
+          </MenuItem>
+          <WithRole role="admin" user={user}>
+            <MenuItem render={<Link to="/admin" />}>
+              <ShieldIcon aria-hidden />
+              {m.app_admin()}
+            </MenuItem>
+          </WithRole>
+          <MenuItem onSelect={async () => await feedback.open()}>
+            <MessageSquareIcon aria-hidden />
+            {m.feedback_open()}
+          </MenuItem>
+          <MenuSeparator />
+          <MenuItem
+            destructive
+            onSelect={async () => {
+              await signOut.mutateAsync({ payload: {} });
+            }}
+          >
+            <LogOutIcon aria-hidden />
+            {m.auth_sign_out()}
+          </MenuItem>
+        </MenuContent>
+      </Menu>
+      {/* Outside the menu, which unmounts its items once it closes. */}
+      <FeedbackDialog controller={feedback} />
+    </>
   );
 };
