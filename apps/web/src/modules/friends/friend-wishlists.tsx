@@ -14,6 +14,7 @@ import { BackButton } from "#/modules/app/back-button.tsx";
 import { EmptyState } from "#/modules/app/empty-state.tsx";
 import { UserMark } from "#/modules/app/user-mark.tsx";
 import { FriendLoadError } from "#/modules/friends/friend-load-error.tsx";
+import { FriendMenu } from "#/modules/friends/friend-menu.tsx";
 import { FriendPageFrame } from "#/modules/friends/friend-page-frame.tsx";
 import { FriendPagePending } from "#/modules/friends/friend-page-pending.tsx";
 import {
@@ -112,9 +113,9 @@ const FriendWishlistsLoaded = ({
 
   return (
     <FriendPageFrame
+      action={<FriendMenu edge friend={owner} onRemoved={onRemoved} />}
       back={<BackButton label={m.friends_back()} to="/friends" />}
       description={m.common_handle({ handle: owner.handle })}
-      friend={owner}
       mark={
         <UserMark
           className="size-9"
@@ -122,7 +123,6 @@ const FriendWishlistsLoaded = ({
           userId={owner.id}
         />
       }
-      onRemoved={onRemoved}
       refreshError={refreshError}
       refreshFailed={m.friends_wishlists_refresh_failed()}
       title={owner.displayName}

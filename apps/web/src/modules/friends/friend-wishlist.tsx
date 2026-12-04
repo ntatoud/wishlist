@@ -22,7 +22,6 @@ import {
   friendWishlistQuery,
   isWishlistId,
   splitByReservation,
-  useLeaveToFriends,
 } from "#/modules/friends/friend-wishes.ts";
 import { NotAFriend } from "#/modules/friends/not-a-friend.tsx";
 import { NotSharedWithAll } from "#/modules/friends/not-shared-with-all.tsx";
@@ -121,11 +120,9 @@ const FriendWishlistPending = () => (
 
 const FriendWishlistLoaded = ({
   data,
-  onRemoved,
   refreshError,
 }: {
   readonly data: typeof OpenedFriendWishlist.Type;
-  readonly onRemoved: () => Promise<void>;
   readonly refreshError: Option.Option<unknown>;
 }) => {
   const { owner, wishlist } = data;
@@ -142,8 +139,6 @@ const FriendWishlistLoaded = ({
         />
       }
       description={subtitle}
-      friend={owner}
-      onRemoved={onRemoved}
       refreshError={refreshError}
       refreshFailed={m.friends_wishlist_refresh_failed()}
       title={title}
@@ -177,7 +172,6 @@ const OpenFriendWishlist = ({
   readonly wishlistId: string;
 }) => {
   const friendWishlist = useQuery(friendWishlistQuery(handle, wishlistId));
-  const leave = useLeaveToFriends();
 
   const retry = async () => {
     await friendWishlist.refetch();
@@ -194,17 +188,14 @@ const OpenFriendWishlist = ({
     ),
     Pending: () => <FriendWishlistPending />,
     Success: ({ data, refreshError }) => (
-      <FriendWishlistLoaded
-        data={data}
-        onRemoved={leave}
-        refreshError={refreshError}
-      />
+      <FriendWishlistLoaded data={data} refreshError={refreshError} />
     ),
   });
 };
 
 /**
- * A Friend's Wishlist: its Owner and name, with a menu to remove them, then
+ * A Friend's Wishlist: its Owner and name, with no menu (the Friend's own page
+ * has it, so choosing their Circles here never reads as this Wishlist's), then
  * its Wishes, still available and already reserved, and below them the
  * Secret Wishes Friends added, which its Owner never sees. An id that
  * cannot name a Wishlist is not asked for: the same answer as an unknown one.
