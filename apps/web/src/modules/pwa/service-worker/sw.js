@@ -122,6 +122,28 @@ const after = async (ms) => {
 };
 
 /**
+ * Fetches the waking page again once a page has answered, so it follows the
+ * Feature flags (the Christmas theme) and the Language, which change without a
+ * new worker. A copy that cannot be fetched keeps the cached one.
+ *
+ * @param {Promise<Response>} page The page that answers first.
+ */
+const refreshWaking = async (page) => {
+  const response = await page;
+
+  if (!response.ok) {
+    return;
+  }
+
+  try {
+    const cache = await caches.open(OFFLINE_CACHE);
+    await cache.add(new Request(WAKING_URL, { cache: "reload" }));
+  } catch {
+    // Offline or failing: the cached waking page stays.
+  }
+};
+
+/**
  * The page from the network; the waking page when it is slow to answer, until
  * the reload of the waking page takes the page it held. Only for a top-level
  * page: not for a frame, nor for `/api`, whose navigations download a file.
@@ -146,6 +168,8 @@ const navigate = async (event) => {
   ) {
     return await page;
   }
+
+  event.waitUntil(refreshWaking(page));
 
   const answered = await Promise.race([page, after(WAKING_AFTER_MS)]);
 
