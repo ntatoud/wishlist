@@ -222,6 +222,52 @@ describe("Sign-up, between its steps", () => {
   });
 });
 
+describe("Sign-up, the suggested Handle", () => {
+  it("fills the Handle from the display name as it is typed", async () => {
+    await renderSignUp();
+
+    await fillStepOne();
+    await page.getByLabelText("Display name").fill("Élodie Martin");
+
+    await expect
+      .element(page.getByLabelText("Handle"))
+      .toHaveValue("elodie_martin");
+
+    await page.getByLabelText("Display name").fill("42 Jo");
+
+    await expect.element(page.getByLabelText("Handle")).toHaveValue("");
+  });
+
+  it("leaves a Handle edited by hand alone when the display name changes", async () => {
+    await renderSignUp();
+
+    await fillStepOne();
+    await page.getByLabelText("Display name").fill("Élodie");
+    await page.getByLabelText("Handle").fill("lodie");
+    await page.getByLabelText("Display name").fill("Élodie Martin");
+
+    await expect.element(page.getByLabelText("Handle")).toHaveValue("lodie");
+  });
+
+  it("sends the suggestion when it is kept", async () => {
+    const { sent } = await renderSignUp();
+
+    await fillStepOne();
+    await page.getByLabelText("Display name").fill("Ada Lovelace");
+    await page.getByRole("button", { name: "Sign up" }).click();
+
+    await expect.element(page.getByText("Home")).toBeVisible();
+    expect(sent).toStrictEqual([
+      {
+        displayName: "Ada Lovelace",
+        email: "ada@example.com",
+        handle: "ada_lovelace",
+        password: "correct horse battery",
+      },
+    ]);
+  });
+});
+
 describe("Sign-up, its request", () => {
   it("sends the four values once, then lands on redirect", async () => {
     const { router, sent } = await renderSignUp();
