@@ -64,6 +64,13 @@ overrides:
   oxlint: "catalog:"
   oxfmt: "catalog:"
 
+# @vitejs/plugin-react 6.3.1 caps its optional oxc-transform-react peer below
+# 0.157; 0.158 builds and passes the tests. Drop this once a plugin-react
+# release widens the range (vitejs/vite-plugin-react#1540 set the current cap).
+peerDependencyRules:
+  allowedVersions:
+    "@vitejs/plugin-react>oxc-transform-react": "0.158"
+
 allowBuilds:
   esbuild: true
   lightningcss: true
