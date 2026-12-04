@@ -60,6 +60,9 @@ catalog:
   "@jsquash/webp": 1.5.0
   nodemailer: 10.6.3
   "@types/nodemailer": 8.0.2
+  # `email dev` refuses a preview server of another version: they move together.
+  react-email: 6.11.16
+  "@react-email/ui": 6.11.16
 
 overrides:
   vite@*: "catalog:"

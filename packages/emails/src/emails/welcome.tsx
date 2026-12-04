@@ -41,7 +41,7 @@ const WelcomeEmail = ({
         <Body className="bg-background text-foreground m-0 py-8 font-sans">
           <Container className="max-w-[520px] px-4">
             <Text className="text-primary m-0 mb-4 text-center text-2xl font-extrabold">
-              Zenvie
+              {m.email_wordmark({}, locale)}
             </Text>
             <Section className="border-border bg-card rounded-2xl border border-solid p-8">
               <Text className="m-0 mb-3 text-xl font-bold">
@@ -57,7 +57,7 @@ const WelcomeEmail = ({
                 {m.email_welcome_cta({}, locale)}
               </Button>
               <Hr className="border-border mt-8 mb-4" />
-              <Text className="text-muted m-0 text-sm">
+              <Text className="text-muted-foreground m-0 text-sm">
                 {m.email_welcome_signoff({}, locale)}
               </Text>
             </Section>

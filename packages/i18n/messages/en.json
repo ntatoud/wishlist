@@ -515,5 +515,6 @@
   "email_welcome_greeting": "Hi {displayName},",
   "email_welcome_intro": "Welcome to Zenvie! Your handle is @{handle}: your friends find you with it.",
   "email_welcome_cta": "Start your first Wishlist",
-  "email_welcome_signoff": "The Zenvie team"
+  "email_welcome_signoff": "The Zenvie team",
+  "email_wordmark": "Zenvie"
 }

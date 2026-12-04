@@ -18,12 +18,14 @@
   "dependencies": {
     "@zenvie/i18n": "workspace:*",
     "react": "catalog:",
-    "react-email": "6.11.16"
+    "react-email": "catalog:"
   },
   "devDependencies": {
     "@effect/tsgo": "catalog:",
-    "@react-email/ui": "6.11.16",
+    "@react-email/ui": "catalog:",
+    "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "@zenvie/brand": "workspace:*",
     "portless": "catalog:",
     "vite-plus": "catalog:"
   }
