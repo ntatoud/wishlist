@@ -51,58 +51,66 @@ export const TourPage = ({ redirect }: { readonly redirect: string }) => {
     await navigate({ href: redirect, replace: true });
   };
 
-  return (
-    <div className="flex flex-1 flex-col gap-8">
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-muted-foreground text-sm tabular-nums">
-          {m.tour_progress({ current: index + 1, total: SLIDES.length })}
-        </p>
-        <Button onClick={leave} size="sm" variant="ghost">
-          {m.tour_skip()}
+  const controls = (
+    <div className="flex flex-col-reverse gap-6 md:flex-row-reverse md:items-center md:justify-between">
+      {index === LAST ? (
+        <Button className="md:min-w-40" onClick={leave} size="lg">
+          {m.tour_done()}
         </Button>
-      </div>
-      <div
-        key={index}
-        className="motion-safe:animate-rise flex flex-1 flex-col items-center justify-center gap-8 text-center"
-      >
-        {/* The app as it will look, with sample data: the title and description say it. */}
-        <div
-          aria-hidden
-          className="relative isolate flex w-full justify-center py-4 text-left"
-          inert
+      ) : (
+        <Button
+          className="md:min-w-40"
+          onClick={() => {
+            setIndex(index + 1);
+          }}
+          size="lg"
         >
-          <div className="bg-logo-bow/25 absolute inset-0 -z-10 scale-110 rounded-full blur-3xl" />
-          <Scene />
+          {m.tour_next()}
+        </Button>
+      )}
+      <div aria-hidden className="flex justify-center gap-2">
+        {SLIDES.map((shown, position) => (
+          <span key={shown.id} className={dotClass(position === index)} />
+        ))}
+      </div>
+    </div>
+  );
+
+  // A phone: the scene above the words, the controls at the bottom. From `md`:
+  // the scene on the left, the words and the controls on the right.
+  return (
+    <div className="flex flex-1 flex-col gap-8 md:grid md:grid-cols-[3fr_2fr] md:items-center md:gap-16">
+      {/* The app as it will look, with sample data: the title and description say it. */}
+      <div
+        key={`scene-${index}`}
+        aria-hidden
+        className="motion-safe:animate-rise relative isolate order-2 flex flex-1 items-center justify-center py-4 md:order-1"
+        inert
+      >
+        <div className="bg-logo-bow/25 absolute inset-0 -z-10 scale-110 rounded-full blur-3xl" />
+        <Scene />
+      </div>
+      <div className="contents md:order-2 md:flex md:flex-col md:gap-10">
+        <div className="order-1 flex items-center justify-between gap-4">
+          <p className="text-muted-foreground text-sm tabular-nums">
+            {m.tour_progress({ current: index + 1, total: SLIDES.length })}
+          </p>
+          <Button onClick={leave} size="sm" variant="ghost">
+            {m.tour_skip()}
+          </Button>
         </div>
-        <div className="flex flex-col gap-2">
-          <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance">
+        <div
+          key={`words-${index}`}
+          className="motion-safe:animate-rise order-3 flex flex-col gap-2 text-center md:text-left"
+        >
+          <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance md:text-4xl">
             {slide.title()}
           </h1>
           <p className="text-muted-foreground text-lg text-pretty">
             {slide.description()}
           </p>
         </div>
-      </div>
-      <div className="flex flex-col gap-6">
-        <div aria-hidden className="flex justify-center gap-2">
-          {SLIDES.map((shown, position) => (
-            <span key={shown.id} className={dotClass(position === index)} />
-          ))}
-        </div>
-        {index === LAST ? (
-          <Button onClick={leave} size="lg">
-            {m.tour_done()}
-          </Button>
-        ) : (
-          <Button
-            onClick={() => {
-              setIndex(index + 1);
-            }}
-            size="lg"
-          >
-            {m.tour_next()}
-          </Button>
-        )}
+        <div className="order-4">{controls}</div>
       </div>
     </div>
   );

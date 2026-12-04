@@ -33,7 +33,9 @@ const NO_ACTIONS: WishActions = {
 
 /** A scene's frame: as wide as the column, a card of the app's surface. */
 const Frame = ({ children }: { readonly children: ReactNode }) => (
-  <div className="flex w-full max-w-sm flex-col gap-3">{children}</div>
+  <div className="flex w-full max-w-sm flex-col gap-3 md:max-w-lg">
+    {children}
+  </div>
 );
 
 /** Slide 1: my Wishlist in the list of mine, and its Wishes. */
