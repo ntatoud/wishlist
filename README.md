@@ -30,16 +30,18 @@ vpr fix           # ultracite fix: format and autofix lint issues
 
 `vp dev apps/web` skips portless and serves `http://localhost:3000`, the `APP_URL` of `.env.example`.
 
+`vpr services:up` puts Mailpit's inbox on `https://mailpit.wishlist.localhost`, shared by every worktree. The app sends its emails over SMTP to `127.0.0.1:1025`.
+
 ## Database
 
-Postgres 18 in Docker (`compose.yaml`, on `127.0.0.1:54321`), reached through Effect SQL (`@effect/sql-pg`). Queries are built with Kysely and run by `executor` from `@wishlist/effect-kysely/kysely`, so they join the fiber's transaction and fail with a `SqlError`.
+Postgres 18 in Docker (`compose.yaml`, on `127.0.0.1:54321`, next to Mailpit), reached through Effect SQL (`@effect/sql-pg`). Queries are built with Kysely and run by `executor` from `@wishlist/effect-kysely/kysely`, so they join the fiber's transaction and fail with a `SqlError`.
 
 ```sh
 cp .env.example .env              # DATABASE_URL for the compose Postgres
-vpr db:up                         # start Postgres (waits until it is healthy)
+vpr services:up                   # start Postgres and Mailpit through portless (waits until both are healthy)
 vpr db:migrate                    # run pending migrations
 vpr db:gen                        # migrate, then regenerate the schema types (db.gen.ts)
-vpr db:down                       # stop Postgres (the data volume is kept)
+vpr services:down                 # stop Postgres and Mailpit (the data volume is kept)
 ```
 
 The server never migrates its database: `vpr dev` does before it starts, and the production build before it builds (ADR 0014). To add a table:
