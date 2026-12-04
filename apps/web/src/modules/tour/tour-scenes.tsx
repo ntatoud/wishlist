@@ -1,4 +1,4 @@
-import { BookmarkCheckIcon, EyeOffIcon, UsersIcon } from "lucide-react";
+import { RiBookmarkLine, RiEyeOffLine, RiGroupLine } from "@remixicon/react";
 import type { ReactNode } from "react";
 
 import { GiftMark } from "@zenvie/brand/logo";
@@ -95,7 +95,7 @@ const WishlistsScene = () => (
 
 /** Slide 2: my Friends, and my Wishlist shown to two of them. */
 const FriendsScene = () => (
-  <Stage sticker={<UsersIcon aria-hidden />} tone="bg-logo-bow">
+  <Stage sticker={<RiGroupLine aria-hidden />} tone="bg-logo-bow">
     <Friends friends={sampleFriends()} />
     <ListCard>
       <WishlistItem wishlist={sampleWishlist()} />
@@ -105,7 +105,7 @@ const FriendsScene = () => (
 
 /** Slide 3: a reserved Wish as a Friend sees it, and as I see it. */
 const ReservationsScene = () => (
-  <Stage sticker={<BookmarkCheckIcon aria-hidden />} tone="bg-primary">
+  <Stage sticker={<RiBookmarkLine aria-hidden />} tone="bg-primary">
     <div className="grid grid-cols-2 gap-3">
       <figure className="flex -rotate-2 flex-col gap-2">
         <ul className="flex-1">
@@ -133,7 +133,7 @@ const ReservationsScene = () => (
 
 /** Slide 4: the Secret Wishes of a Friend's Wishlist, one of them mine. */
 const SecretWishesScene = () => (
-  <Stage sticker={<EyeOffIcon aria-hidden />} tone="bg-logo-bow">
+  <Stage sticker={<RiEyeOffLine aria-hidden />} tone="bg-logo-bow">
     <SecretWishes
       target={sampleSecretWishTarget()}
       wishes={sampleSecretWishes()}
