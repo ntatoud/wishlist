@@ -27,9 +27,7 @@ Read the matching file before changing code in that area; the factory's Review e
 
 ## Code graph
 
-Before you grep for what calls, imports or depends on a symbol, ask the `graphify` MCP server: `get_neighbors` for its direct callers and callees, `affected` for everything a change to it reaches, `query_graph` for how two pieces connect. Its tools are deferred; load them in one call: `ToolSearch` with `select:mcp__graphify__get_neighbors,mcp__graphify__affected,mcp__graphify__query_graph`. Each answer gives `path:line`, so open only the files it names. Grep stays the tool for literal strings and config.
-
-The graph is this worktree at its last build (`graphify-out/`, rebuilt by `.vite-hooks/graphify-refresh`): after you change code, run `graphify update .` (about a second) before asking again. No tools or no `graphify-out/`: grep.
+`vpr callers` prints a PR's Callers section from the worktree's graphify code graph (`graphify-out/`, rebuilt by `.vite-hooks/graphify-refresh`). For the callers of one symbol, the `graphify` MCP server's `affected` answers with `path:line`.
 
 ## Documentation
 

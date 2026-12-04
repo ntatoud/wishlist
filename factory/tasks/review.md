@@ -14,7 +14,7 @@ You read code. You write one review, one commit status, at most one hand-off, an
 
    SHA is `headRefOid` from here on. ROUND is 1 plus the number of reviews on this PR whose body opens with `🤖 Claude review` (`gh api repos/ntatoud/zenvie/pulls/<PR>/reviews`), whatever their verdict.
 
-3. **Mark the run**: `gh api repos/ntatoud/zenvie/statuses/SHA -f state=pending -f context=review/claude -f description="Claude review: running"`. Then check out SHA and build its code graph, so the files and graphify both show SHA: `git fetch origin pull/<PR>/head && git -c core.hooksPath=/dev/null checkout --detach SHA && graphify update . --force`. Done when `git rev-parse HEAD` is SHA and the update printed `Code graph updated`.
+3. **Mark the run**: `gh api repos/ntatoud/zenvie/statuses/SHA -f state=pending -f context=review/claude -f description="Claude review: running"`. Then check out SHA and build its code graph, so the files and `vpr callers` both show SHA: `git fetch origin pull/<PR>/head && git -c core.hooksPath=/dev/null checkout --detach SHA && graphify update . --force`. Done when `git rev-parse HEAD` is SHA and the update printed `Code graph updated`.
 4. **Read the debate.** The earlier reviews of this PR whose body opens with `🤖 Claude review`, the replies under their comments (`gh api repos/ntatoud/zenvie/pulls/<PR>/comments`), and the PR's comments that answer a finding by its ID.
 5. **Review** SHA as [review](../../.claude/skills/review/SKILL.md) says, in round ROUND, and publish. For each finding an earlier round raised and the Implement thread contested:
    - the reply proves it with evidence that holds at SHA: drop the finding;

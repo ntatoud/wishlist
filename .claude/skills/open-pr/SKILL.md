@@ -23,7 +23,7 @@ Use this template for the PR body:
 
 ## Callers
 
-- `<symbol>` (`<path>`): <its callers from graphify `affected`>
+<the output of `vpr callers`>
 ```
 
 ## Sections
@@ -55,4 +55,4 @@ Concrete evidence that the change works, as a before and after:
 
 ### Callers
 
-One line for every symbol `vpr callers` prints (the exported symbols that existed before the PR and whose signature or body it changes), with the callers graphify `affected` names for it at the PR's head. Group test callers as `<n> tests in <file>`. With no such symbol, the section reads `None: no existing export changes.` The Review runs `affected` on the same symbols and fails a PR that leaves one out.
+The output of `vpr callers`, run at the PR's head after the last commit, pasted as it prints: one line for each exported symbol that existed before the PR and whose signature or body it changes, with its callers. The Review runs it at the same head and fails a PR whose section leaves a symbol out.

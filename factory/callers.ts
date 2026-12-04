@@ -1,19 +1,21 @@
 /**
- * `vpr callers [base]`: the exported symbols that existed at `base` (default
- * `origin/main`) and whose declaration the diff to HEAD touches, one per line,
- * from the graphify code graph. These are the symbols a PR's Callers section
- * lists, each with what graphify `affected` names for it (open-pr, review).
- * Picking them by hand left some out; this lists them the same way for both.
+ * `vpr callers [base]`: the Callers section of a PR, as markdown, from the
+ * graphify code graph. One line for each exported symbol that existed at
+ * `base` (default `origin/main`) and whose declaration the diff to HEAD
+ * touches, with its direct callers grouped by file (open-pr, review).
+ * Agents asked graphify by name before; 8% of names were ambiguous, and a
+ * missing line cost the PR a Review round.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 interface Declaration {
+  readonly id: string;
   readonly name: string;
   readonly line: number;
 }
 
-// 64 MiB: a whole-branch diff or the graph outgrows execFileSync's 1 MiB default.
+// 64 MiB: a whole-branch diff outgrows execFileSync's 1 MiB default.
 const OUTPUT_LIMIT = 67_108_864;
 
 const git = (...args: string[]) =>
@@ -25,10 +27,18 @@ const git = (...args: string[]) =>
 
 const SOURCE = /\.tsx?$/u;
 const TEST = /\.test\.tsx?$/u;
+const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/u;
 const FILE_HEADER = /^\+\+\+ b\/(?<file>.+)$/mu;
 const HUNKS = /^@@ -\d+(?:,\d+)? \+(?<start>\d+)(?:,(?<count>\d+))? @@/gmu;
 
 const isSource = (file: string) => SOURCE.test(file) && !TEST.test(file);
+
+/** The symbol a node's label names, or nothing for a file's own node. */
+const symbolOf = (label: string | undefined) => {
+  const name = label?.replace(/\(\)$/u, "") ?? "";
+
+  return IDENTIFIER.test(name) ? name : undefined;
+};
 
 /** `count` lines from `start`; a deletion (count 0) counts as the line after it. */
 const range = (start: number, count: number) =>
@@ -54,34 +64,79 @@ const touchedLines = (base: string) =>
       })
   );
 
-// jq reads the graph: each declaration as `<file>\t<line>\t<name>`, line 1
-// (the file's own node) left out.
-const GRAPH_ROWS = String.raw`.nodes[] | select([.source_file, .source_location, .label] | all(type == "string")) | select(.source_location != "L1") | [.source_file, (.source_location | ltrimstr("L")), (.label | rtrimstr("()"))] | select(.[2] | test("^[A-Za-z_$][A-Za-z0-9_$]*$")) | @tsv`;
+const jq = (filter: string) =>
+  execFileSync("jq", ["-r", filter, "graphify-out/graph.json"], {
+    encoding: "utf-8",
+    maxBuffer: OUTPUT_LIMIT,
+  });
 
-const graphRows = execFileSync(
-  "jq",
-  ["-r", GRAPH_ROWS, "graphify-out/graph.json"],
-  { encoding: "utf-8", maxBuffer: OUTPUT_LIMIT }
-);
+const graphRows = (filter: string) =>
+  jq(filter)
+    .split("\n")
+    .filter((row) => row !== "")
+    .map((row) => row.split("\t"));
 
-const builtAt = execFileSync(
-  "jq",
-  ["-r", ".built_at_commit", "graphify-out/graph.json"],
-  { encoding: "utf-8" }
-).trim();
+// Each node as `<id>\t<label>\t<file>\t<line>`.
+const NODE_ROWS = String.raw`.nodes[] | select([.id, .label, .source_file, .source_location] | all(type == "string")) | [.id, .label, .source_file, (.source_location | ltrimstr("L"))] | @tsv`;
 
+// Each edge from code into a symbol that graphify `affected` follows (a doc
+// that cites it is no caller), as
+// `<caller id>\t<symbol id>\t<caller file>`.
+const CALLER_ROWS = String.raw`.links[] | select(.relation | IN("calls", "indirect_call", "references", "imports", "imports_from", "dynamic_import", "re_exports", "inherits", "extends", "implements", "uses", "mixes_in", "embeds", "defines", "requires")) | select(.source_file | type == "string" and test("\\.tsx?$")) | [.source, .target, .source_file] | @tsv`;
+
+const labels = new Map<string, string>();
+
+/** Each file's declarations, line 1 (the file's own node) left out. */
 const declarationsByFile = new Map<string, Declaration[]>();
 
-for (const row of graphRows.split("\n")) {
-  const [file, at, name] = row.split("\t");
+for (const [id = "", label, file = "", line = ""] of graphRows(NODE_ROWS)) {
+  const name = symbolOf(label);
 
-  if (file !== undefined && at !== undefined && name !== undefined) {
+  labels.set(id, label ?? "");
+
+  if (name !== undefined && line !== "1") {
     declarationsByFile.set(file, [
       ...(declarationsByFile.get(file) ?? []),
-      { line: Number(at), name },
+      { id, line: Number(line), name },
     ]);
   }
 }
+
+/** Each symbol's direct callers: the caller symbols in each file, by file. */
+const callersById = new Map<string, Map<string, Set<string>>>();
+
+for (const [caller = "", id = "", file = ""] of graphRows(CALLER_ROWS)) {
+  const byFile = callersById.get(id) ?? new Map<string, Set<string>>();
+  const names = byFile.get(file) ?? new Set<string>();
+  const name = symbolOf(labels.get(caller));
+
+  if (name !== undefined) {
+    names.add(name);
+  }
+
+  byFile.set(file, names);
+  callersById.set(id, byFile);
+}
+
+const describeFile = (file: string, names: ReadonlySet<string>) => {
+  if (TEST.test(file)) {
+    return `tests in \`${file}\``;
+  }
+
+  const symbols = [...names].map((name) => `\`${name}\``).join(", ");
+
+  return symbols ? `\`${file}\` (${symbols})` : `\`${file}\``;
+};
+
+const describeCallers = (id: string) => {
+  const files = [...(callersById.get(id) ?? [])].toSorted(([a], [b]) =>
+    a.localeCompare(b)
+  );
+
+  return files.length === 0
+    ? "no callers in the graph"
+    : files.map(([file, names]) => describeFile(file, names)).join("; ");
+};
 
 const exportsName = (source: string, name: string) =>
   new RegExp(`^export\\b[^=({]*\\b${name}\\b`, "mu").test(source);
@@ -94,15 +149,6 @@ const atBase = (base: string, file: string) => {
     return "";
   }
 };
-
-const base = process.argv[2] ?? "origin/main";
-const head = git("rev-parse", "HEAD").trim();
-
-if (builtAt !== head) {
-  process.stderr.write(
-    "The graph is not at HEAD: run `graphify update .` first.\n"
-  );
-}
 
 // A line at column 0 that opens something new (not `}`, `)`, `]` or `>`) ends the
 // declaration above it.
@@ -117,20 +163,37 @@ const endOf = (rows: readonly string[], start: number) => {
   return next === -1 ? rows.length : next;
 };
 
-for (const [file, lines] of touchedLines(base)) {
+/** The exported declarations of `file` that existed at `base` and whose lines the diff touches. */
+const changedIn = (base: string, file: string, lines: ReadonlySet<number>) => {
   const before = atBase(base, file);
   const now = readFileSync(file, "utf-8");
   const rows = now.split("\n");
 
-  const changed = (declarationsByFile.get(file) ?? []).filter(({ line }) =>
-    [...lines].some(
-      (touched) => touched >= line && touched <= endOf(rows, line)
-    )
+  return (declarationsByFile.get(file) ?? []).filter(
+    ({ line, name }) =>
+      [...lines].some(
+        (touched) => touched >= line && touched <= endOf(rows, line)
+      ) &&
+      exportsName(before, name) &&
+      exportsName(now, name)
   );
+};
 
-  for (const { name, line } of changed) {
-    if (exportsName(before, name) && exportsName(now, name)) {
-      process.stdout.write(`${name} ${file}:${line}\n`);
-    }
-  }
+const base = process.argv[2] ?? "origin/main";
+
+if (jq(".built_at_commit").trim() !== git("rev-parse", "HEAD").trim()) {
+  process.stderr.write(
+    "The graph is not at HEAD: run `graphify update .` first.\n"
+  );
 }
+
+const lines = [...touchedLines(base)].flatMap(([file, touched]) =>
+  changedIn(base, file, touched).map(
+    ({ id, name, line }) =>
+      `- \`${name}\` (\`${file}:${line}\`): ${describeCallers(id)}`
+  )
+);
+
+process.stdout.write(
+  `${lines.length === 0 ? "None: no existing export changes." : lines.join("\n")}\n`
+);
