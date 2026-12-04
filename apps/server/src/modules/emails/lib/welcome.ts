@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 
-import { renderWelcomeEmail } from "@zenvie/emails/welcome";
 import type { Locale } from "@zenvie/i18n/runtime";
 
 import { EmailNotSent } from "#/modules/emails/lib/email.ts";
@@ -24,15 +23,22 @@ export const welcomeEmail = (
 ): Effect.Effect<Email, EmailNotSent> =>
   Effect.tryPromise({
     catch: (cause) => new EmailNotSent({ cause }),
-    try: async () => ({
-      ...(await renderWelcomeEmail(
-        {
-          appUrl: appUrl.href,
-          displayName: user.displayName,
-          handle: user.handle,
-        },
-        language
-      )),
-      to: user.email,
-    }),
+    try: async () => {
+      // Imported on send: the component is `.tsx`, which Node's type
+      // stripping cannot load, and the scripts Node runs as is (the seed, the
+      // Deploy Preview's reset) import this module but send no email.
+      const { renderWelcomeEmail } = await import("@zenvie/emails/welcome");
+
+      return {
+        ...(await renderWelcomeEmail(
+          {
+            appUrl: appUrl.href,
+            displayName: user.displayName,
+            handle: user.handle,
+          },
+          language
+        )),
+        to: user.email,
+      };
+    },
   }).pipe(Effect.withSpan("Emails.renderWelcome"));
