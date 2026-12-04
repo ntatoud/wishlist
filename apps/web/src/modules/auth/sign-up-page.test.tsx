@@ -7,6 +7,7 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { Schema } from "effect";
+import { StrictMode } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
@@ -82,10 +83,13 @@ const renderSignUp = async ({
     routeTree: rootRoute.addChildren([signUp, home]),
   });
 
+  // Strict, as the app runs in development: it unmounts and mounts again.
   await render(
-    <QueryClientProvider client={new QueryClient()}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
+    <StrictMode>
+      <QueryClientProvider client={new QueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </StrictMode>
   );
 
   return { router, sent };
@@ -116,8 +120,8 @@ describe("Sign-up, step 1", () => {
     await expect
       .element(page.getByRole("heading", { name: "Dev sign-in" }))
       .toBeVisible();
-    expect(page.getByLabelText("Display name").elements()).toHaveLength(0);
-    expect(page.getByLabelText("Handle").elements()).toHaveLength(0);
+    await expect.element(page.getByLabelText("Display name")).not.toBeVisible();
+    await expect.element(page.getByLabelText("Handle")).not.toBeVisible();
   });
 
   it("stays on step 1 while a value is invalid", async () => {
@@ -145,7 +149,7 @@ describe("Sign-up, step 1", () => {
     await expect
       .element(page.getByRole("link", { name: "the privacy policy" }))
       .toBeVisible();
-    expect(page.getByLabelText("Email").elements()).toHaveLength(0);
+    await expect.element(page.getByLabelText("Email")).not.toBeVisible();
     expect({ ...router.state.location.search }).toStrictEqual({
       redirect: "/home",
       step: 2,
@@ -195,7 +199,7 @@ describe("Sign-up, between its steps", () => {
     });
 
     await expect.element(page.getByLabelText("Email")).toBeVisible();
-    expect(page.getByLabelText("Handle").elements()).toHaveLength(0);
+    await expect.element(page.getByLabelText("Handle")).not.toBeVisible();
     await vi.waitFor(() => {
       expect({ ...router.state.location.search }).toStrictEqual({
         redirect: "/home",

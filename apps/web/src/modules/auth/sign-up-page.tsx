@@ -9,6 +9,10 @@ import { SignUpProfileStep } from "#/modules/auth/sign-up-profile-step.tsx";
 import { SwitchPageLink } from "#/modules/auth/switch-page-link.tsx";
 import { useSignUp } from "#/modules/auth/use-sign-up.ts";
 
+// The step not shown stays mounted, hidden: a field that unmounts drops its
+// errors, so the email refused on step 2 would not show once back on step 1.
+const stepClass = (shown: boolean) => (shown ? "contents" : "hidden");
+
 /**
  * Sign-up, in two steps (`step`): step 1 the email and password, step 2 the
  * display name and Handle, then the one request. A visitor becomes a User,
@@ -24,22 +28,6 @@ export const SignUpPage = ({
 }) => {
   const signUp = useSignUp({ redirect, step });
 
-  const header = (
-    <PublicPageHeader
-      title={m.auth_sign_up_title()}
-      description={m.auth_sign_up_description()}
-    />
-  );
-
-  if (signUp.shownStep === 2) {
-    return (
-      <>
-        {header}
-        <SignUpProfileStep form={signUp.profileForm} />
-      </>
-    );
-  }
-
   return (
     <>
       {signUp.showsStepOneInstead && (
@@ -50,16 +38,24 @@ export const SignUpPage = ({
           to="."
         />
       )}
-      {header}
-      <SignUpCredentialsStep form={signUp.credentialsForm} />
-      <SwitchPageLink
-        prompt={m.auth_sign_in_prompt()}
-        redirect={redirect}
-        to="/sign-in"
-      >
-        {m.auth_sign_in_link()}
-      </SwitchPageLink>
-      {DEV_SIGN_IN_OFFERED && <DevSignIn redirect={redirect} />}
+      <PublicPageHeader
+        title={m.auth_sign_up_title()}
+        description={m.auth_sign_up_description()}
+      />
+      <div className={stepClass(signUp.shownStep === 1)}>
+        <SignUpCredentialsStep form={signUp.credentialsForm} />
+        <SwitchPageLink
+          prompt={m.auth_sign_in_prompt()}
+          redirect={redirect}
+          to="/sign-in"
+        >
+          {m.auth_sign_in_link()}
+        </SwitchPageLink>
+        {DEV_SIGN_IN_OFFERED && <DevSignIn redirect={redirect} />}
+      </div>
+      <div className={stepClass(signUp.shownStep === 2)}>
+        <SignUpProfileStep form={signUp.profileForm} />
+      </div>
     </>
   );
 };
