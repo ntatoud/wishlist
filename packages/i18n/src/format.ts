@@ -74,3 +74,49 @@ const currencyNames: Readonly<Record<Locale, Intl.DisplayNames>> = {
 /** The name of a currency (ISO 4217, "USD") in the current Language: "US Dollar", "dollar des États-Unis". */
 export const currencyName = (currency: string): string =>
   currencyNames[getLocale()].of(currency) ?? currency;
+
+const MS_PER_SECOND = 1000;
+
+const SECONDS_PER = {
+  day: 86_400,
+  hour: 3600,
+  minute: 60,
+  month: 2_592_000,
+  week: 604_800,
+} as const;
+
+// Largest first: a moment is written in the largest unit it has a whole one of.
+const AGO_UNITS = ["month", "week", "day", "hour", "minute"] as const;
+
+const timeAgoFormatOf = (locale: Locale): Intl.RelativeTimeFormat =>
+  new Intl.RelativeTimeFormat(locale, { numeric: "always", style: "short" });
+
+const nowFormatOf = (locale: Locale): Intl.RelativeTimeFormat =>
+  new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+
+// Built once per Language, as the date formats.
+const timeAgoFormats: Readonly<Record<Locale, Intl.RelativeTimeFormat>> = {
+  en: timeAgoFormatOf("en"),
+  fr: timeAgoFormatOf("fr"),
+};
+
+const nowFormats: Readonly<Record<Locale, Intl.RelativeTimeFormat>> = {
+  en: nowFormatOf("en"),
+  fr: nowFormatOf("fr"),
+};
+
+/**
+ * How long before `now` a moment was, in its largest whole unit, as people write it in the current Language: "5 min.
+ * ago", "il y a 3 h". Under a minute, "now".
+ */
+export const formatTimeAgo = (date: Date, now: Date): string => {
+  const seconds = Math.max(0, (now.getTime() - date.getTime()) / MS_PER_SECOND);
+  const unit = AGO_UNITS.find((each) => seconds >= SECONDS_PER[each]);
+
+  return unit === undefined
+    ? nowFormats[getLocale()].format(0, "second")
+    : timeAgoFormats[getLocale()].format(
+        -Math.floor(seconds / SECONDS_PER[unit]),
+        unit
+      );
+};

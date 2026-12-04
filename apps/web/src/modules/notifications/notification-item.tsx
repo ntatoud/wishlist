@@ -5,7 +5,7 @@ import { XIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import type { NewFriendNotification } from "@zenvie/contracts/notifications/notification";
-import { formatDate } from "@zenvie/i18n/format";
+import { formatTimeAgo } from "@zenvie/i18n/format";
 import { m } from "@zenvie/i18n/messages";
 import { Button } from "@zenvie/ui/button";
 
@@ -15,14 +15,18 @@ import { useSwipeAway } from "#/modules/notifications/use-swipe-away.ts";
 /**
  * One Notification, worded in the reader's Language: tapping it marks it read
  * and opens its subject; × or a swipe to the left deletes it. An unread one
- * carries a dot.
+ * carries a dot; a read one steps back. Every row has the same height: its
+ * text holds to one line.
  */
 export const NotificationItem = ({
   notification,
+  now,
   onOpen,
   onDelete,
 }: {
   readonly notification: typeof NewFriendNotification.Type;
+  /** What its time is counted back from. */
+  readonly now: Date;
   readonly onOpen: () => void;
   /** Answers whether it was deleted. */
   readonly onDelete: () => Promise<boolean>;
@@ -37,7 +41,10 @@ export const NotificationItem = ({
 
   return (
     <li
-      className="swipe-offset has-[a:hover]:bg-muted/60 has-[a:active]:bg-muted flex touch-pan-y items-center gap-1 pr-2 transition-colors"
+      className={cn(
+        "swipe-offset has-[a:hover]:bg-muted/60 has-[a:active]:bg-muted flex h-16 touch-pan-y items-center gap-1 pr-2 transition-colors",
+        read ? null : "bg-primary/5"
+      )}
       style={offset}
       {...swipe.handlers}
     >
@@ -47,10 +54,15 @@ export const NotificationItem = ({
         params={{ handle: friend.handle }}
         to="/friends/$handle"
       >
-        <UserMark pictureHash={friend.pictureHash} userId={friend.id} />
+        <span className={cn("shrink-0", read ? "opacity-60" : null)}>
+          <UserMark pictureHash={friend.pictureHash} userId={friend.id} />
+        </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span
-            className={cn("text-sm text-pretty", read ? null : "font-medium")}
+            className={cn(
+              "truncate text-sm",
+              read ? "text-muted-foreground" : "font-medium"
+            )}
           >
             {m.notifications_new_friend({ handle: friend.handle })}
           </span>
@@ -58,7 +70,7 @@ export const NotificationItem = ({
             className="text-muted-foreground text-xs"
             dateTime={DateTime.formatIso(updatedAt)}
           >
-            {formatDate(DateTime.toDate(updatedAt))}
+            {formatTimeAgo(DateTime.toDate(updatedAt), now)}
           </time>
         </span>
         {read ? null : (

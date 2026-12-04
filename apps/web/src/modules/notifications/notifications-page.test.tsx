@@ -28,10 +28,18 @@ const hexOf = (handle: string) =>
     .padStart(12, "0")
     .slice(-12);
 
-/** A Notification that the User is now Friends with `handle`, unread unless told. */
+const HOUR = 3_600_000;
+
+/**
+ * A Notification that the User is now Friends with `handle`, unread and a
+ * minute old unless told.
+ */
 const newFriend = (
   handle: string,
-  { read = false }: { readonly read?: boolean } = {}
+  {
+    read = false,
+    hoursAgo = 1 / 60,
+  }: { readonly read?: boolean; readonly hoursAgo?: number } = {}
 ): NotificationJson => ({
   friend: {
     displayName: handle,
@@ -42,7 +50,7 @@ const newFriend = (
   id: `0196f0c4-0000-7000-9000-${hexOf(handle)}`,
   kind: "new-friend",
   read,
-  updatedAt: new Date("2026-12-01T10:00:00.000Z"),
+  updatedAt: new Date(Date.now() - hoursAgo * HOUR),
 });
 
 interface Sent {
@@ -134,6 +142,8 @@ const swipeLeft = (row: Element, distance: number) => {
   );
 };
 
+const group = (name: string) => page.getByRole("region", { name });
+
 const item = (text: string) =>
   page.getByRole("listitem").filter({ hasText: text });
 
@@ -157,6 +167,29 @@ describe("the Notifications page", () => {
     await expect
       .element(item("You're now Friends with @bob").getByText("Unread"))
       .not.toBeInTheDocument();
+  });
+
+  it("groups them by age under headings, each saying how long ago", async () => {
+    serve([
+      newFriend("alice", { hoursAgo: 0 }),
+      newFriend("bob", { hoursAgo: 72 }),
+      newFriend("chloe", { hoursAgo: 24 * 20 }),
+    ]);
+
+    await renderPage();
+
+    await expect
+      .element(group("Today").getByText("You're now Friends with @alice"))
+      .toBeInTheDocument();
+    await expect
+      .element(group("Today").getByText("now", { exact: true }))
+      .toBeInTheDocument();
+    await expect
+      .element(group("Last 7 days").getByText("3 days ago"))
+      .toBeInTheDocument();
+    await expect
+      .element(group("Earlier").getByText("2 wk. ago"))
+      .toBeInTheDocument();
   });
 
   it("marks an unread one read and opens the Friend's page", async () => {

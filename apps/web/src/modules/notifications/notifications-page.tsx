@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import { DateTime } from "effect";
 import { BellIcon, CheckCheckIcon, Trash2Icon } from "lucide-react";
+import { useId } from "react";
 
 import type { Notification } from "@zenvie/contracts/notifications/notification";
 import { m } from "@zenvie/i18n/messages";
@@ -13,6 +15,8 @@ import { ListSkeleton } from "#/modules/app/list-skeleton.tsx";
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { ListQueryStates } from "#/modules/app/query-states.tsx";
 import type { QueryMessages } from "#/modules/app/query-states.tsx";
+import { groupByAge } from "#/modules/notifications/notification-groups.ts";
+import type { Age } from "#/modules/notifications/notification-groups.ts";
 import { NotificationItem } from "#/modules/notifications/notification-item.tsx";
 import { useNotificationActions } from "#/modules/notifications/use-notification-actions.ts";
 
@@ -33,34 +37,83 @@ const NoNotifications = () => (
   />
 );
 
+const AGE_HEADINGS = {
+  earlier: m.notifications_group_earlier,
+  today: m.notifications_group_today,
+  week: m.notifications_group_week,
+  yesterday: m.notifications_group_yesterday,
+} satisfies Record<Age, () => string>;
+
+/** The Notifications of one age, under its heading. */
+const NotificationGroup = ({
+  age,
+  notifications,
+  now,
+}: {
+  readonly age: Age;
+  readonly notifications: readonly (typeof Notification.Type)[];
+  readonly now: Date;
+}) => {
+  const headingId = useId();
+  const { markRead, remove } = useNotificationActions();
+
+  return (
+    <section aria-labelledby={headingId} className="flex flex-col gap-3">
+      <h2 className="font-heading text-base font-semibold" id={headingId}>
+        {AGE_HEADINGS[age]()}
+      </h2>
+      <ListCard>
+        {notifications.map((notification) => (
+          <NotificationItem
+            key={notification.id}
+            notification={notification}
+            now={now}
+            onDelete={async () =>
+              await remove
+                .mutateAsync({ params: { id: notification.id } })
+                .then(() => true)
+                // The mutation's own `onError` tells the User.
+                .catch(() => false)
+            }
+            onOpen={() => {
+              if (!notification.read) {
+                markRead.mutate({ params: { id: notification.id } });
+              }
+            }}
+          />
+        ))}
+      </ListCard>
+    </section>
+  );
+};
+
+/**
+ * The Notifications by age, as of their last fetch: a refetch, on each
+ * navigation, moves them on.
+ */
 const NotificationList = ({
   notifications,
 }: {
   readonly notifications: readonly (typeof Notification.Type)[];
 }) => {
-  const { markRead, remove } = useNotificationActions();
+  const { dataUpdatedAt } = useQuery(listOptions);
+  const now = new Date(dataUpdatedAt);
 
   return (
-    <ListCard>
-      {notifications.map((notification) => (
-        <NotificationItem
-          key={notification.id}
-          notification={notification}
-          onDelete={async () =>
-            await remove
-              .mutateAsync({ params: { id: notification.id } })
-              .then(() => true)
-              // The mutation's own `onError` tells the User.
-              .catch(() => false)
-          }
-          onOpen={() => {
-            if (!notification.read) {
-              markRead.mutate({ params: { id: notification.id } });
-            }
-          }}
+    <div className="flex flex-col gap-6">
+      {groupByAge(
+        notifications,
+        ({ updatedAt }) => DateTime.toDate(updatedAt),
+        now
+      ).map((group) => (
+        <NotificationGroup
+          age={group.age}
+          key={group.age}
+          notifications={group.items}
+          now={now}
         />
       ))}
-    </ListCard>
+    </div>
   );
 };
 

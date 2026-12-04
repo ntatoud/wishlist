@@ -557,5 +557,9 @@
   "notifications_load_failed": "Impossible de charger vos notifications.",
   "notifications_loading": "Chargement de vos notifications…",
   "notifications_refresh_failed": "Impossible d'actualiser vos notifications.",
-  "notifications_update_failed": "Impossible de mettre à jour vos notifications."
+  "notifications_update_failed": "Impossible de mettre à jour vos notifications.",
+  "notifications_group_today": "Aujourd'hui",
+  "notifications_group_yesterday": "Hier",
+  "notifications_group_week": "7 derniers jours",
+  "notifications_group_earlier": "Plus tôt"
 }

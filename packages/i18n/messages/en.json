@@ -557,5 +557,9 @@
   "notifications_load_failed": "Could not load your Notifications.",
   "notifications_loading": "Loading your Notifications…",
   "notifications_refresh_failed": "Could not refresh your Notifications.",
-  "notifications_update_failed": "Could not update your Notifications."
+  "notifications_update_failed": "Could not update your Notifications.",
+  "notifications_group_today": "Today",
+  "notifications_group_yesterday": "Yesterday",
+  "notifications_group_week": "Last 7 days",
+  "notifications_group_earlier": "Earlier"
 }

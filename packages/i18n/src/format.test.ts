@@ -7,6 +7,7 @@ import {
   formatDay,
   formatDateTime,
   formatPrice,
+  formatTimeAgo,
 } from "#/format.ts";
 import { paraglideMiddleware } from "#/paraglide/server.js";
 
@@ -83,6 +84,24 @@ describe("the formats of the current Language", () => {
       "30 nov. 2026"
     );
   });
+
+  it.each([
+    [0, "en", "now"],
+    [5 * 60, "en", "5 min. ago"],
+    [3 * 3600, "fr", "il y a 3\u00A0h"],
+    [2 * 86_400, "en", "2 days ago"],
+    [20 * 86_400, "fr", "il y a 2 sem."],
+    [80 * 86_400, "en", "2 mo. ago"],
+  ])(
+    "write how long ago a moment was, in its largest unit: %i seconds in %s is %s",
+    async (seconds, locale, shown) => {
+      const now = new Date(date.getTime() + seconds * 1000);
+
+      await expect(
+        formattedIn(locale, () => formatTimeAgo(date, now))
+      ).resolves.toBe(shown);
+    }
+  );
 
   it("write a calendar day the same in every time zone", async () => {
     // A day has no time zone: 1 January stays 1 January west of UTC too.
