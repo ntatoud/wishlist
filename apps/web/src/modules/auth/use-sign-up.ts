@@ -1,27 +1,19 @@
-import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Effect, Schema } from "effect";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
-import { EmailAlreadyUsed } from "@zenvie/contracts/auth/email-already-used";
-import {
-  DisplayName,
-  Email,
-  Password,
-  SignUpInput,
-} from "@zenvie/contracts/auth/sign-up";
-import { Handle, HandleAlreadyUsed } from "@zenvie/contracts/users/handle";
+import { DisplayName, Email, Password } from "@zenvie/contracts/auth/sign-up";
+import { Handle } from "@zenvie/contracts/users/handle";
 import {
   FieldRefusedError,
   schemaFormOptions,
   showFieldRefused,
-  SubmitFailedError,
   useAppForm,
 } from "@zenvie/form";
-import { m } from "@zenvie/i18n/messages";
+import type { SubmitFailedError } from "@zenvie/form";
 
-import { api } from "#/lib/api.ts";
 import { useSwitchUser } from "#/modules/auth/current-user.ts";
+import { useSignUpRequest } from "#/modules/auth/use-sign-up-request.ts";
 
 /** Step 1: how the User signs in. */
 const Credentials = Schema.Struct({ email: Email, password: Password });
@@ -35,23 +27,10 @@ const emptyCredentials: CredentialsValues = { email: "", password: "" };
 
 const emptyProfile: typeof Profile.Encoded = { displayName: "", handle: "" };
 
-const decodeSignUp = Schema.decodeSync(SignUpInput);
-
-const isEmailAlreadyUsed = Schema.is(EmailAlreadyUsed);
-
-const isHandleAlreadyUsed = Schema.is(HandleAlreadyUsed);
-
 const isEmailRefusal = (
   error: FieldRefusedError | SubmitFailedError
 ): error is FieldRefusedError =>
   error instanceof FieldRefusedError && error.field === "email";
-
-/** A frame later, once step 1 shows the email again with its error. */
-const focusEmail = () => {
-  requestAnimationFrame(() => {
-    document.querySelector<HTMLElement>('[name="email"]')?.focus();
-  });
-};
 
 /**
  * Sign-up over two steps of one page, each its own form, both kept while the
@@ -69,7 +48,9 @@ export const useSignUp = ({
 }) => {
   const navigate = useNavigate({ from: "/sign-up" });
   const switchUser = useSwitchUser();
-  const signUp = useMutation(api.auth.signUp.mutationOptions());
+  const requestSignUp = useSignUpRequest();
+  // Step 1's own elements: its email is focused there after a refusal.
+  const stepOneRef = useRef<HTMLDivElement>(null);
   const [credentials, setCredentials] = useState<CredentialsValues>();
 
   const toStep = async (to: 2 | undefined) => {
@@ -92,57 +73,34 @@ export const useSignUp = ({
     },
   });
 
+  // The email is step 1's: it shows there, and step 2 waits for step 1 again.
+  const backToRefusedEmail = async (refusal: FieldRefusedError) => {
+    showFieldRefused(credentialsForm, refusal);
+    setCredentials(undefined);
+    await toStep(undefined);
+    // A frame later, once step 1 shows the email again with its error.
+    requestAnimationFrame(() => {
+      stepOneRef.current?.querySelector<HTMLElement>('[name="email"]')?.focus();
+    });
+  };
+
   const profileForm = useAppForm({
     ...schemaFormOptions(Profile, emptyProfile),
     onSubmit: async ({ value }) => {
-      const emailRefusal = await Effect.runPromise(
-        Effect.tryPromise({
-          catch: (error) => {
-            if (isEmailAlreadyUsed(error)) {
-              return new FieldRefusedError(
-                "email",
-                m.auth_email_already_used(),
-                { cause: error }
-              );
-            }
-
-            if (isHandleAlreadyUsed(error)) {
-              return new FieldRefusedError(
-                "handle",
-                m.auth_handle_already_used(),
-                { cause: error }
-              );
-            }
-
-            return new SubmitFailedError(m.auth_sign_up_failed(), {
-              cause: error,
-            });
-          },
-          try: async () =>
-            await signUp.mutateAsync({
-              payload: decodeSignUp({
-                ...emptyCredentials,
-                ...credentials,
-                ...value,
-              }),
-            }),
-        }).pipe(
-          Effect.as(undefined),
-          Effect.catchIf(isEmailRefusal, (error) => Effect.succeed(error))
+      await Effect.runPromise(
+        requestSignUp({ ...emptyCredentials, ...credentials, ...value }).pipe(
+          Effect.andThen(
+            Effect.promise(async () => {
+              await switchUser(redirect);
+            })
+          ),
+          Effect.catchIf(isEmailRefusal, (refusal) =>
+            Effect.promise(async () => {
+              await backToRefusedEmail(refusal);
+            })
+          )
         )
       );
-
-      if (emailRefusal === undefined) {
-        await switchUser(redirect);
-
-        return;
-      }
-
-      // The email is step 1's: it shows there, and step 2 waits for step 1 again.
-      showFieldRefused(credentialsForm, emailRefusal);
-      setCredentials(undefined);
-      await toStep(undefined);
-      focusEmail();
     },
   });
 
@@ -154,6 +112,7 @@ export const useSignUp = ({
     shownStep,
     /** Step 2 asked for without step 1's values: its URL goes back to step 1. */
     showsStepOneInstead: step === 2 && shownStep === 1,
+    stepOneRef,
   } as const;
 };
 

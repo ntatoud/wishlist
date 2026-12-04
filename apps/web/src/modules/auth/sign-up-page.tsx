@@ -42,7 +42,10 @@ export const SignUpPage = ({
         title={m.auth_sign_up_title()}
         description={m.auth_sign_up_description()}
       />
-      <div className={stepClass(signUp.shownStep === 1)}>
+      <div
+        ref={signUp.stepOneRef}
+        className={stepClass(signUp.shownStep === 1)}
+      >
         <SignUpCredentialsStep form={signUp.credentialsForm} />
         <SwitchPageLink
           prompt={m.auth_sign_in_prompt()}
