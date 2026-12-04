@@ -5,7 +5,7 @@ import { Schema } from "effect";
  * Admin turns it on or off at runtime (ADR 0008). Each has a kind, in
  * `FEATURE_FLAG_KINDS`.
  */
-export const FEATURE_FLAGS = ["christmas-theme"] as const;
+export const FEATURE_FLAGS = ["christmas-theme", "tour"] as const;
 
 /** The name of a Feature flag. */
 export const FeatureFlag = Schema.Literals(FEATURE_FLAGS);
@@ -24,6 +24,8 @@ export const FeatureFlagKind = Schema.Literals(["release", "operational"]);
 export const FEATURE_FLAG_KINDS = {
   // The app dressed for Christmas: its colors, its icon and its title bar.
   "christmas-theme": "operational",
+  // The Tour offered at `/welcome` right after Sign-up.
+  tour: "release",
 } as const satisfies Record<
   typeof FeatureFlag.Type,
   typeof FeatureFlagKind.Type

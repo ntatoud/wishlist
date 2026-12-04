@@ -54,6 +54,14 @@ _Avoid_: confirmation email, verification email
 
 _French_: email de bienvenue
 
+## Tour
+
+A short walk through what the app offers, slide by slide, offered to a User right after their Sign-up. They can skip it at any slide; nothing records whether they took it.
+
+_Avoid_: onboarding, tutorial, walkthrough
+
+_French_: visite guidée
+
 ## Sign-in
 
 Starting a Session by proving who you are with your email and password. Emails are compared without regard to letter case.
