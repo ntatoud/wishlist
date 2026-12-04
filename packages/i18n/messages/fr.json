@@ -200,6 +200,8 @@
   "account_profile_title": "Profil",
   "account_preferences_title": "Préférences",
   "account_app_title": "Application",
+  "account_privacy_title": "Confidentialité et données",
+  "account_danger_title": "Compte",
   "account_admin_open": "Ouvrir",
   "account_install_description": "Ouvrez Zenvie depuis votre écran d'accueil, comme n'importe quelle application.",
   "account_display_name_edit": "Modifier",

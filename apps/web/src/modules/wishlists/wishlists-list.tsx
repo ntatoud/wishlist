@@ -6,6 +6,7 @@ import { formatDay } from "@zenvie/i18n/format";
 import { m } from "@zenvie/i18n/messages";
 import { Badge } from "@zenvie/ui/badge";
 import { Button } from "@zenvie/ui/button";
+import { ListCard } from "@zenvie/ui/list-card";
 import { Skeleton } from "@zenvie/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
@@ -93,11 +94,11 @@ export const WishlistsList = ({
     skeleton={<WishlistsSkeleton />}
   >
     {(wishlists) => (
-      <ul className="bg-card divide-y overflow-hidden rounded-2xl border">
+      <ListCard>
         {wishlists.map((wishlist) => (
           <WishlistItem key={wishlist.id} wishlist={wishlist} />
         ))}
-      </ul>
+      </ListCard>
     )}
   </ListQueryStates>
 );

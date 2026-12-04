@@ -8,6 +8,7 @@ import { formatDay } from "@zenvie/i18n/format";
 import { m } from "@zenvie/i18n/messages";
 import { matchQuery } from "@zenvie/ui-state";
 import { Badge } from "@zenvie/ui/badge";
+import { ListCard } from "@zenvie/ui/list-card";
 import { Skeleton } from "@zenvie/ui/skeleton";
 
 import { BackButton } from "#/modules/app/back-button.tsx";
@@ -39,10 +40,7 @@ const NoWishlists = ({ name }: { readonly name: string }) => (
 );
 
 const Wishlists = ({ owner, wishlists }: Data) => (
-  <ul
-    aria-label={m.friends_wishlists_label({ name: owner.displayName })}
-    className="bg-card divide-y overflow-hidden rounded-2xl border"
-  >
+  <ListCard aria-label={m.friends_wishlists_label({ name: owner.displayName })}>
     {wishlists.map(
       ({ eventDate, id, isPast, name, sharedWithAllFriends, wishCount }) => (
         <li
@@ -84,19 +82,19 @@ const Wishlists = ({ owner, wishlists }: Data) => (
         </li>
       )
     )}
-  </ul>
+  </ListCard>
 );
 
 const FriendWishlistsPending = () => (
   <FriendPagePending label={m.friends_wishlists_loading()} withMark>
-    <ul className="bg-card divide-y overflow-hidden rounded-2xl border">
+    <ListCard>
       {SKELETON_ROWS.map((row) => (
         <li className="flex h-16 flex-col justify-center gap-2 px-4" key={row}>
           <Skeleton className="h-4 w-1/2" />
           <Skeleton className="h-3 w-1/4" />
         </li>
       ))}
-    </ul>
+    </ListCard>
   </FriendPagePending>
 );
 

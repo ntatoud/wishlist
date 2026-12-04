@@ -3,6 +3,7 @@ import { CircleDashedIcon } from "lucide-react";
 import type { Circle } from "@zenvie/contracts/circles/circle";
 import { m } from "@zenvie/i18n/messages";
 import { Button } from "@zenvie/ui/button";
+import { ListCard } from "@zenvie/ui/list-card";
 import { useResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 import { Skeleton } from "@zenvie/ui/skeleton";
 
@@ -74,14 +75,11 @@ export const CirclesList = () => (
     skeleton={<CirclesSkeleton />}
   >
     {(circles) => (
-      <ul
-        aria-label={m.circles_title()}
-        className="bg-card divide-y overflow-hidden rounded-2xl border"
-      >
+      <ListCard aria-label={m.circles_title()}>
         {circles.map((circle) => (
           <CircleRow circle={circle} key={circle.id} />
         ))}
-      </ul>
+      </ListCard>
     )}
   </ListQueryStates>
 );
