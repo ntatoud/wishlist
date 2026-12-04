@@ -1,9 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 import { ChangeCurrency } from "@zenvie/contracts/wishlists/wishlist";
 import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
-import { orSubmitFailed, schemaFormOptions, useAppForm } from "@zenvie/form";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
+import { failSubmit, schemaFormOptions, useAppForm } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import {
   ResponsiveDialog,
@@ -35,12 +35,13 @@ const useCurrencyForm = (
   return useAppForm({
     ...schemaFormOptions(ChangeCurrency, { currency: wishlist.currency }),
     onSubmit: async ({ value }) => {
-      await orSubmitFailed(
-        change.mutateAsync({
-          params: { id: wishlist.id },
-          payload: decodeChangeCurrency(value),
-        }),
-        m.wishlists_currency_failed()
+      await Effect.runPromise(
+        change
+          .mutate({
+            params: { id: wishlist.id },
+            payload: decodeChangeCurrency(value),
+          })
+          .pipe(Effect.catch(failSubmit(m.wishlists_currency_failed())))
       );
       controller.close();
     },

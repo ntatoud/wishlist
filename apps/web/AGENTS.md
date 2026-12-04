@@ -36,6 +36,6 @@ Build a form with `useAppForm` and `schemaFormOptions` from `@zenvie/form`; `pac
 - Validation does not transform the values: decode them in `onSubmit` with the schema given to `schemaFormOptions`.
 - A text field that may stay empty decodes through `optionalText` of `@zenvie/form`: blank sends `null`.
 - Format a price, a date or a currency with `@zenvie/i18n/format`; a price is in minor units of its currency.
-- When the request of `onSubmit` fails, reject with `SubmitFailedError`, or `FieldRefusedError` when the API refused one field's value. Any other rejection is reported as a bug. Run the request as an Effect (`Effect.tryPromise` whose `catch` builds that error), not in a try/catch.
+- When the request of `onSubmit` fails, reject with `SubmitFailedError`, or `FieldRefusedError` when the API refused one field's value. Any other rejection is reported as a bug. Hold the request in `useMutation` of `@zenvie/effect-query/use-mutation` (`api.<endpoint>.mutationOptions()` as usual), whose `mutate` returns an Effect with the endpoint's typed errors, and map them by tag with `Effect.catchTags`, its fallback `failSubmit` of `@zenvie/form` (`src/modules/auth/use-sign-up-request.ts`); with one message for every failure, `Effect.catch(failSubmit(message))`. Never `mutateAsync` with `Schema.is` in a submit.
 - A form's dialog ends with `form.DialogFooter`, never `ResponsiveDialogFooter` (lint enforces it): it shows why a submit failed above the button, where `form.Root` would show it under.
 - A control without a `field.Label` takes an `aria-label`.

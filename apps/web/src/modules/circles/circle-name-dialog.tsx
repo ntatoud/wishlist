@@ -1,17 +1,12 @@
 import { Effect, Schema } from "effect";
 
 import type { Circle } from "@zenvie/contracts/circles/circle";
-import {
-  CircleInput,
-  CircleLimitReached,
-  CircleNameTaken,
-  CircleNotFound,
-  MAX_CIRCLES,
-} from "@zenvie/contracts/circles/circle";
+import { CircleInput, MAX_CIRCLES } from "@zenvie/contracts/circles/circle";
+import type { ProcedureFailure } from "@zenvie/effect-query";
 import {
   FieldRefusedError,
   schemaFormOptions,
-  SubmitFailedError,
+  failSubmit,
   useAppForm,
 } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
@@ -23,21 +18,14 @@ import {
 } from "@zenvie/ui/responsive-dialog";
 import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
+import type { api } from "#/lib/api.ts";
+
 const decodeCircleInput = Schema.decodeSync(CircleInput);
 
-const isNameTaken = Schema.is(CircleNameTaken);
-
-const isLimitReached = Schema.is(CircleLimitReached);
-
-const isNotFound = Schema.is(CircleNotFound);
-
-/** What the server's refusal says on the name field, when it is about the name. */
-const nameRefusalOf = (
-  error: typeof CircleNameTaken.Type | typeof CircleLimitReached.Type
-): string =>
-  isNameTaken(error)
-    ? m.circles_name_taken()
-    : m.circles_limit_reached({ limit: MAX_CIRCLES });
+/** What a save of the name fails with: a create's errors, or a rename's. */
+type SaveFailure =
+  | ProcedureFailure<typeof api.circles.create>
+  | ProcedureFailure<typeof api.circles.rename>;
 
 /**
  * A form for a Circle's name, in a dialog, or a sheet on a phone: `save`
@@ -54,7 +42,9 @@ export const CircleNameDialog = ({
   readonly controller: ResponsiveDialogController;
   readonly failed: string;
   readonly initialName: string;
-  readonly save: (input: typeof CircleInput.Type) => Promise<Circle>;
+  readonly save: (
+    input: typeof CircleInput.Type
+  ) => Effect.Effect<Circle, SaveFailure>;
   readonly submitLabel: string;
   readonly title: string;
 }) => {
@@ -62,21 +52,28 @@ export const CircleNameDialog = ({
     ...schemaFormOptions(CircleInput, { name: initialName }),
     onSubmit: async ({ value }) => {
       await Effect.runPromise(
-        Effect.tryPromise({
-          catch: (error) => {
-            if (isNameTaken(error) || isLimitReached(error)) {
-              return new FieldRefusedError("name", nameRefusalOf(error), {
-                cause: error,
-              });
-            }
-
-            return new SubmitFailedError(
-              isNotFound(error) ? m.circles_gone() : failed,
-              { cause: error }
-            );
-          },
-          try: async () => await save(decodeCircleInput(value)),
-        })
+        save(decodeCircleInput(value)).pipe(
+          Effect.catchTags(
+            {
+              CircleLimitReached: (cause) =>
+                Effect.fail(
+                  new FieldRefusedError(
+                    "name",
+                    m.circles_limit_reached({ limit: MAX_CIRCLES }),
+                    { cause }
+                  )
+                ),
+              CircleNameTaken: (cause) =>
+                Effect.fail(
+                  new FieldRefusedError("name", m.circles_name_taken(), {
+                    cause,
+                  })
+                ),
+              CircleNotFound: failSubmit(m.circles_gone()),
+            },
+            failSubmit(failed)
+          )
+        )
       );
       controller.close();
     },

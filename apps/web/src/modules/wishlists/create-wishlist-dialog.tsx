@@ -1,4 +1,3 @@
-import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Effect, Schema } from "effect";
 
@@ -7,12 +6,12 @@ import {
   EventDate,
   NewWishlist,
   WISHLIST_LIMIT,
-  WishlistLimitReached,
 } from "@zenvie/contracts/wishlists/wishlist";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
 import {
   optionalText,
   schemaFormOptions,
-  SubmitFailedError,
+  failSubmit,
   useAppForm,
 } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
@@ -60,8 +59,6 @@ const emptyWishlist: typeof NewWishlistForm.Encoded = {
   name: "",
 };
 
-const isLimitReached = Schema.is(WishlistLimitReached);
-
 const useCreateWishlistForm = () => {
   const navigate = useNavigate();
 
@@ -79,17 +76,16 @@ const useCreateWishlistForm = () => {
     ...schemaFormOptions(NewWishlistForm, emptyWishlist),
     onSubmit: async ({ value }) => {
       const created = await Effect.runPromise(
-        Effect.tryPromise({
-          catch: (error) =>
-            new SubmitFailedError(
-              isLimitReached(error)
-                ? m.wishlists_limit_reached({ limit: WISHLIST_LIMIT })
-                : m.wishlists_create_failed(),
-              { cause: error }
-            ),
-          try: async () =>
-            await create.mutateAsync({ payload: decodeNewWishlist(value) }),
-        })
+        create.mutate({ payload: decodeNewWishlist(value) }).pipe(
+          Effect.catchTags(
+            {
+              WishlistLimitReached: failSubmit(
+                m.wishlists_limit_reached({ limit: WISHLIST_LIMIT })
+              ),
+            },
+            failSubmit(m.wishlists_create_failed())
+          )
+        )
       );
 
       await navigate({ params: { id: created.id }, to: "/wishlists/$id" });

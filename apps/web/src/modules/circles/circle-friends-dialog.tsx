@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { Data, Effect, Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 import type { Circle } from "@zenvie/contracts/circles/circle";
-import { CircleNotFound } from "@zenvie/contracts/circles/circle";
 import type { Friend } from "@zenvie/contracts/friends/friend";
-import { schemaFormOptions, SubmitFailedError, useAppForm } from "@zenvie/form";
+import { failSubmit, schemaFormOptions, useAppForm } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import { UiState } from "@zenvie/ui-state";
 import {
@@ -22,11 +21,6 @@ import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { useSaveMemberships } from "#/modules/circles/save-memberships.ts";
 import { friendOption } from "#/modules/friends/friend-option.tsx";
-
-const isCircleNotFound = Schema.is(CircleNotFound);
-
-/** The Circle was deleted elsewhere: the save closes the dialog, not fails. */
-class CircleGone extends Data.TaggedError("CircleGone") {}
 
 const Members = Schema.Struct({ friends: Schema.Array(Schema.String) });
 
@@ -94,22 +88,11 @@ const MembersForm = ({
     onSubmit: async ({ value }) => {
       // A Circle deleted elsewhere is no failure to retry: the dialog closes.
       const outcome = await Effect.runPromise(
-        Effect.tryPromise({
-          catch: (error) =>
-            isCircleNotFound(error)
-              ? new CircleGone()
-              : new SubmitFailedError(m.circles_members_failed({ name }), {
-                  cause: error,
-                }),
-          try: async () => {
-            await save(loaded.ticked, value.friends);
-
-            return "saved" as const;
-          },
-        }).pipe(
-          Effect.catchIf(
-            (error) => error instanceof CircleGone,
-            () => Effect.succeed("gone" as const)
+        save(loaded.ticked, value.friends).pipe(
+          Effect.as("saved" as const),
+          Effect.catchTags(
+            { CircleNotFound: () => Effect.succeed("gone" as const) },
+            failSubmit(m.circles_members_failed({ name }))
           )
         )
       );

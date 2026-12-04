@@ -1,9 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 import { ChangeDisplayName } from "@zenvie/contracts/auth/change-display-name";
 import type { User } from "@zenvie/contracts/auth/current-user";
-import { orSubmitFailed, schemaFormOptions, useAppForm } from "@zenvie/form";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
+import { failSubmit, schemaFormOptions, useAppForm } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import {
   ResponsiveDialog,
@@ -35,9 +35,10 @@ const useDisplayNameForm = (
   return useAppForm({
     ...schemaFormOptions(ChangeDisplayName, { displayName: user.displayName }),
     onSubmit: async ({ value }) => {
-      await orSubmitFailed(
-        change.mutateAsync({ payload: decodeChangeDisplayName(value) }),
-        m.account_display_name_failed()
+      await Effect.runPromise(
+        change
+          .mutate({ payload: decodeChangeDisplayName(value) })
+          .pipe(Effect.catch(failSubmit(m.account_display_name_failed())))
       );
       controller.close();
     },

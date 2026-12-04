@@ -1,8 +1,8 @@
-import { useMutation } from "@tanstack/react-query";
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
-import { orSubmitFailed, schemaFormOptions, useAppForm } from "@zenvie/form";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
+import { failSubmit, schemaFormOptions, useAppForm } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import {
   ResponsiveDialog,
@@ -48,12 +48,13 @@ const useAudienceForm = (
   return useAppForm({
     ...schemaFormOptions(AudienceForm, valuesOf(wishlist)),
     onSubmit: async ({ value }) => {
-      await orSubmitFailed(
-        setAudience.mutateAsync({
-          params: { id: wishlist.id },
-          payload: { audience: audienceOf(decode(value).audience) },
-        }),
-        m.wishlists_audience_failed()
+      await Effect.runPromise(
+        setAudience
+          .mutate({
+            params: { id: wishlist.id },
+            payload: { audience: audienceOf(decode(value).audience) },
+          })
+          .pipe(Effect.catch(failSubmit(m.wishlists_audience_failed())))
       );
       controller.close();
     },

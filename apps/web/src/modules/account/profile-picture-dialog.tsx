@@ -1,9 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
 import { Effect } from "effect";
 import { useState } from "react";
 
 import type { User } from "@zenvie/contracts/auth/current-user";
-import { SubmitFailedError, useAppForm } from "@zenvie/form";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
+import { failSubmit, useAppForm } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import { Button } from "@zenvie/ui/button";
 import { ImageCropper } from "@zenvie/ui/image-cropper";
@@ -35,21 +35,16 @@ const usePictureForm = (
     defaultValues: {},
     onSubmit: async () => {
       const { pictureHash } = await Effect.runPromise(
-        Effect.tryPromise({
-          catch: (error) =>
-            new SubmitFailedError(m.account_picture_failed(), {
-              cause: error,
-            }),
-          try: async () => {
-            if (src === null || area === null) {
-              throw new Error("No crop yet.");
-            }
+        Effect.tryPromise(async () => {
+          if (src === null || area === null) {
+            throw new Error("No crop yet.");
+          }
 
-            return await upload.mutateAsync({
-              payload: await cropToWebp(src, area),
-            });
-          },
-        })
+          return await cropToWebp(src, area);
+        }).pipe(
+          Effect.flatMap((payload) => upload.mutate({ payload })),
+          Effect.catch(failSubmit(m.account_picture_failed()))
+        )
       );
 
       await updateCurrentUser({ ...user, pictureHash });

@@ -1,8 +1,8 @@
-import { useMutation } from "@tanstack/react-query";
 import { Effect, Schema } from "effect";
 
-import { SignInInput, SignInRefused } from "@zenvie/contracts/auth/sign-in";
-import { schemaFormOptions, SubmitFailedError, useAppForm } from "@zenvie/form";
+import { SignInInput } from "@zenvie/contracts/auth/sign-in";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
+import { failSubmit, schemaFormOptions, useAppForm } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 
 import { api } from "#/lib/api.ts";
@@ -12,9 +12,6 @@ const decodeSignIn = Schema.decodeSync(SignInInput);
 
 const emptySignIn: typeof SignInInput.Encoded = { login: "", password: "" };
 
-// One message for every refusal, so the page never says whether a User exists.
-const isSignInRefused = Schema.is(SignInRefused);
-
 export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
   const switchUser = useSwitchUser();
   const signIn = useMutation(api.auth.signIn.mutationOptions());
@@ -23,20 +20,14 @@ export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
     ...schemaFormOptions(SignInInput, emptySignIn),
     onSubmit: async ({ value }) => {
       await Effect.runPromise(
-        Effect.tryPromise({
-          catch: (error) =>
-            new SubmitFailedError(
-              isSignInRefused(error)
-                ? m.auth_sign_in_refused()
-                : m.auth_sign_in_failed(),
-              { cause: error }
-            ),
-          try: async () => {
-            await signIn.mutateAsync({
-              payload: decodeSignIn(value),
-            });
-          },
-        })
+        signIn.mutate({ payload: decodeSignIn(value) }).pipe(
+          Effect.catchTags(
+            // One message for every refusal, so the page never says whether
+            // a User exists.
+            { SignInRefused: failSubmit(m.auth_sign_in_refused()) },
+            failSubmit(m.auth_sign_in_failed())
+          )
+        )
       );
       await switchUser(redirect);
     },

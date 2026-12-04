@@ -1,4 +1,3 @@
-import { useMutation } from "@tanstack/react-query";
 import { Schema } from "effect";
 
 import {
@@ -6,6 +5,7 @@ import {
   DataExportInput,
   dataExportFileName,
 } from "@zenvie/contracts/auth/data-export";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
 import { m } from "@zenvie/i18n/messages";
 
 import { api } from "#/lib/api.ts";
@@ -30,10 +30,7 @@ export const useDownloadDataExport = () => {
     value: typeof DataExportInput.Encoded
   ): Promise<void> => {
     const dataExport = await confirmedByPassword(
-      async () =>
-        await exportMyData.mutateAsync({
-          payload: decodeDataExportInput(value),
-        }),
+      exportMyData.mutate({ payload: decodeDataExportInput(value) }),
       m.account_export_failed()
     );
 

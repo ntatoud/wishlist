@@ -1,14 +1,12 @@
-import { useMutation } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import { DateTime, Effect, Schema } from "effect";
 
 import {
   FeedbackKind,
-  FeedbackLimitReached,
-  FeedbackNotFiled,
   FeedbackText,
 } from "@zenvie/contracts/feedback/feedback";
-import { schemaFormOptions, SubmitFailedError, useAppForm } from "@zenvie/form";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
+import { failSubmit, schemaFormOptions, useAppForm } from "@zenvie/form";
 import { formatDateTime } from "@zenvie/i18n/format";
 import { m } from "@zenvie/i18n/messages";
 import {
@@ -29,26 +27,6 @@ const FeedbackForm = Schema.Struct({ kind: FeedbackKind, text: FeedbackText });
 const decodeFeedbackForm = Schema.decodeSync(FeedbackForm);
 
 const emptyFeedback: typeof FeedbackForm.Encoded = { kind: "bug", text: "" };
-
-const isLimitReached = Schema.is(FeedbackLimitReached);
-
-const isNotFiled = Schema.is(FeedbackNotFiled);
-
-/** Why a send failed, in the words the User reads above Send. */
-const failureMessage = (
-  error: typeof FeedbackLimitReached.Type | typeof FeedbackNotFiled.Type | null
-): string => {
-  if (error === null) {
-    return m.feedback_failed();
-  }
-
-  // Past the limit, it says when the User can send again.
-  return isLimitReached(error)
-    ? m.feedback_limit_reached({
-        retryAt: formatDateTime(DateTime.toDateUtc(error.retryAt)),
-      })
-    : m.feedback_not_filed();
-};
 
 /** Thanks the User, with a link to the issue when one was filed. */
 const thank = (issueUrl: string | null) => {
@@ -78,22 +56,30 @@ const useFeedbackForm = (controller: ResponsiveDialogController) => {
     ...schemaFormOptions(FeedbackForm, emptyFeedback),
     onSubmit: async ({ value }) => {
       const { issueUrl } = await Effect.runPromise(
-        Effect.tryPromise({
-          catch: (error) =>
-            new SubmitFailedError(
-              failureMessage(
-                isLimitReached(error) || isNotFiled(error) ? error : null
-              ),
-              { cause: error }
-            ),
-          try: async () =>
-            await send.mutateAsync({
-              payload: {
-                ...decodeFeedbackForm(value),
-                context: feedbackContext(route),
+        send
+          .mutate({
+            payload: {
+              ...decodeFeedbackForm(value),
+              context: feedbackContext(route),
+            },
+          })
+          .pipe(
+            Effect.catchTags(
+              {
+                // Past the limit, it says when the User can send again.
+                FeedbackLimitReached: (cause) =>
+                  failSubmit(
+                    m.feedback_limit_reached({
+                      retryAt: formatDateTime(
+                        DateTime.toDateUtc(cause.retryAt)
+                      ),
+                    })
+                  )(cause),
+                FeedbackNotFiled: failSubmit(m.feedback_not_filed()),
               },
-            }),
-        })
+              failSubmit(m.feedback_failed())
+            )
+          )
       );
 
       thank(issueUrl);

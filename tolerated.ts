@@ -21,9 +21,6 @@ export const TOLERATED = {
     "no-magic-numbers": 1,
     "shadcn/no-raw-colors": 2,
   },
-  "apps/web/src/modules/friends/reservation-dialog.tsx": {
-    "fallow/code-duplication": 1,
-  },
   "apps/web/src/modules/preferences/preferences-provider.tsx": {
     "react/hook-use-state": 1,
   },
@@ -38,6 +35,9 @@ export const TOLERATED = {
     "anti-slop/no-runtime-typeof": 2,
     "anti-slop/no-unknown-parameters": 2,
     "effecttsgo/any-unknown-in-error-context": 1,
+    "typescript/no-unsafe-type-assertion": 1,
+  },
+  "packages/effect-query/src/mutate-effect.ts": {
     "typescript/no-unsafe-type-assertion": 1,
   },
   "packages/effect-query/src/procedure.ts": {

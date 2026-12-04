@@ -1,38 +1,34 @@
-import { Effect, Schema } from "effect";
+import { Effect } from "effect";
 
 import { DEV_USER_PASSWORD } from "@zenvie/contracts/auth/dev-sign-in";
-import { WrongPassword } from "@zenvie/contracts/auth/wrong-password";
-import {
-  FieldRefusedError,
-  SubmitFailedError,
-  withFieldGroup,
-} from "@zenvie/form";
+import type { WrongPassword } from "@zenvie/contracts/auth/wrong-password";
+import { FieldRefusedError, failSubmit, withFieldGroup } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import { Button } from "@zenvie/ui/button";
 
 import { DEV_SIGN_IN_OFFERED } from "#/modules/auth/dev-sign-in.tsx";
-
-const isWrongPassword = Schema.is(WrongPassword);
 
 /**
  * Sends `request`, behind the User's password typed again in the field
  * `password`. A WrongPassword refuses that field; any other failure says
  * `failed`.
  */
-export const confirmedByPassword = async <A,>(
-  request: () => Promise<A>,
+export const confirmedByPassword = async <A, E>(
+  request: Effect.Effect<A, E | typeof WrongPassword.Type>,
   failed: string
 ): Promise<A> =>
   await Effect.runPromise(
-    Effect.tryPromise({
-      catch: (error) =>
-        isWrongPassword(error)
-          ? new FieldRefusedError("password", m.account_wrong_password(), {
-              cause: error,
-            })
-          : new SubmitFailedError(failed, { cause: error }),
-      try: request,
-    })
+    Effect.catchTag(
+      request,
+      "WrongPassword",
+      (cause) =>
+        Effect.fail(
+          new FieldRefusedError("password", m.account_wrong_password(), {
+            cause,
+          })
+        ),
+      failSubmit(failed)
+    )
   );
 
 /**

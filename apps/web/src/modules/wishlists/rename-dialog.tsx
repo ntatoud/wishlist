@@ -1,9 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 import { Rename } from "@zenvie/contracts/wishlists/wishlist";
 import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
-import { orSubmitFailed, schemaFormOptions, useAppForm } from "@zenvie/form";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
+import { failSubmit, schemaFormOptions, useAppForm } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import {
   ResponsiveDialog,
@@ -33,12 +33,13 @@ const useRenameForm = (
   return useAppForm({
     ...schemaFormOptions(Rename, { name: wishlist.name }),
     onSubmit: async ({ value }) => {
-      await orSubmitFailed(
-        rename.mutateAsync({
-          params: { id: wishlist.id },
-          payload: decodeRename(value),
-        }),
-        m.wishlists_rename_failed()
+      await Effect.runPromise(
+        rename
+          .mutate({
+            params: { id: wishlist.id },
+            payload: decodeRename(value),
+          })
+          .pipe(Effect.catch(failSubmit(m.wishlists_rename_failed())))
       );
       controller.close();
     },

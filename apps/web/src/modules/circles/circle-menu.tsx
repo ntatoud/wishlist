@@ -1,7 +1,7 @@
-import { useMutation } from "@tanstack/react-query";
 import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
 
 import type { Circle } from "@zenvie/contracts/circles/circle";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
 import { m } from "@zenvie/i18n/messages";
 import { useAlertDialogController } from "@zenvie/ui/alert-dialog";
 import { buttonVariants } from "@zenvie/ui/button";
@@ -61,8 +61,8 @@ export const CircleMenu = ({ circle }: { readonly circle: Circle }) => {
         controller={rename}
         failed={m.circles_rename_failed()}
         initialName={circle.name}
-        save={async (payload) =>
-          await renaming.mutateAsync({ params: { id: circle.id }, payload })
+        save={(payload) =>
+          renaming.mutate({ params: { id: circle.id }, payload })
         }
         submitLabel={m.circles_rename()}
         title={m.circles_rename_title({ name: circle.name })}

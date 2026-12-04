@@ -1,9 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
 import { Schema } from "effect";
 import { DownloadIcon, TrashIcon } from "lucide-react";
 import { useRef } from "react";
 
 import { DeleteMeInput } from "@zenvie/contracts/auth/delete-me";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
 import {
   FieldRefusedError,
   schemaFormOptions,
@@ -105,9 +105,10 @@ const useDeleteMeForm = (downloads: DownloadBeforeDeleting) => {
     ...schemaFormOptions(DeleteMeInput, emptyDeleteMe),
     onSubmit: async ({ value }) => {
       await downloads.settled();
-      await confirmedByPassword(async () => {
-        await deleteMe.mutateAsync({ payload: decodeDeleteMe(value) });
-      }, m.account_delete_failed());
+      await confirmedByPassword(
+        deleteMe.mutate({ payload: decodeDeleteMe(value) }),
+        m.account_delete_failed()
+      );
       toast.success(m.account_deleted());
       await switchUser("/sign-in");
     },

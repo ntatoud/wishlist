@@ -1,6 +1,6 @@
-import { useMutation } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 
+import { useMutation } from "@zenvie/effect-query/use-mutation";
 import { m } from "@zenvie/i18n/messages";
 import { Button } from "@zenvie/ui/button";
 import { useResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
@@ -39,7 +39,7 @@ export const NewCircleButton = ({
         controller={dialog}
         failed={m.circles_create_failed()}
         initialName=""
-        save={async (payload) => await create.mutateAsync({ payload })}
+        save={(payload) => create.mutate({ payload })}
         submitLabel={m.circles_create_submit()}
         title={m.circles_create_title()}
       />

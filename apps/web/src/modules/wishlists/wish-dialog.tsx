@@ -1,8 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
+import { Effect } from "effect";
 
 import type { OwnedWish } from "@zenvie/contracts/wishlists/wish";
 import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
-import { orSubmitFailed } from "@zenvie/form";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
+import { failSubmit } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
@@ -35,24 +36,20 @@ const useWishMutation = (wishlist: Wishlist) => {
     if (wish === null) {
       return {
         offerGiving: false,
-        onSubmit: async ({ payload }: WishSubmission) => {
-          await orSubmitFailed(
-            add.mutateAsync({ params: { id: wishlist.id }, payload }),
-            m.wishes_add_failed()
-          );
-        },
+        onSubmit: ({ payload }: WishSubmission) =>
+          add
+            .mutate({ params: { id: wishlist.id }, payload })
+            .pipe(Effect.catch(failSubmit(m.wishes_add_failed()))),
         words: { submit: m.wishes_add_submit(), title: m.wishes_add_title() },
       };
     }
 
     return {
       offerGiving: false,
-      onSubmit: async ({ payload }: WishSubmission) => {
-        await orSubmitFailed(
-          edit.mutateAsync({ params: { id: wish.id }, payload }),
-          m.wishes_edit_failed()
-        );
-      },
+      onSubmit: ({ payload }: WishSubmission) =>
+        edit
+          .mutate({ params: { id: wish.id }, payload })
+          .pipe(Effect.catch(failSubmit(m.wishes_edit_failed()))),
       words: { submit: m.wishes_edit_submit(), title: m.wishes_edit_title() },
     };
   };

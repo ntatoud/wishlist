@@ -1,12 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
-import { Effect, Schema } from "effect";
+import { Effect } from "effect";
 
-import { FriendNotFound } from "@zenvie/contracts/friends/friend";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
 
 import { api } from "#/lib/api.ts";
 import { refetchCirclesOnSettled } from "#/modules/circles/refetch-circles.ts";
-
-const isFriendNotFound = Schema.is(FriendNotFound);
 
 /** A Friend, by Handle, in a Circle, by id. */
 interface Membership {
@@ -34,37 +31,33 @@ export const useSaveMemberships = (
     api.circles.removeFriend.mutationOptions(refetchCirclesOnSettled)
   );
 
-  const takeOut = async (params: Membership) => {
-    await Effect.runPromise(
-      Effect.tryPromise({
-        catch: (error) => error,
-        try: async () => {
-          await remove.mutateAsync({ params });
-        },
-      }).pipe(
-        Effect.catchIf(
-          (error) => friendMayBeGone && isFriendNotFound(error),
-          () => Effect.void
+  const takeOut = (params: Membership) =>
+    remove
+      .mutate({ params })
+      .pipe(
+        Effect.catchTag("FriendNotFound", (gone) =>
+          friendMayBeGone ? Effect.void : Effect.fail(gone)
         )
-      )
-    );
-  };
+      );
 
   /**
    * Adds the values ticked since `before` and takes out those unticked, all at
    * once, so only the ones of `wanted` hold. Rejects with the first failure.
    */
-  return async (before: readonly string[], wanted: readonly string[]) => {
+  return (before: readonly string[], wanted: readonly string[]) => {
     const was = new Set(before);
     const want = new Set(wanted);
 
-    await Promise.all([
-      ...wanted.flatMap((value) =>
-        was.has(value) ? [] : [add.mutateAsync({ params: membership(value) })]
-      ),
-      ...before.flatMap((value) =>
-        want.has(value) ? [] : [takeOut(membership(value))]
-      ),
-    ]);
+    return Effect.all(
+      [
+        ...wanted.flatMap((value) =>
+          was.has(value) ? [] : [add.mutate({ params: membership(value) })]
+        ),
+        ...before.flatMap((value) =>
+          want.has(value) ? [] : [takeOut(membership(value))]
+        ),
+      ],
+      { concurrency: "unbounded", discard: true }
+    );
   };
 };

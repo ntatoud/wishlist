@@ -1,7 +1,8 @@
-import { useMutation } from "@tanstack/react-query";
+import { Effect } from "effect";
 
 import type { FriendSecretWish } from "@zenvie/contracts/wishlists/friend-wishlist";
-import { orSubmitFailed } from "@zenvie/form";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
+import { failSubmit } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
@@ -62,15 +63,13 @@ const useSecretWishMutation = (
     if (wish === null) {
       return {
         offerGiving: true,
-        onSubmit: async ({ giving, payload }: WishSubmission) => {
-          await orSubmitFailed(
-            add.mutateAsync({
+        onSubmit: ({ giving, payload }: WishSubmission) =>
+          add
+            .mutate({
               params: { handle: target.handle, id: target.wishlistId },
               payload: { ...payload, reserve: giving },
-            }),
-            m.friends_secret_wish_add_failed()
-          );
-        },
+            })
+            .pipe(Effect.catch(failSubmit(m.friends_secret_wish_add_failed()))),
         words: {
           description,
           submit: m.wishes_add_submit(),
@@ -81,12 +80,10 @@ const useSecretWishMutation = (
 
     return {
       offerGiving: false,
-      onSubmit: async ({ payload }: WishSubmission) => {
-        await orSubmitFailed(
-          edit.mutateAsync({ params: { id: wish.id }, payload }),
-          m.friends_secret_wish_edit_failed()
-        );
-      },
+      onSubmit: ({ payload }: WishSubmission) =>
+        edit
+          .mutate({ params: { id: wish.id }, payload })
+          .pipe(Effect.catch(failSubmit(m.friends_secret_wish_edit_failed()))),
       words: {
         description,
         submit: m.wishes_edit_submit(),

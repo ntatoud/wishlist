@@ -1,11 +1,12 @@
-import { useMutation } from "@tanstack/react-query";
-import { Schema } from "effect";
+import { useQueryClient } from "@tanstack/react-query";
+import { Effect, Schema } from "effect";
 
 import type { FriendWish } from "@zenvie/contracts/wishlists/friend-wishlist";
 import { ReservationComment } from "@zenvie/contracts/wishlists/reservation";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
 import {
+  failSubmit,
   optionalText,
-  orSubmitFailed,
   schemaFormOptions,
   useAppForm,
 } from "@zenvie/form";
@@ -22,7 +23,6 @@ import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import {
-  isStaleRefusal,
   refetchReservations,
   settleStaleRefusal,
 } from "#/modules/friends/friend-wishes.ts";
@@ -44,22 +44,10 @@ const valuesOf = (wish: ReservableWish) => ({
 });
 
 const useReservationMutations = (controller: ResponsiveDialogController) => {
-  const onStaleRefusal = async (
-    refusal: StaleRefusal,
-    context: Parameters<typeof refetchReservations>[0]
-  ) => {
-    controller.close();
-    await settleStaleRefusal(refusal, context);
-  };
+  const client = useQueryClient();
 
-  // fallow-ignore-start code-duplication -- one `onError` per mutation: a shared one would type its error, variables and result as unknown
   const reserve = useMutation(
     api.wishlists.reserveWish.mutationOptions({
-      onError: async (error, _variables, _onMutateResult, context) => {
-        if (isStaleRefusal(error)) {
-          await onStaleRefusal(error, context);
-        }
-      },
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
         toast.success(m.friends_wish_reserved_toast());
         await refetchReservations(context);
@@ -69,26 +57,28 @@ const useReservationMutations = (controller: ResponsiveDialogController) => {
 
   const edit = useMutation(
     api.wishlists.editReservation.mutationOptions({
-      onError: async (error, _variables, _onMutateResult, context) => {
-        if (isStaleRefusal(error)) {
-          await onStaleRefusal(error, context);
-        }
-      },
       onSuccess: async (_data, _variables, _onMutateResult, context) => {
         await refetchReservations(context);
       },
     })
   );
-  // fallow-ignore-end code-duplication
 
-  return { edit, reserve };
+  // Refused because the page is out of date: the dialog closes, a toast says
+  // why, and the Wishlist is read again.
+  const settleStale = (refusal: StaleRefusal) =>
+    Effect.promise(async () => {
+      controller.close();
+      await settleStaleRefusal(refusal, { client });
+    });
+
+  return { edit, reserve, settleStale };
 };
 
 const useReservationForm = (
   wish: ReservableWish,
   controller: ResponsiveDialogController
 ) => {
-  const { edit, reserve } = useReservationMutations(controller);
+  const { edit, reserve, settleStale } = useReservationMutations(controller);
 
   return useAppForm({
     ...schemaFormOptions(ReservationForm, valuesOf(wish)),
@@ -96,13 +86,27 @@ const useReservationForm = (
       const request = { params: { id: wish.id }, payload: decode(value) };
 
       await (wish.reservation === null
-        ? orSubmitFailed(
-            reserve.mutateAsync(request),
-            m.friends_wish_reserve_failed()
+        ? Effect.runPromise(
+            reserve
+              .mutate(request)
+              .pipe(
+                Effect.tapErrorTag(
+                  ["WishAlreadyReserved", "WishArchived", "WishNotFound"],
+                  settleStale
+                ),
+                Effect.catch(failSubmit(m.friends_wish_reserve_failed()))
+              )
           )
-        : orSubmitFailed(
-            edit.mutateAsync(request),
-            m.friends_wish_edit_comment_failed()
+        : Effect.runPromise(
+            edit
+              .mutate(request)
+              .pipe(
+                Effect.tapErrorTag(
+                  ["ReservationNotFound", "WishNotFound"],
+                  settleStale
+                ),
+                Effect.catch(failSubmit(m.friends_wish_edit_comment_failed()))
+              )
           ));
       controller.close();
     },

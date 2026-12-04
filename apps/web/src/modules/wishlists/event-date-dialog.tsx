@@ -1,11 +1,11 @@
-import { useMutation } from "@tanstack/react-query";
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 import { EventDate } from "@zenvie/contracts/wishlists/wishlist";
 import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
 import {
+  failSubmit,
   optionalText,
-  orSubmitFailed,
   schemaFormOptions,
   useAppForm,
 } from "@zenvie/form";
@@ -46,12 +46,13 @@ const useEventDateForm = (
   return useAppForm({
     ...schemaFormOptions(EventDateForm, valuesOf(wishlist)),
     onSubmit: async ({ value }) => {
-      await orSubmitFailed(
-        setEventDate.mutateAsync({
-          params: { id: wishlist.id },
-          payload: decode(value),
-        }),
-        m.wishlists_event_date_failed()
+      await Effect.runPromise(
+        setEventDate
+          .mutate({
+            params: { id: wishlist.id },
+            payload: decode(value),
+          })
+          .pipe(Effect.catch(failSubmit(m.wishlists_event_date_failed())))
       );
       controller.close();
     },
