@@ -11,6 +11,7 @@ import { matchListQuery, matchQuery } from "@wishlist/ui-state";
 
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { SlowLoadingHint } from "#/modules/app/slow-loading-hint.tsx";
 
 /**
  * What the User reads while a query loads, when it fails, and when a refresh
@@ -39,7 +40,10 @@ interface QueryProps<Fetched, Failure, Loaded, Key extends QueryKey> {
   readonly skeleton: ReactNode;
 }
 
-/** The cases a query shares whatever it loads: Error offers a retry, Pending a skeleton. */
+/**
+ * The cases a query shares whatever it loads: Error offers a retry, Pending a
+ * skeleton, and says the app is waking up when the load is slow.
+ */
 const loadingCases = <Loaded, Failure>({
   messages,
   query,
@@ -56,10 +60,11 @@ const loadingCases = <Loaded, Failure>({
   ),
   // The skeleton is hidden from a screen reader, which hears the status instead.
   Pending: () => (
-    <>
+    <div className="flex flex-col gap-4">
       <output className="sr-only">{messages.loading()}</output>
+      <SlowLoadingHint />
       {skeleton}
-    </>
+    </div>
   ),
 });
 

@@ -25,7 +25,7 @@ TanStack Start (React 19, Tailwind v4). It also serves `apps/server`: every `/ap
 - Style with the theme's tokens from `@wishlist/ui/globals.css` (`bg-background`, `text-muted-foreground`), not the raw palette. `src/styles.css` is the single stylesheet.
 - Build screens from `@wishlist/ui/*` before writing markup of your own. Show a toast with `toast` from `@wishlist/ui/toast`.
 - Every word the User reads comes from `m` of `@wishlist/i18n/messages`, in English and French (`packages/i18n/messages/*.json`), named `<module>_<what>`; never a literal, `toLocaleString` or a hand-built date (ADR 0004). Call `m` at render time, not at module level: the Language is per request on the server.
-- The app is a PWA (`src/modules/pwa/`). A file the browser fetches with words in it (the manifest, the offline page) is a server route, so it follows the Language; `public/` holds only images. The service worker never caches a page or an `/api` response: they hold a User's data.
+- The app is a PWA (`src/modules/pwa/`). A file the browser fetches with words in it (the manifest, the offline page) is a server route, so it follows the Language; `public/` holds only images. The service worker never caches a page or an `/api` response: they hold a User's data. A page slow to answer (a cold start) is held in its memory only, for the reload of the waking page it shows meanwhile.
 - `README.md` here is the TanStack template's; the repo root README and `vp` commands are the source of truth.
 
 ## Forms
