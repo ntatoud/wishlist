@@ -10,6 +10,7 @@ import { render } from "vitest-browser-react";
 
 import { ListQueryStates, QueryStates } from "#/modules/app/query-states.tsx";
 import type { QueryMessages } from "#/modules/app/query-states.tsx";
+import { SLOW_LOADING_AFTER_MS } from "#/modules/app/slow-loading-hint.tsx";
 
 const texts = {
   loadFailed: "Could not load the fruits.",
@@ -111,6 +112,22 @@ describe(QueryStates, () => {
       .element(page.getByText("skeleton"))
       .toHaveAttribute("aria-hidden", "true");
   });
+
+  it(
+    "says the app is waking up once a load is slow, not before",
+    {
+      timeout: SLOW_LOADING_AFTER_MS + 5000,
+    },
+    async () => {
+      await renderWith(client(), <OneQuery read={pending} />);
+      const waking = page.getByText(/Zenvie is waking up/u);
+
+      await expect.element(waking).not.toBeInTheDocument();
+      await expect
+        .element(waking, { timeout: SLOW_LOADING_AFTER_MS + 3000 })
+        .toBeVisible();
+    }
+  );
 
   it("shows the data once loaded", async () => {
     await renderWith(client(), <OneQuery read={answering([["Apple"]])} />);
