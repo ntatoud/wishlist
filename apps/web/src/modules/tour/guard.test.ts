@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { ALL_FLAGS_OFF } from "@zenvie/contracts/feature-flags/feature-flag";
 
-import { assertTourOn, landingAfterSignUp } from "#/modules/tour/guard.ts";
+import { assertTourOn } from "#/modules/tour/guard.ts";
 
 /** Whether `guard` answered the 404 page. */
 const answersNotFound = (guard: () => void): boolean => {
@@ -35,25 +35,5 @@ describe("/welcome", () => {
         assertTourOn(ALL_FLAGS_OFF);
       })
     ).toBeTruthy();
-  });
-});
-
-describe("where a Sign-up lands", () => {
-  it("lands on redirect while the tour flag is off", () => {
-    expect(landingAfterSignUp("/invite/abc", ALL_FLAGS_OFF)).toBe(
-      "/invite/abc"
-    );
-  });
-
-  it("lands on the Tour, carrying redirect, while the tour flag is on", () => {
-    expect(
-      landingAfterSignUp("/invite/abc?x=1", { ...ALL_FLAGS_OFF, tour: true })
-    ).toBe("/welcome?redirect=%2Finvite%2Fabc%3Fx%3D1");
-  });
-
-  it("leaves redirect out of the Tour's URL when it is home", () => {
-    expect(landingAfterSignUp("/", { ...ALL_FLAGS_OFF, tour: true })).toBe(
-      "/welcome"
-    );
   });
 });

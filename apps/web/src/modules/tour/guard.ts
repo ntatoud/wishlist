@@ -10,17 +10,3 @@ export const assertTourOn = (flags: Flags): void => {
     notFound({ throw: true });
   }
 };
-
-/**
- * Where a Sign-up lands: the Tour, which then goes on to `redirect`, while the
- * tour flag is on; `redirect` itself otherwise.
- */
-export const landingAfterSignUp = (redirect: string, flags: Flags): string => {
-  if (!flags.tour) {
-    return redirect;
-  }
-
-  return redirect === "/"
-    ? "/welcome"
-    : `/welcome?${new URLSearchParams({ redirect })}`;
-};
