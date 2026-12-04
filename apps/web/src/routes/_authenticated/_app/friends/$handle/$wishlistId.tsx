@@ -12,7 +12,7 @@ const FriendWishlistRoute = () => {
 };
 
 export const Route = createFileRoute(
-  "/_authenticated/friends/$handle/$wishlistId"
+  "/_authenticated/_app/friends/$handle/$wishlistId"
 )({
   component: FriendWishlistRoute,
   head: () => ({ meta: [{ title: pageTitle(m.friends_title()) }] }),

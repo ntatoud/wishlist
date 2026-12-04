@@ -7,7 +7,7 @@ import { prefetchInBrowser } from "#/lib/prefetch-in-browser.ts";
 import { pageTitle } from "#/modules/app/page-title.ts";
 import { CirclesPage } from "#/modules/circles/circles-page.tsx";
 
-export const Route = createFileRoute("/_authenticated/friends/circles")({
+export const Route = createFileRoute("/_authenticated/_app/friends/circles")({
   component: CirclesPage,
   loader: ({ context }) => {
     prefetchInBrowser(context.queryClient, api.circles.list.queryOptions());

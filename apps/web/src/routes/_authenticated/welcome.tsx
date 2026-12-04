@@ -4,7 +4,6 @@ import { Schema } from "effect";
 import { m } from "@zenvie/i18n/messages";
 
 import { pageTitle } from "#/modules/app/page-title.ts";
-import { assertSignedIn } from "#/modules/auth/guard.ts";
 import { PublicLayout } from "#/modules/auth/public-layout.tsx";
 import { RedirectSearch, stripRedirectHome } from "#/modules/auth/redirect.ts";
 import { assertTourOn } from "#/modules/tour/guard.ts";
@@ -18,14 +17,13 @@ const WelcomeRoute = () => (
 
 /**
  * The Tour, where a Sign-up lands while the tour flag is on; then `redirect`.
- * Out of the app's layout, as Sign-up is: its navigation would lead away
- * mid-Tour. Signed-in Users only; a 404 while the flag is off.
+ * Out of the app's layout (`_app`), as Sign-up is: its navigation would lead
+ * away mid-Tour. A 404 while the flag is off.
  */
-export const Route = createFileRoute("/welcome")({
+export const Route = createFileRoute("/_authenticated/welcome")({
   validateSearch: Schema.toStandardSchemaV1(RedirectSearch),
   search: { middlewares: [stripRedirectHome] },
-  beforeLoad: ({ context: { currentUser, featureFlags }, location }) => {
-    assertSignedIn(currentUser, location.href);
+  beforeLoad: ({ context: { featureFlags } }) => {
     assertTourOn(featureFlags);
   },
   component: WelcomeRoute,

@@ -17,7 +17,7 @@ declare module "@tanstack/react-router" {
 
 type RouteId = keyof RegisteredRouter["routesById"];
 
-export const ADMIN_AREA = "/_authenticated/admin" satisfies RouteId;
+export const ADMIN_AREA = "/_authenticated/_app/admin" satisfies RouteId;
 
 /** A page under the Admin area; its index only redirects, so it is none. */
 export const isAdminPage = (routeId: string): boolean =>

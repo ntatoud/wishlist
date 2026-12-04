@@ -1,21 +1,11 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
-import { AppLayout } from "#/modules/app/app-layout.tsx";
 import { assertSignedIn } from "#/modules/auth/guard.ts";
-
-const Layout = () => {
-  const { currentUser } = Route.useRouteContext();
-
-  return (
-    <AppLayout user={currentUser}>
-      <Outlet />
-    </AppLayout>
-  );
-};
 
 /**
  * The pages only a signed-in User reaches. A visitor is sent to `/sign-in`
- * before any of them renders, on the server as in the browser.
+ * before any of them renders, on the server as in the browser. The app's
+ * layout is `_app`'s, so a page can stand outside it (the Tour).
  */
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: ({ context, location }) => {
@@ -25,5 +15,4 @@ export const Route = createFileRoute("/_authenticated")({
 
     return { currentUser };
   },
-  component: Layout,
 });

@@ -7,7 +7,7 @@ import { prefetchInBrowser } from "#/lib/prefetch-in-browser.ts";
 import { pageTitle } from "#/modules/app/page-title.ts";
 import { FriendsPage } from "#/modules/friends/friends-page.tsx";
 
-export const Route = createFileRoute("/_authenticated/friends/")({
+export const Route = createFileRoute("/_authenticated/_app/friends/")({
   component: FriendsPage,
   loader: ({ context }) => {
     prefetchInBrowser(context.queryClient, api.friends.list.queryOptions());

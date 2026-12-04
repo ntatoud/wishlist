@@ -18,27 +18,28 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SwDotjsRouteImport } from './routes/sw[.]js'
 import { Route as WakingRouteImport } from './routes/waking'
-import { Route as WelcomeRouteImport } from './routes/welcome'
-import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
-import { Route as AuthenticatedSplatRouteImport } from './routes/_authenticated/$'
-import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
-import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
-import { Route as AuthenticatedReservedRouteImport } from './routes/_authenticated/reserved'
+import { Route as AuthenticatedAppRouteRouteImport } from './routes/_authenticated/_app/route'
+import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as PublicSignInRouteImport } from './routes/_public/sign-in'
 import { Route as PublicSignUpRouteImport } from './routes/_public/sign-up'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as OgImageChar123localeChar125DotpngRouteImport } from './routes/og-image.{$locale}[.]png'
-import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
-import { Route as AuthenticatedAdminFeatureFlagsRouteImport } from './routes/_authenticated/admin/feature-flags'
-import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
-import { Route as AuthenticatedFriendsIndexRouteImport } from './routes/_authenticated/friends/index'
-import { Route as AuthenticatedFriendsHandleRouteRouteImport } from './routes/_authenticated/friends/$handle/route'
-import { Route as AuthenticatedFriendsCirclesRouteImport } from './routes/_authenticated/friends/circles'
-import { Route as AuthenticatedWishlistsIdRouteImport } from './routes/_authenticated/wishlists/$id'
+import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/_app/index'
+import { Route as AuthenticatedAppSplatRouteImport } from './routes/_authenticated/_app/$'
+import { Route as AuthenticatedAppAccountRouteImport } from './routes/_authenticated/_app/account'
+import { Route as AuthenticatedAppAdminRouteRouteImport } from './routes/_authenticated/_app/admin/route'
+import { Route as AuthenticatedAppReservedRouteImport } from './routes/_authenticated/_app/reserved'
 import { Route as OgImageChristmasChar123localeChar125DotpngRouteImport } from './routes/og-image.christmas.{$locale}[.]png'
-import { Route as AuthenticatedFriendsHandleIndexRouteImport } from './routes/_authenticated/friends/$handle/index'
-import { Route as AuthenticatedFriendsHandleWishlistIdRouteImport } from './routes/_authenticated/friends/$handle/$wishlistId'
+import { Route as AuthenticatedAppAdminIndexRouteImport } from './routes/_authenticated/_app/admin/index'
+import { Route as AuthenticatedAppAdminFeatureFlagsRouteImport } from './routes/_authenticated/_app/admin/feature-flags'
+import { Route as AuthenticatedAppAdminUsersRouteImport } from './routes/_authenticated/_app/admin/users'
+import { Route as AuthenticatedAppFriendsIndexRouteImport } from './routes/_authenticated/_app/friends/index'
+import { Route as AuthenticatedAppFriendsHandleRouteRouteImport } from './routes/_authenticated/_app/friends/$handle/route'
+import { Route as AuthenticatedAppFriendsCirclesRouteImport } from './routes/_authenticated/_app/friends/circles'
+import { Route as AuthenticatedAppWishlistsIdRouteImport } from './routes/_authenticated/_app/wishlists/$id'
+import { Route as AuthenticatedAppFriendsHandleIndexRouteImport } from './routes/_authenticated/_app/friends/$handle/index'
+import { Route as AuthenticatedAppFriendsHandleWishlistIdRouteImport } from './routes/_authenticated/_app/friends/$handle/$wishlistId'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -83,34 +84,13 @@ const WakingRoute = WakingRouteImport.update({
   path: '/waking',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WelcomeRoute = WelcomeRouteImport.update({
+const AuthenticatedAppRouteRoute = AuthenticatedAppRouteRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedSplatRoute = AuthenticatedSplatRouteImport.update({
-  id: '/$',
-  path: '/$',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
-  id: '/account',
-  path: '/account',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedReservedRoute = AuthenticatedReservedRouteImport.update({
-  id: '/reserved',
-  path: '/reserved',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const PublicSignInRoute = PublicSignInRouteImport.update({
@@ -139,45 +119,32 @@ const OgImageChar123localeChar125DotpngRoute =
     path: '/og-image/{$locale}.png',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AuthenticatedAdminRouteRoute,
+  getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
-const AuthenticatedAdminFeatureFlagsRoute =
-  AuthenticatedAdminFeatureFlagsRouteImport.update({
-    id: '/feature-flags',
-    path: '/feature-flags',
-    getParentRoute: () => AuthenticatedAdminRouteRoute,
-  } as any)
-const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => AuthenticatedAdminRouteRoute,
+const AuthenticatedAppSplatRoute = AuthenticatedAppSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
-const AuthenticatedFriendsIndexRoute =
-  AuthenticatedFriendsIndexRouteImport.update({
-    id: '/friends/',
-    path: '/friends/',
-    getParentRoute: () => AuthenticatedRouteRoute,
+const AuthenticatedAppAccountRoute = AuthenticatedAppAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AuthenticatedAppRouteRoute,
+} as any)
+const AuthenticatedAppAdminRouteRoute =
+  AuthenticatedAppAdminRouteRouteImport.update({
+    id: '/admin',
+    path: '/admin',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
-const AuthenticatedFriendsHandleRouteRoute =
-  AuthenticatedFriendsHandleRouteRouteImport.update({
-    id: '/friends/$handle',
-    path: '/friends/$handle',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedFriendsCirclesRoute =
-  AuthenticatedFriendsCirclesRouteImport.update({
-    id: '/friends/circles',
-    path: '/friends/circles',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedWishlistsIdRoute =
-  AuthenticatedWishlistsIdRouteImport.update({
-    id: '/wishlists/$id',
-    path: '/wishlists/$id',
-    getParentRoute: () => AuthenticatedRouteRoute,
+const AuthenticatedAppReservedRoute =
+  AuthenticatedAppReservedRouteImport.update({
+    id: '/reserved',
+    path: '/reserved',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
 const OgImageChristmasChar123localeChar125DotpngRoute =
   OgImageChristmasChar123localeChar125DotpngRouteImport.update({
@@ -185,21 +152,63 @@ const OgImageChristmasChar123localeChar125DotpngRoute =
     path: '/og-image/christmas/{$locale}.png',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AuthenticatedFriendsHandleIndexRoute =
-  AuthenticatedFriendsHandleIndexRouteImport.update({
+const AuthenticatedAppAdminIndexRoute =
+  AuthenticatedAppAdminIndexRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => AuthenticatedFriendsHandleRouteRoute,
+    getParentRoute: () => AuthenticatedAppAdminRouteRoute,
   } as any)
-const AuthenticatedFriendsHandleWishlistIdRoute =
-  AuthenticatedFriendsHandleWishlistIdRouteImport.update({
+const AuthenticatedAppAdminFeatureFlagsRoute =
+  AuthenticatedAppAdminFeatureFlagsRouteImport.update({
+    id: '/feature-flags',
+    path: '/feature-flags',
+    getParentRoute: () => AuthenticatedAppAdminRouteRoute,
+  } as any)
+const AuthenticatedAppAdminUsersRoute =
+  AuthenticatedAppAdminUsersRouteImport.update({
+    id: '/users',
+    path: '/users',
+    getParentRoute: () => AuthenticatedAppAdminRouteRoute,
+  } as any)
+const AuthenticatedAppFriendsIndexRoute =
+  AuthenticatedAppFriendsIndexRouteImport.update({
+    id: '/friends/',
+    path: '/friends/',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
+const AuthenticatedAppFriendsHandleRouteRoute =
+  AuthenticatedAppFriendsHandleRouteRouteImport.update({
+    id: '/friends/$handle',
+    path: '/friends/$handle',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
+const AuthenticatedAppFriendsCirclesRoute =
+  AuthenticatedAppFriendsCirclesRouteImport.update({
+    id: '/friends/circles',
+    path: '/friends/circles',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
+const AuthenticatedAppWishlistsIdRoute =
+  AuthenticatedAppWishlistsIdRouteImport.update({
+    id: '/wishlists/$id',
+    path: '/wishlists/$id',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
+const AuthenticatedAppFriendsHandleIndexRoute =
+  AuthenticatedAppFriendsHandleIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedAppFriendsHandleRouteRoute,
+  } as any)
+const AuthenticatedAppFriendsHandleWishlistIdRoute =
+  AuthenticatedAppFriendsHandleWishlistIdRouteImport.update({
     id: '/$wishlistId',
     path: '/$wishlistId',
-    getParentRoute: () => AuthenticatedFriendsHandleRouteRoute,
+    getParentRoute: () => AuthenticatedAppFriendsHandleRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AuthenticatedIndexRoute
+  '/': typeof AuthenticatedAppIndexRoute
   '/legal': typeof LegalRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/offline': typeof OfflineRoute
@@ -207,29 +216,29 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sw.js': typeof SwDotjsRoute
   '/waking': typeof WakingRoute
-  '/welcome': typeof WelcomeRoute
-  '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
-  '/$': typeof AuthenticatedSplatRoute
-  '/account': typeof AuthenticatedAccountRoute
-  '/reserved': typeof AuthenticatedReservedRoute
+  '/welcome': typeof AuthenticatedWelcomeRoute
   '/sign-in': typeof PublicSignInRoute
   '/sign-up': typeof PublicSignUpRoute
   '/api/$': typeof ApiSplatRoute
   '/invite/$token': typeof InviteTokenRoute
   '/og-image/{$locale}.png': typeof OgImageChar123localeChar125DotpngRoute
-  '/friends/$handle': typeof AuthenticatedFriendsHandleRouteRouteWithChildren
-  '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
-  '/admin/users': typeof AuthenticatedAdminUsersRoute
-  '/friends/circles': typeof AuthenticatedFriendsCirclesRoute
-  '/wishlists/$id': typeof AuthenticatedWishlistsIdRoute
+  '/admin': typeof AuthenticatedAppAdminRouteRouteWithChildren
+  '/$': typeof AuthenticatedAppSplatRoute
+  '/account': typeof AuthenticatedAppAccountRoute
+  '/reserved': typeof AuthenticatedAppReservedRoute
   '/og-image/christmas/{$locale}.png': typeof OgImageChristmasChar123localeChar125DotpngRoute
-  '/admin/': typeof AuthenticatedAdminIndexRoute
-  '/friends/': typeof AuthenticatedFriendsIndexRoute
-  '/friends/$handle/$wishlistId': typeof AuthenticatedFriendsHandleWishlistIdRoute
-  '/friends/$handle/': typeof AuthenticatedFriendsHandleIndexRoute
+  '/friends/$handle': typeof AuthenticatedAppFriendsHandleRouteRouteWithChildren
+  '/admin/feature-flags': typeof AuthenticatedAppAdminFeatureFlagsRoute
+  '/admin/users': typeof AuthenticatedAppAdminUsersRoute
+  '/friends/circles': typeof AuthenticatedAppFriendsCirclesRoute
+  '/wishlists/$id': typeof AuthenticatedAppWishlistsIdRoute
+  '/admin/': typeof AuthenticatedAppAdminIndexRoute
+  '/friends/': typeof AuthenticatedAppFriendsIndexRoute
+  '/friends/$handle/$wishlistId': typeof AuthenticatedAppFriendsHandleWishlistIdRoute
+  '/friends/$handle/': typeof AuthenticatedAppFriendsHandleIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof AuthenticatedIndexRoute
+  '/': typeof AuthenticatedAppIndexRoute
   '/legal': typeof LegalRoute
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/offline': typeof OfflineRoute
@@ -237,24 +246,24 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sw.js': typeof SwDotjsRoute
   '/waking': typeof WakingRoute
-  '/welcome': typeof WelcomeRoute
-  '/$': typeof AuthenticatedSplatRoute
-  '/account': typeof AuthenticatedAccountRoute
-  '/reserved': typeof AuthenticatedReservedRoute
+  '/welcome': typeof AuthenticatedWelcomeRoute
   '/sign-in': typeof PublicSignInRoute
   '/sign-up': typeof PublicSignUpRoute
   '/api/$': typeof ApiSplatRoute
   '/invite/$token': typeof InviteTokenRoute
   '/og-image/{$locale}.png': typeof OgImageChar123localeChar125DotpngRoute
-  '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
-  '/admin/users': typeof AuthenticatedAdminUsersRoute
-  '/friends/circles': typeof AuthenticatedFriendsCirclesRoute
-  '/wishlists/$id': typeof AuthenticatedWishlistsIdRoute
+  '/$': typeof AuthenticatedAppSplatRoute
+  '/account': typeof AuthenticatedAppAccountRoute
+  '/reserved': typeof AuthenticatedAppReservedRoute
   '/og-image/christmas/{$locale}.png': typeof OgImageChristmasChar123localeChar125DotpngRoute
-  '/admin': typeof AuthenticatedAdminIndexRoute
-  '/friends': typeof AuthenticatedFriendsIndexRoute
-  '/friends/$handle/$wishlistId': typeof AuthenticatedFriendsHandleWishlistIdRoute
-  '/friends/$handle': typeof AuthenticatedFriendsHandleIndexRoute
+  '/admin/feature-flags': typeof AuthenticatedAppAdminFeatureFlagsRoute
+  '/admin/users': typeof AuthenticatedAppAdminUsersRoute
+  '/friends/circles': typeof AuthenticatedAppFriendsCirclesRoute
+  '/wishlists/$id': typeof AuthenticatedAppWishlistsIdRoute
+  '/admin': typeof AuthenticatedAppAdminIndexRoute
+  '/friends': typeof AuthenticatedAppFriendsIndexRoute
+  '/friends/$handle/$wishlistId': typeof AuthenticatedAppFriendsHandleWishlistIdRoute
+  '/friends/$handle': typeof AuthenticatedAppFriendsHandleIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -267,27 +276,28 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sw.js': typeof SwDotjsRoute
   '/waking': typeof WakingRoute
-  '/welcome': typeof WelcomeRoute
-  '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
-  '/_authenticated/$': typeof AuthenticatedSplatRoute
-  '/_authenticated/account': typeof AuthenticatedAccountRoute
-  '/_authenticated/reserved': typeof AuthenticatedReservedRoute
+  '/_authenticated/_app': typeof AuthenticatedAppRouteRouteWithChildren
+  '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/_public/sign-in': typeof PublicSignInRoute
   '/_public/sign-up': typeof PublicSignUpRoute
   '/api/$': typeof ApiSplatRoute
   '/invite/$token': typeof InviteTokenRoute
   '/og-image/{$locale}.png': typeof OgImageChar123localeChar125DotpngRoute
-  '/_authenticated/': typeof AuthenticatedIndexRoute
-  '/_authenticated/friends/$handle': typeof AuthenticatedFriendsHandleRouteRouteWithChildren
-  '/_authenticated/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
-  '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
-  '/_authenticated/friends/circles': typeof AuthenticatedFriendsCirclesRoute
-  '/_authenticated/wishlists/$id': typeof AuthenticatedWishlistsIdRoute
+  '/_authenticated/_app/admin': typeof AuthenticatedAppAdminRouteRouteWithChildren
+  '/_authenticated/_app/$': typeof AuthenticatedAppSplatRoute
+  '/_authenticated/_app/account': typeof AuthenticatedAppAccountRoute
+  '/_authenticated/_app/reserved': typeof AuthenticatedAppReservedRoute
   '/og-image/christmas/{$locale}.png': typeof OgImageChristmasChar123localeChar125DotpngRoute
-  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
-  '/_authenticated/friends/': typeof AuthenticatedFriendsIndexRoute
-  '/_authenticated/friends/$handle/$wishlistId': typeof AuthenticatedFriendsHandleWishlistIdRoute
-  '/_authenticated/friends/$handle/': typeof AuthenticatedFriendsHandleIndexRoute
+  '/_authenticated/_app/': typeof AuthenticatedAppIndexRoute
+  '/_authenticated/_app/friends/$handle': typeof AuthenticatedAppFriendsHandleRouteRouteWithChildren
+  '/_authenticated/_app/admin/feature-flags': typeof AuthenticatedAppAdminFeatureFlagsRoute
+  '/_authenticated/_app/admin/users': typeof AuthenticatedAppAdminUsersRoute
+  '/_authenticated/_app/friends/circles': typeof AuthenticatedAppFriendsCirclesRoute
+  '/_authenticated/_app/wishlists/$id': typeof AuthenticatedAppWishlistsIdRoute
+  '/_authenticated/_app/admin/': typeof AuthenticatedAppAdminIndexRoute
+  '/_authenticated/_app/friends/': typeof AuthenticatedAppFriendsIndexRoute
+  '/_authenticated/_app/friends/$handle/$wishlistId': typeof AuthenticatedAppFriendsHandleWishlistIdRoute
+  '/_authenticated/_app/friends/$handle/': typeof AuthenticatedAppFriendsHandleIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -301,21 +311,21 @@ export interface FileRouteTypes {
     | '/sw.js'
     | '/waking'
     | '/welcome'
-    | '/admin'
-    | '/$'
-    | '/account'
-    | '/reserved'
     | '/sign-in'
     | '/sign-up'
     | '/api/$'
     | '/invite/$token'
     | '/og-image/{$locale}.png'
+    | '/admin'
+    | '/$'
+    | '/account'
+    | '/reserved'
+    | '/og-image/christmas/{$locale}.png'
     | '/friends/$handle'
     | '/admin/feature-flags'
     | '/admin/users'
     | '/friends/circles'
     | '/wishlists/$id'
-    | '/og-image/christmas/{$locale}.png'
     | '/admin/'
     | '/friends/'
     | '/friends/$handle/$wishlistId'
@@ -331,19 +341,19 @@ export interface FileRouteTypes {
     | '/sw.js'
     | '/waking'
     | '/welcome'
-    | '/$'
-    | '/account'
-    | '/reserved'
     | '/sign-in'
     | '/sign-up'
     | '/api/$'
     | '/invite/$token'
     | '/og-image/{$locale}.png'
+    | '/$'
+    | '/account'
+    | '/reserved'
+    | '/og-image/christmas/{$locale}.png'
     | '/admin/feature-flags'
     | '/admin/users'
     | '/friends/circles'
     | '/wishlists/$id'
-    | '/og-image/christmas/{$locale}.png'
     | '/admin'
     | '/friends'
     | '/friends/$handle/$wishlistId'
@@ -359,27 +369,28 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sw.js'
     | '/waking'
-    | '/welcome'
-    | '/_authenticated/admin'
-    | '/_authenticated/$'
-    | '/_authenticated/account'
-    | '/_authenticated/reserved'
+    | '/_authenticated/_app'
+    | '/_authenticated/welcome'
     | '/_public/sign-in'
     | '/_public/sign-up'
     | '/api/$'
     | '/invite/$token'
     | '/og-image/{$locale}.png'
-    | '/_authenticated/'
-    | '/_authenticated/friends/$handle'
-    | '/_authenticated/admin/feature-flags'
-    | '/_authenticated/admin/users'
-    | '/_authenticated/friends/circles'
-    | '/_authenticated/wishlists/$id'
+    | '/_authenticated/_app/admin'
+    | '/_authenticated/_app/$'
+    | '/_authenticated/_app/account'
+    | '/_authenticated/_app/reserved'
     | '/og-image/christmas/{$locale}.png'
-    | '/_authenticated/admin/'
-    | '/_authenticated/friends/'
-    | '/_authenticated/friends/$handle/$wishlistId'
-    | '/_authenticated/friends/$handle/'
+    | '/_authenticated/_app/'
+    | '/_authenticated/_app/friends/$handle'
+    | '/_authenticated/_app/admin/feature-flags'
+    | '/_authenticated/_app/admin/users'
+    | '/_authenticated/_app/friends/circles'
+    | '/_authenticated/_app/wishlists/$id'
+    | '/_authenticated/_app/admin/'
+    | '/_authenticated/_app/friends/'
+    | '/_authenticated/_app/friends/$handle/$wishlistId'
+    | '/_authenticated/_app/friends/$handle/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -392,7 +403,6 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SwDotjsRoute: typeof SwDotjsRoute
   WakingRoute: typeof WakingRoute
-  WelcomeRoute: typeof WelcomeRoute
   ApiSplatRoute: typeof ApiSplatRoute
   InviteTokenRoute: typeof InviteTokenRoute
   OgImageChar123localeChar125DotpngRoute: typeof OgImageChar123localeChar125DotpngRoute
@@ -464,46 +474,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WakingRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/welcome': {
-      id: '/welcome'
+    '/_authenticated/_app': {
+      id: '/_authenticated/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedAppRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/welcome': {
+      id: '/_authenticated/welcome'
       path: '/welcome'
       fullPath: '/welcome'
-      preLoaderRoute: typeof WelcomeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/': {
-      id: '/_authenticated/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/$': {
-      id: '/_authenticated/$'
-      path: '/$'
-      fullPath: '/$'
-      preLoaderRoute: typeof AuthenticatedSplatRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/account': {
-      id: '/_authenticated/account'
-      path: '/account'
-      fullPath: '/account'
-      preLoaderRoute: typeof AuthenticatedAccountRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/reserved': {
-      id: '/_authenticated/reserved'
-      path: '/reserved'
-      fullPath: '/reserved'
-      preLoaderRoute: typeof AuthenticatedReservedRouteImport
+      preLoaderRoute: typeof AuthenticatedWelcomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_public/sign-in': {
@@ -541,54 +523,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OgImageChar123localeChar125DotpngRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin/': {
-      id: '/_authenticated/admin/'
+    '/_authenticated/_app/': {
+      id: '/_authenticated/_app/'
       path: '/'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedAppIndexRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
     }
-    '/_authenticated/admin/feature-flags': {
-      id: '/_authenticated/admin/feature-flags'
-      path: '/feature-flags'
-      fullPath: '/admin/feature-flags'
-      preLoaderRoute: typeof AuthenticatedAdminFeatureFlagsRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
+    '/_authenticated/_app/$': {
+      id: '/_authenticated/_app/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof AuthenticatedAppSplatRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
     }
-    '/_authenticated/admin/users': {
-      id: '/_authenticated/admin/users'
-      path: '/users'
-      fullPath: '/admin/users'
-      preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
-      parentRoute: typeof AuthenticatedAdminRouteRoute
+    '/_authenticated/_app/account': {
+      id: '/_authenticated/_app/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AuthenticatedAppAccountRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
     }
-    '/_authenticated/friends/': {
-      id: '/_authenticated/friends/'
-      path: '/friends'
-      fullPath: '/friends/'
-      preLoaderRoute: typeof AuthenticatedFriendsIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/_authenticated/_app/admin': {
+      id: '/_authenticated/_app/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAppAdminRouteRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
     }
-    '/_authenticated/friends/$handle': {
-      id: '/_authenticated/friends/$handle'
-      path: '/friends/$handle'
-      fullPath: '/friends/$handle'
-      preLoaderRoute: typeof AuthenticatedFriendsHandleRouteRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/friends/circles': {
-      id: '/_authenticated/friends/circles'
-      path: '/friends/circles'
-      fullPath: '/friends/circles'
-      preLoaderRoute: typeof AuthenticatedFriendsCirclesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/wishlists/$id': {
-      id: '/_authenticated/wishlists/$id'
-      path: '/wishlists/$id'
-      fullPath: '/wishlists/$id'
-      preLoaderRoute: typeof AuthenticatedWishlistsIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/_authenticated/_app/reserved': {
+      id: '/_authenticated/_app/reserved'
+      path: '/reserved'
+      fullPath: '/reserved'
+      preLoaderRoute: typeof AuthenticatedAppReservedRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
     }
     '/og-image/christmas/{$locale}.png': {
       id: '/og-image/christmas/{$locale}.png'
@@ -597,81 +565,147 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OgImageChristmasChar123localeChar125DotpngRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/friends/$handle/': {
-      id: '/_authenticated/friends/$handle/'
+    '/_authenticated/_app/admin/': {
+      id: '/_authenticated/_app/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAppAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAppAdminRouteRoute
+    }
+    '/_authenticated/_app/admin/feature-flags': {
+      id: '/_authenticated/_app/admin/feature-flags'
+      path: '/feature-flags'
+      fullPath: '/admin/feature-flags'
+      preLoaderRoute: typeof AuthenticatedAppAdminFeatureFlagsRouteImport
+      parentRoute: typeof AuthenticatedAppAdminRouteRoute
+    }
+    '/_authenticated/_app/admin/users': {
+      id: '/_authenticated/_app/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AuthenticatedAppAdminUsersRouteImport
+      parentRoute: typeof AuthenticatedAppAdminRouteRoute
+    }
+    '/_authenticated/_app/friends/': {
+      id: '/_authenticated/_app/friends/'
+      path: '/friends'
+      fullPath: '/friends/'
+      preLoaderRoute: typeof AuthenticatedAppFriendsIndexRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/_app/friends/$handle': {
+      id: '/_authenticated/_app/friends/$handle'
+      path: '/friends/$handle'
+      fullPath: '/friends/$handle'
+      preLoaderRoute: typeof AuthenticatedAppFriendsHandleRouteRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/_app/friends/circles': {
+      id: '/_authenticated/_app/friends/circles'
+      path: '/friends/circles'
+      fullPath: '/friends/circles'
+      preLoaderRoute: typeof AuthenticatedAppFriendsCirclesRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/_app/wishlists/$id': {
+      id: '/_authenticated/_app/wishlists/$id'
+      path: '/wishlists/$id'
+      fullPath: '/wishlists/$id'
+      preLoaderRoute: typeof AuthenticatedAppWishlistsIdRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/_app/friends/$handle/': {
+      id: '/_authenticated/_app/friends/$handle/'
       path: '/'
       fullPath: '/friends/$handle/'
-      preLoaderRoute: typeof AuthenticatedFriendsHandleIndexRouteImport
-      parentRoute: typeof AuthenticatedFriendsHandleRouteRoute
+      preLoaderRoute: typeof AuthenticatedAppFriendsHandleIndexRouteImport
+      parentRoute: typeof AuthenticatedAppFriendsHandleRouteRoute
     }
-    '/_authenticated/friends/$handle/$wishlistId': {
-      id: '/_authenticated/friends/$handle/$wishlistId'
+    '/_authenticated/_app/friends/$handle/$wishlistId': {
+      id: '/_authenticated/_app/friends/$handle/$wishlistId'
       path: '/$wishlistId'
       fullPath: '/friends/$handle/$wishlistId'
-      preLoaderRoute: typeof AuthenticatedFriendsHandleWishlistIdRouteImport
-      parentRoute: typeof AuthenticatedFriendsHandleRouteRoute
+      preLoaderRoute: typeof AuthenticatedAppFriendsHandleWishlistIdRouteImport
+      parentRoute: typeof AuthenticatedAppFriendsHandleRouteRoute
     }
   }
 }
 
-interface AuthenticatedAdminRouteRouteChildren {
-  AuthenticatedAdminFeatureFlagsRoute: typeof AuthenticatedAdminFeatureFlagsRoute
-  AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
-  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+interface AuthenticatedAppAdminRouteRouteChildren {
+  AuthenticatedAppAdminFeatureFlagsRoute: typeof AuthenticatedAppAdminFeatureFlagsRoute
+  AuthenticatedAppAdminUsersRoute: typeof AuthenticatedAppAdminUsersRoute
+  AuthenticatedAppAdminIndexRoute: typeof AuthenticatedAppAdminIndexRoute
 }
 
-const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
+const AuthenticatedAppAdminRouteRouteChildren: AuthenticatedAppAdminRouteRouteChildren =
   {
-    AuthenticatedAdminFeatureFlagsRoute: AuthenticatedAdminFeatureFlagsRoute,
-    AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
-    AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+    AuthenticatedAppAdminFeatureFlagsRoute:
+      AuthenticatedAppAdminFeatureFlagsRoute,
+    AuthenticatedAppAdminUsersRoute: AuthenticatedAppAdminUsersRoute,
+    AuthenticatedAppAdminIndexRoute: AuthenticatedAppAdminIndexRoute,
   }
 
-const AuthenticatedAdminRouteRouteWithChildren =
-  AuthenticatedAdminRouteRoute._addFileChildren(
-    AuthenticatedAdminRouteRouteChildren,
+const AuthenticatedAppAdminRouteRouteWithChildren =
+  AuthenticatedAppAdminRouteRoute._addFileChildren(
+    AuthenticatedAppAdminRouteRouteChildren,
   )
 
-interface AuthenticatedFriendsHandleRouteRouteChildren {
-  AuthenticatedFriendsHandleWishlistIdRoute: typeof AuthenticatedFriendsHandleWishlistIdRoute
-  AuthenticatedFriendsHandleIndexRoute: typeof AuthenticatedFriendsHandleIndexRoute
+interface AuthenticatedAppFriendsHandleRouteRouteChildren {
+  AuthenticatedAppFriendsHandleWishlistIdRoute: typeof AuthenticatedAppFriendsHandleWishlistIdRoute
+  AuthenticatedAppFriendsHandleIndexRoute: typeof AuthenticatedAppFriendsHandleIndexRoute
 }
 
-const AuthenticatedFriendsHandleRouteRouteChildren: AuthenticatedFriendsHandleRouteRouteChildren =
+const AuthenticatedAppFriendsHandleRouteRouteChildren: AuthenticatedAppFriendsHandleRouteRouteChildren =
   {
-    AuthenticatedFriendsHandleWishlistIdRoute:
-      AuthenticatedFriendsHandleWishlistIdRoute,
-    AuthenticatedFriendsHandleIndexRoute: AuthenticatedFriendsHandleIndexRoute,
+    AuthenticatedAppFriendsHandleWishlistIdRoute:
+      AuthenticatedAppFriendsHandleWishlistIdRoute,
+    AuthenticatedAppFriendsHandleIndexRoute:
+      AuthenticatedAppFriendsHandleIndexRoute,
   }
 
-const AuthenticatedFriendsHandleRouteRouteWithChildren =
-  AuthenticatedFriendsHandleRouteRoute._addFileChildren(
-    AuthenticatedFriendsHandleRouteRouteChildren,
+const AuthenticatedAppFriendsHandleRouteRouteWithChildren =
+  AuthenticatedAppFriendsHandleRouteRoute._addFileChildren(
+    AuthenticatedAppFriendsHandleRouteRouteChildren,
+  )
+
+interface AuthenticatedAppRouteRouteChildren {
+  AuthenticatedAppAdminRouteRoute: typeof AuthenticatedAppAdminRouteRouteWithChildren
+  AuthenticatedAppSplatRoute: typeof AuthenticatedAppSplatRoute
+  AuthenticatedAppAccountRoute: typeof AuthenticatedAppAccountRoute
+  AuthenticatedAppReservedRoute: typeof AuthenticatedAppReservedRoute
+  AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
+  AuthenticatedAppFriendsHandleRouteRoute: typeof AuthenticatedAppFriendsHandleRouteRouteWithChildren
+  AuthenticatedAppFriendsCirclesRoute: typeof AuthenticatedAppFriendsCirclesRoute
+  AuthenticatedAppWishlistsIdRoute: typeof AuthenticatedAppWishlistsIdRoute
+  AuthenticatedAppFriendsIndexRoute: typeof AuthenticatedAppFriendsIndexRoute
+}
+
+const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
+  AuthenticatedAppAdminRouteRoute: AuthenticatedAppAdminRouteRouteWithChildren,
+  AuthenticatedAppSplatRoute: AuthenticatedAppSplatRoute,
+  AuthenticatedAppAccountRoute: AuthenticatedAppAccountRoute,
+  AuthenticatedAppReservedRoute: AuthenticatedAppReservedRoute,
+  AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
+  AuthenticatedAppFriendsHandleRouteRoute:
+    AuthenticatedAppFriendsHandleRouteRouteWithChildren,
+  AuthenticatedAppFriendsCirclesRoute: AuthenticatedAppFriendsCirclesRoute,
+  AuthenticatedAppWishlistsIdRoute: AuthenticatedAppWishlistsIdRoute,
+  AuthenticatedAppFriendsIndexRoute: AuthenticatedAppFriendsIndexRoute,
+}
+
+const AuthenticatedAppRouteRouteWithChildren =
+  AuthenticatedAppRouteRoute._addFileChildren(
+    AuthenticatedAppRouteRouteChildren,
   )
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
-  AuthenticatedSplatRoute: typeof AuthenticatedSplatRoute
-  AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
-  AuthenticatedReservedRoute: typeof AuthenticatedReservedRoute
-  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
-  AuthenticatedFriendsHandleRouteRoute: typeof AuthenticatedFriendsHandleRouteRouteWithChildren
-  AuthenticatedFriendsCirclesRoute: typeof AuthenticatedFriendsCirclesRoute
-  AuthenticatedWishlistsIdRoute: typeof AuthenticatedWishlistsIdRoute
-  AuthenticatedFriendsIndexRoute: typeof AuthenticatedFriendsIndexRoute
+  AuthenticatedAppRouteRoute: typeof AuthenticatedAppRouteRouteWithChildren
+  AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
-  AuthenticatedSplatRoute: AuthenticatedSplatRoute,
-  AuthenticatedAccountRoute: AuthenticatedAccountRoute,
-  AuthenticatedReservedRoute: AuthenticatedReservedRoute,
-  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
-  AuthenticatedFriendsHandleRouteRoute:
-    AuthenticatedFriendsHandleRouteRouteWithChildren,
-  AuthenticatedFriendsCirclesRoute: AuthenticatedFriendsCirclesRoute,
-  AuthenticatedWishlistsIdRoute: AuthenticatedWishlistsIdRoute,
-  AuthenticatedFriendsIndexRoute: AuthenticatedFriendsIndexRoute,
+  AuthenticatedAppRouteRoute: AuthenticatedAppRouteRouteWithChildren,
+  AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -701,7 +735,6 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SwDotjsRoute: SwDotjsRoute,
   WakingRoute: WakingRoute,
-  WelcomeRoute: WelcomeRoute,
   ApiSplatRoute: ApiSplatRoute,
   InviteTokenRoute: InviteTokenRoute,
   OgImageChar123localeChar125DotpngRoute:
