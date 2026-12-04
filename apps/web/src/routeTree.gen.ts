@@ -19,6 +19,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SwDotjsRouteImport } from './routes/sw[.]js'
 import { Route as WakingRouteImport } from './routes/waking'
 import { Route as AuthenticatedAppRouteRouteImport } from './routes/_authenticated/_app/route'
+import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as PublicSignInRouteImport } from './routes/_public/sign-in'
 import { Route as PublicSignUpRouteImport } from './routes/_public/sign-up'
@@ -88,6 +89,12 @@ const AuthenticatedAppRouteRoute = AuthenticatedAppRouteRouteImport.update({
   id: '/_app',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedNotificationsRoute =
+  AuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
@@ -216,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sw.js': typeof SwDotjsRoute
   '/waking': typeof WakingRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/sign-in': typeof PublicSignInRoute
   '/sign-up': typeof PublicSignUpRoute
@@ -246,6 +254,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sw.js': typeof SwDotjsRoute
   '/waking': typeof WakingRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/sign-in': typeof PublicSignInRoute
   '/sign-up': typeof PublicSignUpRoute
@@ -277,6 +286,7 @@ export interface FileRoutesById {
   '/sw.js': typeof SwDotjsRoute
   '/waking': typeof WakingRoute
   '/_authenticated/_app': typeof AuthenticatedAppRouteRouteWithChildren
+  '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/_public/sign-in': typeof PublicSignInRoute
   '/_public/sign-up': typeof PublicSignUpRoute
@@ -310,6 +320,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sw.js'
     | '/waking'
+    | '/notifications'
     | '/welcome'
     | '/sign-in'
     | '/sign-up'
@@ -340,6 +351,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sw.js'
     | '/waking'
+    | '/notifications'
     | '/welcome'
     | '/sign-in'
     | '/sign-up'
@@ -370,6 +382,7 @@ export interface FileRouteTypes {
     | '/sw.js'
     | '/waking'
     | '/_authenticated/_app'
+    | '/_authenticated/notifications'
     | '/_authenticated/welcome'
     | '/_public/sign-in'
     | '/_public/sign-up'
@@ -479,6 +492,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedAppRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/notifications': {
+      id: '/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/welcome': {
@@ -700,11 +720,13 @@ const AuthenticatedAppRouteRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAppRouteRoute: typeof AuthenticatedAppRouteRouteWithChildren
+  AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAppRouteRoute: AuthenticatedAppRouteRouteWithChildren,
+  AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
 }
 

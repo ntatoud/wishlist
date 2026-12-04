@@ -187,6 +187,7 @@
   "app_tab_friends": "Ami·es",
   "app_tab_reserved": "Réservées",
   "app_tab_account": "Compte",
+  "app_tab_notifications": "Notifications",
   "app_account_menu": "Menu du compte",
   "app_admin": "Admin",
   "app_not_found_title": "Page introuvable",
@@ -543,5 +544,18 @@
   "tour_sample_friends_see": "Vos ami·es voient",
   "tour_sample_you_see": "Vous voyez",
   "tour_sample_reservation_comment": "On partage avec Tom",
-  "tour_sample_wish_vinyl": "Vinyle"
+  "tour_sample_wish_vinyl": "Vinyle",
+  "notifications_title": "Notifications",
+  "notifications_unread_count": "non lues : {count}",
+  "notifications_new_friend": "Vous êtes maintenant ami·es avec @{handle}",
+  "notifications_mark_all_read": "Tout marquer comme lu",
+  "notifications_delete_all_read": "Supprimer les lues",
+  "notifications_delete": "Supprimer cette notification",
+  "notifications_unread": "Non lue",
+  "notifications_empty_title": "Aucune notification",
+  "notifications_empty_description": "Quand un·e ami·e fait quelque chose qui vous concerne, vous le verrez ici.",
+  "notifications_load_failed": "Impossible de charger vos notifications.",
+  "notifications_loading": "Chargement de vos notifications…",
+  "notifications_refresh_failed": "Impossible d'actualiser vos notifications.",
+  "notifications_update_failed": "Impossible de mettre à jour vos notifications."
 }

@@ -17,7 +17,7 @@ import { makeNotificationsQueries } from "#/modules/notifications/lib/queries.ts
 type Queries = Effect.Success<typeof makeNotificationsQueries>;
 
 /** A Notification to leave `userId` about `subjectId`, because `causedBy` acted. */
-export interface NewNotification {
+interface NewNotification {
   readonly userId: string;
   readonly causedBy: string;
   readonly kind: typeof NotificationKind.Type;

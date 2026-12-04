@@ -3,11 +3,23 @@ import { cn } from "cn";
 import type { CSSProperties, ReactNode } from "react";
 
 import { isOnTab } from "#/modules/app/tabs.ts";
-import type { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";
+import type {
+  ACCOUNT_TAB,
+  NOTIFICATIONS_TAB,
+  PAGE_TABS,
+} from "#/modules/app/tabs.ts";
 
-/** `mark`, when given, stands in for the tab's icon and its label, which only a screen reader reads then. */
-type Tab = ((typeof PAGE_TABS)[number] | typeof ACCOUNT_TAB) & {
+/**
+ * `mark`, when given, stands in for the tab's icon and its label, which only a
+ * screen reader reads then. `badge` sits on the icon's corner.
+ */
+type Tab = (
+  | (typeof PAGE_TABS)[number]
+  | typeof NOTIFICATIONS_TAB
+  | typeof ACCOUNT_TAB
+) & {
   readonly mark?: ReactNode;
+  readonly badge?: ReactNode;
 };
 
 /**
@@ -76,6 +88,7 @@ export const SlidingTabs = ({
           >
             {tab.label()}
           </span>
+          {tab.badge}
         </Link>
       ))}
     </div>
