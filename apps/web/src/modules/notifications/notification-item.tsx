@@ -1,7 +1,7 @@
+import { RiCloseLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { DateTime } from "effect";
-import { XIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import type { NewFriendNotification } from "@zenvie/contracts/notifications/notification";
@@ -87,7 +87,7 @@ export const NotificationItem = ({
         size="icon"
         variant="ghost"
       >
-        <XIcon aria-hidden />
+        <RiCloseLine aria-hidden />
       </Button>
     </li>
   );

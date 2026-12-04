@@ -1,6 +1,10 @@
+import {
+  RiCheckDoubleLine,
+  RiDeleteBinLine,
+  RiNotification3Line,
+} from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 import { DateTime } from "effect";
-import { BellIcon, CheckCheckIcon, Trash2Icon } from "lucide-react";
 import { useId } from "react";
 
 import type { Notification } from "@zenvie/contracts/notifications/notification";
@@ -32,7 +36,7 @@ const NoNotifications = () => (
   <EmptyState
     className="border"
     description={m.notifications_empty_description()}
-    icon={<BellIcon aria-hidden />}
+    icon={<RiNotification3Line aria-hidden />}
     title={m.notifications_empty_title()}
   />
 );
@@ -136,7 +140,7 @@ const Actions = () => {
         size="sm"
         variant="outline"
       >
-        <CheckCheckIcon aria-hidden />
+        <RiCheckDoubleLine aria-hidden />
         <span className="max-sm:sr-only">
           {m.notifications_mark_all_read()}
         </span>
@@ -149,7 +153,7 @@ const Actions = () => {
         size="sm"
         variant="outline"
       >
-        <Trash2Icon aria-hidden />
+        <RiDeleteBinLine aria-hidden />
         <span className="max-sm:sr-only">
           {m.notifications_delete_all_read()}
         </span>

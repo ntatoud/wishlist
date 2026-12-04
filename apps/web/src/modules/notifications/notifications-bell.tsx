@@ -1,5 +1,5 @@
+import { RiNotification3Line } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
-import { BellIcon } from "lucide-react";
 
 import { m } from "@zenvie/i18n/messages";
 import { buttonVariants } from "@zenvie/ui/button";
@@ -21,7 +21,7 @@ export const NotificationsBell = () => {
       })}
       to="/notifications"
     >
-      <BellIcon aria-hidden className="size-5" />
+      <RiNotification3Line aria-hidden className="size-5" />
       <span className="sr-only">{m.app_tab_notifications()}</span>
       <UnreadBadge className="top-1 right-1" count={count} />
     </Link>
