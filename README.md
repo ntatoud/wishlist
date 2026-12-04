@@ -30,7 +30,7 @@ vpr fix           # ultracite fix: format and autofix lint issues
 
 `vp dev apps/web` skips portless and serves `http://localhost:3000`, the `APP_URL` of `.env.example`.
 
-`vpr services:up` puts Mailpit's inbox on `https://mailpit.zenvie.localhost`, shared by every worktree. The app sends its emails over SMTP to `127.0.0.1:1025`, from `Zenvie <noreply@zenvie.localhost>`: `SMTP_URL` and `EMAIL_FROM` default to them outside Netlify. Production requires both and does not start without them; a Deploy Preview reads neither and only logs each email, so it never emails a real address.
+`vpr services:up` puts Mailpit's inbox on `https://mailpit.zenvie.localhost`, shared by every worktree. The app sends its emails over SMTP to `127.0.0.1:1025`, from `Zenvie <noreply@zenvie.localhost>`: `SMTP_URL` and `EMAIL_FROM` default to them outside Netlify. Production requires both and does not start without them; a Deploy Preview reads neither and only logs each email, so it never emails a real address. `vpr dev:email` previews the emails on `https://emails.zenvie.localhost`; `vpr dev` does not start it.
 
 ## Database
 

@@ -1,0 +1,31 @@
+{
+  "name": "@zenvie/emails",
+  "version": "0.0.0",
+  "private": true,
+  "license": "FSL-1.1-MIT",
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./welcome": "./src/emails/welcome.tsx"
+  },
+  "scripts": {
+    "dev": "portless run --name emails.zenvie sh -c 'email dev --dir src/emails --port \"$PORT\"'",
+    "test": "vp test run",
+    "typecheck": "effect-tsgo tsrs --noEmit"
+  },
+  "dependencies": {
+    "@zenvie/brand": "workspace:*",
+    "@zenvie/i18n": "workspace:*",
+    "react": "catalog:",
+    "react-email": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/tsgo": "catalog:",
+    "@react-email/ui": "catalog:",
+    "@types/react": "catalog:",
+    "portless": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

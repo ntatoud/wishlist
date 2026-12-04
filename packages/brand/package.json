@@ -8,9 +8,11 @@
     "./theme.css": "./src/theme.css",
     "./logo": "./src/logo.tsx",
     "./logo.svg": "./src/logo.svg",
-    "./wordmark.svg": "./src/wordmark.svg"
+    "./wordmark.svg": "./src/wordmark.svg",
+    "./light-colors": "./src/light-colors.ts"
   },
   "scripts": {
+    "test": "vp test run",
     "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
@@ -19,7 +21,9 @@
   },
   "devDependencies": {
     "@effect/tsgo": "catalog:",
-    "@types/react": "catalog:"
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "vite-plus": "catalog:"
   },
   "peerDependencies": {
     "react": "catalog:"

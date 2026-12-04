@@ -7,6 +7,7 @@
   "scripts": {
     "prepare": "vp config --no-agent && vp run @zenvie/i18n#compile && sh .vite-hooks/graphify-refresh && effect-tsgo patch --typescript --oxlint --tsrs",
     "dev": "vp run web#dev",
+    "dev:email": "vp run @zenvie/emails#dev",
     "services:up": "portless compose up --wait",
     "services:down": "portless compose down",
     "db:migrate": "vp run @zenvie/server#db:migrate",

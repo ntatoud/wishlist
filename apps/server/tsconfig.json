@@ -6,6 +6,8 @@
     "module": "preserve",
     "moduleResolution": "bundler",
     "moduleDetection": "force",
+    // For the components of `@zenvie/emails`, which the server renders.
+    "jsx": "react-jsx",
     "types": ["node"],
     "noEmit": true,
     "allowImportingTsExtensions": true,

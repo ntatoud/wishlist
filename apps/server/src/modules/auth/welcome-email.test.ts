@@ -53,7 +53,7 @@ describe("the Welcome email at Sign-up", () => {
 
   afterAll(dispose);
 
-  it("goes once to the new User, naming their Handle, in English by default", async () => {
+  it("goes once to the new User, in HTML and plain text, naming their Handle, in English by default", async () => {
     const response = await handler(signUp("alice"));
 
     expect(response.status).toBe(201);
@@ -63,8 +63,9 @@ describe("the Welcome email at Sign-up", () => {
       { subject: "Welcome to Zenvie", to: "alice@example.com" },
     ]);
     expect(emails.sent[0]?.text).toMatch(
-      /^Hi Alice Martin,[\s\S]*@alice\b[\s\S]*http:\/\/localhost:3000\//u
+      /Hi Alice Martin,[\s\S]*@alice\b[\s\S]*http:\/\/localhost:3000\//u
     );
+    expect(emails.sent[0]?.html).toContain('href="http://localhost:3000/"');
   });
 
   it("is in French for a request in French", async () => {

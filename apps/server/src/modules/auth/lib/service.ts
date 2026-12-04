@@ -352,7 +352,8 @@ export class Users extends Context.Service<
             // The User exists by now: a failed or slow send is logged, and the
             // Sign-up stands.
             Effect.tap((user) =>
-              emails.send(welcomeEmail(user, appUrl, language)).pipe(
+              welcomeEmail(user, appUrl, language).pipe(
+                Effect.flatMap(emails.send),
                 Effect.ignore({
                   log: "Warn",
                   message: "Welcome email not sent",
