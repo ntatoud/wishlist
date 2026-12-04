@@ -2,6 +2,8 @@ import { Clock, Duration, Effect, Layer, Logger, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, beforeEach, describe, expect, it } from "vite-plus/test";
 
+import { FEEDBACK_LIMIT } from "@wishlist/contracts/feedback/feedback";
+
 import { AppLayer } from "#/app.ts";
 import {
   apiRequest as request,
@@ -78,7 +80,7 @@ const statusOf = async (user: User | undefined, body = feedbackBody()) => {
   return response.status;
 };
 
-const ACCEPTED_30 = Array.from({ length: 30 }, () => 204);
+const ACCEPTED_TO_LIMIT = Array.from({ length: FEEDBACK_LIMIT }, () => 204);
 
 const decodeLimitReached = Schema.decodeUnknownSync(
   Schema.TaggedStruct("FeedbackLimitReached", { retryAt: Schema.String })
@@ -149,9 +151,9 @@ describe("feedback", () => {
       const user = await signUp();
       const before = Date.now();
 
-      await expect(sendFeedbackTimes(handler, user, 30)).resolves.toStrictEqual(
-        ACCEPTED_30
-      );
+      await expect(
+        sendFeedbackTimes(handler, user, FEEDBACK_LIMIT)
+      ).resolves.toStrictEqual(ACCEPTED_TO_LIMIT);
 
       const refused = await handler(
         request("POST", "/feedback", user.cookie, feedbackBody())
@@ -174,7 +176,7 @@ describe("feedback", () => {
       const full = await signUp();
       const other = await signUp();
 
-      await sendFeedbackTimes(handler, full, 30);
+      await sendFeedbackTimes(handler, full, FEEDBACK_LIMIT);
 
       expect([await statusOf(full), await statusOf(other)]).toStrictEqual([
         429, 204,
@@ -184,7 +186,7 @@ describe("feedback", () => {
     it("lets the User send again 24 hours after their first", async () => {
       const user = await signUp();
 
-      await sendFeedbackTimes(handler, user, 30);
+      await sendFeedbackTimes(handler, user, FEEDBACK_LIMIT);
       shift = PAST_THE_DAY;
 
       await expect(statusOf(user)).resolves.toBe(204);
@@ -193,15 +195,15 @@ describe("feedback", () => {
     it("does not count a refused send", async () => {
       const user = await signUp();
 
-      await sendFeedbackTimes(handler, user, 30);
+      await sendFeedbackTimes(handler, user, FEEDBACK_LIMIT);
 
       await expect(statusOf(user)).resolves.toBe(429);
 
       shift = PAST_THE_DAY;
 
-      await expect(sendFeedbackTimes(handler, user, 31)).resolves.toStrictEqual(
-        [...ACCEPTED_30, 429]
-      );
+      await expect(
+        sendFeedbackTimes(handler, user, FEEDBACK_LIMIT + 1)
+      ).resolves.toStrictEqual([...ACCEPTED_TO_LIMIT, 429]);
     });
   });
 
