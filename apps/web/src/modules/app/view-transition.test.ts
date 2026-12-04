@@ -20,6 +20,15 @@ describe(navigationMove, () => {
     expect(navigationMove(at("/account"), at("/friends"))).toBe("previous");
   });
 
+  it("places Notifications between Reserved and Account", () => {
+    expect(navigationMove(at("/reserved"), at("/notifications"))).toBe("next");
+    expect(navigationMove(at("/notifications"), at("/account"))).toBe("next");
+    expect(navigationMove(at("/account"), at("/notifications"))).toBe(
+      "previous"
+    );
+    expect(navigationMove(at("/notifications"), at("/"))).toBe("previous");
+  });
+
   it("opens a page under the current one", () => {
     expect(navigationMove(at("/friends"), at("/friends/alice"))).toBe("open");
     expect(navigationMove(at("/admin"), at("/admin/users"))).toBe("open");

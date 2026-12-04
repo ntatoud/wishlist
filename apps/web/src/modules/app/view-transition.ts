@@ -1,6 +1,10 @@
 import type { ParsedLocation } from "@tanstack/react-router";
 
-import { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";
+import {
+  ACCOUNT_TAB,
+  NOTIFICATIONS_TAB,
+  PAGE_TABS,
+} from "#/modules/app/tabs.ts";
 
 /**
  * How a navigation moves, named as a view transition type that
@@ -15,9 +19,10 @@ import { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";
  */
 type NavigationMove = "close" | "fade" | "next" | "open" | "previous";
 
-const TABS = [...PAGE_TABS, ACCOUNT_TAB];
+// In the order of the phone's tab bar (`tab-bar.tsx`).
+const TABS = [...PAGE_TABS, NOTIFICATIONS_TAB, ACCOUNT_TAB];
 
-/** The tabs' pages in their order in the navigation, Account last. */
+/** The tabs' pages in their order in the navigation, Notifications then Account last. */
 const TAB_PATHS: readonly string[] = TABS.map((tab) => tab.to);
 
 /** Where the pages under `pathname` live: under a tab's `under`, else under the page itself. */
