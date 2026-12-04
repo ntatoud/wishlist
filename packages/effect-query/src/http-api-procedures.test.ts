@@ -136,6 +136,31 @@ describe("makeHttpApiProcedures(), its procedures", () => {
   });
 });
 
+describe("makeHttpApiProcedures(), its Effects", () => {
+  it("runs the endpoint as an Effect, the runtime provided", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      Effect.runPromise(api.items.get.effect({ params: { id: "1" } }))
+    ).resolves.toStrictEqual(first);
+    await expect(Effect.runPromise(api.version.effect())).resolves.toBe(
+      "1.0.0"
+    );
+  });
+
+  it("fails with the endpoint's typed error, which its tag catches", async () => {
+    expect.hasAssertions();
+
+    const caught = api.items.get.effect({ params: { id: "missing" } }).pipe(
+      Effect.catchTags({
+        ItemNotFound: ({ id }) => Effect.succeed(`no item ${id}`),
+      })
+    );
+
+    await expect(Effect.runPromise(caught)).resolves.toBe("no item missing");
+  });
+});
+
 describe("makeHttpApiProcedures(), its overrides and top-level group", () => {
   it("keeps the caller's overrides", () => {
     expect.hasAssertions();
