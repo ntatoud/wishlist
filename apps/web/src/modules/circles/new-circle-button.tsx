@@ -1,7 +1,6 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { Effect } from "effect";
 import { PlusIcon } from "lucide-react";
 
+import { useMutation } from "@zenvie/effect-query/use-mutation";
 import { m } from "@zenvie/i18n/messages";
 import { Button } from "@zenvie/ui/button";
 import { useResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
@@ -18,7 +17,13 @@ export const NewCircleButton = ({
 }) => {
   const dialog = useResponsiveDialogController();
 
-  const client = useQueryClient();
+  const create = useMutation(
+    api.circles.create.mutationOptions({
+      onSuccess: async (_data, _variables, _onMutateResult, context) => {
+        await refetchCircles(context);
+      },
+    })
+  );
 
   return (
     <>
@@ -34,15 +39,7 @@ export const NewCircleButton = ({
         controller={dialog}
         failed={m.circles_create_failed()}
         initialName=""
-        save={(payload) =>
-          api.circles.create.effect({ payload }).pipe(
-            Effect.tap(() =>
-              Effect.promise(async () => {
-                await refetchCircles({ client });
-              })
-            )
-          )
-        }
+        save={(payload) => create.mutate({ payload })}
         submitLabel={m.circles_create_submit()}
         title={m.circles_create_title()}
       />

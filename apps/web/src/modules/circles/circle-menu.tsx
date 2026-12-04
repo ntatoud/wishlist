@@ -1,8 +1,7 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { Effect } from "effect";
 import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
 
 import type { Circle } from "@zenvie/contracts/circles/circle";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
 import { m } from "@zenvie/i18n/messages";
 import { useAlertDialogController } from "@zenvie/ui/alert-dialog";
 import { buttonVariants } from "@zenvie/ui/button";
@@ -18,7 +17,7 @@ import { useResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 import { api } from "#/lib/api.ts";
 import { CircleNameDialog } from "#/modules/circles/circle-name-dialog.tsx";
 import { DeleteCircleDialog } from "#/modules/circles/delete-circle-dialog.tsx";
-import { refetchCircles } from "#/modules/circles/refetch-circles.ts";
+import { refetchCirclesOnSettled } from "#/modules/circles/refetch-circles.ts";
 
 /** Rename and delete the Circle. */
 export const CircleMenu = ({ circle }: { readonly circle: Circle }) => {
@@ -27,7 +26,10 @@ export const CircleMenu = ({ circle }: { readonly circle: Circle }) => {
   const rename = useResponsiveDialogController();
   const remove = useAlertDialogController();
 
-  const client = useQueryClient();
+  // Renamed, or found gone: either way the list is read again.
+  const renaming = useMutation(
+    api.circles.rename.mutationOptions(refetchCirclesOnSettled)
+  );
 
   return (
     <>
@@ -60,16 +62,7 @@ export const CircleMenu = ({ circle }: { readonly circle: Circle }) => {
         failed={m.circles_rename_failed()}
         initialName={circle.name}
         save={(payload) =>
-          api.circles.rename
-            .effect({ params: { id: circle.id }, payload })
-            .pipe(
-              // Renamed, or found gone: either way the list is read again.
-              Effect.ensuring(
-                Effect.promise(async () => {
-                  await refetchCircles({ client });
-                })
-              )
-            )
+          renaming.mutate({ params: { id: circle.id }, payload })
         }
         submitLabel={m.circles_rename()}
         title={m.circles_rename_title({ name: circle.name })}

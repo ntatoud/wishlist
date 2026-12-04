@@ -27,9 +27,8 @@ class ApiClient extends Context.Service<
 
 /**
  * TanStack Query options for every endpoint of `Api`, e.g.
- * `useQuery(api.wishlists.list.queryOptions())`, and the call as an Effect,
- * `api.auth.signUp.effect(input)`. A failed call fails with the endpoint's
- * typed error.
+ * `useQuery(api.wishlists.list.queryOptions())`. A failed call rejects with
+ * the endpoint's typed error.
  */
 export const api = makeHttpApiProcedures(Api, {
   client: Effect.service(ApiClient),

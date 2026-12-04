@@ -1,8 +1,9 @@
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 import { Rename } from "@zenvie/contracts/wishlists/wishlist";
 import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
-import { schemaFormOptions, useAppForm } from "@zenvie/form";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
+import { failSubmit, schemaFormOptions, useAppForm } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import {
   ResponsiveDialog,
@@ -13,10 +14,7 @@ import {
 import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
-import {
-  refetchWishlists,
-  useSubmitChange,
-} from "#/modules/wishlists/wishlist-mutations.ts";
+import { refetchWishlists } from "#/modules/wishlists/wishlist-mutations.ts";
 
 const decodeRename = Schema.decodeSync(Rename);
 
@@ -24,17 +22,24 @@ const useRenameForm = (
   wishlist: Wishlist,
   controller: ResponsiveDialogController
 ) => {
-  const submit = useSubmitChange(refetchWishlists);
+  const rename = useMutation(
+    api.wishlists.rename.mutationOptions({
+      onSuccess: async (_data, _variables, _onMutateResult, context) => {
+        await refetchWishlists(context);
+      },
+    })
+  );
 
   return useAppForm({
     ...schemaFormOptions(Rename, { name: wishlist.name }),
     onSubmit: async ({ value }) => {
-      await submit(
-        api.wishlists.rename.effect({
-          params: { id: wishlist.id },
-          payload: decodeRename(value),
-        }),
-        m.wishlists_rename_failed()
+      await Effect.runPromise(
+        rename
+          .mutate({
+            params: { id: wishlist.id },
+            payload: decodeRename(value),
+          })
+          .pipe(Effect.catch(failSubmit(m.wishlists_rename_failed())))
       );
       controller.close();
     },

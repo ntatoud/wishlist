@@ -2,7 +2,7 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { Effect, Schema } from "effect";
 
 import type { Circle } from "@zenvie/contracts/circles/circle";
-import { schemaFormOptions, SubmitFailedError, useAppForm } from "@zenvie/form";
+import { failSubmit, schemaFormOptions, useAppForm } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import { UiState } from "@zenvie/ui-state";
 import {
@@ -95,12 +95,7 @@ const MembershipsForm = ({
     onSubmit: async ({ value }) => {
       await Effect.runPromise(
         save(loaded.ticked, value.circles).pipe(
-          Effect.mapError(
-            (cause) =>
-              new SubmitFailedError(m.friends_circles_failed({ name }), {
-                cause,
-              })
-          )
+          Effect.catch(failSubmit(m.friends_circles_failed({ name })))
         )
       );
       controller.close();

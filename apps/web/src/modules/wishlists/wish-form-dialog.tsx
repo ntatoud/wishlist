@@ -1,7 +1,8 @@
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 import type { WishInput } from "@zenvie/contracts/wishlists/wish";
 import { schemaFormOptions, useAppForm } from "@zenvie/form";
+import type { SubmitFailedError } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import {
   ResponsiveDialog,
@@ -69,7 +70,9 @@ const useWishForm = ({
 /** How the form of a Wish reads and sends: its words, the giving choice, and the request. */
 export interface WishFormSetup {
   readonly offerGiving: boolean;
-  readonly onSubmit: (submission: WishSubmission) => Promise<void>;
+  readonly onSubmit: (
+    submission: WishSubmission
+  ) => Effect.Effect<unknown, SubmitFailedError>;
   readonly words: WishFormWords;
 }
 
@@ -87,7 +90,7 @@ const WishForm = ({
   const form = useWishForm({
     currency,
     onSubmit: async (submission) => {
-      await onSubmit(submission);
+      await Effect.runPromise(onSubmit(submission));
       close();
     },
     wish,
@@ -194,7 +197,7 @@ const WishForm = ({
  * controller opens it with: empty for `null`, that Wish otherwise. `setup`
  * gives, for that Wish, its words, whether it ends with the choice of a Friend
  * adding a Secret Wish ("I'm giving it", the default, or "Just so you know"),
- * and the request that sends it, which rejects with `SubmitFailedError`.
+ * and the request that sends it, which fails with `SubmitFailedError`.
  */
 export const WishFormDialog = <Wish extends WishContent>({
   controller,

@@ -1,4 +1,3 @@
-import { useMutation } from "@tanstack/react-query";
 import { Schema } from "effect";
 
 import {
@@ -6,6 +5,7 @@ import {
   DataExportInput,
   dataExportFileName,
 } from "@zenvie/contracts/auth/data-export";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
 import { m } from "@zenvie/i18n/messages";
 
 import { api } from "#/lib/api.ts";
@@ -24,23 +24,22 @@ const JSON_INDENT = 2;
  * `confirmedByPassword` does: a wrong password refuses the field `password`.
  */
 export const useDownloadDataExport = () => {
-  const exportMyData = useMutation({
-    mutationFn: async (value: typeof DataExportInput.Encoded) => {
-      const dataExport = await confirmedByPassword(
-        api.me.export.effect({ payload: decodeDataExportInput(value) }),
-        m.account_export_failed()
-      );
+  const exportMyData = useMutation(api.me.export.mutationOptions());
 
-      downloadFile(
-        dataExportFileName(dataExport),
-        JSON.stringify(encodeDataExport(dataExport), null, JSON_INDENT),
-        "application/json"
-      );
-    },
-  });
+  const download = async (
+    value: typeof DataExportInput.Encoded
+  ): Promise<void> => {
+    const dataExport = await confirmedByPassword(
+      exportMyData.mutate({ payload: decodeDataExportInput(value) }),
+      m.account_export_failed()
+    );
 
-  return {
-    download: exportMyData.mutateAsync,
-    isPending: exportMyData.isPending,
+    downloadFile(
+      dataExportFileName(dataExport),
+      JSON.stringify(encodeDataExport(dataExport), null, JSON_INDENT),
+      "application/json"
+    );
   };
+
+  return { download, isPending: exportMyData.isPending };
 };

@@ -2,10 +2,11 @@ import { Effect, Schema } from "effect";
 
 import type { Circle } from "@zenvie/contracts/circles/circle";
 import { CircleInput, MAX_CIRCLES } from "@zenvie/contracts/circles/circle";
+import type { ProcedureFailure } from "@zenvie/effect-query";
 import {
   FieldRefusedError,
   schemaFormOptions,
-  SubmitFailedError,
+  failSubmit,
   useAppForm,
 } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
@@ -23,8 +24,8 @@ const decodeCircleInput = Schema.decodeSync(CircleInput);
 
 /** What a save of the name fails with: a create's errors, or a rename's. */
 type SaveFailure =
-  | Effect.Error<ReturnType<typeof api.circles.create.effect>>
-  | Effect.Error<ReturnType<typeof api.circles.rename.effect>>;
+  | ProcedureFailure<typeof api.circles.create>
+  | ProcedureFailure<typeof api.circles.rename>;
 
 /**
  * A form for a Circle's name, in a dialog, or a sheet on a phone: `save`
@@ -68,10 +69,9 @@ export const CircleNameDialog = ({
                     cause,
                   })
                 ),
-              CircleNotFound: (cause) =>
-                Effect.fail(new SubmitFailedError(m.circles_gone(), { cause })),
+              CircleNotFound: failSubmit(m.circles_gone()),
             },
-            (cause) => Effect.fail(new SubmitFailedError(failed, { cause }))
+            failSubmit(failed)
           )
         )
       );

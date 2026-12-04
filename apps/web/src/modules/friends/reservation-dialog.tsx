@@ -3,10 +3,11 @@ import { Effect, Schema } from "effect";
 
 import type { FriendWish } from "@zenvie/contracts/wishlists/friend-wishlist";
 import { ReservationComment } from "@zenvie/contracts/wishlists/reservation";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
 import {
+  failSubmit,
   optionalText,
   schemaFormOptions,
-  SubmitFailedError,
   useAppForm,
 } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
@@ -42,14 +43,25 @@ const valuesOf = (wish: ReservableWish) => ({
   comment: wish.reservation?.comment ?? "",
 });
 
-/** The request of either submit: the Wish, and the comment. */
-interface ReservationRequest {
-  readonly params: { readonly id: string };
-  readonly payload: typeof ReservationForm.Type;
-}
-
-const useReservationRequests = (controller: ResponsiveDialogController) => {
+const useReservationMutations = (controller: ResponsiveDialogController) => {
   const client = useQueryClient();
+
+  const reserve = useMutation(
+    api.wishlists.reserveWish.mutationOptions({
+      onSuccess: async (_data, _variables, _onMutateResult, context) => {
+        toast.success(m.friends_wish_reserved_toast());
+        await refetchReservations(context);
+      },
+    })
+  );
+
+  const edit = useMutation(
+    api.wishlists.editReservation.mutationOptions({
+      onSuccess: async (_data, _variables, _onMutateResult, context) => {
+        await refetchReservations(context);
+      },
+    })
+  );
 
   // Refused because the page is out of date: the dialog closes, a toast says
   // why, and the Wishlist is read again.
@@ -59,56 +71,43 @@ const useReservationRequests = (controller: ResponsiveDialogController) => {
       await settleStaleRefusal(refusal, { client });
     });
 
-  const refetch = Effect.promise(async () => {
-    await refetchReservations({ client });
-  });
-
-  const reserve = (request: ReservationRequest) =>
-    api.wishlists.reserveWish.effect(request).pipe(
-      Effect.tap(() => {
-        toast.success(m.friends_wish_reserved_toast());
-
-        return refetch;
-      }),
-      Effect.tapErrorTag(
-        ["WishAlreadyReserved", "WishArchived", "WishNotFound"],
-        settleStale
-      ),
-      Effect.mapError(
-        (cause) =>
-          new SubmitFailedError(m.friends_wish_reserve_failed(), { cause })
-      )
-    );
-
-  const edit = (request: ReservationRequest) =>
-    api.wishlists.editReservation.effect(request).pipe(
-      Effect.tap(() => refetch),
-      Effect.tapErrorTag(["ReservationNotFound", "WishNotFound"], settleStale),
-      Effect.mapError(
-        (cause) =>
-          new SubmitFailedError(m.friends_wish_edit_comment_failed(), {
-            cause,
-          })
-      )
-    );
-
-  return { edit, reserve };
+  return { edit, reserve, settleStale };
 };
 
 const useReservationForm = (
   wish: ReservableWish,
   controller: ResponsiveDialogController
 ) => {
-  const { edit, reserve } = useReservationRequests(controller);
+  const { edit, reserve, settleStale } = useReservationMutations(controller);
 
   return useAppForm({
     ...schemaFormOptions(ReservationForm, valuesOf(wish)),
     onSubmit: async ({ value }) => {
       const request = { params: { id: wish.id }, payload: decode(value) };
 
-      await Effect.runPromise(
-        wish.reservation === null ? reserve(request) : edit(request)
-      );
+      await (wish.reservation === null
+        ? Effect.runPromise(
+            reserve
+              .mutate(request)
+              .pipe(
+                Effect.tapErrorTag(
+                  ["WishAlreadyReserved", "WishArchived", "WishNotFound"],
+                  settleStale
+                ),
+                Effect.catch(failSubmit(m.friends_wish_reserve_failed()))
+              )
+          )
+        : Effect.runPromise(
+            edit
+              .mutate(request)
+              .pipe(
+                Effect.tapErrorTag(
+                  ["ReservationNotFound", "WishNotFound"],
+                  settleStale
+                ),
+                Effect.catch(failSubmit(m.friends_wish_edit_comment_failed()))
+              )
+          ));
       controller.close();
     },
   });

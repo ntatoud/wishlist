@@ -186,3 +186,9 @@ export const makeHttpApiProcedures = <
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- see SAFETY
   return root as HttpApiProcedures<Groups, ER>;
 };
+
+/** The errors a procedure fails with: `ProcedureFailure<typeof api.circles.rename>`. */
+export type ProcedureFailure<P> =
+  P extends Procedure<infer _Input, infer _Success, infer Failure>
+    ? Failure
+    : never;

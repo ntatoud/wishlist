@@ -2,10 +2,11 @@ import { Effect, Schema } from "effect";
 
 import type { User } from "@zenvie/contracts/auth/current-user";
 import { ChangeHandle } from "@zenvie/contracts/users/change-handle";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
 import {
   FieldRefusedError,
   schemaFormOptions,
-  SubmitFailedError,
+  failSubmit,
   useAppForm,
 } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
@@ -28,12 +29,13 @@ const useHandleForm = (
   controller: ResponsiveDialogController
 ) => {
   const updateCurrentUser = useUpdateCurrentUser();
+  const change = useMutation(api.me.changeHandle.mutationOptions());
 
   return useAppForm({
     ...schemaFormOptions(ChangeHandle, { handle: user.handle }),
     onSubmit: async ({ value }) => {
       const changed = await Effect.runPromise(
-        api.me.changeHandle.effect({ payload: decodeChangeHandle(value) }).pipe(
+        change.mutate({ payload: decodeChangeHandle(value) }).pipe(
           Effect.catchTags(
             {
               // A reserved Handle answers as a taken one.
@@ -46,10 +48,7 @@ const useHandleForm = (
                   )
                 ),
             },
-            (cause) =>
-              Effect.fail(
-                new SubmitFailedError(m.account_handle_failed(), { cause })
-              )
+            failSubmit(m.account_handle_failed())
           )
         )
       );

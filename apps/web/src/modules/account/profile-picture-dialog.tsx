@@ -2,7 +2,8 @@ import { Effect } from "effect";
 import { useState } from "react";
 
 import type { User } from "@zenvie/contracts/auth/current-user";
-import { SubmitFailedError, useAppForm } from "@zenvie/form";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
+import { failSubmit, useAppForm } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import { Button } from "@zenvie/ui/button";
 import { ImageCropper } from "@zenvie/ui/image-cropper";
@@ -28,6 +29,7 @@ const usePictureForm = (
   controller: ResponsiveDialogController
 ) => {
   const updateCurrentUser = useUpdateCurrentUser();
+  const upload = useMutation(api.me.setPicture.mutationOptions());
 
   return useAppForm({
     defaultValues: {},
@@ -40,11 +42,8 @@ const usePictureForm = (
 
           return await cropToWebp(src, area);
         }).pipe(
-          Effect.flatMap((payload) => api.me.setPicture.effect({ payload })),
-          Effect.mapError(
-            (cause) =>
-              new SubmitFailedError(m.account_picture_failed(), { cause })
-          )
+          Effect.flatMap((payload) => upload.mutate({ payload })),
+          Effect.catch(failSubmit(m.account_picture_failed()))
         )
       );
 

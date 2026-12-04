@@ -2,11 +2,7 @@ import { Effect } from "effect";
 
 import { DEV_USER_PASSWORD } from "@zenvie/contracts/auth/dev-sign-in";
 import type { WrongPassword } from "@zenvie/contracts/auth/wrong-password";
-import {
-  FieldRefusedError,
-  SubmitFailedError,
-  withFieldGroup,
-} from "@zenvie/form";
+import { FieldRefusedError, failSubmit, withFieldGroup } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import { Button } from "@zenvie/ui/button";
 
@@ -31,7 +27,7 @@ export const confirmedByPassword = async <A, E>(
             cause,
           })
         ),
-      (cause) => Effect.fail(new SubmitFailedError(failed, { cause }))
+      failSubmit(failed)
     )
   );
 

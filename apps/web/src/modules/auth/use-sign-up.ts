@@ -13,9 +13,9 @@ import {
 import type { SubmitFailedError } from "@zenvie/form";
 
 import { useSwitchUser } from "#/modules/auth/current-user.ts";
-import { requestSignUp } from "#/modules/auth/sign-up-request.ts";
 import { withStep } from "#/modules/auth/sign-up-search.ts";
 import { suggestHandle } from "#/modules/auth/suggest-handle.ts";
+import { useSignUpRequest } from "#/modules/auth/use-sign-up-request.ts";
 
 /** Step 1: how the User signs in. */
 const Credentials = Schema.Struct({ email: Email, password: Password });
@@ -50,6 +50,7 @@ export const useSignUp = ({
 }) => {
   const navigate = useNavigate({ from: "/sign-up" });
   const switchUser = useSwitchUser();
+  const requestSignUp = useSignUpRequest();
   // Step 1's own elements: its email is focused there after a refusal.
   const stepOneRef = useRef<HTMLDivElement>(null);
   const [credentials, setCredentials] = useState<CredentialsValues>();

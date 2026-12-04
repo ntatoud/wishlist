@@ -3,6 +3,7 @@ import { DownloadIcon, TrashIcon } from "lucide-react";
 import { useRef } from "react";
 
 import { DeleteMeInput } from "@zenvie/contracts/auth/delete-me";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
 import {
   FieldRefusedError,
   schemaFormOptions,
@@ -98,13 +99,14 @@ type DownloadBeforeDeleting = ReturnType<typeof useDownloadBeforeDeleting>;
 // Once deleted, every Session is gone: the User leaves as after a Sign-out.
 const useDeleteMeForm = (downloads: DownloadBeforeDeleting) => {
   const switchUser = useSwitchUser();
+  const deleteMe = useMutation(api.me.delete.mutationOptions());
 
   return useAppForm({
     ...schemaFormOptions(DeleteMeInput, emptyDeleteMe),
     onSubmit: async ({ value }) => {
       await downloads.settled();
       await confirmedByPassword(
-        api.me.delete.effect({ payload: decodeDeleteMe(value) }),
+        deleteMe.mutate({ payload: decodeDeleteMe(value) }),
         m.account_delete_failed()
       );
       toast.success(m.account_deleted());

@@ -1,4 +1,4 @@
-import { QueryClient } from "@tanstack/react-query";
+import { MutationObserver, QueryClient } from "@tanstack/react-query";
 import { Context, Effect, Layer, ManagedRuntime, Schema } from "effect";
 import { HttpServer } from "effect/http";
 import {
@@ -13,6 +13,7 @@ import type { HttpApiClient } from "effect/http-api";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { makeHttpApiProcedures } from "#/http-api-procedures.ts";
+import { mutateEffect } from "#/mutate-effect.ts";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -136,22 +137,35 @@ describe("makeHttpApiProcedures(), its procedures", () => {
   });
 });
 
-describe("makeHttpApiProcedures(), its Effects", () => {
-  it("runs the endpoint as an Effect, the runtime provided", async () => {
+describe("mutateEffect(), a mutation as an Effect", () => {
+  it("resolves with the mutation's data", async () => {
     expect.hasAssertions();
 
-    await expect(
-      Effect.runPromise(api.items.get.effect({ params: { id: "1" } }))
-    ).resolves.toStrictEqual(first);
-    await expect(Effect.runPromise(api.version.effect())).resolves.toBe(
-      "1.0.0"
+    const observer = new MutationObserver(
+      new QueryClient(),
+      api.items.create.mutationOptions()
     );
+
+    await expect(
+      Effect.runPromise(
+        mutateEffect(observer.mutate.bind(observer))({
+          payload: { name: "Second" },
+        })
+      )
+    ).resolves.toStrictEqual({ id: "2", name: "Second" });
   });
 
   it("fails with the endpoint's typed error, which its tag catches", async () => {
     expect.hasAssertions();
 
-    const caught = api.items.get.effect({ params: { id: "missing" } }).pipe(
+    const observer = new MutationObserver(
+      new QueryClient(),
+      api.items.get.mutationOptions()
+    );
+
+    const caught = mutateEffect(observer.mutate.bind(observer))({
+      params: { id: "missing" },
+    }).pipe(
       Effect.catchTags({
         ItemNotFound: ({ id }) => Effect.succeed(`no item ${id}`),
       })

@@ -3,7 +3,7 @@ import { Effect, Schema } from "effect";
 
 import type { Circle } from "@zenvie/contracts/circles/circle";
 import type { Friend } from "@zenvie/contracts/friends/friend";
-import { schemaFormOptions, SubmitFailedError, useAppForm } from "@zenvie/form";
+import { failSubmit, schemaFormOptions, useAppForm } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import { UiState } from "@zenvie/ui-state";
 import {
@@ -92,12 +92,7 @@ const MembersForm = ({
           Effect.as("saved" as const),
           Effect.catchTags(
             { CircleNotFound: () => Effect.succeed("gone" as const) },
-            (cause) =>
-              Effect.fail(
-                new SubmitFailedError(m.circles_members_failed({ name }), {
-                  cause,
-                })
-              )
+            failSubmit(m.circles_members_failed({ name }))
           )
         )
       );

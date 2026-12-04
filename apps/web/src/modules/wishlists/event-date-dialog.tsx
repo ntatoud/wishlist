@@ -1,8 +1,14 @@
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 import { EventDate } from "@zenvie/contracts/wishlists/wishlist";
 import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
-import { optionalText, schemaFormOptions, useAppForm } from "@zenvie/form";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
+import {
+  failSubmit,
+  optionalText,
+  schemaFormOptions,
+  useAppForm,
+} from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import { Button } from "@zenvie/ui/button";
 import {
@@ -14,10 +20,7 @@ import {
 import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
-import {
-  refetchWishlists,
-  useSubmitChange,
-} from "#/modules/wishlists/wishlist-mutations.ts";
+import { refetchWishlists } from "#/modules/wishlists/wishlist-mutations.ts";
 
 // A blank field clears the date, as the Remove button does.
 const EventDateForm = Schema.Struct({ eventDate: optionalText(EventDate) });
@@ -32,17 +35,24 @@ const useEventDateForm = (
   wishlist: Wishlist,
   controller: ResponsiveDialogController
 ) => {
-  const submit = useSubmitChange(refetchWishlists);
+  const setEventDate = useMutation(
+    api.wishlists.setEventDate.mutationOptions({
+      onSuccess: async (_data, _variables, _onMutateResult, context) => {
+        await refetchWishlists(context);
+      },
+    })
+  );
 
   return useAppForm({
     ...schemaFormOptions(EventDateForm, valuesOf(wishlist)),
     onSubmit: async ({ value }) => {
-      await submit(
-        api.wishlists.setEventDate.effect({
-          params: { id: wishlist.id },
-          payload: decode(value),
-        }),
-        m.wishlists_event_date_failed()
+      await Effect.runPromise(
+        setEventDate
+          .mutate({
+            params: { id: wishlist.id },
+            payload: decode(value),
+          })
+          .pipe(Effect.catch(failSubmit(m.wishlists_event_date_failed())))
       );
       controller.close();
     },

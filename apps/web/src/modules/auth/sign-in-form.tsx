@@ -1,7 +1,8 @@
 import { Effect, Schema } from "effect";
 
 import { SignInInput } from "@zenvie/contracts/auth/sign-in";
-import { schemaFormOptions, SubmitFailedError, useAppForm } from "@zenvie/form";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
+import { failSubmit, schemaFormOptions, useAppForm } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 
 import { api } from "#/lib/api.ts";
@@ -13,25 +14,18 @@ const emptySignIn: typeof SignInInput.Encoded = { login: "", password: "" };
 
 export const SignInForm = ({ redirect }: { readonly redirect: string }) => {
   const switchUser = useSwitchUser();
+  const signIn = useMutation(api.auth.signIn.mutationOptions());
 
   const form = useAppForm({
     ...schemaFormOptions(SignInInput, emptySignIn),
     onSubmit: async ({ value }) => {
       await Effect.runPromise(
-        api.auth.signIn.effect({ payload: decodeSignIn(value) }).pipe(
+        signIn.mutate({ payload: decodeSignIn(value) }).pipe(
           Effect.catchTags(
-            {
-              // One message for every refusal, so the page never says whether
-              // a User exists.
-              SignInRefused: (cause) =>
-                Effect.fail(
-                  new SubmitFailedError(m.auth_sign_in_refused(), { cause })
-                ),
-            },
-            (cause) =>
-              Effect.fail(
-                new SubmitFailedError(m.auth_sign_in_failed(), { cause })
-              )
+            // One message for every refusal, so the page never says whether
+            // a User exists.
+            { SignInRefused: failSubmit(m.auth_sign_in_refused()) },
+            failSubmit(m.auth_sign_in_failed())
           )
         )
       );

@@ -1,5 +1,9 @@
+import { Effect } from "effect";
+
 import type { OwnedWish } from "@zenvie/contracts/wishlists/wish";
 import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
+import { failSubmit } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
@@ -9,39 +13,43 @@ import type {
   WishFormSetup,
   WishSubmission,
 } from "#/modules/wishlists/wish-form-dialog.tsx";
-import {
-  refetchWishes,
-  useSubmitChange,
-} from "#/modules/wishlists/wishlist-mutations.ts";
+import { refetchWishes } from "#/modules/wishlists/wishlist-mutations.ts";
 
 const useWishMutation = (wishlist: Wishlist) => {
-  const submit = useSubmitChange(refetchWishes);
+  const add = useMutation(
+    api.wishlists.addWish.mutationOptions({
+      onSuccess: async (_data, _variables, _onMutateResult, context) => {
+        await refetchWishes(context);
+      },
+    })
+  );
+
+  const edit = useMutation(
+    api.wishlists.editWish.mutationOptions({
+      onSuccess: async (_data, _variables, _onMutateResult, context) => {
+        await refetchWishes(context);
+      },
+    })
+  );
 
   return (wish: OwnedWish | null): WishFormSetup => {
     if (wish === null) {
       return {
         offerGiving: false,
-        onSubmit: async ({ payload }: WishSubmission) => {
-          await submit(
-            api.wishlists.addWish.effect({
-              params: { id: wishlist.id },
-              payload,
-            }),
-            m.wishes_add_failed()
-          );
-        },
+        onSubmit: ({ payload }: WishSubmission) =>
+          add
+            .mutate({ params: { id: wishlist.id }, payload })
+            .pipe(Effect.catch(failSubmit(m.wishes_add_failed()))),
         words: { submit: m.wishes_add_submit(), title: m.wishes_add_title() },
       };
     }
 
     return {
       offerGiving: false,
-      onSubmit: async ({ payload }: WishSubmission) => {
-        await submit(
-          api.wishlists.editWish.effect({ params: { id: wish.id }, payload }),
-          m.wishes_edit_failed()
-        );
-      },
+      onSubmit: ({ payload }: WishSubmission) =>
+        edit
+          .mutate({ params: { id: wish.id }, payload })
+          .pipe(Effect.catch(failSubmit(m.wishes_edit_failed()))),
       words: { submit: m.wishes_edit_submit(), title: m.wishes_edit_title() },
     };
   };

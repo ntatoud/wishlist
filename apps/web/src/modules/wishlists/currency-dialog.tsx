@@ -1,8 +1,9 @@
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 import { ChangeCurrency } from "@zenvie/contracts/wishlists/wishlist";
 import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
-import { schemaFormOptions, useAppForm } from "@zenvie/form";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
+import { failSubmit, schemaFormOptions, useAppForm } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import {
   ResponsiveDialog,
@@ -15,10 +16,7 @@ import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
 import { renderCurrencyField } from "#/modules/wishlists/currency-field.tsx";
-import {
-  refetchWishlists,
-  useSubmitChange,
-} from "#/modules/wishlists/wishlist-mutations.ts";
+import { refetchWishlists } from "#/modules/wishlists/wishlist-mutations.ts";
 
 const decodeChangeCurrency = Schema.decodeSync(ChangeCurrency);
 
@@ -26,17 +24,24 @@ const useCurrencyForm = (
   wishlist: Wishlist,
   controller: ResponsiveDialogController
 ) => {
-  const submit = useSubmitChange(refetchWishlists);
+  const change = useMutation(
+    api.wishlists.changeCurrency.mutationOptions({
+      onSuccess: async (_data, _variables, _onMutateResult, context) => {
+        await refetchWishlists(context);
+      },
+    })
+  );
 
   return useAppForm({
     ...schemaFormOptions(ChangeCurrency, { currency: wishlist.currency }),
     onSubmit: async ({ value }) => {
-      await submit(
-        api.wishlists.changeCurrency.effect({
-          params: { id: wishlist.id },
-          payload: decodeChangeCurrency(value),
-        }),
-        m.wishlists_currency_failed()
+      await Effect.runPromise(
+        change
+          .mutate({
+            params: { id: wishlist.id },
+            payload: decodeChangeCurrency(value),
+          })
+          .pipe(Effect.catch(failSubmit(m.wishlists_currency_failed())))
       );
       controller.close();
     },

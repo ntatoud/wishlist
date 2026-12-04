@@ -5,7 +5,8 @@ import {
   FeedbackKind,
   FeedbackText,
 } from "@zenvie/contracts/feedback/feedback";
-import { schemaFormOptions, SubmitFailedError, useAppForm } from "@zenvie/form";
+import { useMutation } from "@zenvie/effect-query/use-mutation";
+import { failSubmit, schemaFormOptions, useAppForm } from "@zenvie/form";
 import { formatDateTime } from "@zenvie/i18n/format";
 import { m } from "@zenvie/i18n/messages";
 import {
@@ -49,12 +50,14 @@ const useFeedbackForm = (controller: ResponsiveDialogController) => {
     select: (state) => state.matches.at(-1)?.fullPath ?? "/",
   });
 
+  const send = useMutation(api.feedback.send.mutationOptions());
+
   return useAppForm({
     ...schemaFormOptions(FeedbackForm, emptyFeedback),
     onSubmit: async ({ value }) => {
       const { issueUrl } = await Effect.runPromise(
-        api.feedback.send
-          .effect({
+        send
+          .mutate({
             payload: {
               ...decodeFeedbackForm(value),
               context: feedbackContext(route),
@@ -65,25 +68,16 @@ const useFeedbackForm = (controller: ResponsiveDialogController) => {
               {
                 // Past the limit, it says when the User can send again.
                 FeedbackLimitReached: (cause) =>
-                  Effect.fail(
-                    new SubmitFailedError(
-                      m.feedback_limit_reached({
-                        retryAt: formatDateTime(
-                          DateTime.toDateUtc(cause.retryAt)
-                        ),
-                      }),
-                      { cause }
-                    )
-                  ),
-                FeedbackNotFiled: (cause) =>
-                  Effect.fail(
-                    new SubmitFailedError(m.feedback_not_filed(), { cause })
-                  ),
+                  failSubmit(
+                    m.feedback_limit_reached({
+                      retryAt: formatDateTime(
+                        DateTime.toDateUtc(cause.retryAt)
+                      ),
+                    })
+                  )(cause),
+                FeedbackNotFiled: failSubmit(m.feedback_not_filed()),
               },
-              (cause) =>
-                Effect.fail(
-                  new SubmitFailedError(m.feedback_failed(), { cause })
-                )
+              failSubmit(m.feedback_failed())
             )
           )
       );
