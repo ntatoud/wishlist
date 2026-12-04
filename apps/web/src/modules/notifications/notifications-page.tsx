@@ -60,7 +60,11 @@ const Notifications = ({
   );
 };
 
-/** Mark all read, and Delete all read: each greyed out with nothing to do. */
+/**
+ * Mark all read, and Delete all read: each greyed out with nothing to do. On a
+ * phone, icons alone leave the title its width; a screen reader reads the
+ * labels.
+ */
 const Actions = () => {
   const { data = [] } = useQuery(listOptions);
   const { markAllRead, removeRead } = useNotificationActions();
@@ -76,7 +80,9 @@ const Actions = () => {
         variant="outline"
       >
         <CheckCheckIcon aria-hidden />
-        {m.notifications_mark_all_read()}
+        <span className="max-sm:sr-only">
+          {m.notifications_mark_all_read()}
+        </span>
       </Button>
       <Button
         disabled={!data.some(({ read }) => read)}
@@ -87,7 +93,9 @@ const Actions = () => {
         variant="outline"
       >
         <Trash2Icon aria-hidden />
-        {m.notifications_delete_all_read()}
+        <span className="max-sm:sr-only">
+          {m.notifications_delete_all_read()}
+        </span>
       </Button>
     </>
   );
