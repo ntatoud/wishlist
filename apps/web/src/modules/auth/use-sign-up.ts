@@ -14,6 +14,7 @@ import type { SubmitFailedError } from "@zenvie/form";
 
 import { useSwitchUser } from "#/modules/auth/current-user.ts";
 import { withStep } from "#/modules/auth/sign-up-search.ts";
+import { suggestHandle } from "#/modules/auth/suggest-handle.ts";
 import { useSignUpRequest } from "#/modules/auth/use-sign-up-request.ts";
 
 /** Step 1: how the User signs in. */
@@ -53,6 +54,8 @@ export const useSignUp = ({
   // Step 1's own elements: its email is focused there after a refusal.
   const stepOneRef = useRef<HTMLDivElement>(null);
   const [credentials, setCredentials] = useState<CredentialsValues>();
+  // The Handle follows the display name until the User edits it themselves.
+  const handleEditedRef = useRef(false);
 
   const toStep = async (to: 2 | undefined) => {
     await navigate({
@@ -87,6 +90,20 @@ export const useSignUp = ({
 
   const profileForm = useAppForm({
     ...schemaFormOptions(Profile, emptyProfile),
+    listeners: {
+      onChange: ({ fieldApi, formApi }) => {
+        if (fieldApi.name === "handle") {
+          handleEditedRef.current = true;
+        } else if (!handleEditedRef.current) {
+          // Untouched and without listeners: not an edit, and no error before the User reaches the Handle.
+          formApi.setFieldValue(
+            "handle",
+            suggestHandle(formApi.getFieldValue("displayName")),
+            { dontRunListeners: true, dontUpdateMeta: true }
+          );
+        }
+      },
+    },
     onSubmit: async ({ value }) => {
       await Effect.runPromise(
         requestSignUp({ ...emptyCredentials, ...credentials, ...value }).pipe(
