@@ -7,12 +7,16 @@ import { BACKGROUND_COLOR } from "#/modules/pwa/web-app-manifest.ts";
 const WAIT_PAGE_MESSAGE = "wait-page";
 const PAGE_READY_MESSAGE = "page-ready";
 
+/** Where it reports how it ended (`@wishlist/contracts/system/waking-report`), as it reloads. */
+const WAKING_REPORTS_URL = "/api/waking-reports";
+
 /**
  * The page the service worker shows while a navigation is slow to answer, as on
  * a cold start, when the database wakes up. Cached once, like the offline page,
  * so it holds everything it needs. It asks the worker to tell it when the page
  * it stands in for has answered, then reloads to show it; without a worker, or
- * after 20 seconds, it reloads anyway.
+ * after 20 seconds, it reloads anyway. Either way it reports how it ended, so a
+ * worker that failed it shows in the server's logs as a warning.
  */
 export const wakingDocument = (): string => `<!doctype html>
 <html lang="${getLocale()}">
@@ -55,15 +59,22 @@ p { margin: 0; max-width: 24rem; opacity: 0.7; }
 <p>${m.app_waking_description()}</p>
 <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
 <script>
-const reload = () => location.reload();
+const startedAt = performance.now();
 const worker = navigator.serviceWorker && navigator.serviceWorker.controller;
+const reload = (outcome) => {
+  const report = { outcome, waitedMs: Math.round(performance.now() - startedAt) };
+  navigator.sendBeacon("${WAKING_REPORTS_URL}", new Blob([JSON.stringify(report)], { type: "application/json" }));
+  location.reload();
+};
 if (worker) {
   navigator.serviceWorker.onmessage = (event) => {
-    if (event.data === "${PAGE_READY_MESSAGE}") reload();
+    if (event.data === "${PAGE_READY_MESSAGE}") reload("ready");
   };
   worker.postMessage("${WAIT_PAGE_MESSAGE}");
+  setTimeout(() => reload("timed-out"), 20000);
+} else {
+  setTimeout(() => reload("no-worker"), 3000);
 }
-setTimeout(reload, worker ? 20000 : 3000);
 </script>
 </body>
 </html>

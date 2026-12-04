@@ -27,6 +27,13 @@ const WAKING_AFTER_MS = 1500;
 const WAIT_PAGE_MESSAGE = "wait-page";
 const PAGE_READY_MESSAGE = "page-ready";
 
+// Where a failure of this worker is reported, with the waking page's outcomes
+// (`@wishlist/contracts/system/waking-report`).
+const WAKING_REPORTS_URL = "/api/waking-reports";
+
+// The longest `detail` the server takes.
+const DETAIL_MAX_LENGTH = 200;
+
 // A slow page held for the reload of its waking page, dropped once served or
 // after this long.
 const HELD_FOR_MS = 30_000;
@@ -167,6 +174,43 @@ const navigate = async (event) => {
 };
 
 /**
+ * Tells the server this worker's handling of a navigation threw: its logs are
+ * the only place a failure in the browser shows. A report that cannot be sent,
+ * offline, is dropped.
+ *
+ * @param {unknown} error What was thrown.
+ */
+const reportFailure = async (error) => {
+  const detail = String(error).slice(0, DETAIL_MAX_LENGTH);
+
+  try {
+    await fetch(WAKING_REPORTS_URL, {
+      body: JSON.stringify({ detail, outcome: "worker-failed", waitedMs: 0 }),
+      headers: { "content-type": "application/json" },
+      method: "POST",
+    });
+  } catch {
+    // Offline: the page itself shows the offline page, and nothing reaches the server.
+  }
+};
+
+/**
+ * `navigate`, or the page as is when it throws: a bug of this worker reports
+ * itself and never stands between a User and the page.
+ *
+ * @param {FetchEvent} event The navigation.
+ */
+const navigateOrPassThrough = async (event) => {
+  try {
+    return await navigate(event);
+  } catch (error) {
+    event.waitUntil(reportFailure(error));
+
+    return await fetch(event.request);
+  }
+};
+
+/**
  * Drops the oldest files past `MAX_ASSETS`: the keys keep insertion order.
  *
  * @param {Cache} cache The cache of the build's files.
@@ -232,7 +276,7 @@ worker.addEventListener("fetch", (event) => {
   }
 
   if (request.mode === "navigate") {
-    event.respondWith(navigate(event));
+    event.respondWith(navigateOrPassThrough(event));
   } else if (url.pathname.startsWith("/assets/")) {
     event.respondWith(asset(event));
   }
