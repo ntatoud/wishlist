@@ -24,6 +24,8 @@
     // Loaded by name: oxlint through `selectJsPlugins`, inlang through `project.inlang/settings.json`.
     "oxlint-plugin-react-doctor",
     "@inlang/plugin-message-format",
+    // Loaded by name by `email dev` of react-email: the preview server, at its version.
+    "@react-email/ui",
   ],
   "ignoreExports": [
     // Each workspace's lint presets, which the root vite.config.ts imports under an alias.

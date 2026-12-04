@@ -10,4 +10,5 @@ ADR 0004 keeps the server text-free: it fails with tagged structs, and the web a
 ## Consequences
 
 - `apps/server` depends on `@zenvie/i18n`, for emails only. Its errors stay tagged structs, worded by the web app.
+- An email is a react-email component in `packages/emails`, rendered by the server to HTML and plain text. Its words stay messages of the catalog: the component calls them with the `language` prop, never a string of its own.
 - An email's messages are prefixed `email_` and, like any message, exist in English and French or fail `vp check`.

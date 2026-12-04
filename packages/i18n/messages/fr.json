@@ -511,5 +511,9 @@
   "auth_sign_up_privacy_link": "la politique de confidentialité",
   "legal_back": "Retour à Zenvie",
   "email_welcome_subject": "Bienvenue sur Zenvie",
-  "email_welcome_text": "Bonjour {displayName},\n\nBienvenue sur Zenvie ! Votre identifiant est @{handle} : vos ami·es vous trouvent avec.\n\nCommencez votre première wishlist : {appUrl}\n\nL'équipe Zenvie"
+  "email_welcome_preview": "Votre identifiant est @{handle}. Commencez votre première wishlist.",
+  "email_welcome_greeting": "Bonjour {displayName},",
+  "email_welcome_intro": "Bienvenue sur Zenvie ! Votre identifiant est @{handle} : vos ami·es vous trouvent avec.",
+  "email_welcome_cta": "Commencez votre première wishlist",
+  "email_welcome_signoff": "L'équipe Zenvie"
 }

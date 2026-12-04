@@ -1,9 +1,10 @@
 import { Schema } from "effect";
 
-/** An email to one address, in plain text. */
+/** An email to one address: its HTML, and the same words in plain text. */
 export interface Email {
   readonly to: string;
   readonly subject: string;
+  readonly html: string;
   readonly text: string;
 }
 

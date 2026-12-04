@@ -1,6 +1,9 @@
-import { m } from "@zenvie/i18n/messages";
+import { Effect } from "effect";
+
+import { renderWelcomeEmail } from "@zenvie/emails/welcome";
 import type { Locale } from "@zenvie/i18n/runtime";
 
+import { EmailNotSent } from "#/modules/emails/lib/email.ts";
 import type { Email } from "#/modules/emails/lib/email.ts";
 
 /** Who a Welcome email goes to, and the names it greets them by. */
@@ -10,16 +13,26 @@ interface WelcomeRecipient {
   readonly handle: string;
 }
 
-/** The Welcome email a User receives once Sign-up created them. */
+/**
+ * The Welcome email a User receives once Sign-up created them, rendered by
+ * `@zenvie/emails`. One it fails to render is one not sent.
+ */
 export const welcomeEmail = (
   user: WelcomeRecipient,
   appUrl: URL,
   language: Locale
-): Email => ({
-  subject: m.email_welcome_subject({}, { locale: language }),
-  text: m.email_welcome_text(
-    { appUrl: appUrl.href, displayName: user.displayName, handle: user.handle },
-    { locale: language }
-  ),
-  to: user.email,
-});
+): Effect.Effect<Email, EmailNotSent> =>
+  Effect.tryPromise({
+    catch: (cause) => new EmailNotSent({ cause }),
+    try: async () => ({
+      ...(await renderWelcomeEmail(
+        {
+          appUrl: appUrl.href,
+          displayName: user.displayName,
+          handle: user.handle,
+        },
+        language
+      )),
+      to: user.email,
+    }),
+  }).pipe(Effect.withSpan("Emails.renderWelcome"));

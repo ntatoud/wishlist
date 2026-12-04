@@ -21,6 +21,7 @@
     "@yielded/auth-persistence": "catalog:",
     "@zenvie/contracts": "workspace:*",
     "@zenvie/effect-kysely": "workspace:*",
+    "@zenvie/emails": "workspace:*",
     "@zenvie/i18n": "workspace:*",
     "effect": "catalog:",
     "kysely": "catalog:",
