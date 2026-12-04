@@ -84,10 +84,9 @@ export const TourPage = ({ redirect }: { readonly redirect: string }) => {
       <div
         key={`scene-${index}`}
         aria-hidden
-        className="motion-safe:animate-rise relative isolate order-2 flex flex-1 items-center justify-center py-4 md:order-1"
+        className="order-2 flex flex-1 items-center justify-center px-2 py-6 md:order-1"
         inert
       >
-        <div className="bg-logo-bow/25 absolute inset-0 -z-10 scale-110 rounded-full blur-3xl" />
         <Scene />
       </div>
       <div className="contents md:order-2 md:flex md:flex-col md:gap-10">
@@ -103,7 +102,7 @@ export const TourPage = ({ redirect }: { readonly redirect: string }) => {
           key={`words-${index}`}
           className="motion-safe:animate-rise order-3 flex flex-col gap-2 text-center md:text-left"
         >
-          <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance md:text-4xl">
+          <h1 className="font-heading text-3xl font-bold tracking-tight text-balance md:text-5xl">
             {slide.title()}
           </h1>
           <p className="text-muted-foreground text-lg text-pretty">

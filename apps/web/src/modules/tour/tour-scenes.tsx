@@ -1,5 +1,7 @@
+import { BookmarkCheckIcon, EyeOffIcon, UsersIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { GiftMark } from "@zenvie/brand/logo";
 import { m } from "@zenvie/i18n/messages";
 import { ListCard } from "@zenvie/ui/list-card";
 
@@ -31,20 +33,49 @@ const NO_ACTIONS: WishActions = {
   remove: nothing,
 };
 
-/** A scene's frame: as wide as the column, a card of the app's surface. */
-const Frame = ({ children }: { readonly children: ReactNode }) => (
-  <div className="flex w-full max-w-sm flex-col gap-3 md:max-w-lg">
-    {children}
+/**
+ * A scene's stage: two tilted tiles in the slide's color behind the app's
+ * components, which pop in one after the other, and a sticker that bobs at
+ * the corner.
+ */
+const Stage = ({
+  children,
+  sticker,
+  tone,
+}: {
+  readonly children: ReactNode;
+  readonly sticker: ReactNode;
+  /** The tiles' fill: a color of the theme. */
+  readonly tone: string;
+}) => (
+  <div className="relative w-full max-w-sm md:max-w-lg">
+    <div
+      className={`absolute inset-0 rotate-3 rounded-4xl opacity-30 ${tone}`}
+    />
+    <div className={`absolute inset-0 -rotate-2 rounded-4xl ${tone}`} />
+    <div className="motion-safe:animate-pop-in relative flex flex-col gap-3 p-5 md:p-8">
+      {children}
+    </div>
+    <span className="bg-card text-primary ring-border motion-safe:animate-float absolute -top-5 -right-2 flex size-14 items-center justify-center rounded-full shadow-lg ring-1 *:size-7 md:size-16">
+      {sticker}
+    </span>
   </div>
+);
+
+/** A label on a scene, a chip that reads on any tile. */
+const Caption = ({ children }: { readonly children: ReactNode }) => (
+  <figcaption className="bg-card text-card-foreground self-center rounded-full px-3 py-1 text-xs font-medium shadow-sm">
+    {children}
+  </figcaption>
 );
 
 /** Slide 1: my Wishlist in the list of mine, and its Wishes. */
 const WishlistsScene = () => (
-  <Frame>
+  <Stage sticker={<GiftMark className="text-3xl" />} tone="bg-primary">
     <ListCard>
       <WishlistItem wishlist={sampleWishlist()} />
     </ListCard>
-    <ul className="grid grid-cols-3 gap-2">
+    <ul className="motion-safe:animate-pop-in grid grid-cols-3 gap-2 *:odd:-rotate-2 *:even:translate-y-2 *:even:rotate-2">
       {sampleOwnedWishes().map((wish) => (
         <WishCard
           actions={NO_ACTIONS}
@@ -54,24 +85,24 @@ const WishlistsScene = () => (
         />
       ))}
     </ul>
-  </Frame>
+  </Stage>
 );
 
 /** Slide 2: my Friends, and my Wishlist shown to two of them. */
 const FriendsScene = () => (
-  <Frame>
+  <Stage sticker={<UsersIcon aria-hidden />} tone="bg-logo-bow">
     <Friends friends={sampleFriends()} />
     <ListCard>
       <WishlistItem wishlist={sampleWishlist()} />
     </ListCard>
-  </Frame>
+  </Stage>
 );
 
 /** Slide 3: a reserved Wish as a Friend sees it, and as I see it. */
 const ReservationsScene = () => (
-  <Frame>
+  <Stage sticker={<BookmarkCheckIcon aria-hidden />} tone="bg-chart-4">
     <div className="grid grid-cols-2 gap-3">
-      <figure className="flex flex-col gap-2">
+      <figure className="flex -rotate-2 flex-col gap-2">
         <ul className="flex-1">
           <FriendWishCard
             currency={SAMPLE_CURRENCY}
@@ -79,11 +110,9 @@ const ReservationsScene = () => (
             wish={sampleReservedBoots()}
           />
         </ul>
-        <figcaption className="text-muted-foreground text-center text-xs">
-          {m.tour_sample_friends_see()}
-        </figcaption>
+        <Caption>{m.tour_sample_friends_see()}</Caption>
       </figure>
-      <figure className="flex flex-col gap-2">
+      <figure className="flex translate-y-3 rotate-2 flex-col gap-2">
         <ul className="flex-1">
           <WishCard
             actions={NO_ACTIONS}
@@ -91,22 +120,20 @@ const ReservationsScene = () => (
             wish={sampleOwnedBoots()}
           />
         </ul>
-        <figcaption className="text-muted-foreground text-center text-xs">
-          {m.tour_sample_you_see()}
-        </figcaption>
+        <Caption>{m.tour_sample_you_see()}</Caption>
       </figure>
     </div>
-  </Frame>
+  </Stage>
 );
 
 /** Slide 4: the Secret Wishes of a Friend's Wishlist, one of them mine. */
 const SecretWishesScene = () => (
-  <Frame>
+  <Stage sticker={<EyeOffIcon aria-hidden />} tone="bg-chart-3">
     <SecretWishes
       target={sampleSecretWishTarget()}
       wishes={sampleSecretWishes()}
     />
-  </Frame>
+  </Stage>
 );
 
 /** The scene of each slide: the app's own components, with sample data. */
