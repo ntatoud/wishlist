@@ -21,6 +21,7 @@ const TABLES = [
   "wishes",
   "reservations",
   "user_pictures",
+  "notifications",
 ] as const;
 
 /** The number of rows of every table the seed fills. */
@@ -95,6 +96,11 @@ const broken = Effect.gen(function* broken() {
     SELECT 'Secret Wish reserved by its creator'
     FROM reservations r JOIN wishes w ON w.id = r.wish_id
     WHERE w.added_by_id = r.user_id
+    UNION ALL
+    SELECT 'New Friend Notification about someone not a Friend'
+    FROM notifications n
+    WHERE n.kind = 'new-friend'
+      AND NOT EXISTS (SELECT 1 FROM friends WHERE a = n.user_id AND b = n.subject_id)
   `);
 
   return rows.map(({ rule }) => rule);
@@ -123,9 +129,15 @@ const landmarks = Effect.gen(function* landmarks() {
     JOIN users u ON u.id = p.user_id AND u.picture_hash IS NOT NULL
     ORDER BY u.handle`;
 
+  const notified = yield* sql<{ readonly handle: string }>`
+    SELECT DISTINCT u.handle FROM notifications n
+    JOIN users u ON u.id = n.user_id
+    ORDER BY u.handle`;
+
   return {
     audiences: audiences.map(({ audience }) => audience),
     lonely: lonely.map(({ handle }) => handle),
+    notified: notified.map(({ handle }) => handle),
     pictures: pictures.map(({ handle }) => handle),
     userReservations: reservations.map(({ reservation }) => reservation),
   };
@@ -152,6 +164,7 @@ describe("pnpm db:seed's data", () => {
         assert.deepStrictEqual(yield* landmarks, {
           audiences: ["all-friends", "only-me", "some"],
           lonely: ["hugo"],
+          notified: ["admin", "friend", "user"],
           pictures: ["admin", "friend"],
           userReservations: [
             "user:Dutch oven",

@@ -6,7 +6,7 @@ import { seedDevUsers } from "#/modules/auth/index.ts";
 import { db } from "#/modules/database/index.ts";
 import { seedReleaseFlags } from "#/modules/feature-flags/index.ts";
 import { seedProfilePictures } from "#/modules/profile-pictures/index.ts";
-import { CIRCLES, FRIENDSHIPS, WISHLISTS } from "#/seed-data.ts";
+import { CIRCLES, FRIENDSHIPS, NOTIFICATIONS, WISHLISTS } from "#/seed-data.ts";
 import type {
   SeedAudience,
   SeedHandle,
@@ -68,6 +68,40 @@ const seedFriendships = Effect.fn(function* seedFriendships(idOf: IdOf) {
           conflict.columns(["firstUserId", "secondUserId"]).doNothing()
         )
     );
+  }
+});
+
+const HOUR_MS = 3_600_000;
+
+/** The Notifications; one already there about the same Friend is kept. */
+const seedNotifications = Effect.fn(function* seedNotifications(idOf: IdOf) {
+  const execute = yield* executor;
+
+  for (const { friend, hoursAgo, read = false, user } of NOTIFICATIONS) {
+    const userId = yield* idOf(user);
+    const subjectId = yield* idOf(friend);
+    const at = new Date(Date.now() - hoursAgo * HOUR_MS);
+
+    const existing = yield* execute(
+      db
+        .selectFrom("notifications")
+        .select("id")
+        .where("userId", "=", userId)
+        .where("kind", "=", "new-friend")
+        .where("subjectId", "=", subjectId)
+    );
+
+    if (existing.length === 0) {
+      yield* execute(
+        db.insertInto("notifications").values({
+          kind: "new-friend",
+          readAt: read ? at : null,
+          subjectId,
+          updatedAt: at,
+          userId,
+        })
+      );
+    }
   }
 });
 
@@ -238,7 +272,7 @@ const seedWishlist = Effect.fn(function* seedWishlist(
 /**
  * `pnpm db:seed`, and the data of a Deploy Preview (ADR 0006): the dev Users,
  * Friend and Admin with a Profile picture, their Friendships, Circles, and Wishlists with Wishes, Secret Wishes and
- * Reservations (`seed-data.ts`), and every Release flag on (ADR 0008). A
+ * Reservations, and new Friend Notifications (`seed-data.ts`), and every Release flag on (ADR 0008). A
  * Circle or Wishlist whose Owner already holds one of the name keeps what it
  * holds, and a flag already set its state, so it can run again.
  */
@@ -252,6 +286,7 @@ export const seed = Effect.gen(function* seed() {
   yield* seedProfilePictures([yield* idOf("friend"), yield* idOf("admin")]);
 
   yield* seedFriendships(idOf);
+  yield* seedNotifications(idOf);
 
   const circleIdOf = yield* seedCircles(idOf);
 

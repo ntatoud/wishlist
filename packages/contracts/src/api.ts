@@ -8,6 +8,7 @@ import { FeatureFlagsApi } from "#/feature-flags/api.ts";
 import { FeedbackApi } from "#/feedback/api.ts";
 import { FriendsApi } from "#/friends/api.ts";
 import { MeApi } from "#/me/api.ts";
+import { NotificationsApi } from "#/notifications/api.ts";
 import { ProfilePicturesApi } from "#/profile-pictures/api.ts";
 import { SystemApi } from "#/system/api.ts";
 import { UsersApi } from "#/users/api.ts";
@@ -27,6 +28,7 @@ export class Api extends HttpApi.make("wishlist")
   .add(FeatureFlagsApi)
   .add(ProfilePicturesApi)
   .add(FeedbackApi)
+  .add(NotificationsApi)
   .prefix("/api")
   // After the prefix: yielded checks its routes against the contract, whose
   // basePath already holds `/api`. Named `session`, as it only holds Session

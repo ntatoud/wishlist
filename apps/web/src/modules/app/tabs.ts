@@ -2,6 +2,7 @@ import {
   RiBookmarkLine,
   RiGiftLine,
   RiGroupLine,
+  RiNotification3Line,
   RiUserLine,
 } from "@remixicon/react";
 
@@ -34,6 +35,14 @@ export const PAGE_TABS = [
   },
 ] as const;
 
+/** A tab on a phone only: from `md`, the bell of the top bar leads to Notifications. */
+export const NOTIFICATIONS_TAB = {
+  icon: RiNotification3Line,
+  label: m.app_tab_notifications,
+  to: "/notifications",
+  under: "/notifications",
+} as const;
+
 /** A tab on a phone only, which shows the User's mark: from `md`, the avatar menu leads to Account. */
 export const ACCOUNT_TAB = {
   icon: RiUserLine,
@@ -42,7 +51,10 @@ export const ACCOUNT_TAB = {
   under: "/account",
 } as const;
 
-type Tab = (typeof PAGE_TABS)[number] | typeof ACCOUNT_TAB;
+type Tab =
+  | (typeof PAGE_TABS)[number]
+  | typeof NOTIFICATIONS_TAB
+  | typeof ACCOUNT_TAB;
 
 /** Whether `pathname` is the page of `tab`, or a page under it. */
 export const isOnTab = (

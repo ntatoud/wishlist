@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  focusManager,
+} from "@tanstack/react-query";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -43,6 +47,7 @@ const PAGES = [
   { heading: "My Wishlists page", path: "/" },
   { heading: "Friends page", path: "/friends" },
   { heading: "Reserved page", path: "/reserved" },
+  { heading: "Notifications page", path: "/notifications" },
   { heading: "Account page", path: "/account" },
 ] as const;
 
@@ -93,7 +98,43 @@ const renderAt = async (
   return router;
 };
 
+/**
+ * Answers the unread count with `counts`, one read after another (the last
+ * one stays). Returns how many reads it answered.
+ */
+const serveUnreadCount = (counts: readonly number[]) => {
+  const reads = { count: 0 };
+
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async (input, init) => {
+      await Promise.resolve();
+
+      const { pathname } = new URL(new Request(input, init).url);
+
+      if (pathname !== "/api/notifications/unread-count") {
+        return new Response(null, { status: 404 });
+      }
+
+      const count = counts[Math.min(reads.count, counts.length - 1)] ?? 0;
+      reads.count += 1;
+
+      return Response.json({ count });
+    })
+  );
+
+  return reads;
+};
+
 const PHONE = { height: 800, width: 390 };
+
+/** The Notifications tab of a phone, named with its unread count when it shows one. */
+const notificationsTab = (name = "Notifications") =>
+  page.getByRole("navigation", { name: "Tabs" }).getByRole("link", { name });
+
 const DESKTOP = { height: 800, width: 1280 };
 
 /** `renderAt` on a phone. */
@@ -144,6 +185,7 @@ describe("on a phone", () => {
       ["My Wishlists", "/"],
       ["Friends", "/friends"],
       ["Reserved", "/reserved"],
+      ["Notifications", "/notifications"],
       ["Account", "/account"],
     ]);
   });
@@ -196,6 +238,92 @@ describe("on a phone", () => {
     await expect
       .element(tabs.getByRole("link", { name: "Reserved" }))
       .toHaveAttribute("aria-current", "page");
+  });
+});
+
+describe("on a phone, the Notifications tab", () => {
+  it("shows the unread count on its icon", async () => {
+    serveUnreadCount([3]);
+
+    await renderOnPhone("/");
+
+    await expect
+      .element(notificationsTab("Notifications 3 unread"))
+      .toBeVisible();
+  });
+
+  it("shows 9+ above 9", async () => {
+    serveUnreadCount([12]);
+
+    await renderOnPhone("/");
+
+    await expect
+      .element(notificationsTab("Notifications 12 unread").getByText("9+"))
+      .toBeVisible();
+  });
+
+  it("shows no badge with none unread", async () => {
+    const reads = serveUnreadCount([0]);
+
+    await renderOnPhone("/");
+
+    await vi.waitFor(() => {
+      expect(reads.count).toBeGreaterThan(0);
+    });
+    await expect
+      .poll(() => notificationsTab().element().textContent)
+      .toBe("Notifications");
+  });
+
+  it("reads the count again on each navigation", async () => {
+    serveUnreadCount([1, 2]);
+    await renderOnPhone("/");
+    await expect
+      .element(notificationsTab("Notifications 1 unread"))
+      .toBeVisible();
+
+    await page
+      .getByRole("navigation", { name: "Tabs" })
+      .getByRole("link", { name: "Reserved" })
+      .click();
+
+    await expect
+      .element(notificationsTab("Notifications 2 unread"))
+      .toBeVisible();
+  });
+
+  it("reads the count again when the window gets the focus back", async () => {
+    serveUnreadCount([1, 4]);
+    await renderOnPhone("/");
+    await expect
+      .element(notificationsTab("Notifications 1 unread"))
+      .toBeVisible();
+    onTestFinished(() => {
+      focusManager.setFocused(undefined);
+    });
+
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+
+    await expect
+      .element(notificationsTab("Notifications 4 unread"))
+      .toBeVisible();
+  });
+});
+
+describe("from a desktop width, the bell", () => {
+  it("leads to Notifications with the unread count", async () => {
+    serveUnreadCount([5]);
+
+    await renderOnDesktop("/");
+
+    await expect
+      .element(
+        page
+          .getByRole("banner")
+          .getByRole("link", { name: "Notifications 5 unread" })
+      )
+      .toHaveAttribute("href", "/notifications");
   });
 });
 

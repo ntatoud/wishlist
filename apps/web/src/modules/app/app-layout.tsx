@@ -8,12 +8,14 @@ import { HeaderLogo } from "#/modules/app/header-logo.tsx";
 import { SlidingTabs } from "#/modules/app/sliding-tabs.tsx";
 import { TabBar } from "#/modules/app/tab-bar.tsx";
 import { PAGE_TABS } from "#/modules/app/tabs.ts";
+import { NotificationsBell } from "#/modules/notifications/notifications-bell.tsx";
 
 /**
  * The pages of a signed-in User. Below `md`, tabs fixed at the bottom of the
  * screen; from `md`, a top bar. CSS alone switches them, so the server renders
  * both and the right one shows before hydration. Admin, for a User who may
- * list Users, is in the avatar menu and on the Account page.
+ * list Users, is in the avatar menu and on the Account page. Notifications
+ * are a bell beside the avatar from `md`, a tab below.
  */
 export const AppLayout = ({
   user,
@@ -35,7 +37,8 @@ export const AppLayout = ({
             tabs={PAGE_TABS}
           />
         </nav>
-        <div className="flex flex-1 justify-end">
+        <div className="flex flex-1 items-center justify-end gap-1">
+          <NotificationsBell />
           <AccountMenu user={user} />
         </div>
       </div>

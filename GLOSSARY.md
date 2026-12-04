@@ -172,11 +172,19 @@ _French_: lien d'invitation
 
 ## Archive
 
-What the Owner does to a Wish they received, already have, or no longer want, giving one of those three as the reason: it leaves the Wishlist for the Owner's history, keeps its Reservation, and can be restored. Friends no longer see it; the User who reserved it sees it with the reason. Unlike deleting a Wish, which the Owner never sees again and which leaves the User who reserved it only a notice that the Owner removed it.
+What the Owner does to a Wish they received, already have, or no longer want, giving one of those three as the reason: it leaves the Wishlist for the Owner's history, keeps its Reservation, and can be restored. Friends no longer see it; the User who reserved it sees it with the reason. Unlike deleting a Wish, which the Owner never sees again and which leaves the User who reserved it only a Notification that the Owner removed it.
 
 _Avoid_: soft delete, hide
 
 _French_: archiver
+
+## Notification
+
+A message the app leaves for one User, inside the app, about something another User did that concerns them: a change to a Wish they reserved, a Reservation cancelled for them, a Wishlist shared with them, a new Friend. It is unread until its User reads it, and lasts until they delete it, ninety days pass, or they can no longer see what it is about. It never tells an Owner anything about Reservations on their own Wishlists, and never tells anyone which Audience or Circle they were put in.
+
+_Avoid_: alert, notice, activity, feed item
+
+_French_: notification
 
 ## Language
 

@@ -1,0 +1,128 @@
+import { Context, Effect, Layer } from "effect";
+import { SqlClient } from "effect/sql";
+
+import {
+  NewFriendNotification,
+  NotificationNotFound,
+  UnreadCount,
+} from "@zenvie/contracts/notifications/notification";
+import type {
+  Notification,
+  NotificationKind,
+} from "@zenvie/contracts/notifications/notification";
+
+import { inTransaction } from "#/modules/database/index.ts";
+import { makeNotificationsQueries } from "#/modules/notifications/lib/queries.ts";
+
+type Queries = Effect.Success<typeof makeNotificationsQueries>;
+
+/** A Notification to leave `userId` about `subjectId`, because `causedBy` acted. */
+interface NewNotification {
+  readonly userId: string;
+  readonly causedBy: string;
+  readonly kind: typeof NotificationKind.Type;
+  readonly subjectId: string;
+}
+
+const leave = (queries: Queries, notification: NewNotification) =>
+  notification.userId === notification.causedBy
+    ? Effect.void
+    : queries.leave({
+        kind: notification.kind,
+        subjectId: notification.subjectId,
+        userId: notification.userId,
+      });
+
+// In one transaction: a Friendship that ends between the delete and the
+// read cannot slip a hidden Notification into the list.
+const list = Effect.fn("Notifications.list")(function* list(
+  queries: Queries,
+  userId: string
+) {
+  yield* queries.deleteExpiredAndHidden(userId);
+
+  const rows = yield* queries.listNewFriends(userId);
+
+  return rows.map(
+    ({ displayName, friendId, handle, pictureHash, ...notification }) =>
+      NewFriendNotification.make({
+        ...notification,
+        friend: { displayName, handle, id: friendId, pictureHash },
+      })
+  );
+});
+
+const failUnlessFound = (found: boolean) =>
+  found ? Effect.void : Effect.fail(NotificationNotFound.make({}));
+
+/**
+ * In-app Notifications. Another module leaves one with `leave`; a User reads,
+ * marks read and deletes theirs. Listing first deletes theirs that expired or
+ * whose subject they can no longer see (ADR 0016), and the unread count
+ * applies the same filter.
+ */
+export class Notifications extends Context.Service<
+  Notifications,
+  {
+    readonly leave: (notification: NewNotification) => Effect.Effect<void>;
+    readonly list: (
+      userId: string
+    ) => Effect.Effect<readonly (typeof Notification.Type)[]>;
+    readonly unreadCount: (
+      userId: string
+    ) => Effect.Effect<typeof UnreadCount.Type>;
+    readonly markRead: (
+      userId: string,
+      id: string
+    ) => Effect.Effect<void, typeof NotificationNotFound.Type>;
+    readonly markAllRead: (userId: string) => Effect.Effect<void>;
+    readonly remove: (
+      userId: string,
+      id: string
+    ) => Effect.Effect<void, typeof NotificationNotFound.Type>;
+    readonly removeRead: (userId: string) => Effect.Effect<void>;
+  }
+>()("@zenvie/server/notifications/Notifications") {
+  static readonly layer = Layer.effect(
+    Notifications,
+    Effect.gen(function* layer() {
+      const queries = yield* makeNotificationsQueries;
+      const sql = yield* SqlClient.SqlClient;
+
+      return Notifications.of({
+        leave: (notification) =>
+          leave(queries, notification).pipe(
+            Effect.withSpan("Notifications.leave")
+          ),
+        list: (userId) => list(queries, userId).pipe(inTransaction(sql)),
+        markAllRead: (userId) =>
+          queries
+            .markAllRead(userId)
+            .pipe(Effect.withSpan("Notifications.markAllRead")),
+        markRead: (userId, id) =>
+          queries
+            .markRead({ id, userId })
+            .pipe(
+              Effect.flatMap(failUnlessFound),
+              Effect.withSpan("Notifications.markRead")
+            ),
+        remove: (userId, id) =>
+          queries
+            .remove({ id, userId })
+            .pipe(
+              Effect.flatMap(failUnlessFound),
+              Effect.withSpan("Notifications.remove")
+            ),
+        removeRead: (userId) =>
+          queries
+            .removeRead(userId)
+            .pipe(Effect.withSpan("Notifications.removeRead")),
+        unreadCount: (userId) =>
+          queries.unreadCount(userId).pipe(
+            Effect.map((count) => UnreadCount.make({ count })),
+            Effect.withSpan("Notifications.unreadCount")
+          ),
+      });
+    })
+  );
+}
