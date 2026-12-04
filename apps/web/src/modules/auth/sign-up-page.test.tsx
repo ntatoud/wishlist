@@ -1,0 +1,256 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
+import { Schema } from "effect";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
+import { page } from "vite-plus/test/browser";
+import { render } from "vitest-browser-react";
+
+import { stripRedirectHome } from "#/modules/auth/redirect.ts";
+import { SignUpPage } from "#/modules/auth/sign-up-page.tsx";
+import { SignUpSearch } from "#/modules/auth/sign-up-search.ts";
+
+vi.setConfig({ testTimeout: 15_000 });
+
+type Answer = "created" | "emailAlreadyUsed" | "handleAlreadyUsed";
+
+const answers = {
+  created: {
+    body: {
+      displayName: "Ada",
+      email: "ada@example.com",
+      handle: "ada",
+      id: "user-1",
+    },
+    status: 201,
+  },
+  emailAlreadyUsed: { body: { _tag: "EmailAlreadyUsed" }, status: 409 },
+  handleAlreadyUsed: { body: { _tag: "HandleAlreadyUsed" }, status: 409 },
+} satisfies Record<Answer, { body: unknown; status: number }>;
+
+/** Answers every Sign-up with `answer`, and keeps the payloads it was sent. */
+const stubSignUp = (answer: Answer) => {
+  const sent: unknown[] = [];
+
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async (input, init) => {
+      const request = new Request(input, init);
+      sent.push(await request.json());
+
+      return Response.json(answers[answer].body, {
+        status: answers[answer].status,
+      });
+    })
+  );
+
+  return sent;
+};
+
+/** `/sign-up` as the app declares it, and `/home` to land on. */
+const renderSignUp = async ({
+  answer = "created",
+  url = "/sign-up?redirect=%2Fhome",
+}: { readonly answer?: Answer; readonly url?: string } = {}) => {
+  const sent = stubSignUp(answer);
+  const rootRoute = createRootRoute();
+
+  const signUp = createRoute({
+    component: () => <SignUpPage {...signUp.useSearch()} />,
+    getParentRoute: () => rootRoute,
+    path: "/sign-up",
+    search: { middlewares: [stripRedirectHome] },
+    validateSearch: Schema.toStandardSchemaV1(SignUpSearch),
+  });
+
+  const home = createRoute({
+    component: () => <p>Home</p>,
+    getParentRoute: () => rootRoute,
+    path: "/home",
+  });
+
+  const router = createRouter({
+    history: createMemoryHistory({ initialEntries: [url] }),
+    routeTree: rootRoute.addChildren([signUp, home]),
+  });
+
+  await render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  );
+
+  return { router, sent };
+};
+
+const fillStepOne = async () => {
+  await page.getByLabelText("Email").fill("ada@example.com");
+  await page.getByLabelText("Password").fill("correct horse battery");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect.element(page.getByLabelText("Handle")).toBeVisible();
+};
+
+const fillStepTwo = async () => {
+  await page.getByLabelText("Display name").fill("Ada");
+  await page.getByLabelText("Handle").fill("ada");
+  await page.getByRole("button", { name: "Sign up" }).click();
+};
+
+describe("Sign-up, step 1", () => {
+  it("asks for the email and password, next to Sign in and Dev sign-in", async () => {
+    await renderSignUp();
+
+    await expect.element(page.getByLabelText("Email")).toBeVisible();
+    await expect.element(page.getByLabelText("Password")).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Sign in" }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("heading", { name: "Dev sign-in" }))
+      .toBeVisible();
+    expect(page.getByLabelText("Display name").elements()).toHaveLength(0);
+    expect(page.getByLabelText("Handle").elements()).toHaveLength(0);
+  });
+
+  it("stays on step 1 while a value is invalid", async () => {
+    const { router, sent } = await renderSignUp();
+
+    await page.getByLabelText("Email").fill("ada@example.com");
+    await page.getByLabelText("Password").fill("short");
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    await expect
+      .element(page.getByText("Password must be at least 12 characters."))
+      .toBeVisible();
+    expect({ ...router.state.location.search }).toStrictEqual({ redirect: "/home" });
+    expect(sent).toHaveLength(0);
+  });
+
+  it("moves on to step 2 without asking the server, the password kept out of the URL", async () => {
+    const { router, sent } = await renderSignUp();
+
+    await fillStepOne();
+
+    await expect.element(page.getByLabelText("Display name")).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "the privacy policy" }))
+      .toBeVisible();
+    expect(page.getByLabelText("Email").elements()).toHaveLength(0);
+    expect({ ...router.state.location.search }).toStrictEqual({
+      redirect: "/home",
+      step: 2,
+    });
+    expect(router.state.location.href).not.toContain("horse");
+    expect(sent).toHaveLength(0);
+  });
+
+  it("asks for no consent on either step: there is no checkbox", async () => {
+    await renderSignUp();
+
+    expect(page.getByRole("checkbox").elements()).toHaveLength(0);
+    await fillStepOne();
+    expect(page.getByRole("checkbox").elements()).toHaveLength(0);
+  });
+});
+
+describe("Sign-up, between its steps", () => {
+  it("goes back to step 1 with its values kept on browser Back", async () => {
+    const { router } = await renderSignUp();
+
+    await fillStepOne();
+    router.history.back();
+
+    await expect
+      .element(page.getByLabelText("Email"))
+      .toHaveValue("ada@example.com");
+    await expect
+      .element(page.getByLabelText("Password"))
+      .toHaveValue("correct horse battery");
+  });
+
+  it("goes back to step 1 with its own Back button", async () => {
+    await renderSignUp();
+
+    await fillStepOne();
+    await page.getByRole("button", { name: "Back" }).click();
+
+    await expect
+      .element(page.getByLabelText("Email"))
+      .toHaveValue("ada@example.com");
+  });
+
+  it("shows step 1 when step 2 is opened without step 1's values", async () => {
+    const { router } = await renderSignUp({
+      url: "/sign-up?redirect=%2Fhome&step=2",
+    });
+
+    await expect.element(page.getByLabelText("Email")).toBeVisible();
+    expect(page.getByLabelText("Handle").elements()).toHaveLength(0);
+    await vi.waitFor(() => {
+      expect({ ...router.state.location.search }).toStrictEqual({
+        redirect: "/home",
+      });
+    });
+  });
+});
+
+describe("Sign-up, its request", () => {
+  it("sends the four values once, then lands on redirect", async () => {
+    const { router, sent } = await renderSignUp();
+
+    await fillStepOne();
+    await fillStepTwo();
+
+    await expect.element(page.getByText("Home")).toBeVisible();
+    expect(router.state.location.pathname).toBe("/home");
+    expect(sent).toStrictEqual([
+      {
+        displayName: "Ada",
+        email: "ada@example.com",
+        handle: "ada",
+        password: "correct horse battery",
+      },
+    ]);
+  });
+
+  it("brings back step 1 with the error on the email when it is already used", async () => {
+    const { router } = await renderSignUp({ answer: "emailAlreadyUsed" });
+
+    await fillStepOne();
+    await fillStepTwo();
+
+    await expect
+      .element(page.getByText("This email is already used. Sign in instead."))
+      .toBeVisible();
+    await expect
+      .element(page.getByLabelText("Email"))
+      .toHaveAttribute("aria-invalid", "true");
+    expect({ ...router.state.location.search }).toStrictEqual({ redirect: "/home" });
+  });
+
+  it("stays on step 2 with the error on the Handle when it is already used", async () => {
+    const { router } = await renderSignUp({ answer: "handleAlreadyUsed" });
+
+    await fillStepOne();
+    await fillStepTwo();
+
+    await expect
+      .element(page.getByText("This handle is taken. Pick another one."))
+      .toBeVisible();
+    await expect
+      .element(page.getByLabelText("Handle"))
+      .toHaveAttribute("aria-invalid", "true");
+    expect({ ...router.state.location.search }).toStrictEqual({
+      redirect: "/home",
+      step: 2,
+    });
+  });
+});

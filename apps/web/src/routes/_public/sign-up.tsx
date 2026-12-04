@@ -4,13 +4,16 @@ import { Schema } from "effect";
 import { m } from "@zenvie/i18n/messages";
 
 import { pageTitle } from "#/modules/app/page-title.ts";
-import { RedirectSearch, stripRedirectHome } from "#/modules/auth/redirect.ts";
+import { stripRedirectHome } from "#/modules/auth/redirect.ts";
 import { SignUpPage } from "#/modules/auth/sign-up-page.tsx";
+import { SignUpSearch } from "#/modules/auth/sign-up-search.ts";
+
+const SignUpRoute = () => <SignUpPage {...Route.useSearch()} />;
 
 export const Route = createFileRoute("/_public/sign-up")({
-  validateSearch: Schema.toStandardSchemaV1(RedirectSearch),
+  validateSearch: Schema.toStandardSchemaV1(SignUpSearch),
   search: { middlewares: [stripRedirectHome] },
-  component: SignUpPage,
+  component: SignUpRoute,
   // Rendered in the browser only: a server-rendered form drops what is typed
   // before hydration.
   ssr: false,
