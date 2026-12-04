@@ -14,14 +14,17 @@ type Tab = ((typeof PAGE_TABS)[number] | typeof ACCOUNT_TAB) & {
  * Tabs drawn as a SegmentedControl: a track whose filled indicator slides to
  * the current tab. Links, not that control: each tab is a page. The track has
  * a padding and a gap of 1 and tabs of one width, which `tab-bar-indicator`
- * places the indicator by.
+ * places the indicator by. With `iconsOnly`, only a screen reader reads the
+ * labels.
  */
 export const SlidingTabs = ({
   tabs,
+  iconsOnly = false,
   className,
   tabClassName,
 }: {
   readonly tabs: readonly Tab[];
+  readonly iconsOnly?: boolean;
   readonly className?: string;
   readonly tabClassName?: string;
 }) => {
@@ -66,7 +69,9 @@ export const SlidingTabs = ({
           {/* A long label, in some language, ends in an ellipsis rather than overflowing its tab. */}
           <span
             className={
-              tab.mark === undefined ? "max-w-full truncate" : "sr-only"
+              tab.mark === undefined && !iconsOnly
+                ? "max-w-full truncate"
+                : "sr-only"
             }
           >
             {tab.label()}

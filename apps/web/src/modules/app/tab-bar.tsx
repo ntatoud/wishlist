@@ -10,9 +10,9 @@ import { UserMark } from "#/modules/app/user-mark.tsx";
  * Between the track and the edges, the page shows and takes taps. The track,
  * not the `<nav>`, takes the view transition's name: a name makes its element
  * a backdrop root, and the track's blur would see only the empty `<nav>`.
- * Account shows only the User's mark, as the avatar of the top bar does, sized
- * to fill the place of an icon and its label; a picture cannot take the current
- * tab's colour, so a ring marks it instead.
+ * Icons alone name the tabs, a screen reader reads their labels. Account shows
+ * the User's mark, as the avatar of the top bar does; a picture cannot take the
+ * current tab's colour, so a ring marks it instead.
  */
 export const TabBar = ({ user }: { readonly user: typeof User.Type }) => (
   <nav
@@ -21,7 +21,8 @@ export const TabBar = ({ user }: { readonly user: typeof User.Type }) => (
   >
     <SlidingTabs
       className="bg-background/80 shadow-tab-bar h-tab-bar view-transition-tab-bar pointer-events-auto border backdrop-blur-xl backdrop-saturate-150"
-      tabClassName="flex-col gap-0.5 px-1 text-xs"
+      iconsOnly
+      tabClassName="px-1 [&_svg]:size-6"
       tabs={[
         ...PAGE_TABS,
         {
