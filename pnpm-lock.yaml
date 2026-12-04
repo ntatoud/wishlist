@@ -246,6 +246,9 @@ catalogs:
     '@types/node':
       specifier: ^26.6.5
       version: 26.6.11
+    '@types/nodemailer':
+      specifier: 8.0.2
+      version: 8.0.2
     '@types/react':
       specifier: ~19.3.3
       version: 19.3.3
@@ -282,6 +285,9 @@ catalogs:
     lucide-react:
       specifier: 1.86.0
       version: 1.86.0
+    nodemailer:
+      specifier: 10.6.3
+      version: 10.6.3
     oxc-transform-react:
       specifier: ~0.158.0
       version: 0.158.0
@@ -391,24 +397,30 @@ importers:
       '@effect/sql-pg':
         specifier: 'catalog:'
         version: 4.2.0(effect@4.2.0)
-      '@zenvie/contracts':
-        specifier: workspace:*
-        version: link:../../packages/contracts
-      '@zenvie/effect-kysely':
-        specifier: workspace:*
-        version: link:../../packages/effect-kysely
       '@yielded/auth':
         specifier: 'catalog:'
         version: 0.1.0-beta.50(effect@4.2.0)
       '@yielded/auth-persistence':
         specifier: 'catalog:'
         version: 0.1.0-beta.50(effect@4.2.0)
+      '@zenvie/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@zenvie/effect-kysely':
+        specifier: workspace:*
+        version: link:../../packages/effect-kysely
+      '@zenvie/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       effect:
         specifier: 'catalog:'
         version: 4.2.0
       kysely:
         specifier: 'catalog:'
         version: 0.29.9
+      nodemailer:
+        specifier: 'catalog:'
+        version: 10.6.3
     devDependencies:
       '@effect/sql-pglite':
         specifier: 'catalog:'
@@ -422,6 +434,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
+      '@types/nodemailer':
+        specifier: 'catalog:'
+        version: 8.0.2
       kysely-codegen:
         specifier: 'catalog:'
         version: 0.20.0(kysely@0.29.9)(pg@8.23.1)(typescript@7.0.2)
@@ -3344,6 +3359,9 @@ packages:
   '@types/node@26.6.11':
     resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
 
+  '@types/nodemailer@8.0.2':
+    resolution: {integrity: sha512-c7M5ox8p0nEOfbJ2E9Qcmt8/QCu/VzsiAhzBiZbvky2PhKZDHpKB3sQHBM5MEZNkCfBOaS6S9//AGPRTNB7IaA==}
+
   '@types/normalize-package-data@2.4.4':
     resolution: {integrity: sha512-37i+OaWTh9qeK4LSHPsyRC7NahnGotNuZvjLSgcPzblpHB3rrCJxAOgI5gCdKm7coonsaX1Of0ILiTcnZjbfxA==}
 
@@ -5488,6 +5506,10 @@ packages:
   node-stream-zip@1.17.0:
     resolution: {integrity: sha512-+jPSSbGsth/YEq/5DbqkE+egYT+LfcOYBwtq8ZMOSYzdsBgw9hmjHGyQb1cE6OWrYVaS3lmBTNTf/7vBR0G8nQ==}
     engines: {node: '>=0.12.0'}
+
+  nodemailer@10.6.3:
+    resolution: {integrity: sha512-Dv3Q5hYfKOhVzrs6NeJDJm29wurE9pgoVLu7u/o7yvyRQxh1TFTVMPmBtgAZA7SS3SP2nC3RcwMf7vgxlyc21g==}
+    engines: {node: '>=20.0.0'}
 
   nopt@8.1.0:
     resolution: {integrity: sha512-ieGu42u/Qsa4TFktmaKEwM6MQH0pOWnaB3htzh0JRtx84+Mebc0cbZYN5bC+6WTZ4+77xrL9Pn5m7CV6VIkV7A==}
@@ -9132,6 +9154,10 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
+  '@types/nodemailer@8.0.2':
+    dependencies:
+      '@types/node': 26.6.11
+
   '@types/normalize-package-data@2.4.4': {}
 
   '@types/react-dom@19.3.0(@types/react@19.3.3)':
@@ -11231,6 +11257,8 @@ snapshots:
       '@babel/parser': 7.29.15
 
   node-stream-zip@1.17.0: {}
+
+  nodemailer@10.6.3: {}
 
   nopt@8.1.0:
     dependencies:

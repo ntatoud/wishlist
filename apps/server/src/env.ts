@@ -116,6 +116,46 @@ export const githubAppIn = (netlifyContext: string | undefined) =>
 
 export const GithubApp = githubAppIn(globalThis.__NETLIFY_CONTEXT__);
 
+/** Mailpit, which `vpr services:up` runs next to Postgres. */
+const LOCAL_SMTP_URL = "smtp://127.0.0.1:1025";
+
+const LOCAL_EMAIL_FROM = "Zenvie <noreply@zenvie.localhost>";
+
+/** The SMTP server the server sends emails through, and their sender. */
+const SmtpEnv = Config.all({
+  from: Config.String("EMAIL_FROM"),
+  url: Config.Redacted("SMTP_URL"),
+});
+
+export type SmtpConfig = Config.Success<typeof SmtpEnv>;
+
+/**
+ * The SMTP server, in a bundle built for `netlifyContext`: production
+ * requires SMTP_URL and EMAIL_FROM; outside Netlify they default to Mailpit.
+ * Any other Netlify context, a Deploy Preview first, reads neither and has
+ * none, so its emails are only logged and never reach a real address.
+ */
+export const smtpIn = (netlifyContext: string | undefined) => {
+  if (netlifyContext === "production") {
+    return SmtpEnv.pipe(Config.map(Option.some));
+  }
+
+  if (netlifyContext === undefined) {
+    return Config.all({
+      from: Config.String("EMAIL_FROM").pipe(
+        Config.withDefault(LOCAL_EMAIL_FROM)
+      ),
+      url: Config.Redacted("SMTP_URL").pipe(
+        Config.withDefault(Redacted.make(LOCAL_SMTP_URL))
+      ),
+    }).pipe(Config.map(Option.some));
+  }
+
+  return Config.succeed(Option.none<SmtpConfig>());
+};
+
+export const Smtp = smtpIn(globalThis.__NETLIFY_CONTEXT__);
+
 /**
  * Every environment variable the server reads, for `assertEnv` to check them
  * all at startup. Nothing else in the server reads the environment: code that
@@ -126,6 +166,7 @@ const Env = Config.all({
   database: DatabaseEnv,
   devTools: DevTools,
   githubApp: GithubApp,
+  smtp: Smtp,
 });
 
 /**

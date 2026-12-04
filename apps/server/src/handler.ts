@@ -4,6 +4,7 @@ import { HttpRouter } from "effect/http";
 import { AppLayer } from "#/app.ts";
 import { assertEnv } from "#/env.ts";
 import { Database } from "#/modules/database/index.ts";
+import { Emails } from "#/modules/emails/index.ts";
 import { lazyWebHandler } from "#/web-handler.ts";
 
 assertEnv();
@@ -13,5 +14,7 @@ assertEnv();
 // the build does, before the server ships (ADR 0014). The host (apps/web
 // `/api/$`) forwards every request.
 export const { handler, dispose } = lazyWebHandler(() =>
-  HttpRouter.toWebHandler(AppLayer.pipe(Layer.provide(Database)))
+  HttpRouter.toWebHandler(
+    AppLayer.pipe(Layer.provide([Database, Emails.layer]))
+  )
 );

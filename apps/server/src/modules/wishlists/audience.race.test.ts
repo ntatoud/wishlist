@@ -13,6 +13,7 @@ import {
   makeRaceDatabase,
   signUpUser,
   TestEnv,
+  TestEmails,
 } from "#/modules/testing/index.ts";
 
 const decodeCircle = Schema.decodeUnknownSync(Schema.toCodecJson(Circle));
@@ -26,7 +27,7 @@ describe.skipIf(!hasRacePostgres)("racing a change of Audience", () => {
 
   const { handler, dispose } = lazyWebHandler(() =>
     HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([database.layer, TestEnv])),
+      AppLayer.pipe(Layer.provide([database.layer, TestEnv, TestEmails])),
       { disableLogger: true }
     )
   );

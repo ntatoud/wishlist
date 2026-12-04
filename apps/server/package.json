@@ -21,14 +21,17 @@
     "@yielded/auth-persistence": "catalog:",
     "@zenvie/contracts": "workspace:*",
     "@zenvie/effect-kysely": "workspace:*",
+    "@zenvie/i18n": "workspace:*",
     "effect": "catalog:",
-    "kysely": "catalog:"
+    "kysely": "catalog:",
+    "nodemailer": "catalog:"
   },
   "devDependencies": {
     "@effect/sql-pglite": "catalog:",
     "@effect/tsgo": "catalog:",
     "@effect/vitest": "catalog:",
     "@types/node": "catalog:",
+    "@types/nodemailer": "catalog:",
     "kysely-codegen": "catalog:",
     "pg": "catalog:",
     "vite-plus": "catalog:"

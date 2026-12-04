@@ -13,6 +13,7 @@ import {
   signUpRequest,
   TestDatabase,
   TestEnv,
+  TestEmails,
 } from "#/modules/testing/index.ts";
 import type { ApiBody } from "#/modules/testing/index.ts";
 
@@ -51,7 +52,7 @@ const remove = (cookie: string | undefined, id: string) =>
 
 const { handler, dispose } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
-    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv, TestEmails])),
     { disableLogger: true }
   )
 );

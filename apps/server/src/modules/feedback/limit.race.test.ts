@@ -14,6 +14,7 @@ import {
   sendFeedbackTimes,
   signUpUser,
   TestEnv,
+  TestEmails,
 } from "#/modules/testing/index.ts";
 
 // Two sends on a real Postgres, both started while a third connection holds
@@ -23,7 +24,7 @@ describe.skipIf(!hasRacePostgres)("racing two Feedback sends", () => {
 
   const { handler, dispose } = lazyWebHandler(() =>
     HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([database.layer, TestEnv])),
+      AppLayer.pipe(Layer.provide([database.layer, TestEnv, TestEmails])),
       { disableLogger: true }
     )
   );

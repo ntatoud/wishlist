@@ -1,6 +1,6 @@
 import { Auth } from "@yielded/auth";
 import type { Redacted } from "effect";
-import { Context, Effect, Layer, Option, Ref } from "effect";
+import { Context, Duration, Effect, Layer, Option, Ref } from "effect";
 import { SqlClient } from "effect/sql";
 
 import type { User } from "@zenvie/contracts/auth/current-user";
@@ -16,17 +16,46 @@ import { SignedUpUser } from "@zenvie/contracts/auth/sign-up";
 import type { SignUpInput } from "@zenvie/contracts/auth/sign-up";
 import { WrongPassword } from "@zenvie/contracts/auth/wrong-password";
 import { HandleAlreadyUsed } from "@zenvie/contracts/users/handle";
+import type { Locale } from "@zenvie/i18n/runtime";
 
-import { DevTools } from "#/env.ts";
+import { AppUrl, DevTools } from "#/env.ts";
 import { AppAuth } from "#/modules/auth/lib/auth.ts";
 import { makeDataExportQueries } from "#/modules/auth/lib/data-export.ts";
 import { makeUserQueries } from "#/modules/auth/lib/queries.ts";
 import { isReservedHandle } from "#/modules/auth/lib/reserved-handles.ts";
 import { inTransaction } from "#/modules/database/index.ts";
+import { Emails, welcomeEmail } from "#/modules/emails/index.ts";
 
 type Queries = Effect.Success<typeof makeUserQueries>;
 
 type AuthClient = Effect.Success<typeof AppAuth>;
+
+type EmailsClient = Emails["Service"];
+
+// Long enough for an SMTP server to accept a message, short enough that a
+// stuck one barely delays the answer to Sign-up.
+const WELCOME_EMAIL_TIMEOUT = Duration.fromInputUnsafe("5 seconds");
+
+/** What Sign-up needs beside the database and yielded. */
+interface SignUpContext {
+  readonly emails: EmailsClient;
+  readonly appUrl: URL;
+}
+
+// Awaited, never forked: Netlify may freeze the function once it has
+// answered, and a forked send would die with it. The User exists by now, so
+// a failed or slow send is logged and the Sign-up stands.
+const sendWelcomeEmail = (
+  context: SignUpContext,
+  user: Parameters<typeof welcomeEmail>[0],
+  language: Locale
+) =>
+  context.emails.send(welcomeEmail(user, context.appUrl, language)).pipe(
+    Effect.timeout(WELCOME_EMAIL_TIMEOUT),
+    Effect.catchCause((cause) =>
+      Effect.logWarning("Welcome email not sent", cause)
+    )
+  );
 
 const refuseUsedEmail = (queries: Queries, email: string) =>
   queries
@@ -59,7 +88,9 @@ const refuseUsed = (queries: Queries, input: typeof SignUpInput.Type) =>
 const signUp = Effect.fn("Users.signUp")(function* signUp(
   queries: Queries,
   auth: AuthClient,
-  input: typeof SignUpInput.Type
+  context: SignUpContext,
+  input: typeof SignUpInput.Type,
+  language: Locale
 ) {
   yield* refuseUsed(queries, input);
 
@@ -93,6 +124,8 @@ const signUp = Effect.fn("Users.signUp")(function* signUp(
   yield* auth
     .signIn({ email: input.email, password: input.password })
     .pipe(Effect.orDie);
+
+  yield* sendWelcomeEmail(context, user, language);
 
   return SignedUpUser.make(user);
 });
@@ -253,7 +286,8 @@ const devSignIn = Effect.fn("Users.devSignIn")(function* devSignIn(
  * email and the Handle first, and after registering looks for the User it
  * asked for, by the id it handed to the registration; the unique email and
  * Handle are the backstop of a race. A reserved Handle is refused as a used
- * one.
+ * one. The new User then receives the Welcome email, in the Language of the
+ * Sign-up request.
  *
  * Sign-in takes an email or a Handle: yielded signs in by email alone, so a
  * Handle is first read as its User's email. Every refusal is the same
@@ -278,7 +312,8 @@ export class Users extends Context.Service<
   Users,
   {
     readonly signUp: (
-      input: typeof SignUpInput.Type
+      input: typeof SignUpInput.Type,
+      language: Locale
     ) => Effect.Effect<
       SignedUpUser,
       typeof EmailAlreadyUsed.Type | typeof HandleAlreadyUsed.Type,
@@ -325,6 +360,11 @@ export class Users extends Context.Service<
       const sql = yield* SqlClient.SqlClient;
       const dataExport = yield* makeDataExportQueries;
 
+      const signUpContext: SignUpContext = {
+        appUrl: yield* AppUrl,
+        emails: yield* Emails,
+      };
+
       return Users.of({
         changeDisplayName: (id, displayName) =>
           queries
@@ -340,7 +380,8 @@ export class Users extends Context.Service<
             Effect.withSpan("Users.exportMyData")
           ),
         signIn: (input) => signIn(queries, auth, input),
-        signUp: (input) => signUp(queries, auth, input),
+        signUp: (input, language) =>
+          signUp(queries, auth, signUpContext, input, language),
       });
     })
   );

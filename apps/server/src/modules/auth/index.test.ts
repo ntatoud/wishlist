@@ -38,6 +38,7 @@ import {
   TEST_APP_URL,
   TestDatabase,
   TestEnv,
+  TestEmails,
 } from "#/modules/testing/index.ts";
 
 const decodeUser = Schema.decodeUnknownSync(Schema.toCodecJson(SignedUpUser));
@@ -68,7 +69,7 @@ const me = (cookie?: string): Request =>
 
 const { handler: signUpHandler, dispose: disposeSignUp } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
-    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv, TestEmails])),
     { disableLogger: true }
   )
 );
@@ -403,6 +404,7 @@ describe("/api/auth/sign-up on HTTPS", () => {
       AppLayer.pipe(
         Layer.provide([
           TestDatabase,
+          TestEmails,
           ConfigProvider.layer(
             ConfigProvider.fromEnvRecord({ APP_URL: origin })
           ),
@@ -436,7 +438,7 @@ describe("/api/auth/sign-up on HTTPS", () => {
 
 const { handler: signInHandler, dispose: disposeSignIn } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
-    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv, TestEmails])),
     { disableLogger: true }
   )
 );
@@ -515,7 +517,7 @@ const signInByLogin = (body: {
 
 const { handler: loginHandler, dispose: disposeLogin } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
-    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv, TestEmails])),
     { disableLogger: true }
   )
 );
@@ -598,7 +600,7 @@ describe("/api/auth/sign-in, without a login", () => {
 const { handler: signOutHandler, dispose: disposeSignOut } = lazyWebHandler(
   () =>
     HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv, TestEmails])),
       { disableLogger: true }
     )
 );
@@ -677,7 +679,7 @@ const devSignIn = (email: string): Request =>
 describe("pnpm db:seed", () => {
   const { handler, dispose } = lazyWebHandler(() =>
     HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([SeededDatabase, TestEnv])),
+      AppLayer.pipe(Layer.provide([SeededDatabase, TestEnv, TestEmails])),
       { disableLogger: true }
     )
   );
@@ -706,6 +708,7 @@ describe("/api/auth/dev-sign-in in development", () => {
       AppLayer.pipe(
         Layer.provide([
           SeededDatabase,
+          TestEmails,
           ConfigProvider.layer(
             ConfigProvider.fromEnvRecord({
               APP_URL: TEST_APP_URL,
@@ -759,7 +762,7 @@ describe("/api/auth/dev-sign-in in development", () => {
 describe("/api/auth/dev-sign-in outside development", () => {
   const { handler, dispose } = lazyWebHandler(() =>
     HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([SeededDatabase, TestEnv])),
+      AppLayer.pipe(Layer.provide([SeededDatabase, TestEnv, TestEmails])),
       { disableLogger: true }
     )
   );
@@ -781,7 +784,7 @@ describe("pnpm db:seed run twice", () => {
 
   const { handler, dispose } = lazyWebHandler(() =>
     HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([SeededTwice, TestEnv])),
+      AppLayer.pipe(Layer.provide([SeededTwice, TestEnv, TestEmails])),
       { disableLogger: true }
     )
   );
@@ -864,10 +867,13 @@ const withDatabase = (
   const memoMap = Layer.makeMemoMapUnsafe();
 
   const { handler, dispose } = lazyWebHandler(() =>
-    HttpRouter.toWebHandler(routes.pipe(Layer.provide([Database, TestEnv])), {
-      disableLogger: true,
-      memoMap,
-    })
+    HttpRouter.toWebHandler(
+      routes.pipe(Layer.provide([Database, TestEnv, TestEmails])),
+      {
+        disableLogger: true,
+        memoMap,
+      }
+    )
   );
 
   const database = ManagedRuntime.make(Database, { memoMap });

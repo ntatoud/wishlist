@@ -506,5 +506,7 @@
   "legal_links_privacy": "Privacy",
   "auth_sign_up_privacy_notice": "By creating an account, you accept {link}",
   "auth_sign_up_privacy_link": "the privacy policy",
-  "legal_back": "Back to Zenvie"
+  "legal_back": "Back to Zenvie",
+  "email_welcome_subject": "Welcome to Zenvie",
+  "email_welcome_text": "Hi {displayName},\n\nWelcome to Zenvie! Your handle is @{handle}: your friends find you with it.\n\nStart your first Wishlist: {appUrl}\n\nThe Zenvie team"
 }

@@ -14,6 +14,8 @@ import {
 } from "@zenvie/contracts/wishlists/friend-wishlist";
 
 import { nameTransforms } from "#/modules/database/index.ts";
+import { EmailNotSent, Emails } from "#/modules/emails/index.ts";
+import type { Email } from "#/modules/emails/index.ts";
 import type { Templates } from "#/modules/testing/templates.ts";
 
 // Tests build the app as the host does (`src/handler.ts`).
@@ -60,6 +62,30 @@ export const TEST_APP_URL = "http://localhost:3000";
 export const TestEnv = ConfigProvider.layer(
   ConfigProvider.fromEnvRecord({ APP_URL: TEST_APP_URL })
 );
+
+/**
+ * `Emails` that records each email in `sent` instead of sending it, or, when
+ * `failing`, refuses each one as an SMTP server that is down would.
+ */
+export const recordedEmails = (
+  options: { readonly failing?: boolean } = {}
+) => {
+  const sent: Email[] = [];
+
+  const layer = Layer.succeed(Emails, {
+    send: (email) =>
+      options.failing === true
+        ? Effect.fail(new EmailNotSent({ cause: new Error("SMTP is down") }))
+        : Effect.sync(() => {
+            sent.push(email);
+          }),
+  });
+
+  return { layer, sent };
+};
+
+/** `Emails` for a test that reads none of them: each one is dropped. */
+export const TestEmails = recordedEmails().layer;
 
 /** What the web app sends: its own origin, and the CSRF header of its client. */
 export const browserHeaders = {
