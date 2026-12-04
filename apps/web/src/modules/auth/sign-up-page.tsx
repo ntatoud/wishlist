@@ -61,16 +61,21 @@ export const SignUpPage = ({
           </SwitchPageLink>
         </div>
         <div className={stepClass(signUp.shownStep === 2)}>
-          {/* Above the title, as on the legal pages. Step 2 follows step 1
-              in this tab: it goes back. */}
-          <div className="flex flex-col gap-2">
-            <BackButton
-              from="/sign-up"
-              label={m.common_back()}
-              search={(previous) => ({ ...previous, step: undefined })}
-              to="."
-              withText
-            />
+          {/* Above the title, as on the legal pages. From `sm`, where the
+              column is a card (PublicLayout), above the card instead, out of
+              the flow: the title stays put. 2.5rem is the card's padding
+              (`sm:p-8`) and a gap. Step 2 follows step 1 in this tab: it
+              goes back. */}
+          <div className="flex flex-col gap-2 sm:relative">
+            <div className="flex sm:absolute sm:bottom-[calc(100%+2.5rem)] sm:-left-8">
+              <BackButton
+                from="/sign-up"
+                label={m.common_back()}
+                search={(previous) => ({ ...previous, step: undefined })}
+                to="."
+                withText
+              />
+            </div>
             <PublicPageHeader
               title={m.auth_sign_up_profile_title()}
               description={m.auth_sign_up_profile_description()}
