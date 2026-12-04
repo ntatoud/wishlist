@@ -36,32 +36,32 @@ export class Feedback extends Context.Service<
       const sql = yield* SqlClient.SqlClient;
 
       // The lock on the User holds the limit when two sends race.
-      const count = Effect.fn("Feedback.count")(function* count(
-        userId: string,
-        now: DateTime.Utc
-      ) {
-        yield* queries.lockUser(userId);
+      const reserveSend = Effect.fn("Feedback.reserveSend")(
+        function* reserveSend(userId: string, now: DateTime.Utc) {
+          yield* queries.lockUser(userId);
 
-        const since = DateTime.subtractDuration(now, WINDOW);
+          const since = DateTime.subtractDuration(now, WINDOW);
 
-        const sent = yield* queries.sentSince(
-          userId,
-          DateTime.toDateUtc(since)
-        );
-
-        if (sent.count >= FEEDBACK_LIMIT && sent.first !== null) {
-          return yield* Effect.fail(
-            FeedbackLimitReached.make({
-              retryAt: DateTime.addDuration(
-                DateTime.fromDateUnsafe(sent.first),
-                WINDOW
-              ),
-            })
+          const sent = yield* queries.sentSince(
+            userId,
+            DateTime.toDateUtc(since)
           );
-        }
 
-        return yield* queries.insert(userId, DateTime.toDateUtc(now));
-      }, inTransaction(sql));
+          if (sent.count >= FEEDBACK_LIMIT && sent.first !== null) {
+            return yield* Effect.fail(
+              FeedbackLimitReached.make({
+                retryAt: DateTime.addDuration(
+                  DateTime.fromDateUnsafe(sent.first),
+                  WINDOW
+                ),
+              })
+            );
+          }
+
+          return yield* queries.insert(userId, DateTime.toDateUtc(now));
+        },
+        inTransaction(sql)
+      );
 
       const send = Effect.fn("Feedback.send")(function* send(
         userId: string,
@@ -69,7 +69,7 @@ export class Feedback extends Context.Service<
       ) {
         const now = yield* DateTime.now;
 
-        yield* count(userId, now);
+        yield* reserveSend(userId, now);
 
         // Every User's rows past the window, outside the User's lock: no
         // row outlives the window by more than the next send.

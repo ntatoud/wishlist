@@ -206,6 +206,15 @@ describe("feedback", () => {
   });
 
   describe("the issue a Feedback would file", () => {
+    it("cuts its title between characters, never inside an emoji", async () => {
+      const user = await signUp();
+      const text = `${"a".repeat(58)}😀 and the rest`;
+
+      await statusOf(user, feedbackBody({ text }));
+
+      expect(loggedIssue().title).toBe(`${"a".repeat(58)}😀…`);
+    });
+
     it("is logged: the text's start as title, the text and its context as body", async () => {
       const user = await signUp();
 

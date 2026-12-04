@@ -29,18 +29,21 @@ const DISPLAYS: Record<typeof FeedbackContext.Type.display, string> = {
   tab: "Browser tab",
 };
 
-/** The text on one line, cut to 60 characters on a word boundary. */
+/**
+ * The text on one line, cut to 60 characters on a word boundary. Counts code
+ * points, so a cut never splits an emoji's surrogate pair.
+ */
 const titleOf = (text: string) => {
-  const line = text.replaceAll(/\s+/gu, " ").trim();
+  const characters = [...text.replaceAll(/\s+/gu, " ").trim()];
 
-  if (line.length <= TITLE_MAX_LENGTH) {
-    return line;
+  if (characters.length <= TITLE_MAX_LENGTH) {
+    return characters.join("");
   }
 
-  const cut = line.slice(0, TITLE_MAX_LENGTH - ELLIPSIS.length);
+  const cut = characters.slice(0, TITLE_MAX_LENGTH - ELLIPSIS.length);
   const space = cut.lastIndexOf(" ");
 
-  return `${(space >= TITLE_MIN_CUT ? cut.slice(0, space) : cut).trimEnd()}${ELLIPSIS}`;
+  return `${(space >= TITLE_MIN_CUT ? cut.slice(0, space) : cut).join("").trimEnd()}${ELLIPSIS}`;
 };
 
 // A zero-width space after `@`: GitHub notifies no one, and it reads the same.
