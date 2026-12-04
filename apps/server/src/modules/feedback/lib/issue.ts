@@ -18,6 +18,8 @@ const TITLE_MIN_CUT = 40;
 
 const ELLIPSIS = "…";
 
+const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
+
 const LABELS: Record<typeof FeedbackKind.Type, readonly string[]> = {
   bug: ["feedback", "triage", "type:bug"],
   idea: ["feedback", "triage", "type:feature"],
@@ -30,11 +32,14 @@ const DISPLAYS: Record<typeof FeedbackContext.Type.display, string> = {
 };
 
 /**
- * The text on one line, cut to 60 characters on a word boundary. Counts code
- * points, so a cut never splits an emoji's surrogate pair.
+ * The text on one line, cut to 60 characters on a word boundary. Counts
+ * graphemes, so a cut never splits an emoji.
  */
 const titleOf = (text: string) => {
-  const characters = [...text.replaceAll(/\s+/gu, " ").trim()];
+  const characters = Array.from(
+    graphemes.segment(text.replaceAll(/\s+/gu, " ").trim()),
+    ({ segment }) => segment
+  );
 
   if (characters.length <= TITLE_MAX_LENGTH) {
     return characters.join("");
