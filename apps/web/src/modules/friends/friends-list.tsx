@@ -5,6 +5,7 @@ import { ChevronRightIcon, UsersIcon } from "lucide-react";
 import type { Friend } from "@zenvie/contracts/friends/friend";
 import { formatDate } from "@zenvie/i18n/format";
 import { m } from "@zenvie/i18n/messages";
+import { ListCard } from "@zenvie/ui/list-card";
 import { Skeleton } from "@zenvie/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
@@ -33,7 +34,7 @@ const NoFriends = () => (
 );
 
 const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => (
-  <ul className="bg-card divide-y overflow-hidden rounded-2xl border">
+  <ListCard>
     {friends.map((friend) => (
       <li
         className="has-[a:hover]:bg-muted/60 has-[a:active]:bg-muted flex items-center gap-1 pr-2 transition-colors"
@@ -71,7 +72,7 @@ const Friends = ({ friends }: { readonly friends: readonly Friend[] }) => (
         <FriendMenu friend={friend} />
       </li>
     ))}
-  </ul>
+  </ListCard>
 );
 
 const SKELETON_ROWS = [0, 1, 2] as const;

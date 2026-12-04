@@ -4,6 +4,7 @@ import { useId } from "react";
 
 import type { ReservedGroup as Group } from "@zenvie/contracts/wishlists/reserved";
 import { m } from "@zenvie/i18n/messages";
+import { ListCard } from "@zenvie/ui/list-card";
 
 import { ReservedItem } from "#/modules/reserved/reserved-item.tsx";
 
@@ -31,7 +32,7 @@ export const ReservedGroup = ({
           />
         </Link>
       </h2>
-      <ul className="bg-card flex flex-col divide-y overflow-hidden rounded-2xl border">
+      <ListCard className="flex flex-col">
         {reservations.map((reservation) => (
           <ReservedItem
             key={reservation.wishId}
@@ -39,7 +40,7 @@ export const ReservedGroup = ({
             reservation={reservation}
           />
         ))}
-      </ul>
+      </ListCard>
     </section>
   );
 };

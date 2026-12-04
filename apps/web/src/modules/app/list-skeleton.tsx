@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { ListCard } from "@zenvie/ui/list-card";
+
 /**
  * A list's card while it loads: one row of `children` per item of `rows`.
  * Hidden from a screen reader, which hears the loading status instead.
@@ -16,15 +18,12 @@ export const ListSkeleton = ({
   readonly rowClassName: string;
   readonly rows: readonly number[];
 }) => (
-  <ul
-    aria-hidden="true"
-    className="bg-card divide-y overflow-hidden rounded-2xl border"
-  >
+  <ListCard aria-hidden="true">
     {leading}
     {rows.map((row) => (
       <li className={rowClassName} key={row}>
         {children}
       </li>
     ))}
-  </ul>
+  </ListCard>
 );
