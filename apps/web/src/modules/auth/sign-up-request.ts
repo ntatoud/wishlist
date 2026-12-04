@@ -29,6 +29,7 @@ export const requestSignUp = (values: typeof SignUpInput.Encoded) =>
             })
           ),
       },
-      (cause) => Effect.fail(new SubmitFailedError(m.auth_sign_up_failed(), { cause }))
+      (cause) =>
+        Effect.fail(new SubmitFailedError(m.auth_sign_up_failed(), { cause }))
     )
   );

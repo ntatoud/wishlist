@@ -1,12 +1,12 @@
-import { useMutation } from "@tanstack/react-query";
-import { Schema } from "effect";
+import { useQueryClient } from "@tanstack/react-query";
+import { Effect, Schema } from "effect";
 
 import type { FriendWish } from "@zenvie/contracts/wishlists/friend-wishlist";
 import { ReservationComment } from "@zenvie/contracts/wishlists/reservation";
 import {
   optionalText,
-  orSubmitFailed,
   schemaFormOptions,
+  SubmitFailedError,
   useAppForm,
 } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
@@ -22,7 +22,6 @@ import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import {
-  isStaleRefusal,
   refetchReservations,
   settleStaleRefusal,
 } from "#/modules/friends/friend-wishes.ts";
@@ -43,43 +42,55 @@ const valuesOf = (wish: ReservableWish) => ({
   comment: wish.reservation?.comment ?? "",
 });
 
-const useReservationMutations = (controller: ResponsiveDialogController) => {
-  const onStaleRefusal = async (
-    refusal: StaleRefusal,
-    context: Parameters<typeof refetchReservations>[0]
-  ) => {
-    controller.close();
-    await settleStaleRefusal(refusal, context);
-  };
+/** The request of either submit: the Wish, and the comment. */
+interface ReservationRequest {
+  readonly params: { readonly id: string };
+  readonly payload: typeof ReservationForm.Type;
+}
 
-  // fallow-ignore-start code-duplication -- one `onError` per mutation: a shared one would type its error, variables and result as unknown
-  const reserve = useMutation(
-    api.wishlists.reserveWish.mutationOptions({
-      onError: async (error, _variables, _onMutateResult, context) => {
-        if (isStaleRefusal(error)) {
-          await onStaleRefusal(error, context);
-        }
-      },
-      onSuccess: async (_data, _variables, _onMutateResult, context) => {
+const useReservationRequests = (controller: ResponsiveDialogController) => {
+  const client = useQueryClient();
+
+  // Refused because the page is out of date: the dialog closes, a toast says
+  // why, and the Wishlist is read again.
+  const settleStale = (refusal: StaleRefusal) =>
+    Effect.promise(async () => {
+      controller.close();
+      await settleStaleRefusal(refusal, { client });
+    });
+
+  const refetch = Effect.promise(async () => {
+    await refetchReservations({ client });
+  });
+
+  const reserve = (request: ReservationRequest) =>
+    api.wishlists.reserveWish.effect(request).pipe(
+      Effect.tap(() => {
         toast.success(m.friends_wish_reserved_toast());
-        await refetchReservations(context);
-      },
-    })
-  );
 
-  const edit = useMutation(
-    api.wishlists.editReservation.mutationOptions({
-      onError: async (error, _variables, _onMutateResult, context) => {
-        if (isStaleRefusal(error)) {
-          await onStaleRefusal(error, context);
-        }
-      },
-      onSuccess: async (_data, _variables, _onMutateResult, context) => {
-        await refetchReservations(context);
-      },
-    })
-  );
-  // fallow-ignore-end code-duplication
+        return refetch;
+      }),
+      Effect.tapErrorTag(
+        ["WishAlreadyReserved", "WishArchived", "WishNotFound"],
+        settleStale
+      ),
+      Effect.mapError(
+        (cause) =>
+          new SubmitFailedError(m.friends_wish_reserve_failed(), { cause })
+      )
+    );
+
+  const edit = (request: ReservationRequest) =>
+    api.wishlists.editReservation.effect(request).pipe(
+      Effect.tap(() => refetch),
+      Effect.tapErrorTag(["ReservationNotFound", "WishNotFound"], settleStale),
+      Effect.mapError(
+        (cause) =>
+          new SubmitFailedError(m.friends_wish_edit_comment_failed(), {
+            cause,
+          })
+      )
+    );
 
   return { edit, reserve };
 };
@@ -88,22 +99,16 @@ const useReservationForm = (
   wish: ReservableWish,
   controller: ResponsiveDialogController
 ) => {
-  const { edit, reserve } = useReservationMutations(controller);
+  const { edit, reserve } = useReservationRequests(controller);
 
   return useAppForm({
     ...schemaFormOptions(ReservationForm, valuesOf(wish)),
     onSubmit: async ({ value }) => {
       const request = { params: { id: wish.id }, payload: decode(value) };
 
-      await (wish.reservation === null
-        ? orSubmitFailed(
-            reserve.mutateAsync(request),
-            m.friends_wish_reserve_failed()
-          )
-        : orSubmitFailed(
-            edit.mutateAsync(request),
-            m.friends_wish_edit_comment_failed()
-          ));
+      await Effect.runPromise(
+        wish.reservation === null ? reserve(request) : edit(request)
+      );
       controller.close();
     },
   });

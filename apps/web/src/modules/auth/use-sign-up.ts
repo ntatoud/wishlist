@@ -13,8 +13,8 @@ import {
 import type { SubmitFailedError } from "@zenvie/form";
 
 import { useSwitchUser } from "#/modules/auth/current-user.ts";
-import { withStep } from "#/modules/auth/sign-up-search.ts";
 import { requestSignUp } from "#/modules/auth/sign-up-request.ts";
+import { withStep } from "#/modules/auth/sign-up-search.ts";
 import { suggestHandle } from "#/modules/auth/suggest-handle.ts";
 
 /** Step 1: how the User signs in. */

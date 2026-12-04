@@ -1,4 +1,3 @@
-import { useMutation } from "@tanstack/react-query";
 import { Effect } from "effect";
 import { useState } from "react";
 
@@ -29,27 +28,24 @@ const usePictureForm = (
   controller: ResponsiveDialogController
 ) => {
   const updateCurrentUser = useUpdateCurrentUser();
-  const upload = useMutation(api.me.setPicture.mutationOptions());
 
   return useAppForm({
     defaultValues: {},
     onSubmit: async () => {
       const { pictureHash } = await Effect.runPromise(
-        Effect.tryPromise({
-          catch: (error) =>
-            new SubmitFailedError(m.account_picture_failed(), {
-              cause: error,
-            }),
-          try: async () => {
-            if (src === null || area === null) {
-              throw new Error("No crop yet.");
-            }
+        Effect.tryPromise(async () => {
+          if (src === null || area === null) {
+            throw new Error("No crop yet.");
+          }
 
-            return await upload.mutateAsync({
-              payload: await cropToWebp(src, area),
-            });
-          },
-        })
+          return await cropToWebp(src, area);
+        }).pipe(
+          Effect.flatMap((payload) => api.me.setPicture.effect({ payload })),
+          Effect.mapError(
+            (cause) =>
+              new SubmitFailedError(m.account_picture_failed(), { cause })
+          )
+        )
       );
 
       await updateCurrentUser({ ...user, pictureHash });

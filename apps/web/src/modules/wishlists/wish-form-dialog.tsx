@@ -194,7 +194,7 @@ const WishForm = ({
  * controller opens it with: empty for `null`, that Wish otherwise. `setup`
  * gives, for that Wish, its words, whether it ends with the choice of a Friend
  * adding a Secret Wish ("I'm giving it", the default, or "Just so you know"),
- * and the request that sends it, which rejects as `orSubmitFailed` says.
+ * and the request that sends it, which rejects with `SubmitFailedError`.
  */
 export const WishFormDialog = <Wish extends WishContent>({
   controller,

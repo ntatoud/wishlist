@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Effect, Schema } from "effect";
 
@@ -7,7 +7,6 @@ import {
   EventDate,
   NewWishlist,
   WISHLIST_LIMIT,
-  WishlistLimitReached,
 } from "@zenvie/contracts/wishlists/wishlist";
 import {
   optionalText,
@@ -60,36 +59,40 @@ const emptyWishlist: typeof NewWishlistForm.Encoded = {
   name: "",
 };
 
-const isLimitReached = Schema.is(WishlistLimitReached);
-
 const useCreateWishlistForm = () => {
   const navigate = useNavigate();
 
-  const create = useMutation(
-    api.wishlists.create.mutationOptions({
-      onSuccess: async (_data, _variables, _onMutateResult, context) => {
-        // A new Wishlist is a little celebration: it snows in the Christmas theme.
-        letItSnow();
-        await refetchWishlists(context);
-      },
-    })
-  );
+  const client = useQueryClient();
 
   return useAppForm({
     ...schemaFormOptions(NewWishlistForm, emptyWishlist),
     onSubmit: async ({ value }) => {
       const created = await Effect.runPromise(
-        Effect.tryPromise({
-          catch: (error) =>
-            new SubmitFailedError(
-              isLimitReached(error)
-                ? m.wishlists_limit_reached({ limit: WISHLIST_LIMIT })
-                : m.wishlists_create_failed(),
-              { cause: error }
-            ),
-          try: async () =>
-            await create.mutateAsync({ payload: decodeNewWishlist(value) }),
-        })
+        api.wishlists.create.effect({ payload: decodeNewWishlist(value) }).pipe(
+          Effect.tap(() =>
+            Effect.promise(async () => {
+              // A new Wishlist is a little celebration: it snows in the
+              // Christmas theme.
+              letItSnow();
+              await refetchWishlists({ client });
+            })
+          ),
+          Effect.catchTags(
+            {
+              WishlistLimitReached: (cause) =>
+                Effect.fail(
+                  new SubmitFailedError(
+                    m.wishlists_limit_reached({ limit: WISHLIST_LIMIT }),
+                    { cause }
+                  )
+                ),
+            },
+            (cause) =>
+              Effect.fail(
+                new SubmitFailedError(m.wishlists_create_failed(), { cause })
+              )
+          )
+        )
       );
 
       await navigate({ params: { id: created.id }, to: "/wishlists/$id" });

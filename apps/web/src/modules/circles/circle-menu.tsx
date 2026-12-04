@@ -60,12 +60,16 @@ export const CircleMenu = ({ circle }: { readonly circle: Circle }) => {
         failed={m.circles_rename_failed()}
         initialName={circle.name}
         save={(payload) =>
-          api.circles.rename.effect({ params: { id: circle.id }, payload }).pipe(
-            // Renamed, or found gone: either way the list is read again.
-            Effect.ensuring(
-              Effect.promise(async () => await refetchCircles({ client }))
+          api.circles.rename
+            .effect({ params: { id: circle.id }, payload })
+            .pipe(
+              // Renamed, or found gone: either way the list is read again.
+              Effect.ensuring(
+                Effect.promise(async () => {
+                  await refetchCircles({ client });
+                })
+              )
             )
-          )
         }
         submitLabel={m.circles_rename()}
         title={m.circles_rename_title({ name: circle.name })}

@@ -1,4 +1,8 @@
+import { useQueryClient } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
+import { Effect } from "effect";
+
+import { SubmitFailedError } from "@zenvie/form";
 
 import { api } from "#/lib/api.ts";
 
@@ -28,4 +32,29 @@ export const refetchWishes = async ({
     client.invalidateQueries({ queryKey: api.wishlists.wishes.key() }),
     client.invalidateQueries({ queryKey: api.wishlists.history.key() }),
   ]);
+};
+
+/**
+ * The submit of a form that changes a Wishlist or a Wish: it sends `request`,
+ * then `refetch` reads what changed again; any failure says `failed`.
+ */
+export const useSubmitChange = (
+  refetch: (context: { readonly client: QueryClient }) => Promise<void>
+) => {
+  const client = useQueryClient();
+
+  return async <A, E>(
+    request: Effect.Effect<A, E>,
+    failed: string
+  ): Promise<A> =>
+    await Effect.runPromise(
+      request.pipe(
+        Effect.tap(() =>
+          Effect.promise(async () => {
+            await refetch({ client });
+          })
+        ),
+        Effect.mapError((cause) => new SubmitFailedError(failed, { cause }))
+      )
+    );
 };

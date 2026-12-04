@@ -13,4 +13,3 @@ export const refetchCircles = async ({
 }): Promise<void> => {
   await client.invalidateQueries({ queryKey: api.circles.key() });
 };
-

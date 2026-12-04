@@ -8,7 +8,7 @@ export type { SchemaFormOptions } from "#/schema-form-options.ts";
 
 export { optionalText } from "#/optional-text.ts";
 
-export { orSubmitFailed, SubmitFailedError } from "#/submit-failed.ts";
+export { SubmitFailedError } from "#/submit-failed.ts";
 
 export { useAppForm, withFieldGroup } from "#/use-app-form.ts";
 

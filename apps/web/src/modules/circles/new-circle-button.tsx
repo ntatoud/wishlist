@@ -35,13 +35,13 @@ export const NewCircleButton = ({
         failed={m.circles_create_failed()}
         initialName=""
         save={(payload) =>
-          api.circles.create
-            .effect({ payload })
-            .pipe(
-              Effect.tap(() =>
-                Effect.promise(async () => await refetchCircles({ client }))
-              )
+          api.circles.create.effect({ payload }).pipe(
+            Effect.tap(() =>
+              Effect.promise(async () => {
+                await refetchCircles({ client });
+              })
             )
+          )
         }
         submitLabel={m.circles_create_submit()}
         title={m.circles_create_title()}

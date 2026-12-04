@@ -27,8 +27,8 @@ export const useSaveMemberships = (
     api.circles.removeFriend
       .effect({ params })
       .pipe(
-        Effect.catchTag("FriendNotFound", (error) =>
-          friendMayBeGone ? Effect.void : Effect.fail(error)
+        Effect.catchTag("FriendNotFound", (gone) =>
+          friendMayBeGone ? Effect.void : Effect.fail(gone)
         )
       );
 
@@ -61,7 +61,9 @@ export const useSaveMemberships = (
       }),
       // Saved or not, some may have changed: the counts and members are read again.
       Effect.ensuring(
-        Effect.promise(async () => await refetchCircles({ client }))
+        Effect.promise(async () => {
+          await refetchCircles({ client });
+        })
       )
     );
   };

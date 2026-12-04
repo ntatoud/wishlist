@@ -8,7 +8,7 @@
  * suppression comment and a reviewer's eye on this file. `LIMIT` caps the
  * total: only a human raises it.
  */
-export const LIMIT = 28;
+export const LIMIT = 27;
 
 export const TOLERATED = {
   "apps/server/src/modules/wishlists/lib/wish-queries.ts": {
@@ -20,9 +20,6 @@ export const TOLERATED = {
   "apps/web/src/modules/easter-egg/christmas/still-snow.tsx": {
     "no-magic-numbers": 1,
     "shadcn/no-raw-colors": 2,
-  },
-  "apps/web/src/modules/friends/reservation-dialog.tsx": {
-    "fallow/code-duplication": 1,
   },
   "apps/web/src/modules/preferences/preferences-provider.tsx": {
     "react/hook-use-state": 1,

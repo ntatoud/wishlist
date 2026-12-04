@@ -1,13 +1,13 @@
-import { useMutation } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { Effect } from "effect";
 
 import type { FriendSecretWish } from "@zenvie/contracts/wishlists/friend-wishlist";
-import { orSubmitFailed } from "@zenvie/form";
+import { SubmitFailedError } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
 import {
-  isStaleRefusal,
   refetchReservations,
   settleStaleRefusal,
 } from "#/modules/friends/friend-wishes.ts";
@@ -31,27 +31,11 @@ const useSecretWishMutation = (
   target: SecretWishTarget,
   controller: ResponsiveDialogController<SecretWish | null>
 ) => {
-  const add = useMutation(
-    api.wishlists.addSecretWish.mutationOptions({
-      onSuccess: async (_data, _variables, _onMutateResult, context) => {
-        await refetchReservations(context);
-      },
-    })
-  );
+  const client = useQueryClient();
 
-  const edit = useMutation(
-    api.wishlists.editSecretWish.mutationOptions({
-      onError: async (error, _variables, _onMutateResult, context) => {
-        if (isStaleRefusal(error)) {
-          controller.close();
-          await settleStaleRefusal(error, context);
-        }
-      },
-      onSuccess: async (_data, _variables, _onMutateResult, context) => {
-        await refetchReservations(context);
-      },
-    })
-  );
+  const refetch = Effect.promise(async () => {
+    await refetchReservations({ client });
+  });
 
   const description = m.friends_secret_wish_add_description({
     name: target.ownerName,
@@ -63,12 +47,21 @@ const useSecretWishMutation = (
       return {
         offerGiving: true,
         onSubmit: async ({ giving, payload }: WishSubmission) => {
-          await orSubmitFailed(
-            add.mutateAsync({
-              params: { handle: target.handle, id: target.wishlistId },
-              payload: { ...payload, reserve: giving },
-            }),
-            m.friends_secret_wish_add_failed()
+          await Effect.runPromise(
+            api.wishlists.addSecretWish
+              .effect({
+                params: { handle: target.handle, id: target.wishlistId },
+                payload: { ...payload, reserve: giving },
+              })
+              .pipe(
+                Effect.tap(() => refetch),
+                Effect.mapError(
+                  (cause) =>
+                    new SubmitFailedError(m.friends_secret_wish_add_failed(), {
+                      cause,
+                    })
+                )
+              )
           );
         },
         words: {
@@ -82,9 +75,26 @@ const useSecretWishMutation = (
     return {
       offerGiving: false,
       onSubmit: async ({ payload }: WishSubmission) => {
-        await orSubmitFailed(
-          edit.mutateAsync({ params: { id: wish.id }, payload }),
-          m.friends_secret_wish_edit_failed()
+        await Effect.runPromise(
+          api.wishlists.editSecretWish
+            .effect({ params: { id: wish.id }, payload })
+            .pipe(
+              Effect.tap(() => refetch),
+              // Gone since the page was read: the dialog closes, a toast says
+              // why, and the Wishlist is read again.
+              Effect.tapErrorTag("WishNotFound", (refusal) =>
+                Effect.promise(async () => {
+                  controller.close();
+                  await settleStaleRefusal(refusal, { client });
+                })
+              ),
+              Effect.mapError(
+                (cause) =>
+                  new SubmitFailedError(m.friends_secret_wish_edit_failed(), {
+                    cause,
+                  })
+              )
+            )
         );
       },
       words: {

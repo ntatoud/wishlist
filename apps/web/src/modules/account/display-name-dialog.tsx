@@ -1,9 +1,8 @@
-import { useMutation } from "@tanstack/react-query";
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 
 import { ChangeDisplayName } from "@zenvie/contracts/auth/change-display-name";
 import type { User } from "@zenvie/contracts/auth/current-user";
-import { orSubmitFailed, schemaFormOptions, useAppForm } from "@zenvie/form";
+import { schemaFormOptions, SubmitFailedError, useAppForm } from "@zenvie/form";
 import { m } from "@zenvie/i18n/messages";
 import {
   ResponsiveDialog,
@@ -24,20 +23,25 @@ const useDisplayNameForm = (
 ) => {
   const updateCurrentUser = useUpdateCurrentUser();
 
-  const change = useMutation(
-    api.me.changeDisplayName.mutationOptions({
-      onSuccess: async (changed) => {
-        await updateCurrentUser(changed);
-      },
-    })
-  );
-
   return useAppForm({
     ...schemaFormOptions(ChangeDisplayName, { displayName: user.displayName }),
     onSubmit: async ({ value }) => {
-      await orSubmitFailed(
-        change.mutateAsync({ payload: decodeChangeDisplayName(value) }),
-        m.account_display_name_failed()
+      await Effect.runPromise(
+        api.me.changeDisplayName
+          .effect({ payload: decodeChangeDisplayName(value) })
+          .pipe(
+            Effect.flatMap((changed) =>
+              Effect.tryPromise(async () => {
+                await updateCurrentUser(changed);
+              })
+            ),
+            Effect.mapError(
+              (cause) =>
+                new SubmitFailedError(m.account_display_name_failed(), {
+                  cause,
+                })
+            )
+          )
       );
       controller.close();
     },
