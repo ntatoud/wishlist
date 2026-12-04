@@ -28,6 +28,8 @@ const validationWording: ValidationWording = {
   validation_email_required: m.validation_email_required,
   validation_email_too_long: m.validation_email_too_long,
   validation_event_date_invalid: m.validation_event_date_invalid,
+  validation_feedback_text_too_long: m.validation_feedback_text_too_long,
+  validation_feedback_text_too_short: m.validation_feedback_text_too_short,
   validation_handle_invalid: m.validation_handle_invalid,
   validation_handle_required: m.validation_handle_required,
   validation_handle_too_long: m.validation_handle_too_long,

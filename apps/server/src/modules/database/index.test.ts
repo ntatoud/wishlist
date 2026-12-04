@@ -45,6 +45,7 @@ const migratesOnce = Effect.gen(function* migratesOnce() {
       "circles",
       "effect_sql_migrations",
       "feature_flags",
+      "feedback_sends",
       "friendships",
       "reservations",
       "user_pictures",

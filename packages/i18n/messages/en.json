@@ -359,6 +359,8 @@
   "validation_circle_name_forbidden_character": "Remove the invisible character.",
   "validation_currency_invalid": "Choose a currency.",
   "validation_event_date_invalid": "Enter a valid date.",
+  "validation_feedback_text_too_short": "Write at least {min} characters.",
+  "validation_feedback_text_too_long": "Keep it to {max} characters.",
   "wishes_add": "Add a Wish",
   "wishes_add_title": "Add a Wish",
   "wishes_add_submit": "Add",

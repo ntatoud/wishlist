@@ -1,0 +1,60 @@
+import { Layer } from "effect";
+import { HttpRouter } from "effect/http";
+import { afterAll, describe, expect, it } from "vite-plus/test";
+
+import { FEEDBACK_LIMIT } from "@wishlist/contracts/feedback/feedback";
+
+import { AppLayer } from "#/app.ts";
+import {
+  apiRequest as request,
+  feedbackBody,
+  hasRacePostgres,
+  lazyWebHandler,
+  makeRaceDatabase,
+  sendFeedbackTimes,
+  signUpUser,
+  TestEnv,
+} from "#/modules/testing/index.ts";
+
+// Two sends on a real Postgres, both started while a third connection holds
+// the User's row. Skipped without RACE_DATABASE_URL.
+describe.skipIf(!hasRacePostgres)("racing two Feedback sends", () => {
+  const database = makeRaceDatabase();
+
+  const { handler, dispose } = lazyWebHandler(() =>
+    HttpRouter.toWebHandler(
+      AppLayer.pipe(Layer.provide([database.layer, TestEnv])),
+      { disableLogger: true }
+    )
+  );
+
+  afterAll(async () => {
+    await dispose();
+    await database.drop();
+  });
+
+  const send = async (cookie: string) =>
+    await handler(request("POST", "/feedback", cookie, feedbackBody()));
+
+  it("lets only one past the limit's last place", async () => {
+    const user = await signUpUser(handler, "race_feedback");
+
+    await sendFeedbackTimes(handler, user, FEEDBACK_LIMIT - 1);
+
+    const release = await database.holdRow("users", user.id);
+
+    const first = send(user.cookie);
+    const second = send(user.cookie);
+
+    await database.untilWaiting(2);
+    await release();
+
+    const responses = await Promise.all([first, second]);
+
+    const statuses = responses
+      .map(({ status }) => status)
+      .toSorted((a, b) => a - b);
+
+    expect(statuses).toStrictEqual([204, 429]);
+  });
+});
