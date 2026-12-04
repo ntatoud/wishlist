@@ -22,11 +22,14 @@ const FRAME =
  */
 export const PublicLayout = ({
   children,
+  fill = false,
   framed = true,
   legalLinks = true,
   width = "narrow",
 }: {
   readonly children: ReactNode;
+  /** The column takes the height left under the header, for a page that spreads over the screen. */
+  readonly fill?: boolean;
   /** In a card from `sm`; a dead end stands on the page without one. */
   readonly framed?: boolean;
   /** Off on the legal pages themselves, which would link to themselves. */
@@ -49,7 +52,7 @@ export const PublicLayout = ({
       className={`px-safe-4 flex flex-1 flex-col pt-8 ${JUSTIFY[width]} ${legalLinks ? "" : "pb-safe-8"}`}
     >
       <div
-        className={`motion-safe:animate-rise mx-auto flex w-full flex-col gap-6 ${WIDTHS[width]} ${framed ? FRAME : ""}`}
+        className={`motion-safe:animate-rise mx-auto flex w-full flex-col gap-6 ${WIDTHS[width]} ${framed ? FRAME : ""} ${fill ? "flex-1" : ""}`}
       >
         {children}
       </div>

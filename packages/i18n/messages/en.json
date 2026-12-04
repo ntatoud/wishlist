@@ -531,5 +531,19 @@
   "tour_secret_wishes_title": "Secret Wishes",
   "tour_secret_wishes_description": "Know what a Friend wants without having listed it? Add it to their Wishlist as a Secret Wish: they never learn it exists.",
   "admin_feature_flags_tour_label": "Tour",
-  "admin_feature_flags_tour_description": "Offers a short walk through the app at /welcome, right after Sign-up."
+  "admin_feature_flags_tour_description": "Offers a short walk through the app at /welcome, right after Sign-up.",
+  "tour_sample_wishlist": "My birthday",
+  "tour_sample_wish_teapot": "Ceramic teapot",
+  "tour_sample_wish_boots": "Hiking boots",
+  "tour_sample_wish_novel": "A good novel",
+  "tour_sample_wish_camera": "Instant camera",
+  "tour_sample_friend_lea": "Léa",
+  "tour_sample_friend_tom": "Tom",
+  "tour_sample_friend_ines": "Inès",
+  "tour_sample_circle": "Family",
+  "tour_sample_invite_link": "zenvie.app/invite/…",
+  "tour_sample_audience": "{wishlist}: seen by {circle} only",
+  "tour_sample_friends_see": "Your Friends see",
+  "tour_sample_you_see": "You see",
+  "tour_sample_friend_wishlist": "{name}'s Wishlist"
 }

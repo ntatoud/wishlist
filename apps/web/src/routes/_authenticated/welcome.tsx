@@ -10,7 +10,7 @@ import { assertTourOn } from "#/modules/tour/guard.ts";
 import { TourPage } from "#/modules/tour/tour-page.tsx";
 
 const WelcomeRoute = () => (
-  <PublicLayout legalLinks={false}>
+  <PublicLayout fill framed={false} legalLinks={false}>
     <TourPage {...Route.useSearch()} />
   </PublicLayout>
 );
