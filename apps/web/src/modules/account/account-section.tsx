@@ -30,9 +30,7 @@ export const AccountSection = ({
       >
         {title}
       </h2>
-      <SettingsCard
-        className={cn(danger && "ring-destructive/30 dark:ring-destructive/40")}
-      >
+      <SettingsCard className={cn(danger && "border-destructive/30")}>
         {children}
       </SettingsCard>
     </section>
