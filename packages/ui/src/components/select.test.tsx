@@ -6,15 +6,15 @@ import type { Locator } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 import type { RenderResult } from "vitest-browser-react";
 
-import { Field } from "@wishlist/ui/field";
+import { Field } from "@zenvie/ui/field";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@wishlist/ui/select";
-import { elementOf } from "@wishlist/ui/testing/dom";
+} from "@zenvie/ui/select";
+import { elementOf } from "@zenvie/ui/testing/dom";
 
 vi.setConfig({ testTimeout: 15_000 });
 

@@ -1,4 +1,4 @@
-import { Skeleton } from "@wishlist/ui/skeleton";
+import { Skeleton } from "@zenvie/ui/skeleton";
 
 const CARDS = [0, 1, 2] as const;
 

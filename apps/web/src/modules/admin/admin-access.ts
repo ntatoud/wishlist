@@ -3,8 +3,8 @@ import type {
   StaticDataRouteOption,
 } from "@tanstack/react-router";
 
-import type { User } from "@wishlist/contracts/auth/current-user";
-import type { Permission } from "@wishlist/contracts/auth/permissions";
+import type { User } from "@zenvie/contracts/auth/current-user";
+import type { Permission } from "@zenvie/contracts/auth/permissions";
 
 import { hasPermission } from "#/modules/auth/has-permission.ts";
 

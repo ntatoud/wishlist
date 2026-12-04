@@ -4,14 +4,14 @@ import { PgliteClient } from "@effect/sql-pglite";
 import { ConfigProvider, Effect, Layer, Schema } from "effect";
 import { inject } from "vite-plus/test";
 
-import { DEV_USER_PASSWORD } from "@wishlist/contracts/auth/dev-sign-in";
-import { InviteLink } from "@wishlist/contracts/friends/friend";
-import { HTTP_CREATED } from "@wishlist/contracts/http-status";
-import { ProfilePictureHash } from "@wishlist/contracts/profile-pictures/profile-picture";
+import { DEV_USER_PASSWORD } from "@zenvie/contracts/auth/dev-sign-in";
+import { InviteLink } from "@zenvie/contracts/friends/friend";
+import { HTTP_CREATED } from "@zenvie/contracts/http-status";
+import { ProfilePictureHash } from "@zenvie/contracts/profile-pictures/profile-picture";
 import {
   FriendWishlistList,
   OpenedFriendWishlist,
-} from "@wishlist/contracts/wishlists/friend-wishlist";
+} from "@zenvie/contracts/wishlists/friend-wishlist";
 
 import { nameTransforms } from "#/modules/database/index.ts";
 import type { Templates } from "#/modules/testing/templates.ts";

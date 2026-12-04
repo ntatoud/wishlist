@@ -2,12 +2,12 @@ import { DateTime } from "effect";
 import { CalendarIcon, PlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { isPastOn } from "@wishlist/contracts/wishlists/wishlist";
-import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
-import { formatDay } from "@wishlist/i18n/format";
-import { m } from "@wishlist/i18n/messages";
-import { Badge } from "@wishlist/ui/badge";
-import { Button } from "@wishlist/ui/button";
+import { isPastOn } from "@zenvie/contracts/wishlists/wishlist";
+import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
+import { formatDay } from "@zenvie/i18n/format";
+import { m } from "@zenvie/i18n/messages";
+import { Badge } from "@zenvie/ui/badge";
+import { Button } from "@zenvie/ui/button";
 
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { AudienceLine } from "#/modules/wishlists/audience-line.tsx";

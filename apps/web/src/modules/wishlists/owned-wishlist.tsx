@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
-import type { OwnedWish } from "@wishlist/contracts/wishlists/wish";
-import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
-import { useConfirm } from "@wishlist/ui/alert-dialog";
-import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+import type { OwnedWish } from "@zenvie/contracts/wishlists/wish";
+import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
+import { useConfirm } from "@zenvie/ui/alert-dialog";
+import { useResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { ArchiveWishDialog } from "#/modules/wishlists/archive-wish-dialog.tsx";
 import {

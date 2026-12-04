@@ -3,8 +3,8 @@ import { HeadContent, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import type { ReactNode } from "react";
 
-import { getLocale } from "@wishlist/i18n/runtime";
-import { Toaster } from "@wishlist/ui/toast";
+import { getLocale } from "@zenvie/i18n/runtime";
+import { Toaster } from "@zenvie/ui/toast";
 
 import { SnowfallLayer } from "#/modules/easter-egg/christmas/snowfall-layer.tsx";
 import { useChristmasTheme } from "#/modules/easter-egg/christmas/use-christmas-theme.ts";
@@ -15,7 +15,7 @@ import { requestCookie } from "#/modules/root/request-cookie.ts";
 /**
  * The HTML document every route renders in, in the Language of the request,
  * with the devtools. The Christmas theme's Feature flag marks `<html>`, which
- * `@wishlist/brand/theme.css` colors, and lets it snow.
+ * `@zenvie/brand/theme.css` colors, and lets it snow.
  */
 export const RootDocument = ({ children }: { children: ReactNode }) => {
   const isChristmas = useChristmasTheme();

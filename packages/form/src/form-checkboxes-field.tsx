@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
-import { Checkbox, CheckboxGroup } from "@wishlist/ui/checkbox";
+import { Checkbox, CheckboxGroup } from "@zenvie/ui/checkbox";
 
 import { FieldControlError } from "#/field-control-error.tsx";
 import type { FieldOption } from "#/field-option.ts";

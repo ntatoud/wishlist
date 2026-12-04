@@ -3,7 +3,7 @@
 
 @import "tailwindcss";
 @import "shadcn/tailwind.css";
-@import "@wishlist/brand/theme.css";
+@import "@zenvie/brand/theme.css";
 
 /* `system` follows the theme of the operating system, so the server render needs no script to draw it. */
 @custom-variant dark {

@@ -1,4 +1,4 @@
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 
 import { UsersTable } from "#/modules/admin/users-table.tsx";
 import { PageHeader } from "#/modules/app/page-header.tsx";

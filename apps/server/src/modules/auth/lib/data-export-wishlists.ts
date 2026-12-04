@@ -4,15 +4,15 @@ import { SqlSchema } from "effect/sql";
 import {
   ExportedFriendName,
   ExportedWish,
-} from "@wishlist/contracts/auth/data-export";
+} from "@zenvie/contracts/auth/data-export";
 import type {
   ExportedAudience,
   ExportedCircle,
   ExportedWishlist,
-} from "@wishlist/contracts/auth/data-export";
-import { ArchiveReason } from "@wishlist/contracts/wishlists/archived-wish";
-import { AudienceKind } from "@wishlist/contracts/wishlists/audience";
-import { executor } from "@wishlist/effect-kysely/kysely";
+} from "@zenvie/contracts/auth/data-export";
+import { ArchiveReason } from "@zenvie/contracts/wishlists/archived-wish";
+import { AudienceKind } from "@zenvie/contracts/wishlists/audience";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
 import { eventDateColumn } from "#/modules/wishlists/index.ts";

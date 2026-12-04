@@ -11,7 +11,7 @@ import { cn } from "cn";
 import { ZoomInIcon, ZoomOutIcon } from "lucide-react";
 import type { CSSProperties, ReactElement } from "react";
 
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 
 /** A part of an image, in its own pixels from its top left corner. */
 interface ImageCropArea {

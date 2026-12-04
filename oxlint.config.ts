@@ -20,7 +20,7 @@ export default defineConfig({
   jsPlugins: [
     ...jsPlugins.jsPlugins,
     ...shadcn.jsPlugins,
-    "@wishlist/oxlint-plugin",
+    "@zenvie/oxlint-plugin",
   ],
   options: { typeAware: true, typeCheck: true },
   overrides: [
@@ -45,7 +45,7 @@ export default defineConfig({
                 importNames: ["ResponsiveDialogFooter"],
                 message:
                   "Use form.DialogFooter: it shows why a submit failed above the footer.",
-                name: "@wishlist/ui/responsive-dialog",
+                name: "@zenvie/ui/responsive-dialog",
               },
             ],
             patterns: [relativeImport],
@@ -89,7 +89,7 @@ export default defineConfig({
     {
       // A server module of src/modules is used through its index.ts only.
       files: ["apps/server/src/**"],
-      rules: { "wishlist/module-boundaries": "error" },
+      rules: { "zenvie/module-boundaries": "error" },
     },
   ],
   rules: {

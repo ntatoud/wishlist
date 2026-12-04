@@ -1,13 +1,13 @@
 import { useRouter } from "@tanstack/react-router";
 
-import { m } from "@wishlist/i18n/messages";
-import { isLocale, locales } from "@wishlist/i18n/runtime";
-import type { Locale } from "@wishlist/i18n/runtime";
-import { usePreference } from "@wishlist/ui/preferences";
+import { m } from "@zenvie/i18n/messages";
+import { isLocale, locales } from "@zenvie/i18n/runtime";
+import type { Locale } from "@zenvie/i18n/runtime";
+import { usePreference } from "@zenvie/ui/preferences";
 import {
   SegmentedControl,
   SegmentedControlItem,
-} from "@wishlist/ui/segmented-control";
+} from "@zenvie/ui/segmented-control";
 
 import { usePreferences } from "#/modules/preferences/preferences-provider.tsx";
 

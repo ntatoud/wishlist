@@ -2,10 +2,10 @@ import { Link } from "@tanstack/react-router";
 import { DateTime } from "effect";
 import { ChevronRightIcon, UsersIcon } from "lucide-react";
 
-import type { Friend } from "@wishlist/contracts/friends/friend";
-import { formatDate } from "@wishlist/i18n/format";
-import { m } from "@wishlist/i18n/messages";
-import { Skeleton } from "@wishlist/ui/skeleton";
+import type { Friend } from "@zenvie/contracts/friends/friend";
+import { formatDate } from "@zenvie/i18n/format";
+import { m } from "@zenvie/i18n/messages";
+import { Skeleton } from "@zenvie/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
 import { EmptyState } from "#/modules/app/empty-state.tsx";

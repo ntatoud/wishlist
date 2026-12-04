@@ -1,15 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-import { GiftMark } from "@wishlist/brand/logo";
-import { buttonVariants } from "@wishlist/ui/button";
+import { GiftMark } from "@zenvie/brand/logo";
+import { buttonVariants } from "@zenvie/ui/button";
 import {
   Empty,
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-} from "@wishlist/ui/empty";
+} from "@zenvie/ui/empty";
 
 import { WinterScenery } from "#/modules/easter-egg/christmas/winter-scenery.tsx";
 

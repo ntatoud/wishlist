@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { User } from "@wishlist/contracts/auth/current-user";
+import type { User } from "@zenvie/contracts/auth/current-user";
 
 import { hasPermission } from "#/modules/auth/has-permission.ts";
 
 const userWith = (role: (typeof User.Type)["role"]): typeof User.Type => ({
   displayName: "Ada",
-  email: "ada@wishlist.dev",
+  email: "ada@zenvie.dev",
   handle: "ada",
   id: "0196f0c4-0000-7000-8000-000000000001",
   pictureHash: null,

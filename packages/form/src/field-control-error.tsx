@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 
-import { fieldErrorClassName } from "@wishlist/ui/field";
+import { fieldErrorClassName } from "@zenvie/ui/field";
 
 import { textsOf } from "#/messages.ts";
 import type { Message } from "#/messages.ts";

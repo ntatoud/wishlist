@@ -6,15 +6,15 @@ import {
 } from "lucide-react";
 import { useId } from "react";
 
-import type { OwnedWish } from "@wishlist/contracts/wishlists/wish";
-import { m } from "@wishlist/i18n/messages";
+import type { OwnedWish } from "@zenvie/contracts/wishlists/wish";
+import { m } from "@zenvie/i18n/messages";
 import {
   Menu,
   MenuContent,
   MenuItem,
   MenuSeparator,
   MenuTrigger,
-} from "@wishlist/ui/menu";
+} from "@zenvie/ui/menu";
 
 import { WishCardBody } from "#/modules/wishlists/wish-card-body.tsx";
 

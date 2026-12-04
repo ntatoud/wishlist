@@ -2,14 +2,14 @@ import { Schema, Layer } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
-import { Circle } from "@wishlist/contracts/circles/circle";
+import { Circle } from "@zenvie/contracts/circles/circle";
 import {
   FriendWishlistList,
   OpenedFriendWishlist,
-} from "@wishlist/contracts/wishlists/friend-wishlist";
-import { ReservedGroup } from "@wishlist/contracts/wishlists/reserved";
-import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
-import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
+} from "@zenvie/contracts/wishlists/friend-wishlist";
+import { ReservedGroup } from "@zenvie/contracts/wishlists/reserved";
+import { OwnedWish } from "@zenvie/contracts/wishlists/wish";
+import { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
 
 import { AppLayer } from "#/app.ts";
 import {

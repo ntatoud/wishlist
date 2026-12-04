@@ -24,8 +24,8 @@
     "noUnusedParameters": true,
     // A component imports its siblings by the package name, as the apps do.
     "paths": {
-      "@wishlist/ui/testing/*": ["./src/testing/*"],
-      "@wishlist/ui/*": ["./src/components/*"]
+      "@zenvie/ui/testing/*": ["./src/testing/*"],
+      "@zenvie/ui/*": ["./src/components/*"]
     }
   }
 }

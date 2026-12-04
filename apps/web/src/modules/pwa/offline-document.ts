@@ -1,5 +1,5 @@
-import { m } from "@wishlist/i18n/messages";
-import { getLocale } from "@wishlist/i18n/runtime";
+import { m } from "@zenvie/i18n/messages";
+import { getLocale } from "@zenvie/i18n/runtime";
 
 import { BACKGROUND_COLOR } from "#/modules/pwa/web-app-manifest.ts";
 

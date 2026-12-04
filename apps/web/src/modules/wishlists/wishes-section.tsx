@@ -1,9 +1,9 @@
 import { PlusIcon } from "lucide-react";
 
-import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
-import { Tabs, TabsList, TabsPanel, TabsTab } from "@wishlist/ui/tabs";
+import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@zenvie/ui/tabs";
 
 import { HistoryList } from "#/modules/wishlists/history-list.tsx";
 import type { WishActions } from "#/modules/wishlists/wish-card.tsx";

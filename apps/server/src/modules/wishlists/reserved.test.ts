@@ -2,9 +2,9 @@ import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
-import { ReservedGroup } from "@wishlist/contracts/wishlists/reserved";
-import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
-import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
+import { ReservedGroup } from "@zenvie/contracts/wishlists/reserved";
+import { OwnedWish } from "@zenvie/contracts/wishlists/wish";
+import { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
 
 import { AppLayer } from "#/app.ts";
 import {

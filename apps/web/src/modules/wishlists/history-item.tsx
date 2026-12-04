@@ -2,12 +2,12 @@ import { useMutation } from "@tanstack/react-query";
 import { DateTime } from "effect";
 import { RotateCcwIcon } from "lucide-react";
 
-import type { ArchivedWish } from "@wishlist/contracts/wishlists/archived-wish";
-import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
-import { formatDate, formatPrice } from "@wishlist/i18n/format";
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
-import { toast } from "@wishlist/ui/toast";
+import type { ArchivedWish } from "@zenvie/contracts/wishlists/archived-wish";
+import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
+import { formatDate, formatPrice } from "@zenvie/i18n/format";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { archivedBecause } from "#/modules/wishlists/archive-reasons.ts";

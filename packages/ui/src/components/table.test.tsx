@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { Table, TableBody, TableCell, TableRow } from "@wishlist/ui/table";
+import { Table, TableBody, TableCell, TableRow } from "@zenvie/ui/table";
 
 vi.setConfig({ testTimeout: 15_000 });
 

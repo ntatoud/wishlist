@@ -24,7 +24,7 @@ const compileOnlyDriver = (): Driver =>
   Object.assign(new DummyDriver(), {
     acquireConnection: (): never => {
       throw new Error(
-        "This Kysely only builds queries: run them with the executor of @wishlist/effect-kysely/kysely."
+        "This Kysely only builds queries: run them with the executor of @zenvie/effect-kysely/kysely."
       );
     },
   });

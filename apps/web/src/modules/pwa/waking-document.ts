@@ -1,5 +1,5 @@
-import { m } from "@wishlist/i18n/messages";
-import { getLocale } from "@wishlist/i18n/runtime";
+import { m } from "@zenvie/i18n/messages";
+import { getLocale } from "@zenvie/i18n/runtime";
 
 import { BACKGROUND_COLOR } from "#/modules/pwa/web-app-manifest.ts";
 
@@ -7,7 +7,7 @@ import { BACKGROUND_COLOR } from "#/modules/pwa/web-app-manifest.ts";
 const WAIT_PAGE_MESSAGE = "wait-page";
 const PAGE_READY_MESSAGE = "page-ready";
 
-/** Where it reports how it ended (`@wishlist/contracts/system/waking-report`), as it reloads. */
+/** Where it reports how it ended (`@zenvie/contracts/system/waking-report`), as it reloads. */
 const WAKING_REPORTS_URL = "/api/waking-reports";
 
 /**

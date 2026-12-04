@@ -3,9 +3,9 @@ import type { QueryClient } from "@tanstack/react-query";
 import { Schema } from "effect";
 import { BookmarkXIcon } from "lucide-react";
 
-import { FriendNotFound } from "@wishlist/contracts/friends/friend";
-import { m } from "@wishlist/i18n/messages";
-import { matchQuery } from "@wishlist/ui-state";
+import { FriendNotFound } from "@zenvie/contracts/friends/friend";
+import { m } from "@zenvie/i18n/messages";
+import { matchQuery } from "@zenvie/ui-state";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -14,10 +14,10 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@wishlist/ui/alert-dialog";
-import type { AlertDialogController } from "@wishlist/ui/alert-dialog";
-import { Button } from "@wishlist/ui/button";
-import { toast } from "@wishlist/ui/toast";
+} from "@zenvie/ui/alert-dialog";
+import type { AlertDialogController } from "@zenvie/ui/alert-dialog";
+import { Button } from "@zenvie/ui/button";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { refetchCircles } from "#/modules/circles/refetch-circles.ts";

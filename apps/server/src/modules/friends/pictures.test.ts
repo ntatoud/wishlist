@@ -2,8 +2,8 @@ import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
-import { Friend, Invite, InviteLink } from "@wishlist/contracts/friends/friend";
-import { FriendWishlistList } from "@wishlist/contracts/wishlists/friend-wishlist";
+import { Friend, Invite, InviteLink } from "@zenvie/contracts/friends/friend";
+import { FriendWishlistList } from "@zenvie/contracts/wishlists/friend-wishlist";
 
 import { AppLayer } from "#/app.ts";
 import {

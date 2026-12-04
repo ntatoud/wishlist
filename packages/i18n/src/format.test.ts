@@ -18,7 +18,7 @@ const formattedIn = async (
   let formatted = "";
 
   await paraglideMiddleware(
-    new Request("https://wishlist.localhost/", {
+    new Request("https://zenvie.localhost/", {
       headers: { cookie: `language=${locale}` },
     }),
     () => {

@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon, GiftIcon, PlusIcon } from "lucide-react";
 
-import type { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
-import { formatDay } from "@wishlist/i18n/format";
-import { m } from "@wishlist/i18n/messages";
-import { Badge } from "@wishlist/ui/badge";
-import { Button } from "@wishlist/ui/button";
-import { Skeleton } from "@wishlist/ui/skeleton";
+import type { ListedWishlist } from "@zenvie/contracts/wishlists/listed-wishlist";
+import { formatDay } from "@zenvie/i18n/format";
+import { m } from "@zenvie/i18n/messages";
+import { Badge } from "@zenvie/ui/badge";
+import { Button } from "@zenvie/ui/button";
+import { Skeleton } from "@zenvie/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
 import { EmptyState } from "#/modules/app/empty-state.tsx";

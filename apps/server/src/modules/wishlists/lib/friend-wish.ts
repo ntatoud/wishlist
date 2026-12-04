@@ -1,7 +1,7 @@
 import {
   FriendSecretWish,
   FriendWish,
-} from "@wishlist/contracts/wishlists/friend-wishlist";
+} from "@zenvie/contracts/wishlists/friend-wishlist";
 
 import type {
   FriendWishRow,

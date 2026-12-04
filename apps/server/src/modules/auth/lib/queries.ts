@@ -2,8 +2,8 @@ import { Effect, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
 
-import { Role } from "@wishlist/contracts/auth/permissions";
-import { executor } from "@wishlist/effect-kysely/kysely";
+import { Role } from "@zenvie/contracts/auth/permissions";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
 

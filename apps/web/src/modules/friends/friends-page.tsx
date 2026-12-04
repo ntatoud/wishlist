@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { CircleDashedIcon } from "lucide-react";
 
-import { m } from "@wishlist/i18n/messages";
-import { buttonVariants } from "@wishlist/ui/button";
+import { m } from "@zenvie/i18n/messages";
+import { buttonVariants } from "@zenvie/ui/button";
 
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { FriendsList } from "#/modules/friends/friends-list.tsx";

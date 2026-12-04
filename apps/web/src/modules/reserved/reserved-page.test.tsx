@@ -9,7 +9,7 @@ import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { Toaster } from "@wishlist/ui/toast";
+import { Toaster } from "@zenvie/ui/toast";
 
 import { ReservedPage } from "#/modules/reserved/reserved-page.tsx";
 

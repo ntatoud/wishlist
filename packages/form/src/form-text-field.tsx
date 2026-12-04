@@ -1,11 +1,11 @@
 import type { ComponentProps, ReactElement } from "react";
 
-import { Input } from "@wishlist/ui/input";
+import { Input } from "@zenvie/ui/input";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@wishlist/ui/input-group";
+} from "@zenvie/ui/input-group";
 
 import { FieldControlError } from "#/field-control-error.tsx";
 import { useFieldControl } from "#/use-field-control.ts";

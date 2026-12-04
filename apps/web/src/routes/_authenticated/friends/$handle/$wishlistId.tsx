@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 
 import { pageTitle } from "#/modules/app/page-title.ts";
 import { FriendWishlistPage } from "#/modules/friends/friend-wishlist-page.tsx";

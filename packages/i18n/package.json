@@ -1,5 +1,5 @@
 {
-  "name": "@wishlist/i18n",
+  "name": "@zenvie/i18n",
   "version": "0.0.0",
   "private": true,
   "license": "FSL-1.1-MIT",
@@ -26,7 +26,7 @@
     "@effect/tsgo": "catalog:",
     "@inlang/plugin-message-format": "catalog:",
     "@types/node": "catalog:",
-    "@wishlist/contracts": "workspace:*",
+    "@zenvie/contracts": "workspace:*",
     "vite-plus": "catalog:"
   }
 }

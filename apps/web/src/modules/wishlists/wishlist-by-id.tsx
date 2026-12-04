@@ -1,7 +1,7 @@
 import { SearchXIcon } from "lucide-react";
 
-import { m } from "@wishlist/i18n/messages";
-import { Skeleton } from "@wishlist/ui/skeleton";
+import { m } from "@zenvie/i18n/messages";
+import { Skeleton } from "@zenvie/ui/skeleton";
 
 import { BackButton } from "#/modules/app/back-button.tsx";
 import { DeadEnd } from "#/modules/app/dead-end.tsx";

@@ -3,16 +3,16 @@ import { Schema } from "effect";
 import { DownloadIcon, TrashIcon } from "lucide-react";
 import { useRef } from "react";
 
-import { DeleteMeInput } from "@wishlist/contracts/auth/delete-me";
+import { DeleteMeInput } from "@zenvie/contracts/auth/delete-me";
 import {
   FieldRefusedError,
   schemaFormOptions,
   showFieldRefused,
   SubmitFailedError,
   useAppForm,
-} from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
+} from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -20,8 +20,8 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
   useResponsiveDialogController,
-} from "@wishlist/ui/responsive-dialog";
-import { toast } from "@wishlist/ui/toast";
+} from "@zenvie/ui/responsive-dialog";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { AccountSetting } from "#/modules/account/account-setting.tsx";

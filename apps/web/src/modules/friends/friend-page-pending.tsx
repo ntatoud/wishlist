@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Skeleton } from "@wishlist/ui/skeleton";
+import { Skeleton } from "@zenvie/ui/skeleton";
 
 /**
  * A Friend's page while it loads: `label` for a screen reader, and for the

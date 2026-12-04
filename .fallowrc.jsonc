@@ -72,7 +72,7 @@
     "unused-optional-dependencies": "error",
     "unused-server-actions": "error",
     "unused-tagged-errors": "error",
-    // The `wishlist/module-boundaries` lint rule owns module boundaries.
+    // The `zenvie/module-boundaries` lint rule owns module boundaries.
     "boundary-violation": "off",
     // No rule packs.
     "policy-violation": "off",

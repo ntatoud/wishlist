@@ -39,9 +39,9 @@ const loadApiOnStart = (): Plugin => ({
       return;
     }
 
-    await server.ssrLoadModule("@wishlist/server/handler");
+    await server.ssrLoadModule("@zenvie/server/handler");
   },
-  name: "wishlist:load-api-on-start",
+  name: "zenvie:load-api-on-start",
 });
 
 // Under portless, portless prints the app's own port (http://127.0.0.1:<port>)
@@ -73,7 +73,7 @@ const redirectToPortless = (): Plugin => ({
       res.end();
     });
   },
-  name: "wishlist:redirect-to-portless",
+  name: "zenvie:redirect-to-portless",
 });
 
 // A build on Netlify (which sets NETLIFY) emits the Netlify function that
@@ -130,7 +130,7 @@ export default defineConfig({
     // end, e.g. the "aborted" a cancelled /api request logs.
     devtools({ consolePiping: { enabled: false } }),
     tailwindcss(),
-    // Recompiles the catalog of @wishlist/i18n when a message changes; `vp install` compiles it the same way.
+    // Recompiles the catalog of @zenvie/i18n when a message changes; `vp install` compiles it the same way.
     paraglideVitePlugin({
       outdir: fileURLToPath(
         new URL("../../packages/i18n/src/paraglide", import.meta.url)

@@ -1,7 +1,7 @@
 import { createRootRouteWithContext } from "@tanstack/react-router";
 
-import { ALL_FLAGS_OFF } from "@wishlist/contracts/feature-flags/feature-flag";
-import { m } from "@wishlist/i18n/messages";
+import { ALL_FLAGS_OFF } from "@zenvie/contracts/feature-flags/feature-flag";
+import { m } from "@zenvie/i18n/messages";
 
 import { readWithoutWaiting } from "#/lib/read-without-waiting.ts";
 import { pageTitle } from "#/modules/app/page-title.ts";

@@ -10,7 +10,7 @@ import {
   InputGroup,
   InputGroupButton,
   inputGroupInputClassName,
-} from "@wishlist/ui/input-group";
+} from "@zenvie/ui/input-group";
 
 function PasswordInput({
   size = "md",

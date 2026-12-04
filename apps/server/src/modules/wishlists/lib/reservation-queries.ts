@@ -2,9 +2,9 @@ import { Effect, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
 
-import { ArchiveReason } from "@wishlist/contracts/wishlists/archived-wish";
-import { MyReservation } from "@wishlist/contracts/wishlists/reservation";
-import { executor } from "@wishlist/effect-kysely/kysely";
+import { ArchiveReason } from "@zenvie/contracts/wishlists/archived-wish";
+import { MyReservation } from "@zenvie/contracts/wishlists/reservation";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
 import { seenBy } from "#/modules/wishlists/lib/audience-queries.ts";

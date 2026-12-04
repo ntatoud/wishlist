@@ -12,8 +12,8 @@ import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 
-import { labelClassName } from "@wishlist/ui/label";
-import { Separator } from "@wishlist/ui/separator";
+import { labelClassName } from "@zenvie/ui/label";
+import { Separator } from "@zenvie/ui/separator";
 
 function FieldSet({
   className,

@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import type { ReactElement } from "react";
 
-import { Select, SelectTrigger, SelectValue } from "@wishlist/ui/select";
+import { Select, SelectTrigger, SelectValue } from "@zenvie/ui/select";
 
 import { FieldControlError } from "#/field-control-error.tsx";
 import type { FieldOption } from "#/field-option.ts";

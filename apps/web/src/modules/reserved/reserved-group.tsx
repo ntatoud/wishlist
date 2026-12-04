@@ -2,8 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon } from "lucide-react";
 import { useId } from "react";
 
-import type { ReservedGroup as Group } from "@wishlist/contracts/wishlists/reserved";
-import { m } from "@wishlist/i18n/messages";
+import type { ReservedGroup as Group } from "@zenvie/contracts/wishlists/reserved";
+import { m } from "@zenvie/i18n/messages";
 
 import { ReservedItem } from "#/modules/reserved/reserved-item.tsx";
 

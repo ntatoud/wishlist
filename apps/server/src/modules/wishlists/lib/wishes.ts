@@ -3,10 +3,10 @@ import { Context, Effect, Layer } from "effect";
 import type {
   ArchivedWish,
   ArchiveReason,
-} from "@wishlist/contracts/wishlists/archived-wish";
-import { WishNotFound } from "@wishlist/contracts/wishlists/wish";
-import type { OwnedWish, WishInput } from "@wishlist/contracts/wishlists/wish";
-import { WishlistNotFound } from "@wishlist/contracts/wishlists/wishlist";
+} from "@zenvie/contracts/wishlists/archived-wish";
+import { WishNotFound } from "@zenvie/contracts/wishlists/wish";
+import type { OwnedWish, WishInput } from "@zenvie/contracts/wishlists/wish";
+import { WishlistNotFound } from "@zenvie/contracts/wishlists/wishlist";
 
 import { makeWishQueries } from "#/modules/wishlists/lib/wish-queries.ts";
 
@@ -58,7 +58,7 @@ export class Wishes extends Context.Service<
       id: string
     ) => Effect.Effect<OwnedWish, WishMissing>;
   }
->()("@wishlist/server/wishlists/Wishes") {
+>()("@zenvie/server/wishlists/Wishes") {
   static readonly layer = Layer.effect(
     Wishes,
     Effect.gen(function* layer() {

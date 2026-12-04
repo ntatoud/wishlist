@@ -2,9 +2,9 @@ import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
-import { Friend } from "@wishlist/contracts/friends/friend";
-import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
-import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
+import { Friend } from "@zenvie/contracts/friends/friend";
+import { OwnedWish } from "@zenvie/contracts/wishlists/wish";
+import { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
 
 import { AppLayer } from "#/app.ts";
 import {
@@ -254,19 +254,19 @@ describe("an Admin deleting themselves", () => {
 
   it("deletes the last Admin like any User", async () => {
     const signedIn = await seededHandler(
-      signInRequest({ email: "admin@wishlist.dev" })
+      signInRequest({ email: "admin@zenvie.dev" })
     );
 
     const cookie = cookiesOf(signedIn);
 
     const response = await seededHandler(
-      deleteMe(cookie, "wishlist-dev-password")
+      deleteMe(cookie, "zenvie-dev-password")
     );
 
     expect(response.status).toBe(204);
 
     const again = await seededHandler(
-      signInRequest({ email: "admin@wishlist.dev" })
+      signInRequest({ email: "admin@zenvie.dev" })
     );
 
     expect(again.status).not.toBe(200);

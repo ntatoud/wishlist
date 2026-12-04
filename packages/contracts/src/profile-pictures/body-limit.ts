@@ -14,6 +14,6 @@ export const tooLarge = PictureTooLarge.pipe(
  * body sent without one is read no further than that.
  */
 export class PictureBodyLimit extends HttpApiMiddleware.Service<PictureBodyLimit>()(
-  "@wishlist/contracts/profile-pictures/PictureBodyLimit",
+  "@zenvie/contracts/profile-pictures/PictureBodyLimit",
   { error: tooLarge }
 ) {}

@@ -1,10 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
 
-import type { OwnedWish } from "@wishlist/contracts/wishlists/wish";
-import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
-import { orSubmitFailed } from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
-import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+import type { OwnedWish } from "@zenvie/contracts/wishlists/wish";
+import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
+import { orSubmitFailed } from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
+import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
 import { WishFormDialog } from "#/modules/wishlists/wish-form-dialog.tsx";

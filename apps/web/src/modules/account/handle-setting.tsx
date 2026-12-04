@@ -1,7 +1,7 @@
-import type { User } from "@wishlist/contracts/auth/current-user";
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
-import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+import type { User } from "@zenvie/contracts/auth/current-user";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
+import { useResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { AccountSetting } from "#/modules/account/account-setting.tsx";
 import { HandleDialog } from "#/modules/account/handle-dialog.tsx";

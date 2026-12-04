@@ -1,9 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
 
-import type { OwnedWish } from "@wishlist/contracts/wishlists/wish";
-import { m } from "@wishlist/i18n/messages";
-import type { Confirm } from "@wishlist/ui/alert-dialog";
-import { toast } from "@wishlist/ui/toast";
+import type { OwnedWish } from "@zenvie/contracts/wishlists/wish";
+import { m } from "@zenvie/i18n/messages";
+import type { Confirm } from "@zenvie/ui/alert-dialog";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { ConfirmDeleteDialog } from "#/modules/app/confirm-delete-dialog.tsx";

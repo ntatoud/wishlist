@@ -6,14 +6,14 @@ import {
   ReservationNotFound,
   WishAlreadyReserved,
   WishArchived,
-} from "@wishlist/contracts/wishlists/reservation";
-import type { MyReservation } from "@wishlist/contracts/wishlists/reservation";
-import { ReservationStillLive } from "@wishlist/contracts/wishlists/reserved";
+} from "@zenvie/contracts/wishlists/reservation";
+import type { MyReservation } from "@zenvie/contracts/wishlists/reservation";
+import { ReservationStillLive } from "@zenvie/contracts/wishlists/reserved";
 import type {
   ReservedGroup,
   ReservedWishState,
-} from "@wishlist/contracts/wishlists/reserved";
-import { WishNotFound } from "@wishlist/contracts/wishlists/wish";
+} from "@zenvie/contracts/wishlists/reserved";
+import { WishNotFound } from "@zenvie/contracts/wishlists/wish";
 
 import { inTransaction } from "#/modules/database/index.ts";
 import { Friends } from "#/modules/friends/index.ts";
@@ -287,7 +287,7 @@ export class Reservations extends Context.Service<
       | typeof WishArchived.Type
     >;
   }
->()("@wishlist/server/wishlists/Reservations") {
+>()("@zenvie/server/wishlists/Reservations") {
   static readonly layer = Layer.effect(
     Reservations,
     Effect.gen(function* layer() {

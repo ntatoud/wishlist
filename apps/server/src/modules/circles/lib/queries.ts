@@ -4,8 +4,8 @@ import { SqlSchema } from "effect/sql";
 import type { SqlError } from "effect/sql";
 import { sql } from "kysely";
 
-import { Circle, CircleNameTaken } from "@wishlist/contracts/circles/circle";
-import { executor } from "@wishlist/effect-kysely/kysely";
+import { Circle, CircleNameTaken } from "@zenvie/contracts/circles/circle";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import { db, makeCountOf, makeLockUser } from "#/modules/database/index.ts";
 

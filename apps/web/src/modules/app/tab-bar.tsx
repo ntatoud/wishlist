@@ -1,5 +1,5 @@
-import type { User } from "@wishlist/contracts/auth/current-user";
-import { m } from "@wishlist/i18n/messages";
+import type { User } from "@zenvie/contracts/auth/current-user";
+import { m } from "@zenvie/i18n/messages";
 
 import { SlidingTabs } from "#/modules/app/sliding-tabs.tsx";
 import { ACCOUNT_TAB, PAGE_TABS } from "#/modules/app/tabs.ts";

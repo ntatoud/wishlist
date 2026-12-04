@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
-import { m } from "@wishlist/i18n/messages";
-import { DatePicker } from "@wishlist/ui/date-picker";
+import { m } from "@zenvie/i18n/messages";
+import { DatePicker } from "@zenvie/ui/date-picker";
 
 import { FieldControlError } from "#/field-control-error.tsx";
 import { useFieldControl } from "#/use-field-control.ts";

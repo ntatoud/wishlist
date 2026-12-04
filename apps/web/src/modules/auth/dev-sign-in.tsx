@@ -1,8 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 
-import { DEV_USERS } from "@wishlist/contracts/auth/dev-sign-in";
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
+import { DEV_USERS } from "@zenvie/contracts/auth/dev-sign-in";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
 import {
   Combobox,
   ComboboxContent,
@@ -10,8 +10,8 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-} from "@wishlist/ui/combobox";
-import { toast } from "@wishlist/ui/toast";
+} from "@zenvie/ui/combobox";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { useSwitchUser } from "#/modules/auth/current-user.ts";

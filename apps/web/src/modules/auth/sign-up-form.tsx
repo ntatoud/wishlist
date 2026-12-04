@@ -1,20 +1,20 @@
 import { useMutation } from "@tanstack/react-query";
 import { Effect, Schema } from "effect";
 
-import { EmailAlreadyUsed } from "@wishlist/contracts/auth/email-already-used";
+import { EmailAlreadyUsed } from "@zenvie/contracts/auth/email-already-used";
 import {
   PASSWORD_MIN_LENGTH,
   SignUpInput,
-} from "@wishlist/contracts/auth/sign-up";
-import { HandleAlreadyUsed } from "@wishlist/contracts/users/handle";
+} from "@zenvie/contracts/auth/sign-up";
+import { HandleAlreadyUsed } from "@zenvie/contracts/users/handle";
 import {
   FieldRefusedError,
   schemaFormOptions,
   SubmitFailedError,
   useAppForm,
-} from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
-import { Separator } from "@wishlist/ui/separator";
+} from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
+import { Separator } from "@zenvie/ui/separator";
 
 import { api } from "#/lib/api.ts";
 import { useSwitchUser } from "#/modules/auth/current-user.ts";

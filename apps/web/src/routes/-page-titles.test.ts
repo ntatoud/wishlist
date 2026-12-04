@@ -7,7 +7,7 @@ import { getRouter } from "#/router.tsx";
 
 // The route tree imports the API's handler, which reads the server's env as it
 // loads. These tests only read the routes, and never call the API.
-vi.mock(import("@wishlist/server/handler"), () => ({
+vi.mock(import("@zenvie/server/handler"), () => ({
   handler: vi.fn<() => never>(),
 }));
 

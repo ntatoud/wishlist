@@ -2,7 +2,7 @@ import { Layer } from "effect";
 import { HttpServer } from "effect/http";
 import { HttpApiBuilder, HttpApiScalar } from "effect/http-api";
 
-import { Api } from "@wishlist/contracts/api";
+import { Api } from "@zenvie/contracts/api";
 
 import {
   AuthenticatedLive,

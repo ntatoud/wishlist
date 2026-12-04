@@ -3,7 +3,7 @@ import { SqlClient } from "effect/sql";
 import { sql } from "kysely";
 import type { CreateTableBuilder } from "kysely";
 
-import { executor, postgres } from "@wishlist/effect-kysely/kysely";
+import { executor, postgres } from "@zenvie/effect-kysely/kysely";
 
 const { schema } = postgres();
 

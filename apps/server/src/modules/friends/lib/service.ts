@@ -2,7 +2,7 @@ import { Context, Effect, Layer, Option } from "effect";
 import { Base64Url } from "effect/encoding";
 import { SqlClient } from "effect/sql";
 
-import type { Friend } from "@wishlist/contracts/friends/friend";
+import type { Friend } from "@zenvie/contracts/friends/friend";
 import {
   AcceptedInvite,
   FriendNotFound,
@@ -11,8 +11,8 @@ import {
   Invite,
   InviteLink,
   InviteNotFound,
-} from "@wishlist/contracts/friends/friend";
-import { HANDLE_PATTERN } from "@wishlist/contracts/users/handle";
+} from "@zenvie/contracts/friends/friend";
+import { HANDLE_PATTERN } from "@zenvie/contracts/users/handle";
 
 import { inTransaction } from "#/modules/database/index.ts";
 import { makeFriendsQueries } from "#/modules/friends/lib/queries.ts";
@@ -184,7 +184,7 @@ export class Friends extends Context.Service<
       token: string
     ) => Effect.Effect<typeof AcceptedInvite.Type, typeof InviteNotFound.Type>;
   }
->()("@wishlist/server/friends/Friends") {
+>()("@zenvie/server/friends/Friends") {
   static readonly layer = Layer.effect(
     Friends,
     Effect.gen(function* layer() {

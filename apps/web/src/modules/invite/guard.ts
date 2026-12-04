@@ -1,6 +1,6 @@
 import { notFound, redirect } from "@tanstack/react-router";
 
-import type { User } from "@wishlist/contracts/auth/current-user";
+import type { User } from "@zenvie/contracts/auth/current-user";
 
 import type { InviteView } from "#/modules/invite/get-invite.ts";
 

@@ -5,12 +5,12 @@ import {
   Authenticated,
   Forbidden,
   SignedOut,
-} from "@wishlist/contracts/auth/authenticated";
-import { CurrentUser } from "@wishlist/contracts/auth/current-user";
+} from "@zenvie/contracts/auth/authenticated";
+import { CurrentUser } from "@zenvie/contracts/auth/current-user";
 import {
   permissionsOf,
   RequiredPermission,
-} from "@wishlist/contracts/auth/permissions";
+} from "@zenvie/contracts/auth/permissions";
 
 import { AppAuth } from "#/modules/auth/lib/auth.ts";
 import { makeUserQueries } from "#/modules/auth/lib/queries.ts";

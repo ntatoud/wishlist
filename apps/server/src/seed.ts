@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import { executor } from "@wishlist/effect-kysely/kysely";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import { seedDevUsers } from "#/modules/auth/index.ts";
 import { db } from "#/modules/database/index.ts";

@@ -1,11 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { Schema } from "effect";
 
-import type { FriendSecretWish } from "@wishlist/contracts/wishlists/friend-wishlist";
-import { SecretWishReserved } from "@wishlist/contracts/wishlists/secret-wish";
-import { m } from "@wishlist/i18n/messages";
-import type { Confirm } from "@wishlist/ui/alert-dialog";
-import { toast } from "@wishlist/ui/toast";
+import type { FriendSecretWish } from "@zenvie/contracts/wishlists/friend-wishlist";
+import { SecretWishReserved } from "@zenvie/contracts/wishlists/secret-wish";
+import { m } from "@zenvie/i18n/messages";
+import type { Confirm } from "@zenvie/ui/alert-dialog";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { ConfirmDeleteDialog } from "#/modules/app/confirm-delete-dialog.tsx";

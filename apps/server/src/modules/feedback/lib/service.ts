@@ -6,11 +6,11 @@ import {
   FEEDBACK_WINDOW_HOURS,
   FeedbackLimitReached,
   FeedbackNotFiled,
-} from "@wishlist/contracts/feedback/feedback";
+} from "@zenvie/contracts/feedback/feedback";
 import type {
   FeedbackInput,
   FeedbackSent,
-} from "@wishlist/contracts/feedback/feedback";
+} from "@zenvie/contracts/feedback/feedback";
 
 import { GithubApp } from "#/env.ts";
 import { inTransaction } from "#/modules/database/index.ts";
@@ -40,7 +40,7 @@ export class Feedback extends Context.Service<
       typeof FeedbackLimitReached.Type | typeof FeedbackNotFiled.Type
     >;
   }
->()("@wishlist/server/feedback/Feedback") {
+>()("@zenvie/server/feedback/Feedback") {
   static readonly layer = Layer.effect(
     Feedback,
     Effect.gen(function* layer() {

@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { Switch } from "@wishlist/ui/switch";
+import { Switch } from "@zenvie/ui/switch";
 
 import { FieldControlError } from "#/field-control-error.tsx";
 import type { Size } from "#/size.ts";

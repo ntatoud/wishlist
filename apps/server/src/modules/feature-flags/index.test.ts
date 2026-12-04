@@ -9,7 +9,7 @@ import {
 } from "effect/http-api";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
-import { FeatureOff } from "@wishlist/contracts/feature-flags/feature-flag";
+import { FeatureOff } from "@zenvie/contracts/feature-flags/feature-flag";
 
 import { AppLayer } from "#/app.ts";
 import { FeatureFlags } from "#/modules/feature-flags/index.ts";
@@ -59,7 +59,7 @@ describe("/api/feature-flags", () => {
   });
 
   it("turns a flag on and off for everyone, at once, when an Admin sets it", async () => {
-    const admin = await signedInAs("admin@wishlist.dev");
+    const admin = await signedInAs("admin@zenvie.dev");
 
     const on = await handler(set("christmas-theme", true, admin));
 
@@ -84,7 +84,7 @@ describe("/api/feature-flags, set by an Admin or not", () => {
 
   it("answers 400 to a name no flag has", async () => {
     const response = await handler(
-      set("no-such-flag", true, await signedInAs("admin@wishlist.dev"))
+      set("no-such-flag", true, await signedInAs("admin@zenvie.dev"))
     );
 
     expect(response.status).toBe(400);
@@ -92,7 +92,7 @@ describe("/api/feature-flags, set by an Admin or not", () => {
 
   it("answers 403 Forbidden to a User without a Role who sets a flag", async () => {
     const response = await handler(
-      set("christmas-theme", true, await signedInAs("user@wishlist.dev"))
+      set("christmas-theme", true, await signedInAs("user@zenvie.dev"))
     );
 
     expect(response.status).toBe(403);
@@ -160,7 +160,7 @@ describe("an endpoint behind a Feature flag", () => {
     await expect(off.json()).resolves.toStrictEqual({ _tag: "FeatureOff" });
 
     const admin = cookiesOf(
-      await flagged.handler(signInRequest({ email: "admin@wishlist.dev" }))
+      await flagged.handler(signInRequest({ email: "admin@zenvie.dev" }))
     );
 
     await flagged.handler(set("christmas-theme", true, admin));

@@ -12,7 +12,7 @@ import {
   vi,
 } from "vite-plus/test";
 
-import { FEEDBACK_LIMIT } from "@wishlist/contracts/feedback/feedback";
+import { FEEDBACK_LIMIT } from "@zenvie/contracts/feedback/feedback";
 
 import { AppLayer } from "#/app.ts";
 import {

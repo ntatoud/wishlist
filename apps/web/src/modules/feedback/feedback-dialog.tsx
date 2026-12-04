@@ -7,22 +7,18 @@ import {
   FeedbackLimitReached,
   FeedbackNotFiled,
   FeedbackText,
-} from "@wishlist/contracts/feedback/feedback";
-import {
-  schemaFormOptions,
-  SubmitFailedError,
-  useAppForm,
-} from "@wishlist/form";
-import { formatDateTime } from "@wishlist/i18n/format";
-import { m } from "@wishlist/i18n/messages";
+} from "@zenvie/contracts/feedback/feedback";
+import { schemaFormOptions, SubmitFailedError, useAppForm } from "@zenvie/form";
+import { formatDateTime } from "@zenvie/i18n/format";
+import { m } from "@zenvie/i18n/messages";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@wishlist/ui/responsive-dialog";
-import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
-import { toast } from "@wishlist/ui/toast";
+} from "@zenvie/ui/responsive-dialog";
+import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { feedbackContext } from "#/modules/feedback/feedback-context.ts";

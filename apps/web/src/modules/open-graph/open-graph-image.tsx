@@ -5,8 +5,8 @@ import {
   GiftMark,
   LIGHT_GIFT_COLORS,
   Logo,
-} from "@wishlist/brand/logo";
-import { m } from "@wishlist/i18n/messages";
+} from "@zenvie/brand/logo";
+import { m } from "@zenvie/i18n/messages";
 
 import {
   CandyCane,

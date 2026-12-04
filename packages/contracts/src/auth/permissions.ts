@@ -70,4 +70,4 @@ export const permissionsOf = (
 export class RequiredPermission extends Context.Service<
   RequiredPermission,
   typeof Permission.Type
->()("@wishlist/contracts/auth/RequiredPermission") {}
+>()("@zenvie/contracts/auth/RequiredPermission") {}

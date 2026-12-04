@@ -1,7 +1,7 @@
 import { LoaderCircleIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 
 /** A warm read answers well before; past this, the database is likely waking up. */
 export const SLOW_LOADING_AFTER_MS = 2500;

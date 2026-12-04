@@ -1,9 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
 
-import type { FriendSecretWish } from "@wishlist/contracts/wishlists/friend-wishlist";
-import { orSubmitFailed } from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
-import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+import type { FriendSecretWish } from "@zenvie/contracts/wishlists/friend-wishlist";
+import { orSubmitFailed } from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
+import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
 import {

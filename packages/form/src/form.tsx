@@ -5,7 +5,7 @@ import { Effect } from "effect";
 import { createContext, use, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentProps, SubmitEvent, ReactElement } from "react";
 
-import { ResponsiveDialogFooter } from "@wishlist/ui/responsive-dialog";
+import { ResponsiveDialogFooter } from "@zenvie/ui/responsive-dialog";
 
 import { useFormContext } from "#/context.ts";
 import { ErrorMessages, ErrorText } from "#/field-control-error.tsx";

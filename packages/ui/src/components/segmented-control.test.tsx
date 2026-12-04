@@ -7,8 +7,8 @@ import { render } from "vitest-browser-react";
 import {
   SegmentedControl,
   SegmentedControlItem,
-} from "@wishlist/ui/segmented-control";
-import { slot } from "@wishlist/ui/testing/dom";
+} from "@zenvie/ui/segmented-control";
+import { slot } from "@zenvie/ui/testing/dom";
 
 vi.setConfig({ testTimeout: 15_000 });
 

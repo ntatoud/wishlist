@@ -9,7 +9,7 @@ import {
   PasswordInput,
   PasswordInputControl,
   PasswordInputToggle,
-} from "@wishlist/ui/password-input";
+} from "@zenvie/ui/password-input";
 
 vi.setConfig({ testTimeout: 15_000 });
 

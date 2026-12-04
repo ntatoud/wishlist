@@ -1,6 +1,6 @@
 import { useRouteContext } from "@tanstack/react-router";
 
-import { usePreference } from "@wishlist/ui/preferences";
+import { usePreference } from "@zenvie/ui/preferences";
 
 import { usePreferences } from "#/modules/preferences/preferences-provider.tsx";
 import {

@@ -1,13 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
 import { Effect, Schema } from "effect";
 
-import { SignInInput, SignInRefused } from "@wishlist/contracts/auth/sign-in";
-import {
-  schemaFormOptions,
-  SubmitFailedError,
-  useAppForm,
-} from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
+import { SignInInput, SignInRefused } from "@zenvie/contracts/auth/sign-in";
+import { schemaFormOptions, SubmitFailedError, useAppForm } from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
 
 import { api } from "#/lib/api.ts";
 import { useSwitchUser } from "#/modules/auth/current-user.ts";

@@ -3,12 +3,12 @@ import { Link } from "@tanstack/react-router";
 import type { Option } from "effect";
 import { ChevronRightIcon, GiftIcon } from "lucide-react";
 
-import type { FriendWishlistList } from "@wishlist/contracts/wishlists/friend-wishlist";
-import { formatDay } from "@wishlist/i18n/format";
-import { m } from "@wishlist/i18n/messages";
-import { matchQuery } from "@wishlist/ui-state";
-import { Badge } from "@wishlist/ui/badge";
-import { Skeleton } from "@wishlist/ui/skeleton";
+import type { FriendWishlistList } from "@zenvie/contracts/wishlists/friend-wishlist";
+import { formatDay } from "@zenvie/i18n/format";
+import { m } from "@zenvie/i18n/messages";
+import { matchQuery } from "@zenvie/ui-state";
+import { Badge } from "@zenvie/ui/badge";
+import { Skeleton } from "@zenvie/ui/skeleton";
 
 import { BackButton } from "#/modules/app/back-button.tsx";
 import { EmptyState } from "#/modules/app/empty-state.tsx";

@@ -1,5 +1,5 @@
-import { ArchiveReason } from "@wishlist/contracts/wishlists/archived-wish";
-import { m } from "@wishlist/i18n/messages";
+import { ArchiveReason } from "@zenvie/contracts/wishlists/archived-wish";
+import { m } from "@zenvie/i18n/messages";
 
 type Reason = typeof ArchiveReason.Type;
 

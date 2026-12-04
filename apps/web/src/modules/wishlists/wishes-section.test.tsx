@@ -4,7 +4,7 @@ import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
+import { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
 
 import { OwnedWishlist } from "#/modules/wishlists/owned-wishlist.tsx";
 

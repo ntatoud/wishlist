@@ -2,7 +2,7 @@ import { Schema } from "effect";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
-import { FeedbackInput } from "@wishlist/contracts/feedback/feedback";
+import { FeedbackInput } from "@zenvie/contracts/feedback/feedback";
 
 import { renderAccountPage } from "#/modules/account/testing/render-account-page.tsx";
 

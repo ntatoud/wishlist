@@ -3,19 +3,19 @@ import type { Redacted } from "effect";
 import { Context, Effect, Layer, Option, Ref } from "effect";
 import { SqlClient } from "effect/sql";
 
-import type { User } from "@wishlist/contracts/auth/current-user";
-import type { DataExport } from "@wishlist/contracts/auth/data-export";
+import type { User } from "@zenvie/contracts/auth/current-user";
+import type { DataExport } from "@zenvie/contracts/auth/data-export";
 import {
   DEV_USER_PASSWORD,
   DevSignInUnavailable,
-} from "@wishlist/contracts/auth/dev-sign-in";
-import { EmailAlreadyUsed } from "@wishlist/contracts/auth/email-already-used";
-import { SignInRefused } from "@wishlist/contracts/auth/sign-in";
-import type { SignInInput } from "@wishlist/contracts/auth/sign-in";
-import { SignedUpUser } from "@wishlist/contracts/auth/sign-up";
-import type { SignUpInput } from "@wishlist/contracts/auth/sign-up";
-import { WrongPassword } from "@wishlist/contracts/auth/wrong-password";
-import { HandleAlreadyUsed } from "@wishlist/contracts/users/handle";
+} from "@zenvie/contracts/auth/dev-sign-in";
+import { EmailAlreadyUsed } from "@zenvie/contracts/auth/email-already-used";
+import { SignInRefused } from "@zenvie/contracts/auth/sign-in";
+import type { SignInInput } from "@zenvie/contracts/auth/sign-in";
+import { SignedUpUser } from "@zenvie/contracts/auth/sign-up";
+import type { SignUpInput } from "@zenvie/contracts/auth/sign-up";
+import { WrongPassword } from "@zenvie/contracts/auth/wrong-password";
+import { HandleAlreadyUsed } from "@zenvie/contracts/users/handle";
 
 import { DevTools } from "#/env.ts";
 import { AppAuth } from "#/modules/auth/lib/auth.ts";
@@ -315,7 +315,7 @@ export class Users extends Context.Service<
       handle: string
     ) => Effect.Effect<typeof User.Type, typeof HandleAlreadyUsed.Type>;
   }
->()("@wishlist/server/auth/Users") {
+>()("@zenvie/server/auth/Users") {
   static readonly layer = Layer.effect(
     Users,
     Effect.gen(function* layer() {

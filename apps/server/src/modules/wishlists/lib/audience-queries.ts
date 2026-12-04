@@ -4,7 +4,7 @@ import { sql } from "kysely";
 import type { ExpressionBuilder, Kysely } from "kysely";
 import { jsonBuildObject } from "kysely/helpers/postgres";
 
-import { executor } from "@wishlist/effect-kysely/kysely";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import { countColumn, db, makeCountRows } from "#/modules/database/index.ts";
 

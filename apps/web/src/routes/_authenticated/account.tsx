@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 
 import { AccountPage } from "#/modules/account/account-page.tsx";
 import { pageTitle } from "#/modules/app/page-title.ts";

@@ -1,11 +1,11 @@
 import { Schema } from "effect";
 
-import { validationMessage } from "@wishlist/contracts/validation-message";
+import { validationMessage } from "@zenvie/contracts/validation-message";
 import type {
   Audience,
   OwnedAudience,
-} from "@wishlist/contracts/wishlists/audience";
-import { AudienceKind } from "@wishlist/contracts/wishlists/audience";
+} from "@zenvie/contracts/wishlists/audience";
+import { AudienceKind } from "@zenvie/contracts/wishlists/audience";
 
 /**
  * An Audience as a form holds it: the kind, and the Circles and Friends a Some

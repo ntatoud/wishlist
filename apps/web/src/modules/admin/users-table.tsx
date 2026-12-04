@@ -1,6 +1,6 @@
-import type { UserListItem } from "@wishlist/contracts/users/user-list-item";
-import { m } from "@wishlist/i18n/messages";
-import { Skeleton } from "@wishlist/ui/skeleton";
+import type { UserListItem } from "@zenvie/contracts/users/user-list-item";
+import { m } from "@zenvie/i18n/messages";
+import { Skeleton } from "@zenvie/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -9,7 +9,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@wishlist/ui/table";
+} from "@zenvie/ui/table";
 
 import { api } from "#/lib/api.ts";
 import { ListSkeleton } from "#/modules/app/list-skeleton.tsx";

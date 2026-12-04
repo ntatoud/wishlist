@@ -5,11 +5,11 @@ import {
   HttpServerRequest,
 } from "effect/http";
 
-import { PictureBodyLimit } from "@wishlist/contracts/profile-pictures/body-limit";
+import { PictureBodyLimit } from "@zenvie/contracts/profile-pictures/body-limit";
 import {
   PictureTooLarge,
   PROFILE_PICTURE_MAX_BYTES,
-} from "@wishlist/contracts/profile-pictures/profile-picture";
+} from "@zenvie/contracts/profile-pictures/profile-picture";
 
 /**
  * The endpoint decodes its payload, reading the whole body, before its

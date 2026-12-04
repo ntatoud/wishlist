@@ -1,4 +1,4 @@
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -8,8 +8,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@wishlist/ui/alert-dialog";
-import type { Confirm } from "@wishlist/ui/alert-dialog";
+} from "@zenvie/ui/alert-dialog";
+import type { Confirm } from "@zenvie/ui/alert-dialog";
 
 /**
  * Asks before deleting what `confirm` was called with, named by `title`: its

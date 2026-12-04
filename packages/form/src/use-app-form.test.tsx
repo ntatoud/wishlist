@@ -5,7 +5,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import type { Locator } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { validationMessage } from "@wishlist/contracts/validation-message";
+import { validationMessage } from "@zenvie/contracts/validation-message";
 
 import { FieldRefusedError } from "#/field-refused.ts";
 import { schemaFormOptions } from "#/schema-form-options.ts";

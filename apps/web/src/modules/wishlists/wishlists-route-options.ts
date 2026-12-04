@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 
 import { api } from "#/lib/api.ts";
 import { prefetchInBrowser } from "#/lib/prefetch-in-browser.ts";

@@ -5,7 +5,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import type { Locator } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { Button } from "@wishlist/ui/button";
+import { Button } from "@zenvie/ui/button";
 import {
   Popover,
   PopoverClose,
@@ -14,7 +14,7 @@ import {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-} from "@wishlist/ui/popover";
+} from "@zenvie/ui/popover";
 
 vi.setConfig({ testTimeout: 15_000 });
 

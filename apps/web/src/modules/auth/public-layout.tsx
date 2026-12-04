@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-import { Logo } from "@wishlist/brand/logo";
-import { m } from "@wishlist/i18n/messages";
+import { Logo } from "@zenvie/brand/logo";
+import { m } from "@zenvie/i18n/messages";
 
 import { Backdrop } from "#/modules/app/backdrop.tsx";
 import { LegalLinks } from "#/modules/legal/legal-links.tsx";

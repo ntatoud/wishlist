@@ -1,12 +1,12 @@
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import type { ComponentProps, ReactElement } from "react";
 
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 import {
   PasswordInput,
   PasswordInputControl,
   PasswordInputToggle,
-} from "@wishlist/ui/password-input";
+} from "@zenvie/ui/password-input";
 
 import { FieldControlError } from "#/field-control-error.tsx";
 import { useFieldControl } from "#/use-field-control.ts";

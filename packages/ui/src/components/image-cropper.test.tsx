@@ -3,10 +3,10 @@ import { page, userEvent } from "vite-plus/test/browser";
 import type { Locator } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { cookieName } from "@wishlist/i18n/runtime";
-import { ImageCropper } from "@wishlist/ui/image-cropper";
-import type { ImageCropArea } from "@wishlist/ui/image-cropper";
-import { elementOf, slot } from "@wishlist/ui/testing/dom";
+import { cookieName } from "@zenvie/i18n/runtime";
+import { ImageCropper } from "@zenvie/ui/image-cropper";
+import type { ImageCropArea } from "@zenvie/ui/image-cropper";
+import { elementOf, slot } from "@zenvie/ui/testing/dom";
 
 vi.setConfig({ testTimeout: 15_000 });
 

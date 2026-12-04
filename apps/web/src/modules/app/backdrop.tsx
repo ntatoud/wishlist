@@ -1,4 +1,4 @@
-import { GiftMark } from "@wishlist/brand/logo";
+import { GiftMark } from "@zenvie/brand/logo";
 
 import { WinterScenery } from "#/modules/easter-egg/christmas/winter-scenery.tsx";
 

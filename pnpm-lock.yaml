@@ -352,7 +352,7 @@ importers:
       '@shadcn/lint':
         specifier: 'catalog:'
         version: 0.2.5
-      '@wishlist/oxlint-plugin':
+      '@zenvie/oxlint-plugin':
         specifier: workspace:*
         version: link:packages/oxlint-plugin
       fallow:
@@ -391,10 +391,10 @@ importers:
       '@effect/sql-pg':
         specifier: 'catalog:'
         version: 4.2.0(effect@4.2.0)
-      '@wishlist/contracts':
+      '@zenvie/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@wishlist/effect-kysely':
+      '@zenvie/effect-kysely':
         specifier: workspace:*
         version: link:../../packages/effect-kysely
       '@yielded/auth':
@@ -473,28 +473,28 @@ importers:
       '@tanstack/react-start':
         specifier: 1.170.0
         version: 1.170.0(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@5.9.3)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)
-      '@wishlist/brand':
+      '@zenvie/brand':
         specifier: workspace:*
         version: link:../../packages/brand
-      '@wishlist/contracts':
+      '@zenvie/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@wishlist/effect-query':
+      '@zenvie/effect-query':
         specifier: workspace:*
         version: link:../../packages/effect-query
-      '@wishlist/form':
+      '@zenvie/form':
         specifier: workspace:*
         version: link:../../packages/form
-      '@wishlist/i18n':
+      '@zenvie/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@wishlist/server':
+      '@zenvie/server':
         specifier: workspace:*
         version: link:../server
-      '@wishlist/ui':
+      '@zenvie/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@wishlist/ui-state':
+      '@zenvie/ui-state':
         specifier: workspace:*
         version: link:../../packages/ui-state
       cn:
@@ -661,10 +661,10 @@ importers:
       '@tanstack/react-hotkeys':
         specifier: 'catalog:'
         version: 0.29.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@wishlist/i18n':
+      '@zenvie/i18n':
         specifier: workspace:*
         version: link:../i18n
-      '@wishlist/ui':
+      '@zenvie/ui':
         specifier: workspace:*
         version: link:../ui
       cn:
@@ -701,7 +701,7 @@ importers:
       '@vitest/browser-playwright':
         specifier: 'catalog:'
         version: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(playwright@1.65.2)(vitest@5.1.2)
-      '@wishlist/contracts':
+      '@zenvie/contracts':
         specifier: workspace:*
         version: link:../contracts
       oxc-transform-react:
@@ -732,7 +732,7 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
-      '@wishlist/contracts':
+      '@zenvie/contracts':
         specifier: workspace:*
         version: link:../contracts
       vite-plus:
@@ -759,10 +759,10 @@ importers:
       '@ui-sdk/react':
         specifier: 0.1.0-beta.23
         version: 0.1.0-beta.23(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.23)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@wishlist/brand':
+      '@zenvie/brand':
         specifier: workspace:*
         version: link:../brand
-      '@wishlist/i18n':
+      '@zenvie/i18n':
         specifier: workspace:*
         version: link:../i18n
       class-variance-authority:

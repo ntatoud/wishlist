@@ -11,8 +11,8 @@ import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { SetAudience } from "@wishlist/contracts/wishlists/audience";
-import { NewWishlist } from "@wishlist/contracts/wishlists/wishlist";
+import { SetAudience } from "@zenvie/contracts/wishlists/audience";
+import { NewWishlist } from "@zenvie/contracts/wishlists/wishlist";
 
 import { MyWishlistsPage } from "#/modules/wishlists/my-wishlists-page.tsx";
 import { WishlistById } from "#/modules/wishlists/wishlist-by-id.tsx";

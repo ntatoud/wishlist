@@ -65,7 +65,7 @@ new ConfiguredRuleTester().run("module-boundaries", rule, {
     { code: `import { Note } from "./note.ts";`, filename: notesLib },
     { code: `import * as Fs from "node:fs";`, filename: notesLib },
     {
-      code: `import { Api } from "@wishlist/contracts/api";`,
+      code: `import { Api } from "@zenvie/contracts/api";`,
       filename: notesLib,
     },
     {

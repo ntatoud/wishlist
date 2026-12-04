@@ -6,8 +6,8 @@ import type { Locator } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 import type { RenderResult } from "vitest-browser-react";
 
-import { SearchInput } from "@wishlist/ui/search-input";
-import { slot } from "@wishlist/ui/testing/dom";
+import { SearchInput } from "@zenvie/ui/search-input";
+import { slot } from "@zenvie/ui/testing/dom";
 
 vi.setConfig({ testTimeout: 15_000 });
 

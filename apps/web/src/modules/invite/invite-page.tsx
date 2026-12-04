@@ -3,11 +3,11 @@ import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { Schema } from "effect";
 import { UserPlusIcon } from "lucide-react";
 
-import { InviteNotFound } from "@wishlist/contracts/friends/friend";
-import type { Inviter } from "@wishlist/contracts/friends/friend";
-import { m } from "@wishlist/i18n/messages";
-import { Button, buttonVariants } from "@wishlist/ui/button";
-import { toast } from "@wishlist/ui/toast";
+import { InviteNotFound } from "@zenvie/contracts/friends/friend";
+import type { Inviter } from "@zenvie/contracts/friends/friend";
+import { m } from "@zenvie/i18n/messages";
+import { Button, buttonVariants } from "@zenvie/ui/button";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { UserMark } from "#/modules/app/user-mark.tsx";

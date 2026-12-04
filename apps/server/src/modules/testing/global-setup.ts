@@ -46,7 +46,7 @@ const dumpTemplates = Effect.fnUntraced(
 );
 
 export default async function setup(project: TestProject) {
-  const directory = await mkdtemp(path.join(tmpdir(), "wishlist-server-test-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "zenvie-server-test-"));
 
   project.provide(
     "databaseTemplates",

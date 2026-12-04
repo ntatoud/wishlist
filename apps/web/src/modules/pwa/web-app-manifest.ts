@@ -1,9 +1,9 @@
-import { m } from "@wishlist/i18n/messages";
-import { getLocale } from "@wishlist/i18n/runtime";
+import { m } from "@zenvie/i18n/messages";
+import { getLocale } from "@zenvie/i18n/runtime";
 
 /**
  * The page background of the light and dark themes (`--background` of
- * `@wishlist/brand/theme.css`, in sRGB): the browser paints them before any
+ * `@zenvie/brand/theme.css`, in sRGB): the browser paints them before any
  * CSS loads, on the splash screen and in the title bar.
  */
 export const BACKGROUND_COLOR = { dark: "#0c0e1c", light: "#fbfaf6" } as const;

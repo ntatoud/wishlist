@@ -1,26 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { Data, Effect, Schema } from "effect";
 
-import type { Circle } from "@wishlist/contracts/circles/circle";
-import { CircleNotFound } from "@wishlist/contracts/circles/circle";
-import type { Friend } from "@wishlist/contracts/friends/friend";
-import {
-  schemaFormOptions,
-  SubmitFailedError,
-  useAppForm,
-} from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
-import { UiState } from "@wishlist/ui-state";
+import type { Circle } from "@zenvie/contracts/circles/circle";
+import { CircleNotFound } from "@zenvie/contracts/circles/circle";
+import type { Friend } from "@zenvie/contracts/friends/friend";
+import { schemaFormOptions, SubmitFailedError, useAppForm } from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
+import { UiState } from "@zenvie/ui-state";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@wishlist/ui/responsive-dialog";
-import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
-import { Skeleton } from "@wishlist/ui/skeleton";
-import { toast } from "@wishlist/ui/toast";
+} from "@zenvie/ui/responsive-dialog";
+import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
+import { Skeleton } from "@zenvie/ui/skeleton";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";

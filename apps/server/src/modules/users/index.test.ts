@@ -2,8 +2,8 @@ import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
-import { DEV_USERS } from "@wishlist/contracts/auth/dev-sign-in";
-import { UserListItem } from "@wishlist/contracts/users/user-list-item";
+import { DEV_USERS } from "@zenvie/contracts/auth/dev-sign-in";
+import { UserListItem } from "@zenvie/contracts/users/user-list-item";
 
 import { AppLayer } from "#/app.ts";
 import {
@@ -39,7 +39,7 @@ describe("/api/users", () => {
 
   it("lists every User to an Admin, with their display name, Handle and email", async () => {
     const response = await handler(
-      listUsers(await signedInAs("admin@wishlist.dev"))
+      listUsers(await signedInAs("admin@zenvie.dev"))
     );
 
     expect(response.status).toBe(200);
@@ -62,7 +62,7 @@ describe("/api/users", () => {
 
   it("answers 403 Forbidden to a User without a Role", async () => {
     const response = await handler(
-      listUsers(await signedInAs("user@wishlist.dev"))
+      listUsers(await signedInAs("user@zenvie.dev"))
     );
 
     expect(response.status).toBe(403);

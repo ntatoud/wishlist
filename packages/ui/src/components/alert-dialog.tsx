@@ -14,7 +14,7 @@ import { cn } from "cn";
 import { useState } from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 
-import { Button } from "@wishlist/ui/button";
+import { Button } from "@zenvie/ui/button";
 
 function AlertDialogContent<Payload = unknown>({
   className,

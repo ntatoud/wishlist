@@ -4,9 +4,9 @@ import { SqlSchema } from "effect/sql";
 import {
   FriendWishlistHeader,
   FriendWishlistSummary,
-} from "@wishlist/contracts/wishlists/friend-wishlist";
-import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
-import { executor } from "@wishlist/effect-kysely/kysely";
+} from "@zenvie/contracts/wishlists/friend-wishlist";
+import { OwnedWish } from "@zenvie/contracts/wishlists/wish";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
 import {

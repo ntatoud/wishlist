@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 
-import { extractLocaleFromRequestAsync } from "@wishlist/i18n/runtime";
+import { extractLocaleFromRequestAsync } from "@zenvie/i18n/runtime";
 
 import {
   defineLinkLanguageStrategy,
@@ -17,7 +17,7 @@ describe("the Language of a shared link", () => {
 
   it("renders a link shared in French in French without a cookie", async () => {
     const shared = withLinkLanguage(
-      new URL("https://wishlist.app/invite/abc"),
+      new URL("https://zenvie.app/invite/abc"),
       "fr"
     );
 
@@ -31,7 +31,7 @@ describe("the Language of a shared link", () => {
   it("keeps the visitor's Language Preference over the link's", async () => {
     await expect(
       extractLocaleFromRequestAsync(
-        request("https://wishlist.app/invite/abc?language=fr", {
+        request("https://zenvie.app/invite/abc?language=fr", {
           cookie: "language=en",
         })
       )
@@ -41,7 +41,7 @@ describe("the Language of a shared link", () => {
   it("ignores a Language the app does not speak", async () => {
     await expect(
       extractLocaleFromRequestAsync(
-        request("https://wishlist.app/invite/abc?language=xx", {
+        request("https://zenvie.app/invite/abc?language=xx", {
           "accept-language": "fr-FR",
         })
       )

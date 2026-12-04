@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { AnchorButton } from "@wishlist/ui/anchor-button";
-import { elementOf } from "@wishlist/ui/testing/dom";
+import { AnchorButton } from "@zenvie/ui/anchor-button";
+import { elementOf } from "@zenvie/ui/testing/dom";
 
 vi.setConfig({ testTimeout: 15_000 });
 

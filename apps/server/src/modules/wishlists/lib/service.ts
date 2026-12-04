@@ -1,19 +1,19 @@
 import { Context, Effect, Layer } from "effect";
 import { SqlClient } from "effect/sql";
 
-import { CircleNotFound } from "@wishlist/contracts/circles/circle";
-import { FriendNotFound } from "@wishlist/contracts/friends/friend";
-import type { Audience } from "@wishlist/contracts/wishlists/audience";
-import type { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
+import { CircleNotFound } from "@zenvie/contracts/circles/circle";
+import { FriendNotFound } from "@zenvie/contracts/friends/friend";
+import type { Audience } from "@zenvie/contracts/wishlists/audience";
+import type { ListedWishlist } from "@zenvie/contracts/wishlists/listed-wishlist";
 import {
   WISHLIST_LIMIT,
   WishlistLimitReached,
   WishlistNotFound,
-} from "@wishlist/contracts/wishlists/wishlist";
+} from "@zenvie/contracts/wishlists/wishlist";
 import type {
   NewWishlist,
   Wishlist,
-} from "@wishlist/contracts/wishlists/wishlist";
+} from "@zenvie/contracts/wishlists/wishlist";
 
 import { inTransaction } from "#/modules/database/index.ts";
 import { makeAudienceQueries } from "#/modules/wishlists/lib/audience-queries.ts";
@@ -82,7 +82,7 @@ export class Wishlists extends Context.Service<
       id: string
     ) => Effect.Effect<void, NotFound>;
   }
->()("@wishlist/server/wishlists/Wishlists") {
+>()("@zenvie/server/wishlists/Wishlists") {
   static readonly layer = Layer.effect(
     Wishlists,
     Effect.gen(function* layer() {

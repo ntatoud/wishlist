@@ -5,8 +5,8 @@ import {
   DataExport,
   DataExportInput,
   dataExportFileName,
-} from "@wishlist/contracts/auth/data-export";
-import { m } from "@wishlist/i18n/messages";
+} from "@zenvie/contracts/auth/data-export";
+import { m } from "@zenvie/i18n/messages";
 
 import { api } from "#/lib/api.ts";
 import { downloadFile } from "#/modules/account/download-file.ts";

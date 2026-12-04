@@ -3,7 +3,7 @@ import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
 import type { SelectQueryBuilder } from "kysely";
 
-import { executor } from "@wishlist/effect-kysely/kysely";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import type { DB } from "#/modules/database/lib/db.gen.ts";
 

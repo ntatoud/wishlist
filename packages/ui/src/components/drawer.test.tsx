@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { Button } from "@wishlist/ui/button";
+import { Button } from "@zenvie/ui/button";
 import {
   Drawer,
   DrawerClose,
@@ -12,9 +12,9 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@wishlist/ui/drawer";
-import { Field, FieldLabel } from "@wishlist/ui/field";
-import { Input } from "@wishlist/ui/input";
+} from "@zenvie/ui/drawer";
+import { Field, FieldLabel } from "@zenvie/ui/field";
+import { Input } from "@zenvie/ui/input";
 
 vi.setConfig({ testTimeout: 15_000 });
 

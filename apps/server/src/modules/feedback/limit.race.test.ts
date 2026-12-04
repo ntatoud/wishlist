@@ -2,7 +2,7 @@ import { Layer } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
-import { FEEDBACK_LIMIT } from "@wishlist/contracts/feedback/feedback";
+import { FEEDBACK_LIMIT } from "@zenvie/contracts/feedback/feedback";
 
 import { AppLayer } from "#/app.ts";
 import {

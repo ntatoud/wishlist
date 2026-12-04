@@ -12,7 +12,7 @@ import { cn } from "cn";
 import { CheckIcon } from "lucide-react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 
-import { InputGroup, inputGroupInputClassName } from "@wishlist/ui/input-group";
+import { InputGroup, inputGroupInputClassName } from "@zenvie/ui/input-group";
 
 import { ComboboxInputButtons } from "#/lib/combobox-input-buttons.tsx";
 

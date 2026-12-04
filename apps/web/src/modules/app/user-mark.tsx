@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
-import { profilePicturePath } from "@wishlist/contracts/profile-pictures/profile-picture";
-import { Avatar, AvatarFallback, AvatarImage } from "@wishlist/ui/avatar";
+import { profilePicturePath } from "@zenvie/contracts/profile-pictures/profile-picture";
+import { Avatar, AvatarFallback, AvatarImage } from "@zenvie/ui/avatar";
 
 import type { Mark } from "#/modules/app/sprout-picture.ts";
 import { sproutPicture } from "#/modules/app/sprout-picture.ts";

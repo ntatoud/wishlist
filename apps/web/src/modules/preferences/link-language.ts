@@ -2,7 +2,7 @@ import {
   cookieName,
   defineCustomClientStrategy,
   defineCustomServerStrategy,
-} from "@wishlist/i18n/runtime";
+} from "@zenvie/i18n/runtime";
 
 /** The search param a shared link carries the sharer's Language in. */
 const LINK_LANGUAGE_PARAM = cookieName;

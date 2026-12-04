@@ -3,13 +3,13 @@ import { SearchIcon, XIcon } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactElement, Ref } from "react";
 
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "@wishlist/ui/input-group";
+} from "@zenvie/ui/input-group";
 
 import { isFunction } from "#/lib/guards.ts";
 

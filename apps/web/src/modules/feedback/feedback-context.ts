@@ -1,5 +1,5 @@
-import type { FeedbackContext } from "@wishlist/contracts/feedback/feedback";
-import { getLocale } from "@wishlist/i18n/runtime";
+import type { FeedbackContext } from "@zenvie/contracts/feedback/feedback";
+import { getLocale } from "@zenvie/i18n/runtime";
 
 import { parseUserAgent } from "#/modules/feedback/user-agent.ts";
 import { isStandalone } from "#/modules/pwa/install-prompt.ts";

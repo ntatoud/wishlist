@@ -2,7 +2,7 @@ import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
-import { Circle } from "@wishlist/contracts/circles/circle";
+import { Circle } from "@zenvie/contracts/circles/circle";
 
 import { AppLayer } from "#/app.ts";
 import {

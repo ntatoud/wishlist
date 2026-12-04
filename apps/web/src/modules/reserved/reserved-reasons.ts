@@ -1,8 +1,8 @@
 import type {
   ReservedGroup,
   ReservedWish,
-} from "@wishlist/contracts/wishlists/reserved";
-import { m } from "@wishlist/i18n/messages";
+} from "@zenvie/contracts/wishlists/reserved";
+import { m } from "@zenvie/i18n/messages";
 
 type Owner = (typeof ReservedGroup.Type)["owner"];
 

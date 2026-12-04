@@ -12,7 +12,7 @@ import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import type { User } from "@wishlist/contracts/auth/current-user";
+import type { User } from "@zenvie/contracts/auth/current-user";
 
 import { AppLayout } from "#/modules/app/app-layout.tsx";
 

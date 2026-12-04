@@ -1,24 +1,24 @@
 import { useMutation } from "@tanstack/react-query";
 import { Schema } from "effect";
 
-import type { FriendWish } from "@wishlist/contracts/wishlists/friend-wishlist";
-import { ReservationComment } from "@wishlist/contracts/wishlists/reservation";
+import type { FriendWish } from "@zenvie/contracts/wishlists/friend-wishlist";
+import { ReservationComment } from "@zenvie/contracts/wishlists/reservation";
 import {
   optionalText,
   orSubmitFailed,
   schemaFormOptions,
   useAppForm,
-} from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
+} from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@wishlist/ui/responsive-dialog";
-import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
-import { toast } from "@wishlist/ui/toast";
+} from "@zenvie/ui/responsive-dialog";
+import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import {

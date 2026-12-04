@@ -2,7 +2,7 @@ import { Effect, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
 
-import { executor } from "@wishlist/effect-kysely/kysely";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import { db, makeLockUser } from "#/modules/database/index.ts";
 

@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { EmailDelivery, Password, Proofs } from "@yielded/auth";
 import { Effect, Layer, Redacted } from "effect";
 
-import { PASSWORD_MIN_LENGTH } from "@wishlist/contracts/auth/sign-up";
+import { PASSWORD_MIN_LENGTH } from "@zenvie/contracts/auth/sign-up";
 
 const PROOF_KEY_BYTES = 32;
 

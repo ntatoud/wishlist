@@ -13,7 +13,7 @@ const resolvedDuring = async (
   let resolved = "";
 
   await paraglideMiddleware(
-    new Request("https://wishlist.localhost/sign-up", { headers }),
+    new Request("https://zenvie.localhost/sign-up", { headers }),
     () => {
       resolved = resolveMessage(message, params);
 

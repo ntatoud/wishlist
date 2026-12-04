@@ -2,7 +2,7 @@ import { Effect, Schema } from "effect";
 import { sql } from "kysely";
 import type { Compilable } from "kysely";
 
-import { executor } from "@wishlist/effect-kysely/kysely";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 /** `count(*)` as `count`, an int: a bigint, which drivers answer as text. */
 export const countColumn = sql<number>`count(*)::int`.as("count");

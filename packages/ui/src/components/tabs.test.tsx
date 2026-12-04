@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { Tabs, TabsList, TabsPanel, TabsTab } from "@wishlist/ui/tabs";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@zenvie/ui/tabs";
 
 const Example = () => (
   <Tabs defaultValue="wishes">

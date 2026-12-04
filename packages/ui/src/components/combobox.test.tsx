@@ -13,7 +13,7 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-} from "@wishlist/ui/combobox";
+} from "@zenvie/ui/combobox";
 
 vi.setConfig({ testTimeout: 15_000 });
 

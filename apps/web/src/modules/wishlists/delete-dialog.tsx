@@ -1,8 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
-import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
-import { m } from "@wishlist/i18n/messages";
+import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
+import { m } from "@zenvie/i18n/messages";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,9 +12,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@wishlist/ui/alert-dialog";
-import type { AlertDialogController } from "@wishlist/ui/alert-dialog";
-import { toast } from "@wishlist/ui/toast";
+} from "@zenvie/ui/alert-dialog";
+import type { AlertDialogController } from "@zenvie/ui/alert-dialog";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 

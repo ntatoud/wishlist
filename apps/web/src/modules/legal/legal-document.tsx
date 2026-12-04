@@ -4,10 +4,10 @@ import type {
   MarkdownComponents,
 } from "@tanstack/markdown/react";
 
-import { formatDay } from "@wishlist/i18n/format";
-import { m } from "@wishlist/i18n/messages";
-import { getLocale } from "@wishlist/i18n/runtime";
-import type { Locale } from "@wishlist/i18n/runtime";
+import { formatDay } from "@zenvie/i18n/format";
+import { m } from "@zenvie/i18n/messages";
+import { getLocale } from "@zenvie/i18n/runtime";
+import type { Locale } from "@zenvie/i18n/runtime";
 
 import { BackButton } from "#/modules/app/back-button.tsx";
 import { PublicPageHeader } from "#/modules/auth/public-page-header.tsx";

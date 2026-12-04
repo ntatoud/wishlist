@@ -1,27 +1,27 @@
 import { Effect, Schema } from "effect";
 
-import type { Circle } from "@wishlist/contracts/circles/circle";
+import type { Circle } from "@zenvie/contracts/circles/circle";
 import {
   CircleInput,
   CircleLimitReached,
   CircleNameTaken,
   CircleNotFound,
   MAX_CIRCLES,
-} from "@wishlist/contracts/circles/circle";
+} from "@zenvie/contracts/circles/circle";
 import {
   FieldRefusedError,
   schemaFormOptions,
   SubmitFailedError,
   useAppForm,
-} from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
+} from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@wishlist/ui/responsive-dialog";
-import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+} from "@zenvie/ui/responsive-dialog";
+import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 const decodeCircleInput = Schema.decodeSync(CircleInput);
 

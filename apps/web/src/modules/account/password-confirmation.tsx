@@ -1,14 +1,14 @@
 import { Effect, Schema } from "effect";
 
-import { DEV_USER_PASSWORD } from "@wishlist/contracts/auth/dev-sign-in";
-import { WrongPassword } from "@wishlist/contracts/auth/wrong-password";
+import { DEV_USER_PASSWORD } from "@zenvie/contracts/auth/dev-sign-in";
+import { WrongPassword } from "@zenvie/contracts/auth/wrong-password";
 import {
   FieldRefusedError,
   SubmitFailedError,
   withFieldGroup,
-} from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
+} from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
 
 import { DEV_SIGN_IN_OFFERED } from "#/modules/auth/dev-sign-in.tsx";
 

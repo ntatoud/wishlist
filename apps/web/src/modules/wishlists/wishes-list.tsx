@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { GiftIcon, PlusIcon } from "lucide-react";
 
-import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
-import { m } from "@wishlist/i18n/messages";
-import { matchListQuery } from "@wishlist/ui-state";
-import { Button } from "@wishlist/ui/button";
+import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
+import { m } from "@zenvie/i18n/messages";
+import { matchListQuery } from "@zenvie/ui-state";
+import { Button } from "@zenvie/ui/button";
 
 import { api } from "#/lib/api.ts";
 import { EmptyState } from "#/modules/app/empty-state.tsx";

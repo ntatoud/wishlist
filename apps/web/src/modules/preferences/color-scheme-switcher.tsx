@@ -1,10 +1,10 @@
-import { m } from "@wishlist/i18n/messages";
-import { usePreference } from "@wishlist/ui/preferences";
-import type { ColorSchemeValue } from "@wishlist/ui/preferences";
+import { m } from "@zenvie/i18n/messages";
+import { usePreference } from "@zenvie/ui/preferences";
+import type { ColorSchemeValue } from "@zenvie/ui/preferences";
 import {
   SegmentedControl,
   SegmentedControlItem,
-} from "@wishlist/ui/segmented-control";
+} from "@zenvie/ui/segmented-control";
 
 import { usePreferences } from "#/modules/preferences/preferences-provider.tsx";
 

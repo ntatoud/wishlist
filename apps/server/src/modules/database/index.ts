@@ -7,7 +7,7 @@
  *   applied, for the build and the scripts. Fails with `DatabaseUnreachable`
  *   when it cannot connect.
  * - `db`: the Kysely query builder, typed by the schema. Run its queries with
- *   `executor` from `@wishlist/effect-kysely/kysely`.
+ *   `executor` from `@zenvie/effect-kysely/kysely`.
  * - `migrate`: applies every pending migration on the SqlClient in context,
  *   for a client built elsewhere (tests).
  * - `replaceDataOnce`: empties every table and fills it again, once, on the

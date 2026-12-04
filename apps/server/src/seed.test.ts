@@ -2,7 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 import { Duration, Effect } from "effect";
 import { SqlClient } from "effect/sql";
 
-import { DEV_USERS } from "@wishlist/contracts/auth/dev-sign-in";
+import { DEV_USERS } from "@zenvie/contracts/auth/dev-sign-in";
 
 import { replaceDataOnce } from "#/modules/database/index.ts";
 import { TestDatabase } from "#/modules/testing/index.ts";

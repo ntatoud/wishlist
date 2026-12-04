@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { UserXIcon } from "lucide-react";
 
-import { m } from "@wishlist/i18n/messages";
-import { buttonVariants } from "@wishlist/ui/button";
+import { m } from "@zenvie/i18n/messages";
+import { buttonVariants } from "@zenvie/ui/button";
 
 import { EmptyState } from "#/modules/app/empty-state.tsx";
 

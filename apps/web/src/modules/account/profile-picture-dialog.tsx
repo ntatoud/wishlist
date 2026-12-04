@@ -2,20 +2,20 @@ import { useMutation } from "@tanstack/react-query";
 import { Effect } from "effect";
 import { useState } from "react";
 
-import type { User } from "@wishlist/contracts/auth/current-user";
-import { SubmitFailedError, useAppForm } from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
-import { ImageCropper } from "@wishlist/ui/image-cropper";
-import type { ImageCropArea } from "@wishlist/ui/image-cropper";
+import type { User } from "@zenvie/contracts/auth/current-user";
+import { SubmitFailedError, useAppForm } from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
+import { ImageCropper } from "@zenvie/ui/image-cropper";
+import type { ImageCropArea } from "@zenvie/ui/image-cropper";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@wishlist/ui/responsive-dialog";
-import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+} from "@zenvie/ui/responsive-dialog";
+import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
 import { cropToWebp } from "#/modules/account/crop-to-webp.ts";

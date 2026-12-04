@@ -1,9 +1,9 @@
 import type { ReactElement } from "react";
 
-import { CURRENCIES } from "@wishlist/contracts/wishlists/wishlist";
-import type { FieldComponents } from "@wishlist/form";
-import { currencyName } from "@wishlist/i18n/format";
-import { m } from "@wishlist/i18n/messages";
+import { CURRENCIES } from "@zenvie/contracts/wishlists/wishlist";
+import type { FieldComponents } from "@zenvie/form";
+import { currencyName } from "@zenvie/i18n/format";
+import { m } from "@zenvie/i18n/messages";
 
 /**
  * Every currency a Wishlist accepts, as `EUR · Euro`, named in the current

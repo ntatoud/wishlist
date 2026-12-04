@@ -1,6 +1,6 @@
 import { SparklesIcon } from "lucide-react";
 
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 
 /** The Owner changed the Wish after my Reservation: told only to me. */
 export const UpdatedSinceReserved = () => (
