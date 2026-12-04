@@ -1,4 +1,5 @@
-import { useMutation } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { Effect } from "effect";
 import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
 
 import type { Circle } from "@zenvie/contracts/circles/circle";
@@ -17,7 +18,7 @@ import { useResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 import { api } from "#/lib/api.ts";
 import { CircleNameDialog } from "#/modules/circles/circle-name-dialog.tsx";
 import { DeleteCircleDialog } from "#/modules/circles/delete-circle-dialog.tsx";
-import { refetchCirclesOnSettled } from "#/modules/circles/refetch-circles.ts";
+import { refetchCircles } from "#/modules/circles/refetch-circles.ts";
 
 /** Rename and delete the Circle. */
 export const CircleMenu = ({ circle }: { readonly circle: Circle }) => {
@@ -26,10 +27,7 @@ export const CircleMenu = ({ circle }: { readonly circle: Circle }) => {
   const rename = useResponsiveDialogController();
   const remove = useAlertDialogController();
 
-  // Renamed, or found gone: either way the list is read again.
-  const renaming = useMutation(
-    api.circles.rename.mutationOptions(refetchCirclesOnSettled)
-  );
+  const client = useQueryClient();
 
   return (
     <>
@@ -61,8 +59,13 @@ export const CircleMenu = ({ circle }: { readonly circle: Circle }) => {
         controller={rename}
         failed={m.circles_rename_failed()}
         initialName={circle.name}
-        save={async (payload) =>
-          await renaming.mutateAsync({ params: { id: circle.id }, payload })
+        save={(payload) =>
+          api.circles.rename.effect({ params: { id: circle.id }, payload }).pipe(
+            // Renamed, or found gone: either way the list is read again.
+            Effect.ensuring(
+              Effect.promise(async () => await refetchCircles({ client }))
+            )
+          )
         }
         submitLabel={m.circles_rename()}
         title={m.circles_rename_title({ name: circle.name })}

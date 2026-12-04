@@ -1,9 +1,7 @@
-import { useMutation } from "@tanstack/react-query";
 import { Effect, Schema } from "effect";
 
 import type { User } from "@zenvie/contracts/auth/current-user";
 import { ChangeHandle } from "@zenvie/contracts/users/change-handle";
-import { HandleAlreadyUsed } from "@zenvie/contracts/users/handle";
 import {
   FieldRefusedError,
   schemaFormOptions,
@@ -25,32 +23,35 @@ import { useUpdateCurrentUser } from "#/modules/auth/current-user.ts";
 
 const decodeChangeHandle = Schema.decodeSync(ChangeHandle);
 
-const isHandleAlreadyUsed = Schema.is(HandleAlreadyUsed);
-
 const useHandleForm = (
   user: typeof User.Type,
   controller: ResponsiveDialogController
 ) => {
   const updateCurrentUser = useUpdateCurrentUser();
-  const change = useMutation(api.me.changeHandle.mutationOptions());
 
   return useAppForm({
     ...schemaFormOptions(ChangeHandle, { handle: user.handle }),
     onSubmit: async ({ value }) => {
       const changed = await Effect.runPromise(
-        Effect.tryPromise({
-          // A reserved Handle answers as a taken one.
-          catch: (error) =>
-            isHandleAlreadyUsed(error)
-              ? new FieldRefusedError("handle", m.auth_handle_already_used(), {
-                  cause: error,
-                })
-              : new SubmitFailedError(m.account_handle_failed(), {
-                  cause: error,
-                }),
-          try: async () =>
-            await change.mutateAsync({ payload: decodeChangeHandle(value) }),
-        })
+        api.me.changeHandle.effect({ payload: decodeChangeHandle(value) }).pipe(
+          Effect.catchTags(
+            {
+              // A reserved Handle answers as a taken one.
+              HandleAlreadyUsed: (cause) =>
+                Effect.fail(
+                  new FieldRefusedError(
+                    "handle",
+                    m.auth_handle_already_used(),
+                    { cause }
+                  )
+                ),
+            },
+            (cause) =>
+              Effect.fail(
+                new SubmitFailedError(m.account_handle_failed(), { cause })
+              )
+          )
+        )
       );
 
       controller.close();

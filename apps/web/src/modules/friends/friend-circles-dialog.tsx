@@ -94,15 +94,14 @@ const MembershipsForm = ({
     ...schemaFormOptions(Memberships, { circles: loaded.ticked }),
     onSubmit: async ({ value }) => {
       await Effect.runPromise(
-        Effect.tryPromise({
-          catch: (error) =>
-            new SubmitFailedError(m.friends_circles_failed({ name }), {
-              cause: error,
-            }),
-          try: async () => {
-            await save(loaded.ticked, value.circles);
-          },
-        })
+        save(loaded.ticked, value.circles).pipe(
+          Effect.mapError(
+            (cause) =>
+              new SubmitFailedError(m.friends_circles_failed({ name }), {
+                cause,
+              })
+          )
+        )
       );
       controller.close();
       toast.success(m.friends_circles_saved({ name }));

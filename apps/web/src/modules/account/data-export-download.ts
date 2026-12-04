@@ -24,25 +24,23 @@ const JSON_INDENT = 2;
  * `confirmedByPassword` does: a wrong password refuses the field `password`.
  */
 export const useDownloadDataExport = () => {
-  const exportMyData = useMutation(api.me.export.mutationOptions());
+  const exportMyData = useMutation({
+    mutationFn: async (value: typeof DataExportInput.Encoded) => {
+      const dataExport = await confirmedByPassword(
+        api.me.export.effect({ payload: decodeDataExportInput(value) }),
+        m.account_export_failed()
+      );
 
-  const download = async (
-    value: typeof DataExportInput.Encoded
-  ): Promise<void> => {
-    const dataExport = await confirmedByPassword(
-      async () =>
-        await exportMyData.mutateAsync({
-          payload: decodeDataExportInput(value),
-        }),
-      m.account_export_failed()
-    );
+      downloadFile(
+        dataExportFileName(dataExport),
+        JSON.stringify(encodeDataExport(dataExport), null, JSON_INDENT),
+        "application/json"
+      );
+    },
+  });
 
-    downloadFile(
-      dataExportFileName(dataExport),
-      JSON.stringify(encodeDataExport(dataExport), null, JSON_INDENT),
-      "application/json"
-    );
+  return {
+    download: exportMyData.mutateAsync,
+    isPending: exportMyData.isPending,
   };
-
-  return { download, isPending: exportMyData.isPending };
 };
