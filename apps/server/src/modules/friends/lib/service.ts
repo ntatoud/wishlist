@@ -16,6 +16,7 @@ import { HANDLE_PATTERN } from "@zenvie/contracts/users/handle";
 
 import { inTransaction } from "#/modules/database/index.ts";
 import { makeFriendsQueries } from "#/modules/friends/lib/queries.ts";
+import { Notifications } from "#/modules/notifications/index.ts";
 
 const TOKEN_BYTES = 16;
 
@@ -74,15 +75,33 @@ const invite = Effect.fn("Friends.invite")(function* invite(
   return Invite.make({ inviter: yield* inviterWithToken(queries, token) });
 });
 
+// Each new Friend gets a Notification about the other. The inviter caused
+// theirs by sending the link, so the rule against notifying the User who
+// acted holds for both.
 const accept = Effect.fn("Friends.accept")(function* accept(
   queries: Queries,
+  notifications: Notifications["Service"],
   userId: string,
   token: string
 ) {
   const inviter = yield* inviterWithToken(queries, token);
 
-  if (inviter.id !== userId) {
-    yield* queries.insertFriendship(pairOf(userId, inviter.id));
+  if (
+    inviter.id !== userId &&
+    (yield* queries.insertFriendship(pairOf(userId, inviter.id)))
+  ) {
+    yield* notifications.leave({
+      causedBy: userId,
+      kind: "new-friend",
+      subjectId: userId,
+      userId: inviter.id,
+    });
+    yield* notifications.leave({
+      causedBy: inviter.id,
+      kind: "new-friend",
+      subjectId: inviter.id,
+      userId,
+    });
   }
 
   return AcceptedInvite.make({ inviterHandle: inviter.handle });
@@ -189,10 +208,14 @@ export class Friends extends Context.Service<
     Friends,
     Effect.gen(function* layer() {
       const queries = yield* makeFriendsQueries;
+      const notifications = yield* Notifications;
       const sql = yield* SqlClient.SqlClient;
 
       return Friends.of({
-        accept: (userId, token) => accept(queries, userId, token),
+        accept: (userId, token) =>
+          accept(queries, notifications, userId, token).pipe(
+            inTransaction(sql)
+          ),
         areFriends: (userId, otherId) =>
           queries
             .friendship(pairOf(userId, otherId))
@@ -214,5 +237,5 @@ export class Friends extends Context.Service<
           remove(queries, userId, handle).pipe(inTransaction(sql)),
       });
     })
-  );
+  ).pipe(Layer.provide(Notifications.layer));
 }

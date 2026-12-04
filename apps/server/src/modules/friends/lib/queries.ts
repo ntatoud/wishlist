@@ -164,8 +164,9 @@ const makeFriendReadQueries = Effect.gen(function* makeFriendReadQueries() {
 const makeFriendshipQueries = Effect.gen(function* makeFriendshipQueries() {
   const execute = yield* executor;
 
-  const insertFriendship = SqlSchema.void({
+  const insertFriendship = SqlSchema.findOneOption({
     Request: Pair,
+    Result: Schema.Struct({ firstUserId: Schema.String }),
     execute: (pair) =>
       execute(
         db
@@ -174,6 +175,7 @@ const makeFriendshipQueries = Effect.gen(function* makeFriendshipQueries() {
           .onConflict((conflict) =>
             conflict.columns(["firstUserId", "secondUserId"]).doNothing()
           )
+          .returning("firstUserId")
       ),
   });
 
@@ -295,8 +297,9 @@ const makeFriendshipQueries = Effect.gen(function* makeFriendshipQueries() {
       deleteFriendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
     deleteSecretWishesBetween: (pair: typeof Pair.Type) =>
       deleteSecretWishesBetween(pair).pipe(Effect.orDie),
+    // Whether it was new: already Friends inserts nothing.
     insertFriendship: (pair: typeof Pair.Type) =>
-      insertFriendship(pair).pipe(Effect.orDie),
+      insertFriendship(pair).pipe(Effect.map(Option.isSome), Effect.orDie),
   };
 });
 

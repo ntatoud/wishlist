@@ -3,6 +3,7 @@ import { Migrator } from "effect/sql";
 
 import { createSchema } from "#/modules/database/lib/migrations/0001-create-schema.ts";
 import { createFeedbackSends } from "#/modules/database/lib/migrations/0002-create-feedback-sends.ts";
+import { createNotifications } from "#/modules/database/lib/migrations/0003-create-notifications.ts";
 
 // Listed by hand, not read from the file system: the server is bundled into the
 // web app, where the migration files do not exist at runtime. A key is
@@ -10,6 +11,7 @@ import { createFeedbackSends } from "#/modules/database/lib/migrations/0002-crea
 export const migrations = Migrator.fromRecord({
   "0001_create_schema": createSchema,
   "0002_create_feedback_sends": createFeedbackSends,
+  "0003_create_notifications": createNotifications,
 });
 
 const runMigrations = Migrator.make({});

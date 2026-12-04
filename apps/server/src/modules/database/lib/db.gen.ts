@@ -111,6 +111,15 @@ export interface Friendships {
   secondUserId: string;
 }
 
+export interface Notifications {
+  id: Generated<string>;
+  kind: string;
+  readAt: Timestamp | null;
+  subjectId: string;
+  updatedAt: Generated<Timestamp>;
+  userId: string;
+}
+
 export interface Reservations {
   comment: string | null;
   createdAt: Generated<Timestamp>;
@@ -189,6 +198,7 @@ export interface DB {
   featureFlags: FeatureFlags;
   feedbackSends: FeedbackSends;
   friendships: Friendships;
+  notifications: Notifications;
   reservations: Reservations;
   userPictures: UserPictures;
   users: Users;

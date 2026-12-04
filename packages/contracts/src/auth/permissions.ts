@@ -36,6 +36,9 @@ export const DEFAULT_PERMISSIONS = [
   "secret-wishes:update",
   "secret-wishes:delete",
   "feedback:send",
+  "notifications:read",
+  "notifications:update",
+  "notifications:delete",
 ] as const;
 
 /** What each Role adds to the default Permissions. */
