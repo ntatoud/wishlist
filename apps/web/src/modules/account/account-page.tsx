@@ -12,6 +12,7 @@ import { DisplayNameSetting } from "#/modules/account/display-name-setting.tsx";
 import { HandleSetting } from "#/modules/account/handle-setting.tsx";
 import { InstallAppSetting } from "#/modules/account/install-app-setting.tsx";
 import { ProfilePictureSetting } from "#/modules/account/profile-picture-setting.tsx";
+import { SendFeedbackSetting } from "#/modules/account/send-feedback-setting.tsx";
 import { PageHeader } from "#/modules/app/page-header.tsx";
 import { SignOutButton } from "#/modules/auth/sign-out-button.tsx";
 import { WithRole } from "#/modules/auth/with-role.tsx";
@@ -24,7 +25,7 @@ const valueClassName = "text-muted-foreground text-sm break-all";
 
 /**
  * Who is signed in, with Change on their Profile picture, Edit on their display name and their Handle, the Language and the Color mode, Admin for an Admin
- * (a phone has no avatar menu), Install the app, Sign out, the Data export,
+ * (a phone has no avatar menu), Install the app, Send feedback, Sign out, the Data export,
  * deleting oneself, and the legal links next to the version of the deploy at
  * the very bottom.
  */
@@ -62,6 +63,7 @@ export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
           </AccountSetting>
         </WithRole>
         <InstallAppSetting />
+        <SendFeedbackSetting />
         <AccountSetting label={m.auth_sign_out()}>
           <SignOutButton />
         </AccountSetting>

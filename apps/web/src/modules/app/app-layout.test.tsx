@@ -7,7 +7,8 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { describe, expect, it } from "vite-plus/test";
+import { Schema } from "effect";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
@@ -33,6 +34,10 @@ const grace: typeof User.Type = {
   pictureHash: null,
   role: "admin",
 };
+
+const decodeRoute = Schema.decodeUnknownSync(
+  Schema.Struct({ context: Schema.Struct({ route: Schema.String }) })
+);
 
 const PAGES = [
   { heading: "My Wishlists page", path: "/" },
@@ -256,6 +261,35 @@ describe("from a desktop width, the avatar menu", () => {
     await expect
       .element(page.getByRole("heading", { name: "Account page" }))
       .toBeVisible();
+  });
+
+  it("opens Send feedback from the avatar menu, with the pattern of the page under it", async () => {
+    const routes: string[] = [];
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>(async (input, init) => {
+        routes.push(
+          decodeRoute(await new Request(input, init).json()).context.route
+        );
+
+        return Response.json({ issueUrl: null });
+      })
+    );
+    await renderOnDesktop("/wishlists/0196f0c4-0000-7000-8000-00000000000a");
+
+    await page.getByRole("button", { name: "Account menu" }).click();
+    await page.getByRole("menuitem", { name: "Send feedback" }).click();
+    const dialog = page.getByRole("dialog", { name: "Send feedback" });
+    await dialog
+      .getByRole("textbox", { name: "Your message" })
+      .fill("The share link opens a blank page.");
+    await dialog.getByRole("button", { name: "Send" }).click();
+
+    await expect.element(dialog).not.toBeInTheDocument();
+    expect(routes).toStrictEqual(["/wishlists/$id"]);
   });
 
   it("offers Sign out in the avatar menu", async () => {

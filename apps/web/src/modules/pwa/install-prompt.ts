@@ -43,7 +43,8 @@ type InstallMethod =
   | "manual"
   | "unknown";
 
-const isStandalone = (): boolean =>
+/** Whether the app runs as the installed app, not in a browser tab. */
+export const isStandalone = (): boolean =>
   globalThis.matchMedia("(display-mode: standalone)").matches ||
   // Safari on iOS says so only here.
   ("standalone" in navigator && navigator.standalone === true);
