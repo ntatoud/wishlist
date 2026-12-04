@@ -247,12 +247,12 @@ describe("filing Feedback in production", () => {
     expect(issue.body).toContain("- Route: `/wishlists/$id`");
   });
 
-  it("answers 502 when GitHub fails, and the send does not count", async () => {
+  it("answers 502 when GitHub refuses the issue, and the send does not count", async () => {
     const user = await signUp();
 
     await sendFeedbackTimes(handler, user, FEEDBACK_LIMIT - 1);
 
-    github.issueStatus = 503;
+    github.issueStatus = 422;
 
     const failed = await send(user);
 

@@ -1,7 +1,12 @@
 import { sign } from "node:crypto";
 
 import { Clock, Duration, Effect, Redacted, Schema } from "effect";
-import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
+import {
+  HttpClient,
+  HttpClientError,
+  HttpClientRequest,
+  HttpClientResponse,
+} from "effect/http";
 
 import type { GithubAppConfig } from "#/env.ts";
 import type { FeedbackIssue } from "#/modules/feedback/lib/issue.ts";
@@ -9,6 +14,8 @@ import type { FeedbackIssue } from "#/modules/feedback/lib/issue.ts";
 const API_URL = "https://api.github.com";
 
 const REPOSITORY = "ntatoud/zenvie";
+
+const HTTP_SERVER_ERROR = 500;
 
 // GitHub takes a JWT that expires within 10 minutes; `iat` a minute back
 // absorbs a clock that runs ahead of GitHub's.
@@ -28,7 +35,7 @@ const FiledIssue = Schema.Struct({
 
 /**
  * An issue not filed. `mayBeFiled` when GitHub may have filed it all the
- * same: the issue call timed out or its answer was lost after it was sent.
+ * same: the issue call timed out, lost its answer, or answered 5xx.
  */
 export interface IssueNotFiled {
   readonly mayBeFiled: boolean;
@@ -58,14 +65,36 @@ const appJwt = (app: GithubAppConfig, nowSeconds: number) => {
 };
 
 /**
+ * Logs why an issue was not filed, and fails with `IssueNotFiled`. Logs the
+ * error's message only: an HttpClientError carries its request, whose
+ * headers hold the token.
+ */
+const notFiled =
+  <E extends { readonly message: string }>(mayBeFiled: (error: E) => boolean) =>
+  <A, R>(self: Effect.Effect<A, E, R>) =>
+    self.pipe(
+      Effect.tapError(({ message }) =>
+        Effect.logError("Feedback issue not filed", message)
+      ),
+      Effect.mapError((failure): IssueNotFiled => ({
+        mayBeFiled: mayBeFiled(failure),
+      }))
+    );
+
+// Nothing reached the issues endpoint yet.
+const notSent = () => false;
+
+/** GitHub refused the issue: it answered 4xx. A 5xx may follow a filed one. */
+const isRefused = (failure: { readonly message: string }) =>
+  failure instanceof HttpClientError.HttpClientError &&
+  failure.reason._tag === "StatusCodeError" &&
+  failure.reason.response.status < HTTP_SERVER_ERROR;
+
+/**
  * Files issues on ntatoud/zenvie as the GitHub App: a JWT traded for an
  * installation token, then the issue: its URL. Fails with `IssueNotFiled`
  * and logs the cause, never a token. Requires an `HttpClient`.
  */
-// The error's message only: an HttpClientError carries its request, whose
-// headers hold the token.
-const logNotFiled = ({ message }: { readonly message: string }) =>
-  Effect.logError("Feedback issue not filed", message);
 
 export const makeGithubIssues = Effect.fn("makeGithubIssues")(
   function* makeGithubIssues(app: GithubAppConfig) {
@@ -96,15 +125,12 @@ export const makeGithubIssues = Effect.fn("makeGithubIssues")(
       return yield* HttpClientResponse.schemaBodyJson(InstallationToken)(
         response
       );
-    }).pipe(Effect.timeout(TIMEOUT), Effect.tapError(logNotFiled));
+    }).pipe(Effect.timeout(TIMEOUT), notFiled(notSent));
 
     const file = Effect.fn("GithubIssues.file")(function* file(
       issue: FeedbackIssue
     ) {
-      // Nothing reached the issues endpoint yet.
-      const { token } = yield* installationToken.pipe(
-        Effect.mapError((): IssueNotFiled => ({ mayBeFiled: false }))
-      );
+      const { token } = yield* installationToken;
 
       const request = yield* HttpClientRequest.post(
         `/repos/${REPOSITORY}/issues`
@@ -115,22 +141,13 @@ export const makeGithubIssues = Effect.fn("makeGithubIssues")(
           labels: issue.labels,
           title: issue.title,
         }),
-        Effect.tapError(logNotFiled),
-        Effect.mapError((): IssueNotFiled => ({ mayBeFiled: false }))
+        notFiled(notSent)
       );
 
       const filed = yield* client.execute(request).pipe(
         Effect.flatMap(HttpClientResponse.schemaBodyJson(FiledIssue)),
         Effect.timeout(TIMEOUT),
-        Effect.tapError(logNotFiled),
-        // An answer outside 2xx says GitHub refused the issue; any other
-        // failure leaves it maybe filed.
-        Effect.mapError((error): IssueNotFiled => ({
-          mayBeFiled: !(
-            error._tag === "HttpClientError" &&
-            error.reason._tag === "StatusCodeError"
-          ),
-        }))
+        notFiled((failure) => !isRefused(failure))
       );
 
       // GitHub drops the labels it refuses without failing the call.
