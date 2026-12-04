@@ -2,7 +2,7 @@ import { NodeRuntime } from "@effect/platform-node";
 import { ConfigProvider, Effect, Layer, Redacted } from "effect";
 
 import { PreviewBuildEnv } from "#/env.ts";
-import { Database, replaceDataOnce } from "#/modules/database/index.ts";
+import { MigratedDatabase, replaceDataOnce } from "#/modules/database/index.ts";
 import { seed } from "#/seed.ts";
 
 // The URL of the Deploy Preview's database branch. Refuses any other context,
@@ -25,7 +25,7 @@ const previewBranchUrl = PreviewBuildEnv.pipe(
 const program = Effect.gen(function* resetPreview() {
   const url = yield* previewBranchUrl;
 
-  const branch = Database.pipe(
+  const branch = MigratedDatabase.pipe(
     Layer.provide(
       ConfigProvider.layer(
         ConfigProvider.fromEnvRecord({ DATABASE_URL: Redacted.value(url) })

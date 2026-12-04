@@ -56,8 +56,11 @@ const postgresAt = ({
 
 const Migrations = PgMigrator.layer({ loader: migrations });
 
-/** A Postgres client on `config`, built once the pending migrations ran. */
-const databaseAt = (
+/**
+ * A Postgres client on `config`, built once the pending migrations ran; a
+ * connection refused fails with `DatabaseUnreachable`.
+ */
+const migratedDatabaseAt = (
   config: DatabaseSettings
 ): Layer.Layer<
   PgClient.PgClient | SqlClient.SqlClient,
@@ -84,5 +87,13 @@ const databaseAt = (
     Layer.provide(NodeServices.layer)
   );
 
-/** The database of DATABASE_URL, migrated. */
-export const Database = Layer.unwrap(DatabaseEnv.pipe(Effect.map(databaseAt)));
+/**
+ * The database of DATABASE_URL, as the server uses it: no migration, and no
+ * connection until the first query. The build migrates it (ADR 0014).
+ */
+export const Database = Layer.unwrap(DatabaseEnv.pipe(Effect.map(postgresAt)));
+
+/** The database of DATABASE_URL, migrated: for the build and the scripts. */
+export const MigratedDatabase = Layer.unwrap(
+  DatabaseEnv.pipe(Effect.map(migratedDatabaseAt))
+);

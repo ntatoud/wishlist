@@ -2,8 +2,10 @@
 # leave its Base directory empty, so Netlify installs the workspace at the
 # repository root and runs the build there. Paths below are relative to it.
 # Why: docs/adr/0005 and docs/adr/0007.
+# Production migrates its database before it builds, so a cold start never
+# waits on the migrations, and a failed migration ships nothing (docs/adr/0014).
 [build]
-command = "pnpm --dir apps/web exec vp build"
+command = "node apps/server/src/modules/database/lib/migrate-main.ts && pnpm --dir apps/web exec vp build"
 publish = "apps/web/dist/client"
 
 # A push to main no longer ships production: its build is skipped (exit 0)

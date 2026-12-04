@@ -7,7 +7,7 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "portless run --name wishlist vp dev",
+    "dev": "vp run @wishlist/server#db:migrate && portless run --name wishlist vp dev",
     "build": "vp build",
     "preview": "vp preview",
     "test": "vp test --passWithNoTests",
