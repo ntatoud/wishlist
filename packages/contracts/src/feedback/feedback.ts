@@ -87,6 +87,7 @@ export const FeedbackSent = Schema.Struct({
 
 /**
  * Feedback not sent: GitHub failed to file its issue. It does not count
- * toward the limit, so the User can try again.
+ * toward the limit, so the User can try again, unless GitHub may have filed
+ * it all the same (a timeout, a lost answer).
  */
 export const FeedbackNotFiled = Schema.TaggedStruct("FeedbackNotFiled", {});

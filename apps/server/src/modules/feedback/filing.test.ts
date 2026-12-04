@@ -60,13 +60,18 @@ interface GithubCall {
 
 const calls: GithubCall[] = [];
 
-/** How GitHub answers an issue: files it, keeping only some labels, or fails. */
+/**
+ * How GitHub answers an issue: files it, keeping only some labels, fails, or
+ * files it and loses the answer (`answerLost`).
+ */
 interface GithubBehaviour {
+  answerLost: boolean;
   issueStatus: number;
   keptLabels: (labels: readonly string[]) => readonly string[];
 }
 
 const filesEverything = (): GithubBehaviour => ({
+  answerLost: false,
   issueStatus: 201,
   keptLabels: (labels) => labels,
 });
@@ -100,6 +105,10 @@ const fakeGithub = async (
       { expires_at: "2099-01-01T00:00:00Z", token: INSTALLATION_TOKEN },
       { status: 201 }
     );
+  }
+
+  if (github.answerLost) {
+    throw new TypeError("fetch failed");
   }
 
   if (github.issueStatus !== 201) {
@@ -258,6 +267,23 @@ describe("filing Feedback in production", () => {
     await expect(sendFeedbackTimes(handler, user, 2)).resolves.toStrictEqual([
       200, 429,
     ]);
+  });
+
+  it("keeps the send counted when GitHub may have filed the issue", async () => {
+    const user = await signUp();
+
+    await sendFeedbackTimes(handler, user, FEEDBACK_LIMIT - 1);
+
+    github.answerLost = true;
+
+    const lost = await send(user);
+
+    expect(lost.status).toBe(502);
+
+    github.answerLost = false;
+
+    // A retry could file the issue twice: the lost send took the last room.
+    await expect(send(user)).resolves.toHaveProperty("status", 429);
   });
 
   it("logs a failure without the token", async () => {

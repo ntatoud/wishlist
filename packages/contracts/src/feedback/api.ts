@@ -30,7 +30,7 @@ export class FeedbackApi extends HttpApiGroup.make("feedback")
       .annotateMerge(
         OpenApi.annotations({
           description:
-            "Sends a Feedback: a Bug, an Idea or Other, with its text (10 to 2,000 characters) and where it was sent from. In production it files a public issue on GitHub and answers its URL; elsewhere it only logs the issue and answers a null URL. 400 when the text breaks its rules; 429 FeedbackLimitReached, with when the User can send again, past 30 in 24 hours; 502 FeedbackNotFiled when GitHub fails, which does not count toward the limit.",
+            "Sends a Feedback: a Bug, an Idea or Other, with its text (10 to 2,000 characters) and where it was sent from. In production it files a public issue on GitHub and answers its URL; elsewhere it only logs the issue and answers a null URL. 400 when the text breaks its rules; 429 FeedbackLimitReached, with when the User can send again, past 30 in 24 hours; 502 FeedbackNotFiled when GitHub fails, which does not count toward the limit unless GitHub may have filed the issue all the same (a timeout, a lost answer).",
         })
       )
   )

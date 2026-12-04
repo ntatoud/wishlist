@@ -5,16 +5,17 @@ import {
   FEEDBACK_LIMIT,
   FEEDBACK_WINDOW_HOURS,
   FeedbackLimitReached,
+  FeedbackNotFiled,
 } from "@wishlist/contracts/feedback/feedback";
 import type {
   FeedbackInput,
-  FeedbackNotFiled,
   FeedbackSent,
 } from "@wishlist/contracts/feedback/feedback";
 
 import { GithubApp } from "#/env.ts";
 import { inTransaction } from "#/modules/database/index.ts";
 import { makeGithubIssues } from "#/modules/feedback/lib/github.ts";
+import type { IssueNotFiled } from "#/modules/feedback/lib/github.ts";
 import { feedbackIssue } from "#/modules/feedback/lib/issue.ts";
 import type { FeedbackIssue } from "#/modules/feedback/lib/issue.ts";
 import { makeFeedbackQueries } from "#/modules/feedback/lib/queries.ts";
@@ -26,7 +27,7 @@ const WINDOW = Duration.hours(FEEDBACK_WINDOW_HOURS);
  * `FEEDBACK_WINDOW_HOURS`, counted from `feedback_sends`, which keeps who
  * sent one and when, never what or which issue. In production a Feedback
  * files an issue on GitHub; elsewhere it is only logged as the issue it would
- * file. One GitHub failed to file does not count.
+ * file. One GitHub surely did not file does not count.
  */
 export class Feedback extends Context.Service<
   Feedback,
@@ -48,14 +49,16 @@ export class Feedback extends Context.Service<
 
       const fileIssue: (
         issue: FeedbackIssue
-      ) => Effect.Effect<string | null, typeof FeedbackNotFiled.Type> =
-        yield* Option.match(yield* GithubApp, {
+      ) => Effect.Effect<string | null, IssueNotFiled> = yield* Option.match(
+        yield* GithubApp,
+        {
           onNone: () =>
             Effect.succeed((issue: FeedbackIssue) =>
               Effect.logInfo("Feedback not filed", issue).pipe(Effect.as(null))
             ),
           onSome: makeGithubIssues,
-        });
+        }
+      );
 
       // The lock on the User holds the limit when two sends race.
       const reserveSend = Effect.fn("Feedback.reserveSend")(
@@ -99,10 +102,15 @@ export class Feedback extends Context.Service<
           DateTime.toDateUtc(DateTime.subtractDuration(now, WINDOW))
         );
 
+        // A send whose issue GitHub may have filed stays counted: a retry
+        // would file it twice, past the limit.
         const issueUrl = yield* fileIssue(feedbackIssue(input)).pipe(
-          Effect.tapError(() =>
-            queries.release(userId, DateTime.toDateUtc(now))
-          )
+          Effect.tapError(({ mayBeFiled }) =>
+            mayBeFiled
+              ? Effect.void
+              : queries.release(userId, DateTime.toDateUtc(now))
+          ),
+          Effect.mapError(() => FeedbackNotFiled.make({}))
         );
 
         return { issueUrl };
