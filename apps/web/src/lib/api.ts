@@ -2,8 +2,8 @@ import { Context, Effect, Layer, ManagedRuntime } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
 
-import { Api } from "@wishlist/contracts/api";
-import { makeHttpApiProcedures } from "@wishlist/effect-query";
+import { Api } from "@zenvie/contracts/api";
+import { makeHttpApiProcedures } from "@zenvie/effect-query";
 
 const CSRF_HEADER = "x-effect-auth-csrf";
 const CSRF_VALUE = "1";
@@ -11,7 +11,7 @@ const CSRF_VALUE = "1";
 class ApiClient extends Context.Service<
   ApiClient,
   HttpApiClient.ForApi<typeof Api>
->()("@wishlist/web/ApiClient") {
+>()("@zenvie/web/ApiClient") {
   // No base URL: the browser resolves the contract's /api paths on the page's
   // origin, where the web app serves the API. Every request carries yielded's
   // CSRF header, which its auth checks on mutations.

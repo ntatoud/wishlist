@@ -2,12 +2,12 @@ import { EllipsisIcon, PencilIcon, XIcon } from "lucide-react";
 import { useId } from "react";
 import type { ReactNode } from "react";
 
-import type { FriendWish } from "@wishlist/contracts/wishlists/friend-wishlist";
-import { m } from "@wishlist/i18n/messages";
-import { Badge } from "@wishlist/ui/badge";
-import { Button } from "@wishlist/ui/button";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@wishlist/ui/menu";
-import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+import type { FriendWish } from "@zenvie/contracts/wishlists/friend-wishlist";
+import { m } from "@zenvie/i18n/messages";
+import { Badge } from "@zenvie/ui/badge";
+import { Button } from "@zenvie/ui/button";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@zenvie/ui/menu";
+import { useResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { useCancelReservation } from "#/modules/friends/friend-wishes.ts";
 import { ReservationDialog } from "#/modules/friends/reservation-dialog.tsx";

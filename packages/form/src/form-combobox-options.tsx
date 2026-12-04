@@ -5,7 +5,7 @@ import {
   ComboboxEmpty,
   ComboboxItem,
   ComboboxList,
-} from "@wishlist/ui/combobox";
+} from "@zenvie/ui/combobox";
 
 import type { FieldOption } from "#/field-option.ts";
 

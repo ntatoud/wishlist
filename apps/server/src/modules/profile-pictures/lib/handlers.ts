@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { HttpEffect, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder, HttpApiSchema } from "effect/http-api";
 
-import { Api } from "@wishlist/contracts/api";
+import { Api } from "@zenvie/contracts/api";
 
 import { ProfilePictures } from "#/modules/profile-pictures/lib/service.ts";
 

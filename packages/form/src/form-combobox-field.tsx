@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
-import { m } from "@wishlist/i18n/messages";
-import { Combobox, ComboboxInput } from "@wishlist/ui/combobox";
+import { m } from "@zenvie/i18n/messages";
+import { Combobox, ComboboxInput } from "@zenvie/ui/combobox";
 
 import { FieldControlError } from "#/field-control-error.tsx";
 import type { FieldOption } from "#/field-option.ts";

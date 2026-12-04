@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { FriendWish } from "@wishlist/contracts/wishlists/friend-wishlist";
+import { FriendWish } from "@zenvie/contracts/wishlists/friend-wishlist";
 
 import { splitByReservation } from "#/modules/friends/friend-wishes.ts";
 

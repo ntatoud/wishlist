@@ -1,11 +1,11 @@
 import { Context, Effect, Layer, Option } from "effect";
 
-import { FriendNotFound } from "@wishlist/contracts/friends/friend";
+import { FriendNotFound } from "@zenvie/contracts/friends/friend";
 import type {
   FriendWishlistHeader,
   FriendWishlistList,
   OpenedFriendWishlist,
-} from "@wishlist/contracts/wishlists/friend-wishlist";
+} from "@zenvie/contracts/wishlists/friend-wishlist";
 
 import { Friends } from "#/modules/friends/index.ts";
 import {
@@ -35,7 +35,7 @@ export class FriendWishlists extends Context.Service<
       id: string
     ) => Effect.Effect<typeof OpenedFriendWishlist.Type, NotFound>;
   }
->()("@wishlist/server/wishlists/FriendWishlists") {
+>()("@zenvie/server/wishlists/FriendWishlists") {
   static readonly layer = Layer.effect(
     FriendWishlists,
     Effect.gen(function* layer() {

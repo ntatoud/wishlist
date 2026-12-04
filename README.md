@@ -9,7 +9,7 @@ Vite+ monorepo (pnpm workspaces).
 | `apps/web` | TanStack Start + React 19 + Tailwind v4 app |
 | `apps/server` | Effect `HttpApi` server, served by `apps/web` under `/api/*` |
 | `packages/contracts` | The API contract (`HttpApi`), shared by server and web |
-| `packages/oxlint-plugin` | Repo lint rules (`wishlist/module-boundaries`) |
+| `packages/oxlint-plugin` | Repo lint rules (`zenvie/module-boundaries`) |
 | `packages/effect-kysely` | Kysely query builder run on Effect's `SqlClient` |
 
 ## Commands
@@ -26,15 +26,15 @@ vpr fix           # ultracite fix: format and autofix lint issues
 
 ## Local URL
 
-`vpr dev` runs the web app through [portless](https://portless.sh), on `https://wishlist.localhost` (`https://<branch>.wishlist.localhost` in a git worktree, so worktrees run side by side). The app sets `APP_URL` to that URL, which auth checks the Origin of its requests against, so sign-in works whatever port the app gets. The first run starts the proxy and trusts its local certificate authority, which may ask for `sudo`.
+`vpr dev` runs the web app through [portless](https://portless.sh), on `https://zenvie.localhost` (`https://<branch>.zenvie.localhost` in a git worktree, so worktrees run side by side). The app sets `APP_URL` to that URL, which auth checks the Origin of its requests against, so sign-in works whatever port the app gets. The first run starts the proxy and trusts its local certificate authority, which may ask for `sudo`.
 
 `vp dev apps/web` skips portless and serves `http://localhost:3000`, the `APP_URL` of `.env.example`.
 
-`vpr services:up` puts Mailpit's inbox on `https://mailpit.wishlist.localhost`, shared by every worktree. The app sends its emails over SMTP to `127.0.0.1:1025`.
+`vpr services:up` puts Mailpit's inbox on `https://mailpit.zenvie.localhost`, shared by every worktree. The app sends its emails over SMTP to `127.0.0.1:1025`.
 
 ## Database
 
-Postgres 18 in Docker (`compose.yaml`, on `127.0.0.1:54321`, next to Mailpit), reached through Effect SQL (`@effect/sql-pg`). Queries are built with Kysely and run by `executor` from `@wishlist/effect-kysely/kysely`, so they join the fiber's transaction and fail with a `SqlError`.
+Postgres 18 in Docker (`compose.yaml`, on `127.0.0.1:54321`, next to Mailpit), reached through Effect SQL (`@effect/sql-pg`). Queries are built with Kysely and run by `executor` from `@zenvie/effect-kysely/kysely`, so they join the fiber's transaction and fail with a `SqlError`.
 
 ```sh
 cp .env.example .env              # DATABASE_URL for the compose Postgres

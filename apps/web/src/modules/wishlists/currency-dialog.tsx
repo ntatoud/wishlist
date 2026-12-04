@@ -1,18 +1,18 @@
 import { useMutation } from "@tanstack/react-query";
 import { Schema } from "effect";
 
-import { ChangeCurrency } from "@wishlist/contracts/wishlists/wishlist";
-import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
-import { orSubmitFailed, schemaFormOptions, useAppForm } from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
+import { ChangeCurrency } from "@zenvie/contracts/wishlists/wishlist";
+import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
+import { orSubmitFailed, schemaFormOptions, useAppForm } from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@wishlist/ui/responsive-dialog";
-import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+} from "@zenvie/ui/responsive-dialog";
+import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
 import { renderCurrencyField } from "#/modules/wishlists/currency-field.tsx";

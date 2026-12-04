@@ -2,10 +2,10 @@ import { Effect } from "effect";
 import { HttpEffect, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 
-import { Api } from "@wishlist/contracts/api";
-import { CurrentUser } from "@wishlist/contracts/auth/current-user";
-import { dataExportFileName } from "@wishlist/contracts/auth/data-export";
-import type { DataExport } from "@wishlist/contracts/auth/data-export";
+import { Api } from "@zenvie/contracts/api";
+import { CurrentUser } from "@zenvie/contracts/auth/current-user";
+import { dataExportFileName } from "@zenvie/contracts/auth/data-export";
+import type { DataExport } from "@zenvie/contracts/auth/data-export";
 
 import { Users } from "#/modules/auth/index.ts";
 import { ProfilePictures } from "#/modules/profile-pictures/index.ts";

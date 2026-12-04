@@ -1,17 +1,17 @@
 import { useMutation } from "@tanstack/react-query";
 
-import type { OwnedWish } from "@wishlist/contracts/wishlists/wish";
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
+import type { OwnedWish } from "@zenvie/contracts/wishlists/wish";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@wishlist/ui/responsive-dialog";
-import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
-import { toast } from "@wishlist/ui/toast";
+} from "@zenvie/ui/responsive-dialog";
+import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import {

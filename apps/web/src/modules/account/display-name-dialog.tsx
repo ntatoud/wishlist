@@ -1,17 +1,17 @@
 import { useMutation } from "@tanstack/react-query";
 import { Schema } from "effect";
 
-import { ChangeDisplayName } from "@wishlist/contracts/auth/change-display-name";
-import type { User } from "@wishlist/contracts/auth/current-user";
-import { orSubmitFailed, schemaFormOptions, useAppForm } from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
+import { ChangeDisplayName } from "@zenvie/contracts/auth/change-display-name";
+import type { User } from "@zenvie/contracts/auth/current-user";
+import { orSubmitFailed, schemaFormOptions, useAppForm } from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@wishlist/ui/responsive-dialog";
-import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+} from "@zenvie/ui/responsive-dialog";
+import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
 import { useUpdateCurrentUser } from "#/modules/auth/current-user.ts";

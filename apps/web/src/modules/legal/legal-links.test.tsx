@@ -8,7 +8,7 @@ import { describe, expect, it, onTestFinished } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { getLocale, overwriteGetLocale } from "@wishlist/i18n/runtime";
+import { getLocale, overwriteGetLocale } from "@zenvie/i18n/runtime";
 
 import { PublicLayout } from "#/modules/auth/public-layout.tsx";
 import { PreferencesProvider } from "#/modules/preferences/preferences-provider.tsx";

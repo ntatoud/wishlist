@@ -6,8 +6,8 @@ import {
 } from "lucide-react";
 import type { ComponentProps, ReactElement } from "react";
 
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
 
 function Pagination({
   className,

@@ -8,22 +8,22 @@ import {
   NewWishlist,
   WISHLIST_LIMIT,
   WishlistLimitReached,
-} from "@wishlist/contracts/wishlists/wishlist";
+} from "@zenvie/contracts/wishlists/wishlist";
 import {
   optionalText,
   schemaFormOptions,
   SubmitFailedError,
   useAppForm,
-} from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
+} from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@wishlist/ui/responsive-dialog";
-import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+} from "@zenvie/ui/responsive-dialog";
+import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
 import { letItSnow } from "#/modules/easter-egg/christmas/let-it-snow.ts";

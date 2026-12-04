@@ -5,13 +5,10 @@ import {
   CircleLimitReached,
   CircleNotFound,
   MAX_CIRCLES,
-} from "@wishlist/contracts/circles/circle";
-import type {
-  Circle,
-  CircleNameTaken,
-} from "@wishlist/contracts/circles/circle";
-import { FriendNotFound } from "@wishlist/contracts/friends/friend";
-import type { Friend } from "@wishlist/contracts/friends/friend";
+} from "@zenvie/contracts/circles/circle";
+import type { Circle, CircleNameTaken } from "@zenvie/contracts/circles/circle";
+import { FriendNotFound } from "@zenvie/contracts/friends/friend";
+import type { Friend } from "@zenvie/contracts/friends/friend";
 
 import { makeCircleQueries } from "#/modules/circles/lib/queries.ts";
 import { inTransaction } from "#/modules/database/index.ts";
@@ -122,7 +119,7 @@ export class Circles extends Context.Service<
       handle: string
     ) => Effect.Effect<void, MemberNotFound>;
   }
->()("@wishlist/server/circles/Circles") {
+>()("@zenvie/server/circles/Circles") {
   static readonly layer = Layer.effect(
     Circles,
     Effect.gen(function* layer() {

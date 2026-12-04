@@ -6,10 +6,10 @@ import { useId } from "react";
 import type {
   FriendWish,
   OpenedFriendWishlist,
-} from "@wishlist/contracts/wishlists/friend-wishlist";
-import { m } from "@wishlist/i18n/messages";
-import { matchQuery } from "@wishlist/ui-state";
-import { Skeleton } from "@wishlist/ui/skeleton";
+} from "@zenvie/contracts/wishlists/friend-wishlist";
+import { m } from "@zenvie/i18n/messages";
+import { matchQuery } from "@zenvie/ui-state";
+import { Skeleton } from "@zenvie/ui/skeleton";
 
 import { BackButton } from "#/modules/app/back-button.tsx";
 import { EmptyState } from "#/modules/app/empty-state.tsx";

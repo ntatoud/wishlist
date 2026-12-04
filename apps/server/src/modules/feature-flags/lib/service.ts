@@ -7,8 +7,8 @@ import {
   FeatureFlag,
   FeatureFlagStates,
   FeatureOff,
-} from "@wishlist/contracts/feature-flags/feature-flag";
-import { executor } from "@wishlist/effect-kysely/kysely";
+} from "@zenvie/contracts/feature-flags/feature-flag";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
 
@@ -96,7 +96,7 @@ export class FeatureFlags extends Context.Service<
       enabled: boolean
     ) => Effect.Effect<States>;
   }
->()("@wishlist/server/feature-flags/FeatureFlags") {
+>()("@zenvie/server/feature-flags/FeatureFlags") {
   static readonly layer = Layer.effect(
     FeatureFlags,
     Effect.gen(function* layer() {

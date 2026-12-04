@@ -3,9 +3,9 @@ import { HttpRouter } from "effect/http";
 import { SqlClient } from "effect/sql";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
-import { Circle } from "@wishlist/contracts/circles/circle";
-import { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
-import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
+import { Circle } from "@zenvie/contracts/circles/circle";
+import { ListedWishlist } from "@zenvie/contracts/wishlists/listed-wishlist";
+import { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
 
 import { AppLayer } from "#/app.ts";
 import {

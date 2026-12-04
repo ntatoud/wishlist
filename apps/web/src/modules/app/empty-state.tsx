@@ -7,7 +7,7 @@ import {
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-} from "@wishlist/ui/empty";
+} from "@zenvie/ui/empty";
 
 /** Confetti scattered around the icon, in the brand colors. */
 const Confetti = () => (

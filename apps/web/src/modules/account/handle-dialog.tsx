@@ -1,24 +1,24 @@
 import { useMutation } from "@tanstack/react-query";
 import { Effect, Schema } from "effect";
 
-import type { User } from "@wishlist/contracts/auth/current-user";
-import { ChangeHandle } from "@wishlist/contracts/users/change-handle";
-import { HandleAlreadyUsed } from "@wishlist/contracts/users/handle";
+import type { User } from "@zenvie/contracts/auth/current-user";
+import { ChangeHandle } from "@zenvie/contracts/users/change-handle";
+import { HandleAlreadyUsed } from "@zenvie/contracts/users/handle";
 import {
   FieldRefusedError,
   schemaFormOptions,
   SubmitFailedError,
   useAppForm,
-} from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
+} from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@wishlist/ui/responsive-dialog";
-import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+} from "@zenvie/ui/responsive-dialog";
+import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
 import { useUpdateCurrentUser } from "#/modules/auth/current-user.ts";

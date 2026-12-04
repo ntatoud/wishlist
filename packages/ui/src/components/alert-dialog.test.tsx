@@ -19,8 +19,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
   useConfirm,
-} from "@wishlist/ui/alert-dialog";
-import { Button } from "@wishlist/ui/button";
+} from "@zenvie/ui/alert-dialog";
+import { Button } from "@zenvie/ui/button";
 
 vi.setConfig({ testTimeout: 15_000 });
 

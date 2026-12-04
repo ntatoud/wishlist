@@ -2,7 +2,7 @@ import { ToastClose } from "@ui-sdk/react/toast";
 import { XIcon } from "lucide-react";
 import type { ReactElement } from "react";
 
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 
 export function ToastCloseButton(): ReactElement {
   return (

@@ -1,5 +1,5 @@
-import type { DEV_USERS } from "@wishlist/contracts/auth/dev-sign-in";
-import type { ArchiveReason } from "@wishlist/contracts/wishlists/archived-wish";
+import type { DEV_USERS } from "@zenvie/contracts/auth/dev-sign-in";
+import type { ArchiveReason } from "@zenvie/contracts/wishlists/archived-wish";
 
 /**
  * The data `pnpm db:seed` writes, by Handle. The seed inserts it straight into

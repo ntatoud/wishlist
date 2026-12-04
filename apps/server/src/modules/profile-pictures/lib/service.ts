@@ -10,7 +10,7 @@ import {
   PictureWrongSize,
   PROFILE_PICTURE_MAX_BYTES,
   PROFILE_PICTURE_SIZE,
-} from "@wishlist/contracts/profile-pictures/profile-picture";
+} from "@zenvie/contracts/profile-pictures/profile-picture";
 
 import { inTransaction } from "#/modules/database/index.ts";
 import { makePictureQueries } from "#/modules/profile-pictures/lib/queries.ts";
@@ -84,7 +84,7 @@ export class ProfilePictures extends Context.Service<
       hash: string
     ) => Effect.Effect<Uint8Array, typeof PictureNotFound.Type>;
   }
->()("@wishlist/server/profile-pictures/ProfilePictures") {
+>()("@zenvie/server/profile-pictures/ProfilePictures") {
   static readonly layer = Layer.effect(
     ProfilePictures,
     Effect.gen(function* layer() {

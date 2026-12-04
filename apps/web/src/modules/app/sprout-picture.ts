@@ -4,7 +4,7 @@ import sprouts from "@dicebear/styles/sprouts.json";
 // The lite entry skips DiceBear's validation: the style and options are ours.
 const style = new Style(sprouts);
 
-// The theme's marks (`--mark-1` to `-4` in `@wishlist/brand/theme.css`) a picture sits on.
+// The theme's marks (`--mark-1` to `-4` in `@zenvie/brand/theme.css`) a picture sits on.
 const MARKS = ["mark-1", "mark-2", "mark-3", "mark-4"] as const;
 
 export type Mark = (typeof MARKS)[number];

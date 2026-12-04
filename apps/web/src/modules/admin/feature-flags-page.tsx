@@ -1,4 +1,4 @@
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 
 import { FeatureFlagsList } from "#/modules/admin/feature-flags-list.tsx";
 import { PageHeader } from "#/modules/app/page-header.tsx";

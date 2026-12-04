@@ -6,17 +6,17 @@ import {
   UserIcon,
 } from "lucide-react";
 
-import type { User } from "@wishlist/contracts/auth/current-user";
-import { m } from "@wishlist/i18n/messages";
-import { buttonVariants } from "@wishlist/ui/button";
+import type { User } from "@zenvie/contracts/auth/current-user";
+import { m } from "@zenvie/i18n/messages";
+import { buttonVariants } from "@zenvie/ui/button";
 import {
   Menu,
   MenuContent,
   MenuItem,
   MenuSeparator,
   MenuTrigger,
-} from "@wishlist/ui/menu";
-import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+} from "@zenvie/ui/menu";
+import { useResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { UserMark } from "#/modules/app/user-mark.tsx";
 import { useSignOut } from "#/modules/auth/use-sign-out.ts";

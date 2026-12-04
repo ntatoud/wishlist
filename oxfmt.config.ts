@@ -6,7 +6,7 @@ export default defineConfig({
   sortImports: {
     ...ultracite.sortImports,
     customGroups: [
-      { elementNamePattern: ["@wishlist/**"], groupName: "workspace" },
+      { elementNamePattern: ["@zenvie/**"], groupName: "workspace" },
     ],
     groups: [
       "builtin",

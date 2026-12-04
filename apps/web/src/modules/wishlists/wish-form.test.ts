@@ -1,7 +1,7 @@
 import { Result, Schema } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
+import { OwnedWish } from "@zenvie/contracts/wishlists/wish";
 
 import {
   wishFormSchema,

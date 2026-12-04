@@ -5,9 +5,9 @@ import { page, userEvent } from "vite-plus/test/browser";
 import type { Locator } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { getLocale, overwriteGetLocale } from "@wishlist/i18n/runtime";
-import { DatePicker } from "@wishlist/ui/date-picker";
-import { elementOf } from "@wishlist/ui/testing/dom";
+import { getLocale, overwriteGetLocale } from "@zenvie/i18n/runtime";
+import { DatePicker } from "@zenvie/ui/date-picker";
+import { elementOf } from "@zenvie/ui/testing/dom";
 
 vi.setConfig({ testTimeout: 15_000 });
 

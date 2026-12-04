@@ -1,5 +1,5 @@
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
 
 /** A load that failed: what failed, and a button to try again. */
 export const RetryAlert = ({

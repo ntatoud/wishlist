@@ -1,7 +1,7 @@
 import type {
   ValidationKey,
   ValidationMessages,
-} from "@wishlist/contracts/validation-message";
+} from "@zenvie/contracts/validation-message";
 
 import { m } from "#/paraglide/messages.js";
 

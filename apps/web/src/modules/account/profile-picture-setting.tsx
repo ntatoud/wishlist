@@ -1,18 +1,18 @@
 import { ImageIcon, Trash2Icon } from "lucide-react";
 import { useRef, useState } from "react";
 
-import type { User } from "@wishlist/contracts/auth/current-user";
-import { m } from "@wishlist/i18n/messages";
-import { useAlertDialogController } from "@wishlist/ui/alert-dialog";
-import { Button, buttonVariants } from "@wishlist/ui/button";
+import type { User } from "@zenvie/contracts/auth/current-user";
+import { m } from "@zenvie/i18n/messages";
+import { useAlertDialogController } from "@zenvie/ui/alert-dialog";
+import { Button, buttonVariants } from "@zenvie/ui/button";
 import {
   Menu,
   MenuContent,
   MenuItem,
   MenuSeparator,
   MenuTrigger,
-} from "@wishlist/ui/menu";
-import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+} from "@zenvie/ui/menu";
+import { useResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { AccountSetting } from "#/modules/account/account-setting.tsx";
 import { ProfilePictureDialog } from "#/modules/account/profile-picture-dialog.tsx";

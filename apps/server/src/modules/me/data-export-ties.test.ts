@@ -2,7 +2,7 @@ import { DateTime, Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
-import { DataExport } from "@wishlist/contracts/auth/data-export";
+import { DataExport } from "@zenvie/contracts/auth/data-export";
 
 import { AppLayer } from "#/app.ts";
 import {

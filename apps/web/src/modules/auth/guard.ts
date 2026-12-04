@@ -1,6 +1,6 @@
 import { redirect } from "@tanstack/react-router";
 
-import type { User } from "@wishlist/contracts/auth/current-user";
+import type { User } from "@zenvie/contracts/auth/current-user";
 
 type MaybeUser = typeof User.Type | null;
 

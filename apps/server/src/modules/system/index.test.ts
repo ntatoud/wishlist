@@ -2,7 +2,7 @@ import { Layer } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
-import type { WakingReport } from "@wishlist/contracts/system/waking-report";
+import type { WakingReport } from "@zenvie/contracts/system/waking-report";
 
 import { AppLayer } from "#/app.ts";
 import {

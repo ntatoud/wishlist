@@ -1,17 +1,17 @@
 import { useMutation } from "@tanstack/react-query";
 import { Schema } from "effect";
 
-import { Rename } from "@wishlist/contracts/wishlists/wishlist";
-import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
-import { orSubmitFailed, schemaFormOptions, useAppForm } from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
+import { Rename } from "@zenvie/contracts/wishlists/wishlist";
+import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
+import { orSubmitFailed, schemaFormOptions, useAppForm } from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
-} from "@wishlist/ui/responsive-dialog";
-import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+} from "@zenvie/ui/responsive-dialog";
+import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { api } from "#/lib/api.ts";
 import { refetchWishlists } from "#/modules/wishlists/wishlist-mutations.ts";

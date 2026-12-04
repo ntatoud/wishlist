@@ -26,15 +26,15 @@ import {
 import { useEffect, useEffectEvent, useState } from "react";
 import type { ComponentProps, ReactElement } from "react";
 
-import { m } from "@wishlist/i18n/messages";
-import { getLocale } from "@wishlist/i18n/runtime";
-import { Button } from "@wishlist/ui/button";
+import { m } from "@zenvie/i18n/messages";
+import { getLocale } from "@zenvie/i18n/runtime";
+import { Button } from "@zenvie/ui/button";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   inputGroupInputClassName,
-} from "@wishlist/ui/input-group";
+} from "@zenvie/ui/input-group";
 
 type PrimitiveProps = ComponentProps<typeof DatePickerPrimitive>;
 

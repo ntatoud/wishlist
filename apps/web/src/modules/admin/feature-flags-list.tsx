@@ -4,21 +4,21 @@ import { useRouter } from "@tanstack/react-router";
 import {
   FEATURE_FLAGS,
   featureFlagKind,
-} from "@wishlist/contracts/feature-flags/feature-flag";
+} from "@zenvie/contracts/feature-flags/feature-flag";
 import type {
   FeatureFlag,
   FeatureFlagKind,
   FeatureFlagStates,
-} from "@wishlist/contracts/feature-flags/feature-flag";
-import { m } from "@wishlist/i18n/messages";
+} from "@zenvie/contracts/feature-flags/feature-flag";
+import { m } from "@zenvie/i18n/messages";
 import {
   SettingsCard,
   SettingsRowControl,
   SettingsRowText,
-} from "@wishlist/ui/settings-card";
-import { Skeleton } from "@wishlist/ui/skeleton";
-import { Switch } from "@wishlist/ui/switch";
-import { toast } from "@wishlist/ui/toast";
+} from "@zenvie/ui/settings-card";
+import { Skeleton } from "@zenvie/ui/skeleton";
+import { Switch } from "@zenvie/ui/switch";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { QueryStates } from "#/modules/app/query-states.tsx";

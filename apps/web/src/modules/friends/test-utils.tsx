@@ -11,8 +11,8 @@ import type { ReactNode } from "react";
 import { onTestFinished, vi } from "vite-plus/test";
 import { render } from "vitest-browser-react";
 
-import type { OpenedFriendWishlist } from "@wishlist/contracts/wishlists/friend-wishlist";
-import { Toaster } from "@wishlist/ui/toast";
+import type { OpenedFriendWishlist } from "@zenvie/contracts/wishlists/friend-wishlist";
+import { Toaster } from "@zenvie/ui/toast";
 
 /** A Friend's Wishlist as the API sends it. */
 export type FriendWishlistJson = typeof OpenedFriendWishlist.Encoded;

@@ -1,6 +1,6 @@
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 
-import { paraglideMiddleware } from "@wishlist/i18n/server";
+import { paraglideMiddleware } from "@zenvie/i18n/server";
 
 import { X_ROBOTS_TAG } from "#/modules/crawlers/robots.ts";
 import { defineLinkLanguageStrategy } from "#/modules/preferences/link-language.ts";

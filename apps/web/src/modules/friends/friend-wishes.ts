@@ -3,20 +3,20 @@ import type { QueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Schema } from "effect";
 
-import { FriendNotFound } from "@wishlist/contracts/friends/friend";
+import { FriendNotFound } from "@zenvie/contracts/friends/friend";
 import type {
   FriendWish,
   OpenedFriendWishlist,
-} from "@wishlist/contracts/wishlists/friend-wishlist";
+} from "@zenvie/contracts/wishlists/friend-wishlist";
 import {
   ReservationNotFound,
   WishAlreadyReserved,
   WishArchived,
-} from "@wishlist/contracts/wishlists/reservation";
-import { WishNotFound } from "@wishlist/contracts/wishlists/wish";
-import { WishlistId } from "@wishlist/contracts/wishlists/wishlist";
-import { m } from "@wishlist/i18n/messages";
-import { toast } from "@wishlist/ui/toast";
+} from "@zenvie/contracts/wishlists/reservation";
+import { WishNotFound } from "@zenvie/contracts/wishlists/wish";
+import { WishlistId } from "@zenvie/contracts/wishlists/wishlist";
+import { m } from "@zenvie/i18n/messages";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 

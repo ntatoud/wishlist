@@ -2,8 +2,8 @@ import { createLink, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { ArrowLeftIcon } from "lucide-react";
 import type { ComponentProps, MouseEvent } from "react";
 
-import { m } from "@wishlist/i18n/messages";
-import { buttonVariants } from "@wishlist/ui/button";
+import { m } from "@zenvie/i18n/messages";
+import { buttonVariants } from "@zenvie/ui/button";
 
 type BackAnchorProps = Omit<
   ComponentProps<"a">,

@@ -1,4 +1,4 @@
-import type { FeedbackContext } from "@wishlist/contracts/feedback/feedback";
+import type { FeedbackContext } from "@zenvie/contracts/feedback/feedback";
 
 type Context = typeof FeedbackContext.Type;
 

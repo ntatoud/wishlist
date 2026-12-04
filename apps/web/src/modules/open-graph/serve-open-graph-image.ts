@@ -1,5 +1,5 @@
-import { cookieName, isLocale } from "@wishlist/i18n/runtime";
-import { paraglideMiddleware } from "@wishlist/i18n/server";
+import { cookieName, isLocale } from "@zenvie/i18n/runtime";
+import { paraglideMiddleware } from "@zenvie/i18n/server";
 
 import { renderOpenGraphImage } from "#/modules/open-graph/render-open-graph-image.tsx";
 

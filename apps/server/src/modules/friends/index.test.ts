@@ -7,7 +7,7 @@ import {
   Friend,
   Invite,
   InviteLink,
-} from "@wishlist/contracts/friends/friend";
+} from "@zenvie/contracts/friends/friend";
 
 import { AppLayer } from "#/app.ts";
 import {

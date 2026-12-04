@@ -4,13 +4,13 @@ import { shareText, shareUrl } from "#/modules/friends/share-targets.ts";
 
 const content = {
   message: "Join me & see my Wishes ",
-  url: "https://wishlist.app/invite/abc",
+  url: "https://zenvie.app/invite/abc",
 };
 
 describe(shareText, () => {
   it("puts the link on its own line after the words", () => {
     expect(shareText(content.message, content.url)).toBe(
-      "Join me & see my Wishes\n\nhttps://wishlist.app/invite/abc"
+      "Join me & see my Wishes\n\nhttps://zenvie.app/invite/abc"
     );
   });
 
@@ -24,7 +24,7 @@ describe(shareUrl, () => {
     const url = new URL(shareUrl("whatsapp", content));
 
     expect(url.searchParams.get("text")).toBe(
-      "Join me & see my Wishes\n\nhttps://wishlist.app/invite/abc"
+      "Join me & see my Wishes\n\nhttps://zenvie.app/invite/abc"
     );
   });
 

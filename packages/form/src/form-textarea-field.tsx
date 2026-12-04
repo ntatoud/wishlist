@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactElement } from "react";
 
-import { Textarea } from "@wishlist/ui/textarea";
+import { Textarea } from "@zenvie/ui/textarea";
 
 import { FieldControlError } from "#/field-control-error.tsx";
 import { useFieldControl } from "#/use-field-control.ts";

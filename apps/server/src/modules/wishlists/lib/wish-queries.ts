@@ -5,10 +5,10 @@ import { sql } from "kysely";
 import {
   ArchivedWish,
   ArchiveReason,
-} from "@wishlist/contracts/wishlists/archived-wish";
-import { OwnedWish } from "@wishlist/contracts/wishlists/wish";
-import type { WishInput } from "@wishlist/contracts/wishlists/wish";
-import { executor } from "@wishlist/effect-kysely/kysely";
+} from "@zenvie/contracts/wishlists/archived-wish";
+import { OwnedWish } from "@zenvie/contracts/wishlists/wish";
+import type { WishInput } from "@zenvie/contracts/wishlists/wish";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
 

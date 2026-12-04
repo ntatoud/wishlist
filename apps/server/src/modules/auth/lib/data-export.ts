@@ -11,9 +11,9 @@ import {
   ExportedSecretWish,
   ExportedSession,
   ExportedUser,
-} from "@wishlist/contracts/auth/data-export";
-import { PROFILE_PICTURE_TYPE } from "@wishlist/contracts/profile-pictures/profile-picture";
-import { executor } from "@wishlist/effect-kysely/kysely";
+} from "@zenvie/contracts/auth/data-export";
+import { PROFILE_PICTURE_TYPE } from "@zenvie/contracts/profile-pictures/profile-picture";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import { AppUrl } from "#/env.ts";
 import { makeWishlistExportQueries } from "#/modules/auth/lib/data-export-wishlists.ts";

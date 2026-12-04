@@ -1,10 +1,10 @@
 import { CircleDashedIcon } from "lucide-react";
 
-import type { Circle } from "@wishlist/contracts/circles/circle";
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
-import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
-import { Skeleton } from "@wishlist/ui/skeleton";
+import type { Circle } from "@zenvie/contracts/circles/circle";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
+import { useResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
+import { Skeleton } from "@zenvie/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
 import { EmptyState } from "#/modules/app/empty-state.tsx";

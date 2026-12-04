@@ -2,8 +2,8 @@ import { DialogClose } from "@ui-sdk/react/dialog";
 import { XIcon } from "lucide-react";
 import type { ReactElement } from "react";
 
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
 
 export function DialogCloseButton(): ReactElement {
   return (

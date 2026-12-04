@@ -5,7 +5,7 @@ import type { Locator } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 import type { RenderResult } from "vitest-browser-react";
 
-import { Button } from "@wishlist/ui/button";
+import { Button } from "@zenvie/ui/button";
 import {
   Menu,
   MenuCheckboxItem,
@@ -19,7 +19,7 @@ import {
   MenuSubContent,
   MenuSubTrigger,
   MenuTrigger,
-} from "@wishlist/ui/menu";
+} from "@zenvie/ui/menu";
 
 vi.setConfig({ testTimeout: 15_000 });
 

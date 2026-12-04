@@ -1,5 +1,5 @@
 {
-  "name": "@wishlist/form",
+  "name": "@zenvie/form",
   "version": "0.0.0",
   "private": true,
   "license": "FSL-1.1-MIT",
@@ -17,8 +17,8 @@
   "dependencies": {
     "@tanstack/react-form": "1.33.6",
     "@tanstack/react-hotkeys": "catalog:",
-    "@wishlist/i18n": "workspace:*",
-    "@wishlist/ui": "workspace:*",
+    "@zenvie/i18n": "workspace:*",
+    "@zenvie/ui": "workspace:*",
     "cn": "0.5.2",
     "effect": "catalog:",
     "lucide-react": "catalog:"
@@ -30,7 +30,7 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "@vitest/browser-playwright": "catalog:",
-    "@wishlist/contracts": "workspace:*",
+    "@zenvie/contracts": "workspace:*",
     "oxc-transform-react": "catalog:",
     "playwright": "catalog:",
     "vite-plus": "catalog:",

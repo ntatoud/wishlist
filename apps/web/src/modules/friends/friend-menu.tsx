@@ -1,16 +1,16 @@
 import { CircleDashedIcon, EllipsisIcon, UserMinusIcon } from "lucide-react";
 
-import { m } from "@wishlist/i18n/messages";
-import { useAlertDialogController } from "@wishlist/ui/alert-dialog";
-import { buttonVariants } from "@wishlist/ui/button";
+import { m } from "@zenvie/i18n/messages";
+import { useAlertDialogController } from "@zenvie/ui/alert-dialog";
+import { buttonVariants } from "@zenvie/ui/button";
 import {
   Menu,
   MenuContent,
   MenuItem,
   MenuSeparator,
   MenuTrigger,
-} from "@wishlist/ui/menu";
-import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+} from "@zenvie/ui/menu";
+import { useResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { FriendCirclesDialog } from "#/modules/friends/friend-circles-dialog.tsx";
 import type { NamedFriend } from "#/modules/friends/named-friend.ts";

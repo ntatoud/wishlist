@@ -1,4 +1,4 @@
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 
 import { PublicLayout } from "#/modules/auth/public-layout.tsx";
 import en from "#/modules/legal/content/legal.en.md?raw";

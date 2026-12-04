@@ -1,6 +1,6 @@
 # A module of the web app is a folder, not an interface
 
-`apps/server` gives every module one interface, its `index.ts`, and the `wishlist/module-boundaries` lint rule refuses an import past it. `apps/web` does not: `src/modules/<feature>/` groups the files of one feature, and any file of the app imports any other file directly (`#/modules/wishlists/wishlist-card.tsx`). The rule is on for `apps/server/src/**` only (`oxlint.config.ts`).
+`apps/server` gives every module one interface, its `index.ts`, and the `zenvie/module-boundaries` lint rule refuses an import past it. `apps/web` does not: `src/modules/<feature>/` groups the files of one feature, and any file of the app imports any other file directly (`#/modules/wishlists/wishlist-card.tsx`). The rule is on for `apps/server/src/**` only (`oxlint.config.ts`).
 
 A server module hides a service, its queries and its handlers behind a few endpoints: a deep module, whose interface is far smaller than what it holds. A web module is mostly components, each already its own interface: a route renders one, another page reuses one. An `index.ts` there would re-export nearly every file, a barrel that hides nothing.
 
@@ -12,6 +12,6 @@ A server module hides a service, its queries and its handlers behind a few endpo
 ## Consequences
 
 - Nothing stops a module from reaching into another's files: about a third of the imports between `src/modules` files cross from one module to another. A shared piece used by many modules belongs in `app`, or in `packages/ui` when it knows nothing of the app.
-- The API is the boundary that holds: the web app reaches the server only through `@wishlist/contracts` and `src/lib/api.ts`, so server code stays out of the browser whatever the web modules import.
+- The API is the boundary that holds: the web app reaches the server only through `@zenvie/contracts` and `src/lib/api.ts`, so server code stays out of the browser whatever the web modules import.
 - A test mounts the component it covers, not a module's interface (`apps/web/AGENTS.md`).
 - Revisit if a web module grows logic of its own behind its components (a state machine, a sync engine): that part, not the module, may earn an interface.

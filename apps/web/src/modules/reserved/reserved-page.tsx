@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { BookmarkCheckIcon } from "lucide-react";
 
-import { m } from "@wishlist/i18n/messages";
-import { matchListQuery } from "@wishlist/ui-state";
-import { Skeleton } from "@wishlist/ui/skeleton";
+import { m } from "@zenvie/i18n/messages";
+import { matchListQuery } from "@zenvie/ui-state";
+import { Skeleton } from "@zenvie/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
 import { EmptyState } from "#/modules/app/empty-state.tsx";

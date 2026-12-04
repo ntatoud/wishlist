@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import type { ComponentProps, ReactElement } from "react";
 
-import { FieldLabel } from "@wishlist/ui/field";
+import { FieldLabel } from "@zenvie/ui/field";
 
 import { useRequiredFieldLayout } from "#/form-field.tsx";
 import { textSize } from "#/size.ts";

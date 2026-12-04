@@ -1,9 +1,9 @@
 import { DownloadIcon } from "lucide-react";
 
-import { DataExportInput } from "@wishlist/contracts/auth/data-export";
-import { schemaFormOptions, useAppForm } from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
+import { DataExportInput } from "@zenvie/contracts/auth/data-export";
+import { schemaFormOptions, useAppForm } from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -11,8 +11,8 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
   useResponsiveDialogController,
-} from "@wishlist/ui/responsive-dialog";
-import type { ResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+} from "@zenvie/ui/responsive-dialog";
+import type { ResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { AccountSetting } from "#/modules/account/account-setting.tsx";
 import { useDownloadDataExport } from "#/modules/account/data-export-download.ts";

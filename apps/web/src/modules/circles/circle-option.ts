@@ -1,4 +1,4 @@
-import type { Circle } from "@wishlist/contracts/circles/circle";
+import type { Circle } from "@zenvie/contracts/circles/circle";
 
 import { friendCount } from "#/modules/circles/friend-count.ts";
 

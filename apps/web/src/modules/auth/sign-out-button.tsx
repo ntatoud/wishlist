@@ -1,7 +1,7 @@
 import { LogOutIcon } from "lucide-react";
 
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
 
 import { useSignOut } from "#/modules/auth/use-sign-out.ts";
 

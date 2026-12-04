@@ -1,7 +1,7 @@
 import { useId } from "react";
 import type { ReactNode } from "react";
 
-import { SettingsCard } from "@wishlist/ui/settings-card";
+import { SettingsCard } from "@zenvie/ui/settings-card";
 
 /** A titled group of the Account page: its rows (`AccountSetting`) in one card. */
 export const AccountSection = ({

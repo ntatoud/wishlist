@@ -1,8 +1,8 @@
 import { MessageSquareIcon } from "lucide-react";
 
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
-import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
+import { useResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { AccountSetting } from "#/modules/account/account-setting.tsx";
 import { FeedbackDialog } from "#/modules/feedback/feedback-dialog.tsx";

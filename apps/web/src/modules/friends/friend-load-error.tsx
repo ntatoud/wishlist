@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-import { FriendNotFound } from "@wishlist/contracts/friends/friend";
+import { FriendNotFound } from "@zenvie/contracts/friends/friend";
 
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";
 import { NotAFriend } from "#/modules/friends/not-a-friend.tsx";

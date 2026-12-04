@@ -7,18 +7,18 @@ import {
   UsersIcon,
 } from "lucide-react";
 
-import type { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
-import { m } from "@wishlist/i18n/messages";
-import { useAlertDialogController } from "@wishlist/ui/alert-dialog";
-import { buttonVariants } from "@wishlist/ui/button";
+import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
+import { m } from "@zenvie/i18n/messages";
+import { useAlertDialogController } from "@zenvie/ui/alert-dialog";
+import { buttonVariants } from "@zenvie/ui/button";
 import {
   Menu,
   MenuContent,
   MenuItem,
   MenuSeparator,
   MenuTrigger,
-} from "@wishlist/ui/menu";
-import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
+} from "@zenvie/ui/menu";
+import { useResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
 
 import { AudienceDialog } from "#/modules/wishlists/audience-dialog.tsx";
 import { CurrencyDialog } from "#/modules/wishlists/currency-dialog.tsx";

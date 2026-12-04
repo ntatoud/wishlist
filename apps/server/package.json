@@ -1,5 +1,5 @@
 {
-  "name": "@wishlist/server",
+  "name": "@zenvie/server",
   "version": "0.0.0",
   "private": true,
   "license": "FSL-1.1-MIT",
@@ -17,10 +17,10 @@
   "dependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/sql-pg": "catalog:",
-    "@wishlist/contracts": "workspace:*",
-    "@wishlist/effect-kysely": "workspace:*",
     "@yielded/auth": "catalog:",
     "@yielded/auth-persistence": "catalog:",
+    "@zenvie/contracts": "workspace:*",
+    "@zenvie/effect-kysely": "workspace:*",
     "effect": "catalog:",
     "kysely": "catalog:"
   },

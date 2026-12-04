@@ -1,7 +1,7 @@
 import { LinkIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { formatPrice } from "@wishlist/i18n/format";
+import { formatPrice } from "@zenvie/i18n/format";
 
 import { linkDomain } from "#/modules/wishlists/wish-display.ts";
 import { WishImage } from "#/modules/wishlists/wish-image.tsx";

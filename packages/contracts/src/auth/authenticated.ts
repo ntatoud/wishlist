@@ -24,7 +24,7 @@ export const Forbidden = Schema.TaggedStruct("Forbidden", {});
 export class Authenticated extends HttpApiMiddleware.Service<
   Authenticated,
   { provides: CurrentUser }
->()("@wishlist/contracts/auth/Authenticated", {
+>()("@zenvie/contracts/auth/Authenticated", {
   error: [
     SignedOut.pipe(HttpApiSchema.status(HTTP_UNAUTHORIZED)),
     Forbidden.pipe(HttpApiSchema.status(HTTP_FORBIDDEN)),

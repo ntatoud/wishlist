@@ -1,8 +1,8 @@
 import { Context, Effect, Layer, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 
-import { UserListItem } from "@wishlist/contracts/users/user-list-item";
-import { executor } from "@wishlist/effect-kysely/kysely";
+import { UserListItem } from "@zenvie/contracts/users/user-list-item";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
 
@@ -14,7 +14,7 @@ export class Users extends Context.Service<
     /** Every User, the oldest first, disabled ones included. */
     readonly list: Effect.Effect<readonly (typeof UserListItem.Type)[]>;
   }
->()("@wishlist/server/users/Users") {
+>()("@zenvie/server/users/Users") {
   static readonly layer = Layer.effect(
     Users,
     Effect.gen(function* layer() {

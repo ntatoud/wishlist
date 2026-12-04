@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 
 // On a phone, a larger text and a padded link, so a thumb hits it.
 const linkClassName =

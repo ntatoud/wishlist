@@ -3,7 +3,7 @@ import type { StandardSchemaV1 } from "@tanstack/react-form";
 import { Option, Schema } from "effect";
 import type { SchemaIssue } from "effect";
 
-import type { MessageParams } from "@wishlist/i18n/resolve-message";
+import type { MessageParams } from "@zenvie/i18n/resolve-message";
 
 interface SchemaFormOptions<Values, Decoded> {
   readonly defaultValues: Values;
@@ -13,7 +13,7 @@ interface SchemaFormOptions<Values, Decoded> {
   };
 }
 
-// The annotations of a check that names its message (`validationMessage` of `@wishlist/contracts`).
+// The annotations of a check that names its message (`validationMessage` of `@zenvie/contracts`).
 const MessageAnnotations = Schema.Struct({
   message: Schema.String,
   messageParams: Schema.optional(
@@ -25,7 +25,7 @@ const messageAnnotationsOf = Schema.decodeUnknownOption(MessageAnnotations);
 
 /**
  * Validates with `schema`. A failed check reports its `message` annotation as it is, a key `resolveMessage` of
- * `@wishlist/i18n` words at render time, and its issue carries the `messageParams` annotation as `params`: the values that
+ * `@zenvie/i18n` words at render time, and its issue carries the `messageParams` annotation as `params`: the values that
  * message shows, such as a maximum length.
  */
 export function schemaFormOptions<Values, Decoded>(

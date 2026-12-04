@@ -1,5 +1,5 @@
-import { ALL_FLAGS_OFF } from "@wishlist/contracts/feature-flags/feature-flag";
-import type { FeatureFlagStates } from "@wishlist/contracts/feature-flags/feature-flag";
+import { ALL_FLAGS_OFF } from "@zenvie/contracts/feature-flags/feature-flag";
+import type { FeatureFlagStates } from "@zenvie/contracts/feature-flags/feature-flag";
 
 import { callApiInProcess } from "#/lib/in-process-api.ts";
 

@@ -13,8 +13,8 @@ import { cn } from "cn";
 import { useState } from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
 
 import { DialogCloseButton } from "#/lib/dialog-close-button.tsx";
 

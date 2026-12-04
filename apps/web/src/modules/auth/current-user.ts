@@ -3,7 +3,7 @@ import { useNavigate, useRouter } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 
-import type { User } from "@wishlist/contracts/auth/current-user";
+import type { User } from "@zenvie/contracts/auth/current-user";
 
 import { callApiInProcess } from "#/lib/in-process-api.ts";
 

@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
-import type { FeatureFlagStates } from "@wishlist/contracts/feature-flags/feature-flag";
+import type { FeatureFlagStates } from "@zenvie/contracts/feature-flags/feature-flag";
 
 import { callApiInProcess } from "#/lib/in-process-api.ts";
 

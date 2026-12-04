@@ -1,6 +1,6 @@
 import { BookmarkCheckIcon, GiftIcon, UserIcon, UsersIcon } from "lucide-react";
 
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 
 /**
  * The pages of the app's navigation. `under`: where the pages under a tab's

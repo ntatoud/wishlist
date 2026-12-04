@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
-import type { FriendWishlistList } from "@wishlist/contracts/wishlists/friend-wishlist";
+import type { FriendWishlistList } from "@zenvie/contracts/wishlists/friend-wishlist";
 
 import { FriendWishlists } from "#/modules/friends/friend-wishlists.tsx";
 import { ALICE, renderRoutes, stubApi } from "#/modules/friends/test-utils.tsx";

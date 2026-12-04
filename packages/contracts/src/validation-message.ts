@@ -1,7 +1,7 @@
 import type { Schema } from "effect";
 
 /**
- * The messages a check of a contract fails with, by their key in the catalog of `@wishlist/i18n`, with the values each
+ * The messages a check of a contract fails with, by their key in the catalog of `@zenvie/i18n`, with the values each
  * one shows (`undefined`: none). A contract names its message and never words it: the server sends no display text,
  * and the web app words it in the current Language (ADR 0004).
  */

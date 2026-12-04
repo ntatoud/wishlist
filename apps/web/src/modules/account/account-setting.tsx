@@ -1,9 +1,6 @@
 import type { ReactNode } from "react";
 
-import {
-  SettingsRowControl,
-  SettingsRowText,
-} from "@wishlist/ui/settings-card";
+import { SettingsRowControl, SettingsRowText } from "@zenvie/ui/settings-card";
 
 /**
  * A row of an `AccountSection`: what it is on the left, its value or control on the right, stacked on a phone.

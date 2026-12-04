@@ -3,8 +3,8 @@ import { Effect } from "effect";
 import {
   FEATURE_FLAGS,
   featureFlagKind,
-} from "@wishlist/contracts/feature-flags/feature-flag";
-import { executor } from "@wishlist/effect-kysely/kysely";
+} from "@zenvie/contracts/feature-flags/feature-flag";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
 

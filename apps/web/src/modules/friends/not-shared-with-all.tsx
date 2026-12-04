@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { LockIcon } from "lucide-react";
 
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 
 /**
  * Tells a Friend that the Owner's Wishlist is not shared with all of the

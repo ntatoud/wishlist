@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 
-import { withFieldGroup } from "@wishlist/form";
-import { m } from "@wishlist/i18n/messages";
-import { UiState } from "@wishlist/ui-state";
-import { Skeleton } from "@wishlist/ui/skeleton";
+import { withFieldGroup } from "@zenvie/form";
+import { m } from "@zenvie/i18n/messages";
+import { UiState } from "@zenvie/ui-state";
+import { Skeleton } from "@zenvie/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";

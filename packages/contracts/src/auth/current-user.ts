@@ -21,4 +21,4 @@ export const User = Schema.Struct({
 export class CurrentUser extends Context.Service<
   CurrentUser,
   typeof User.Type
->()("@wishlist/contracts/auth/CurrentUser") {}
+>()("@zenvie/contracts/auth/CurrentUser") {}

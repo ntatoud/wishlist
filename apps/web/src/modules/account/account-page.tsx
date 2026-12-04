@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon } from "lucide-react";
 
-import type { User } from "@wishlist/contracts/auth/current-user";
-import { m } from "@wishlist/i18n/messages";
+import type { User } from "@zenvie/contracts/auth/current-user";
+import { m } from "@zenvie/i18n/messages";
 
 import { AccountSection } from "#/modules/account/account-section.tsx";
 import { AccountSetting } from "#/modules/account/account-setting.tsx";

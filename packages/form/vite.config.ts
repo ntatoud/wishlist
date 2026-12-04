@@ -18,6 +18,6 @@ export default defineConfig({
     include: ["src/**/*.test.tsx"],
     retry: 0,
     sequence: { shuffle: true },
-    setupFiles: ["@wishlist/ui/globals.css"],
+    setupFiles: ["@zenvie/ui/globals.css"],
   },
 });

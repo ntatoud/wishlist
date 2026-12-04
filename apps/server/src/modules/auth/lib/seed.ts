@@ -4,7 +4,7 @@ import { Effect, Option } from "effect";
 import {
   DEV_USER_PASSWORD,
   DEV_USERS,
-} from "@wishlist/contracts/auth/dev-sign-in";
+} from "@zenvie/contracts/auth/dev-sign-in";
 
 import { AppAuth } from "#/modules/auth/lib/auth.ts";
 import { AuthLive } from "#/modules/auth/lib/live.ts";

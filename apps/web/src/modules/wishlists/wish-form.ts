@@ -1,17 +1,17 @@
 import { Schema, SchemaTransformation } from "effect";
 
-import { validationMessage } from "@wishlist/contracts/validation-message";
+import { validationMessage } from "@zenvie/contracts/validation-message";
 import {
   WishNote,
   WishPrice,
   WishTitle,
   WishUrl,
-} from "@wishlist/contracts/wishlists/wish";
-import { optionalText } from "@wishlist/form";
+} from "@zenvie/contracts/wishlists/wish";
+import { optionalText } from "@zenvie/form";
 import {
   currencyFractionDigits,
   minorUnitsPerMajor,
-} from "@wishlist/i18n/format";
+} from "@zenvie/i18n/format";
 
 // Spaces are dropped, so "1 234,50" reads as written in French.
 const withoutSpaces = SchemaTransformation.transform<string, string>({

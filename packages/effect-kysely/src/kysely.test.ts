@@ -137,7 +137,7 @@ describe("postgres()", () => {
     expect.hasAssertions();
 
     await expect(db.selectFrom("notes").selectAll().execute()).rejects.toThrow(
-      /executor of @wishlist\/effect-kysely/u
+      /executor of @zenvie\/effect-kysely/u
     );
   });
 });

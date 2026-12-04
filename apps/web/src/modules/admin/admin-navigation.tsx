@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 
 const PAGES = [
   { label: m.admin_users_title, to: "/admin/users" },
@@ -8,7 +8,7 @@ const PAGES = [
 ] as const;
 
 /**
- * The pages of the Admin area, as links. Not `@wishlist/ui/tabs`, a tablist
+ * The pages of the Admin area, as links. Not `@zenvie/ui/tabs`, a tablist
  * that switches panels in place: these navigate, as the app's own tabs do
  * (`app-layout.tsx`).
  */

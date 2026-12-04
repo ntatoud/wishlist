@@ -15,8 +15,8 @@ import type { ReactNode } from "react";
 import { siFacebook, siTelegram, siWhatsapp } from "simple-icons";
 import type { SimpleIcon } from "simple-icons";
 
-import { m } from "@wishlist/i18n/messages";
-import { getLocale } from "@wishlist/i18n/runtime";
+import { m } from "@zenvie/i18n/messages";
+import { getLocale } from "@zenvie/i18n/runtime";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -25,9 +25,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@wishlist/ui/alert-dialog";
-import { Button } from "@wishlist/ui/button";
-import { Field, FieldLabel } from "@wishlist/ui/field";
+} from "@zenvie/ui/alert-dialog";
+import { Button } from "@zenvie/ui/button";
+import { Field, FieldLabel } from "@zenvie/ui/field";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -35,10 +35,10 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
   useResponsiveDialogController,
-} from "@wishlist/ui/responsive-dialog";
-import { Skeleton } from "@wishlist/ui/skeleton";
-import { Textarea } from "@wishlist/ui/textarea";
-import { toast } from "@wishlist/ui/toast";
+} from "@zenvie/ui/responsive-dialog";
+import { Skeleton } from "@zenvie/ui/skeleton";
+import { Textarea } from "@zenvie/ui/textarea";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { QueryStates } from "#/modules/app/query-states.tsx";

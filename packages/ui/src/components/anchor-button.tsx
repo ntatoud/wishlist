@@ -7,7 +7,7 @@ import type {
   ReactElement,
 } from "react";
 
-import { buttonVariants } from "@wishlist/ui/button";
+import { buttonVariants } from "@zenvie/ui/button";
 
 /**
  * A plain `<a>` with the look of a button, for a link that knows no router: its `href` and `onClick` come from

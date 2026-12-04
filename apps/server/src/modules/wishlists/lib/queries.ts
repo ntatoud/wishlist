@@ -3,10 +3,10 @@ import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
 import type { ExpressionBuilder, Kysely } from "kysely";
 
-import { AudienceKind } from "@wishlist/contracts/wishlists/audience";
-import { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
-import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
-import { executor } from "@wishlist/effect-kysely/kysely";
+import { AudienceKind } from "@zenvie/contracts/wishlists/audience";
+import { ListedWishlist } from "@zenvie/contracts/wishlists/listed-wishlist";
+import { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import {
   countColumn,

@@ -12,72 +12,72 @@ import { Email } from "#/auth/sign-up.ts";
  * exist only in development and Deploy Previews (ADR 0006). The web app fills
  * it into a password confirmation there.
  */
-export const DEV_USER_PASSWORD = "wishlist-dev-password";
+export const DEV_USER_PASSWORD = "zenvie-dev-password";
 
 export const DEV_USERS = [
   {
     displayName: "User",
-    email: "user@wishlist.dev",
+    email: "user@zenvie.dev",
     handle: "user",
     role: null,
   },
   {
     displayName: "Friend",
-    email: "friend@wishlist.dev",
+    email: "friend@zenvie.dev",
     handle: "friend",
     role: null,
   },
   {
     displayName: "Admin",
-    email: "admin@wishlist.dev",
+    email: "admin@zenvie.dev",
     handle: "admin",
     role: "admin",
   },
   {
     displayName: "Alice Martin",
-    email: "alice@wishlist.dev",
+    email: "alice@zenvie.dev",
     handle: "alice",
     role: null,
   },
   {
     displayName: "Bastien Roux",
-    email: "bastien@wishlist.dev",
+    email: "bastien@zenvie.dev",
     handle: "bastien",
     role: null,
   },
   {
     displayName: "Chloé Petit",
-    email: "chloe@wishlist.dev",
+    email: "chloe@zenvie.dev",
     handle: "chloe",
     role: null,
   },
   {
     displayName: "David Moreau",
-    email: "david@wishlist.dev",
+    email: "david@zenvie.dev",
     handle: "david",
     role: null,
   },
   {
     displayName: "Emma Laurent",
-    email: "emma@wishlist.dev",
+    email: "emma@zenvie.dev",
     handle: "emma",
     role: null,
   },
   {
     displayName: "Félix Girard",
-    email: "felix@wishlist.dev",
+    email: "felix@zenvie.dev",
     handle: "felix",
     role: null,
   },
   {
     displayName: "Gabrielle Fontaine",
-    email: "gabrielle@wishlist.dev",
+    email: "gabrielle@zenvie.dev",
     handle: "gabrielle",
     role: null,
   },
   {
     displayName: "Hugo Lambert",
-    email: "hugo@wishlist.dev",
+    email: "hugo@zenvie.dev",
     handle: "hugo",
     role: null,
   },

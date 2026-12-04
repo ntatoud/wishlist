@@ -1,7 +1,7 @@
 import type { ValidationError } from "@tanstack/react-form";
 
-import { resolveMessage } from "@wishlist/i18n/resolve-message";
-import type { MessageParams } from "@wishlist/i18n/resolve-message";
+import { resolveMessage } from "@zenvie/i18n/resolve-message";
+import type { MessageParams } from "@zenvie/i18n/resolve-message";
 
 function isText(error: ValidationError): error is string {
   return typeof error === "string";

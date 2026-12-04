@@ -3,8 +3,8 @@ import { HttpRouter } from "effect/http";
 import { OpenApi } from "effect/http-api";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
-import { Api } from "@wishlist/contracts/api";
-import { PictureHash } from "@wishlist/contracts/profile-pictures/profile-picture";
+import { Api } from "@zenvie/contracts/api";
+import { PictureHash } from "@zenvie/contracts/profile-pictures/profile-picture";
 
 import { AppLayer } from "#/app.ts";
 import {

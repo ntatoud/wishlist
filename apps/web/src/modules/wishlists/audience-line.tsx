@@ -2,8 +2,8 @@ import { cn } from "cn";
 import { LockIcon, UsersIcon, UserRoundCheckIcon } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-import type { OwnedAudience } from "@wishlist/contracts/wishlists/audience";
-import { m } from "@wishlist/i18n/messages";
+import type { OwnedAudience } from "@zenvie/contracts/wishlists/audience";
+import { m } from "@zenvie/i18n/messages";
 
 /** How many Friends a Some lets in, each once, in words. */
 const someSummary = (friendCount: number): string =>

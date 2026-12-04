@@ -1,25 +1,25 @@
 # Dev only: the credentials are written here on purpose.
-name: wishlist
+name: zenvie
 
 services:
   postgres:
     image: postgres:18-alpine
     environment:
-      POSTGRES_USER: wishlist
-      POSTGRES_PASSWORD: wishlist
-      POSTGRES_DB: wishlist
+      POSTGRES_USER: zenvie
+      POSTGRES_PASSWORD: zenvie
+      POSTGRES_DB: zenvie
     ports:
       - "127.0.0.1:54321:5432"
     volumes:
-      - wishlist-postgres:/var/lib/postgresql
+      - zenvie-postgres:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U wishlist -d wishlist"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U zenvie -d zenvie"]
       interval: 2s
       timeout: 5s
       retries: 15
 
   # Every worktree shares this inbox. portless routes only the web UI, on
-  # https://mailpit.wishlist.localhost; SMTP keeps its published port.
+  # https://mailpit.zenvie.localhost; SMTP keeps its published port.
   mailpit:
     image: axllent/mailpit:v1.27
     labels:
@@ -34,4 +34,4 @@ services:
       retries: 15
 
 volumes:
-  wishlist-postgres:
+  zenvie-postgres:

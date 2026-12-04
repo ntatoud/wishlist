@@ -1,7 +1,7 @@
 import { DownloadIcon } from "lucide-react";
 
-import { m } from "@wishlist/i18n/messages";
-import { Button } from "@wishlist/ui/button";
+import { m } from "@zenvie/i18n/messages";
+import { Button } from "@zenvie/ui/button";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -9,7 +9,7 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
   useResponsiveDialogController,
-} from "@wishlist/ui/responsive-dialog";
+} from "@zenvie/ui/responsive-dialog";
 
 import { installApp, useInstallMethod } from "#/modules/pwa/install-prompt.ts";
 

@@ -3,8 +3,8 @@ import { SqlSchema } from "effect/sql";
 import { sql } from "kysely";
 import type { RawBuilder } from "kysely";
 
-import { Friend, Inviter } from "@wishlist/contracts/friends/friend";
-import { executor } from "@wishlist/effect-kysely/kysely";
+import { Friend, Inviter } from "@zenvie/contracts/friends/friend";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
 

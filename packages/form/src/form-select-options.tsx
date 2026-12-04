@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 
-import { SelectContent, SelectItem } from "@wishlist/ui/select";
+import { SelectContent, SelectItem } from "@zenvie/ui/select";
 
 import type { FieldOption } from "#/field-option.ts";
 

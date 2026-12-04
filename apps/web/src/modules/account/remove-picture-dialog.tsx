@@ -1,8 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
-import type { User } from "@wishlist/contracts/auth/current-user";
-import { m } from "@wishlist/i18n/messages";
+import type { User } from "@zenvie/contracts/auth/current-user";
+import { m } from "@zenvie/i18n/messages";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,8 +12,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@wishlist/ui/alert-dialog";
-import type { AlertDialogController } from "@wishlist/ui/alert-dialog";
+} from "@zenvie/ui/alert-dialog";
+import type { AlertDialogController } from "@zenvie/ui/alert-dialog";
 
 import { api } from "#/lib/api.ts";
 import { useUpdateCurrentUser } from "#/modules/auth/current-user.ts";

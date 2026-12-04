@@ -3,7 +3,7 @@ import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { Button } from "@wishlist/ui/button";
+import { Button } from "@zenvie/ui/button";
 import {
   ResponsiveDialog,
   ResponsiveDialogContent,
@@ -12,7 +12,7 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
   useResponsiveDialogController,
-} from "@wishlist/ui/responsive-dialog";
+} from "@zenvie/ui/responsive-dialog";
 
 vi.setConfig({ testTimeout: 15_000 });
 

@@ -1,8 +1,8 @@
 import {
   PROFILE_PICTURE_SIZE,
   PROFILE_PICTURE_TYPE,
-} from "@wishlist/contracts/profile-pictures/profile-picture";
-import type { ImageCropArea } from "@wishlist/ui/image-cropper";
+} from "@zenvie/contracts/profile-pictures/profile-picture";
+import type { ImageCropArea } from "@zenvie/ui/image-cropper";
 
 // A photo cropped to 256×256 weighs about 15 KB at this quality (ADR 0012).
 const QUALITY = 0.85;

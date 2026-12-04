@@ -9,13 +9,13 @@ import { getRouter } from "#/router.tsx";
 
 // The route tree imports the API's handler, which reads the server's env as it
 // loads. These tests only read the routes, and never call the API.
-vi.mock(import("@wishlist/server/handler"), () => ({
+vi.mock(import("@zenvie/server/handler"), () => ({
   handler: vi.fn<() => never>(),
 }));
 
 const admin = {
   displayName: "Admin",
-  email: "admin@wishlist.dev",
+  email: "admin@zenvie.dev",
   handle: "admin",
   id: "0196f0c4-0000-7000-8000-000000000001",
   pictureHash: null,
@@ -24,7 +24,7 @@ const admin = {
 
 const user = {
   displayName: "User",
-  email: "user@wishlist.dev",
+  email: "user@zenvie.dev",
   handle: "user",
   id: "0196f0c4-0000-7000-8000-000000000002",
   pictureHash: null,

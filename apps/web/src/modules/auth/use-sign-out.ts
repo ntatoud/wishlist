@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 
-import { m } from "@wishlist/i18n/messages";
-import { toast } from "@wishlist/ui/toast";
+import { m } from "@zenvie/i18n/messages";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import { useSwitchUser } from "#/modules/auth/current-user.ts";

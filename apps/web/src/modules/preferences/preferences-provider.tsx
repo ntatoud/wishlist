@@ -1,8 +1,8 @@
 import { Fragment, createContext, use, useState } from "react";
 import type { ReactNode } from "react";
 
-import { getLocale } from "@wishlist/i18n/runtime";
-import { Preferences, usePreference } from "@wishlist/ui/preferences";
+import { getLocale } from "@zenvie/i18n/runtime";
+import { Preferences, usePreference } from "@zenvie/ui/preferences";
 
 import { createColorSchemePreference } from "#/modules/preferences/color-scheme-preference.ts";
 import { createLanguagePreference } from "#/modules/preferences/language-preference.ts";

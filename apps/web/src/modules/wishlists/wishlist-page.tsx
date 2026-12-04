@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { m } from "@wishlist/i18n/messages";
+import { m } from "@zenvie/i18n/messages";
 
 import { usePageTitle } from "#/modules/app/use-page-title.ts";
 import { wishlistByIdQueryOptions } from "#/modules/wishlists/wishlist-by-id-query.ts";

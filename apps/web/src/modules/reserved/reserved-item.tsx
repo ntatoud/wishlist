@@ -4,13 +4,13 @@ import { ListIcon, MessageSquareIcon, PencilIcon, XIcon } from "lucide-react";
 import type {
   ReservedGroup,
   ReservedWish,
-} from "@wishlist/contracts/wishlists/reserved";
-import { formatPrice } from "@wishlist/i18n/format";
-import { m } from "@wishlist/i18n/messages";
-import { Badge } from "@wishlist/ui/badge";
-import { Button } from "@wishlist/ui/button";
-import { useResponsiveDialogController } from "@wishlist/ui/responsive-dialog";
-import { toast } from "@wishlist/ui/toast";
+} from "@zenvie/contracts/wishlists/reserved";
+import { formatPrice } from "@zenvie/i18n/format";
+import { m } from "@zenvie/i18n/messages";
+import { Badge } from "@zenvie/ui/badge";
+import { Button } from "@zenvie/ui/button";
+import { useResponsiveDialogController } from "@zenvie/ui/responsive-dialog";
+import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
 import {

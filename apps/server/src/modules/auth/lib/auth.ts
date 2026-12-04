@@ -1,7 +1,7 @@
 import { Auth, Password, Sessions } from "@yielded/auth";
 import { Schema } from "effect";
 
-import { AuthApi } from "@wishlist/contracts/auth/auth";
+import { AuthApi } from "@zenvie/contracts/auth/auth";
 
 /**
  * What Sign-up hands to the User row, beside the email: its display name, its

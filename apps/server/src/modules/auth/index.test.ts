@@ -17,10 +17,10 @@ import {
 import { SqlClient } from "effect/sql";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
-import { Api } from "@wishlist/contracts/api";
-import { Authenticated } from "@wishlist/contracts/auth/authenticated";
-import { RequiredPermission } from "@wishlist/contracts/auth/permissions";
-import { SignedUpUser } from "@wishlist/contracts/auth/sign-up";
+import { Api } from "@zenvie/contracts/api";
+import { Authenticated } from "@zenvie/contracts/auth/authenticated";
+import { RequiredPermission } from "@zenvie/contracts/auth/permissions";
+import { SignedUpUser } from "@zenvie/contracts/auth/sign-up";
 
 import { AppLayer } from "#/app.ts";
 import {
@@ -685,9 +685,9 @@ describe("pnpm db:seed", () => {
   afterAll(dispose);
 
   it.each([
-    ["user@wishlist.dev", null],
-    ["friend@wishlist.dev", null],
-    ["admin@wishlist.dev", "admin"],
+    ["user@zenvie.dev", null],
+    ["friend@zenvie.dev", null],
+    ["admin@zenvie.dev", "admin"],
   ])(
     "creates %s, with the Role %s, who signs in with the dev password",
     async (email, role) => {
@@ -721,7 +721,7 @@ describe("/api/auth/dev-sign-in in development", () => {
   afterAll(dispose);
 
   it("signs in as a seeded User by email", async () => {
-    const response = await handler(devSignIn("USER@wishlist.dev"));
+    const response = await handler(devSignIn("USER@zenvie.dev"));
 
     expect(response.status).toBe(204);
     const session = await handler(getSession(cookiesOf(response)));
@@ -732,7 +732,7 @@ describe("/api/auth/dev-sign-in in development", () => {
   });
 
   it("refuses an email no seeded User has", async () => {
-    const response = await handler(devSignIn("nobody@wishlist.dev"));
+    const response = await handler(devSignIn("nobody@zenvie.dev"));
 
     expect(response.status).toBe(404);
     await expect(response.json()).resolves.toMatchObject({
@@ -767,7 +767,7 @@ describe("/api/auth/dev-sign-in outside development", () => {
   afterAll(dispose);
 
   it("refuses even a seeded User", async () => {
-    const response = await handler(devSignIn("user@wishlist.dev"));
+    const response = await handler(devSignIn("user@zenvie.dev"));
 
     expect(response.status).toBe(404);
     expect(response.headers.getSetCookie()).toStrictEqual([]);
@@ -789,7 +789,7 @@ describe("pnpm db:seed run twice", () => {
   afterAll(dispose);
 
   it("keeps the Admin an Admin", async () => {
-    const response = await handler(signIn({ email: "admin@wishlist.dev" }));
+    const response = await handler(signIn({ email: "admin@zenvie.dev" }));
 
     expect(response.status).toBe(200);
     const user = await handler(me(cookiesOf(response)));
@@ -891,7 +891,7 @@ describe("an endpoint whose Permission only an Admin holds", () => {
 
   it("lets an Admin through", async () => {
     const response = await handler(
-      adminOnly(await signedInAs("admin@wishlist.dev"))
+      adminOnly(await signedInAs("admin@zenvie.dev"))
     );
 
     expect(response.status).toBe(204);
@@ -899,7 +899,7 @@ describe("an endpoint whose Permission only an Admin holds", () => {
 
   it("answers 403 Forbidden to a User without a Role", async () => {
     const response = await handler(
-      adminOnly(await signedInAs("user@wishlist.dev"))
+      adminOnly(await signedInAs("user@zenvie.dev"))
     );
 
     expect(response.status).toBe(403);
@@ -918,7 +918,7 @@ describe("an endpoint whose Permission only an Admin holds", () => {
   });
 
   it("refuses an Admin's next request once their Role is removed", async () => {
-    const session = await signedInAs("admin@wishlist.dev");
+    const session = await signedInAs("admin@zenvie.dev");
 
     const before = await handler(adminOnly(session));
 
@@ -928,7 +928,7 @@ describe("an endpoint whose Permission only an Admin holds", () => {
       Effect.gen(function* demote() {
         const sql = yield* SqlClient.SqlClient;
 
-        yield* sql`UPDATE users SET role = NULL WHERE email = 'admin@wishlist.dev'`;
+        yield* sql`UPDATE users SET role = NULL WHERE email = 'admin@zenvie.dev'`;
       })
     );
 

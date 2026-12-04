@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import {
   SegmentedControl,
   SegmentedControlItem,
-} from "@wishlist/ui/segmented-control";
+} from "@zenvie/ui/segmented-control";
 
 import { FieldControlError } from "#/field-control-error.tsx";
 import type { FieldOption } from "#/field-option.ts";

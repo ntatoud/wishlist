@@ -2,7 +2,7 @@ import { Layer, Schema } from "effect";
 import { HttpRouter } from "effect/http";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
-import { InviteLink } from "@wishlist/contracts/friends/friend";
+import { InviteLink } from "@zenvie/contracts/friends/friend";
 
 import { AppLayer } from "#/app.ts";
 import {

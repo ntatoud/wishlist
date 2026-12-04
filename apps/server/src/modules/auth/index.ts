@@ -1,7 +1,7 @@
 import { Effect, Layer } from "effect";
 
-import { Api } from "@wishlist/contracts/api";
-import { SESSION_GROUP } from "@wishlist/contracts/auth/auth";
+import { Api } from "@zenvie/contracts/api";
+import { SESSION_GROUP } from "@zenvie/contracts/auth/auth";
 
 import { AppAuthHandlers } from "#/modules/auth/lib/handlers.ts";
 import { AuthHttp } from "#/modules/auth/lib/http.ts";

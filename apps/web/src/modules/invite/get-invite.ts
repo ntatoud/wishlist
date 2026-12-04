@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { Effect, Option } from "effect";
 
-import type { Inviter } from "@wishlist/contracts/friends/friend";
+import type { Inviter } from "@zenvie/contracts/friends/friend";
 
 import { callApiInProcess } from "#/lib/in-process-api.ts";
 

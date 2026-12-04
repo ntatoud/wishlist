@@ -1,7 +1,7 @@
 import { Effect, Schema } from "effect";
 import { SqlSchema } from "effect/sql";
 
-import { executor } from "@wishlist/effect-kysely/kysely";
+import { executor } from "@zenvie/effect-kysely/kysely";
 
 import { db } from "#/modules/database/index.ts";
 import { seenBy } from "#/modules/wishlists/lib/audience-queries.ts";

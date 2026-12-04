@@ -17,7 +17,7 @@ const migrationIds = readdirSync(new URL("lib/migrations", import.meta.url))
   .toSorted((a, b) => a - b);
 
 // No server listens on port 1: the connection is refused at once.
-const unreachableUrl = "postgres://wishlist:s3cret@127.0.0.1:1/wishlist";
+const unreachableUrl = "postgres://zenvie:s3cret@127.0.0.1:1/zenvie";
 
 const migratesOnce = Effect.gen(function* migratesOnce() {
   const sql = yield* SqlClient.SqlClient;
@@ -110,7 +110,7 @@ const failsUnreachable = Effect.gen(function* failsUnreachable() {
   );
 
   assert.instanceOf(error, DatabaseUnreachable);
-  assert.include(error.message, "postgres://wishlist:***@127.0.0.1:1/wishlist");
+  assert.include(error.message, "postgres://zenvie:***@127.0.0.1:1/zenvie");
   assert.notInclude(error.message, "s3cret");
 });
 

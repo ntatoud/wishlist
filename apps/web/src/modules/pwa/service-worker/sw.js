@@ -14,7 +14,7 @@ const worker = self;
 
 // Bump to drop every cache this worker made.
 const VERSION = "1";
-const ASSETS_CACHE = `wishlist-assets-${VERSION}`;
+const ASSETS_CACHE = `zenvie-assets-${VERSION}`;
 const OFFLINE_CACHE = `wishlist-offline-${VERSION}`;
 const OFFLINE_URL = "/offline";
 const WAKING_URL = "/waking";
@@ -28,7 +28,7 @@ const WAIT_PAGE_MESSAGE = "wait-page";
 const PAGE_READY_MESSAGE = "page-ready";
 
 // Where a failure of this worker is reported, with the waking page's outcomes
-// (`@wishlist/contracts/system/waking-report`).
+// (`@zenvie/contracts/system/waking-report`).
 const WAKING_REPORTS_URL = "/api/waking-reports";
 
 // The longest `detail` the server takes.

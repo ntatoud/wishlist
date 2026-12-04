@@ -7,7 +7,7 @@ import type {
 import type { Array as Arr, Option } from "effect";
 import type { ReactElement, ReactNode } from "react";
 
-import { matchListQuery, matchQuery } from "@wishlist/ui-state";
+import { matchListQuery, matchQuery } from "@zenvie/ui-state";
 
 import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
 import { RetryAlert } from "#/modules/app/retry-alert.tsx";

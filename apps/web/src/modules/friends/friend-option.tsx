@@ -1,5 +1,5 @@
-import type { Friend } from "@wishlist/contracts/friends/friend";
-import { m } from "@wishlist/i18n/messages";
+import type { Friend } from "@zenvie/contracts/friends/friend";
+import { m } from "@zenvie/i18n/messages";
 
 import { UserMark } from "#/modules/app/user-mark.tsx";
 

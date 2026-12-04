@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import type { User } from "@wishlist/contracts/auth/current-user";
-import { m } from "@wishlist/i18n/messages";
+import type { User } from "@zenvie/contracts/auth/current-user";
+import { m } from "@zenvie/i18n/messages";
 
 import { AccountMenu } from "#/modules/app/account-menu.tsx";
 import { HeaderLogo } from "#/modules/app/header-logo.tsx";

@@ -1,8 +1,8 @@
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 
-import { Api } from "@wishlist/contracts/api";
-import { CurrentUser } from "@wishlist/contracts/auth/current-user";
+import { Api } from "@zenvie/contracts/api";
+import { CurrentUser } from "@zenvie/contracts/auth/current-user";
 
 import { FriendWishlists } from "#/modules/wishlists/lib/friend-wishlists.ts";
 import { Reservations } from "#/modules/wishlists/lib/reservations.ts";

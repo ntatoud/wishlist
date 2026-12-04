@@ -3,7 +3,7 @@ import { HttpRouter } from "effect/http";
 import { SqlClient } from "effect/sql";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
-import { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
+import { ListedWishlist } from "@zenvie/contracts/wishlists/listed-wishlist";
 
 import { AppLayer } from "#/app.ts";
 import {

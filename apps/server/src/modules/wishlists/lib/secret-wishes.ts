@@ -1,11 +1,11 @@
 import { Context, Effect, Layer, Option } from "effect";
 import { SqlClient } from "effect/sql";
 
-import { FriendNotFound } from "@wishlist/contracts/friends/friend";
-import type { FriendSecretWish } from "@wishlist/contracts/wishlists/friend-wishlist";
-import { SecretWishReserved } from "@wishlist/contracts/wishlists/secret-wish";
-import type { SecretWishInput } from "@wishlist/contracts/wishlists/secret-wish";
-import { WishNotFound } from "@wishlist/contracts/wishlists/wish";
+import { FriendNotFound } from "@zenvie/contracts/friends/friend";
+import type { FriendSecretWish } from "@zenvie/contracts/wishlists/friend-wishlist";
+import { SecretWishReserved } from "@zenvie/contracts/wishlists/secret-wish";
+import type { SecretWishInput } from "@zenvie/contracts/wishlists/secret-wish";
+import { WishNotFound } from "@zenvie/contracts/wishlists/wish";
 
 import { inTransaction } from "#/modules/database/index.ts";
 import { Friends } from "#/modules/friends/index.ts";
@@ -44,7 +44,7 @@ export class SecretWishes extends Context.Service<
       wishId: string
     ) => Effect.Effect<void, WishMissing | typeof SecretWishReserved.Type>;
   }
->()("@wishlist/server/wishlists/SecretWishes") {
+>()("@zenvie/server/wishlists/SecretWishes") {
   static readonly layer = Layer.effect(
     SecretWishes,
     Effect.gen(function* layer() {

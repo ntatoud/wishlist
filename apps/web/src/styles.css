@@ -1,4 +1,4 @@
-@import "@wishlist/ui/globals.css";
+@import "@zenvie/ui/globals.css";
 
 html,
 body,
@@ -132,7 +132,7 @@ body,
  * Page transitions: `src/modules/app/view-transition.ts` names the move.
  * Navigating blocks input until the transition ends, so it stays short.
  */
-/* Their curves, `--ease-out` and `--ease-drawer`, are the theme's (`@wishlist/ui/globals.css`). */
+/* Their curves, `--ease-out` and `--ease-drawer`, are the theme's (`@zenvie/ui/globals.css`). */
 
 /* The top bar and the tabs stay put and switch at once, as in a native app. */
 @utility view-transition-top-bar {

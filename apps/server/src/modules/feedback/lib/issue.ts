@@ -2,7 +2,7 @@ import type {
   FeedbackContext,
   FeedbackInput,
   FeedbackKind,
-} from "@wishlist/contracts/feedback/feedback";
+} from "@zenvie/contracts/feedback/feedback";
 
 /** The issue a Feedback files on GitHub. */
 export interface FeedbackIssue {

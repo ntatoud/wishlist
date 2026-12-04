@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 
-import { Api } from "@wishlist/contracts/api";
+import { Api } from "@zenvie/contracts/api";
 
 import { Users } from "#/modules/auth/lib/service.ts";
 

@@ -1,5 +1,5 @@
-import { Logo } from "@wishlist/brand/logo";
-import { m } from "@wishlist/i18n/messages";
+import { Logo } from "@zenvie/brand/logo";
+import { m } from "@zenvie/i18n/messages";
 
 import { letItSnow } from "#/modules/easter-egg/christmas/let-it-snow.ts";
 import { useChristmasTheme } from "#/modules/easter-egg/christmas/use-christmas-theme.ts";

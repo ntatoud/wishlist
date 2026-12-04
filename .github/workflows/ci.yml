@@ -11,7 +11,7 @@ permissions:
 env:
   # The packages whose tests run in a browser: Browser tests shard them, and
   # Node tests run every other package.
-  BROWSER_PACKAGES: "@wishlist/ui @wishlist/form web"
+  BROWSER_PACKAGES: "@zenvie/ui @zenvie/form web"
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -192,15 +192,15 @@ jobs:
       postgres:
         image: postgres:18-alpine
         env:
-          POSTGRES_USER: wishlist
-          POSTGRES_PASSWORD: wishlist
-          POSTGRES_DB: wishlist
+          POSTGRES_USER: zenvie
+          POSTGRES_PASSWORD: zenvie
+          POSTGRES_DB: zenvie
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U wishlist -d wishlist" --health-interval 2s --health-timeout 5s --health-retries 15
+          --health-cmd "pg_isready -U zenvie -d zenvie" --health-interval 2s --health-timeout 5s --health-retries 15
     env:
-      RACE_DATABASE_URL: postgres://wishlist:wishlist@localhost:5432/wishlist
+      RACE_DATABASE_URL: postgres://zenvie:zenvie@localhost:5432/zenvie
     steps:
       - uses: actions/checkout@v7.0.1
 

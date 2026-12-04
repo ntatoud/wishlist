@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { SqlClient } from "effect/sql";
 import { sql } from "kysely";
 
-import { executor, postgres } from "@wishlist/effect-kysely/kysely";
+import { executor, postgres } from "@zenvie/effect-kysely/kysely";
 
 import { db } from "#/modules/database/lib/db.ts";
 

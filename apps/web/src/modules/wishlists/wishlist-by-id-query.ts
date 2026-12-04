@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import type { ListedWishlist } from "@wishlist/contracts/wishlists/listed-wishlist";
-import { Wishlist } from "@wishlist/contracts/wishlists/wishlist";
+import type { ListedWishlist } from "@zenvie/contracts/wishlists/listed-wishlist";
+import { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
 
 import { api } from "#/lib/api.ts";
 

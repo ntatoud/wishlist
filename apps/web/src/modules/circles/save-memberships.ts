@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { Effect, Schema } from "effect";
 
-import { FriendNotFound } from "@wishlist/contracts/friends/friend";
+import { FriendNotFound } from "@zenvie/contracts/friends/friend";
 
 import { api } from "#/lib/api.ts";
 import { refetchCirclesOnSettled } from "#/modules/circles/refetch-circles.ts";

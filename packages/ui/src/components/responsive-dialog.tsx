@@ -11,7 +11,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@wishlist/ui/dialog";
+} from "@zenvie/ui/dialog";
 import {
   Drawer,
   DrawerContent,
@@ -20,8 +20,8 @@ import {
   DrawerHeader,
   DrawerTitle,
   useDrawerController,
-} from "@wishlist/ui/drawer";
-import type { DrawerController } from "@wishlist/ui/drawer";
+} from "@zenvie/ui/drawer";
+import type { DrawerController } from "@zenvie/ui/drawer";
 
 import { useIsMobile } from "#/hooks/use-mobile.ts";
 
