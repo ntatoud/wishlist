@@ -75,9 +75,8 @@ const invite = Effect.fn("Friends.invite")(function* invite(
   return Invite.make({ inviter: yield* inviterWithToken(queries, token) });
 });
 
-// Each new Friend gets a Notification about the other. The inviter caused
-// theirs by sending the link, so the rule against notifying the User who
-// acted holds for both.
+// The inviter learns that their link was accepted; the User who accepted it
+// already knows.
 const accept = Effect.fn("Friends.accept")(function* accept(
   queries: Queries,
   notifications: Notifications["Service"],
@@ -95,12 +94,6 @@ const accept = Effect.fn("Friends.accept")(function* accept(
       kind: "new-friend",
       subjectId: userId,
       userId: inviter.id,
-    });
-    yield* notifications.leave({
-      causedBy: inviter.id,
-      kind: "new-friend",
-      subjectId: inviter.id,
-      userId,
     });
   }
 

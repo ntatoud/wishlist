@@ -118,15 +118,13 @@ const age = async (user: TestUser, days: number) => {
 };
 
 describe("/api/notifications, a new Friend", () => {
-  it("leaves both Users an unread Notification about the other", async () => {
+  it("leaves the inviter an unread Notification, and none to the User who accepted", async () => {
     const { alice, bob } = await newFriends();
 
     await expect(summariesOf(alice)).resolves.toStrictEqual([
       { handle: bob.handle, kind: "new-friend", read: false },
     ]);
-    await expect(summariesOf(bob)).resolves.toStrictEqual([
-      { handle: alice.handle, kind: "new-friend", read: false },
-    ]);
+    await expect(notificationsOf(bob)).resolves.toStrictEqual([]);
     await expect(unreadCountOf(alice)).resolves.toBe(1);
   });
 
@@ -136,7 +134,6 @@ describe("/api/notifications, a new Friend", () => {
     await befriendUsers(handler, alice, bob);
 
     await expect(notificationsOf(alice)).resolves.toHaveLength(1);
-    await expect(notificationsOf(bob)).resolves.toHaveLength(1);
   });
 
   it("leaves none when a User accepts their own link", async () => {
@@ -290,14 +287,15 @@ describe("/api/notifications, hiding", () => {
   });
 
   it("deletes one over ninety days old, and keeps one of eighty-nine", async () => {
-    const { alice, bob } = await newFriends();
+    const { alice: old } = await newFriends();
+    const { alice: recent } = await newFriends();
 
-    await age(bob, 89);
-    await age(alice, 91);
+    await age(old, 91);
+    await age(recent, 89);
 
-    await expect(unreadCountOf(alice)).resolves.toBe(0);
-    await expect(notificationsOf(alice)).resolves.toStrictEqual([]);
-    await expect(unreadCountOf(bob)).resolves.toBe(1);
-    await expect(notificationsOf(bob)).resolves.toHaveLength(1);
+    await expect(unreadCountOf(old)).resolves.toBe(0);
+    await expect(notificationsOf(old)).resolves.toStrictEqual([]);
+    await expect(unreadCountOf(recent)).resolves.toBe(1);
+    await expect(notificationsOf(recent)).resolves.toHaveLength(1);
   });
 });
