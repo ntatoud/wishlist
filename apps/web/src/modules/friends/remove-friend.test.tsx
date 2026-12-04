@@ -3,15 +3,9 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
 import { api } from "#/lib/api.ts";
-import { FriendWishlist } from "#/modules/friends/friend-wishlist.tsx";
+import { FriendWishlists } from "#/modules/friends/friend-wishlists.tsx";
 import { FriendsList } from "#/modules/friends/friends-list.tsx";
-import {
-  ALICE,
-  friendWishlist,
-  renderRoutes,
-  stubApi,
-  WISHLIST_ID,
-} from "#/modules/friends/test-utils.tsx";
+import { ALICE, renderRoutes, stubApi } from "#/modules/friends/test-utils.tsx";
 import type { Answer } from "#/modules/friends/test-utils.tsx";
 
 vi.setConfig({ testTimeout: 15_000 });
@@ -19,7 +13,7 @@ vi.setConfig({ testTimeout: 15_000 });
 const friends = [{ ...ALICE, friendsSince: "2026-11-30T10:00:00.000Z" }];
 
 /**
- * Answers the reads of the Friends, Alice's Wishlist and the removal count,
+ * Answers the reads of the Friends, Alice's Wishlists and the removal count,
  * and every other request with `answer`. Returns the requests other than
  * reads.
  */
@@ -40,7 +34,9 @@ const serve = ({
     }
 
     return {
-      body: path.endsWith("/removal") ? { reservations } : friendWishlist(),
+      body: path.endsWith("/removal")
+        ? { reservations }
+        : { owner: ALICE, wishlists: [] },
       status: 200,
     };
   });
@@ -70,12 +66,10 @@ const cancelledLines = () =>
     .map(({ textContent }) => textContent);
 
 describe("removing a Friend, warned by the count", () => {
-  it("warns with the count of the User's own Reservations, then removes and leaves the Wishlist", async () => {
+  it("warns with the count of the User's own Reservations, then removes and leaves the Friend's page", async () => {
     const sent = serve({ reservations: 2 });
 
-    const router = await renderAt(() => (
-      <FriendWishlist handle="alice" wishlistId={WISHLIST_ID} />
-    ));
+    const router = await renderAt(() => <FriendWishlists handle="alice" />);
 
     await openRemoval();
 
@@ -121,9 +115,7 @@ describe("the warning of removing a Friend", () => {
     "lists what is cancelled for %i Reservation",
     async (reservations, lines) => {
       serve({ reservations });
-      await renderAt(() => (
-        <FriendWishlist handle="alice" wishlistId={WISHLIST_ID} />
-      ));
+      await renderAt(() => <FriendWishlists handle="alice" />);
 
       await openRemoval();
 
@@ -135,9 +127,7 @@ describe("the warning of removing a Friend", () => {
 describe("removing a Friend, cancelled", () => {
   it("removes nothing when the User cancels", async () => {
     const sent = serve({ reservations: 0 });
-    await renderAt(() => (
-      <FriendWishlist handle="alice" wishlistId={WISHLIST_ID} />
-    ));
+    await renderAt(() => <FriendWishlists handle="alice" />);
 
     await openRemoval();
     await dialog().getByRole("button", { name: "Cancel" }).click();
@@ -150,9 +140,7 @@ describe("removing a Friend, cancelled", () => {
 describe("removing a Friend, reopened or failed", () => {
   it("reads the count again on each opening, never showing the last one", async () => {
     serve({ reservations: 2 });
-    await renderAt(() => (
-      <FriendWishlist handle="alice" wishlistId={WISHLIST_ID} />
-    ));
+    await renderAt(() => <FriendWishlists handle="alice" />);
 
     await openRemoval();
     await expect
@@ -178,9 +166,7 @@ describe("removing a Friend, reopened or failed", () => {
       answer: { body: { message: "down" }, status: 500 },
       reservations: 0,
     });
-    await renderAt(() => (
-      <FriendWishlist handle="alice" wishlistId={WISHLIST_ID} />
-    ));
+    await renderAt(() => <FriendWishlists handle="alice" />);
 
     await openRemoval();
     await dialog().getByRole("button", { name: "Remove" }).click();

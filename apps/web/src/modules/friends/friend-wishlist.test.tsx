@@ -71,6 +71,19 @@ describe("a Friend's Wishlist, its Wishes", () => {
       .toHaveAttribute("href", "/friends/alice");
   });
 
+  it("has no Friend menu: its Circles would read as the Wishlist's", async () => {
+    serve(friendWishlist({ wishes: [headphones] }));
+
+    await renderWishlist();
+
+    await expect
+      .element(page.getByRole("heading", { level: 1 }))
+      .toHaveTextContent("Birthday");
+    await expect
+      .element(page.getByRole("button", { name: "Actions for Alice" }))
+      .not.toBeInTheDocument();
+  });
+
   it("shows available and reserved Wishes in their own section", async () => {
     serve(friendWishlist({ wishes: [headphones, teapot, novel] }));
 
