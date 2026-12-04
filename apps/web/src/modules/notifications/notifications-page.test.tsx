@@ -89,7 +89,13 @@ const serve = (notifications: readonly NotificationJson[], status = 204) => {
   return sent;
 };
 
-const renderPage = async () => {
+const PHONE = { height: 800, width: 390 };
+const DESKTOP = { height: 800, width: 1280 };
+
+/** The page at `/notifications`, from a desktop width unless told. */
+const renderPage = async ({ width, height } = DESKTOP) => {
+  await page.viewport(width, height);
+
   const rootRoute = createRootRoute({ component: Outlet });
 
   const router = createRouter({
@@ -116,30 +122,6 @@ const renderPage = async () => {
   );
 
   return router;
-};
-
-/** A finger dragging `row` `distance` pixels to the left, then lifting. */
-const swipeLeft = (row: Element, distance: number) => {
-  const touch = { bubbles: true, pointerId: 7, pointerType: "touch" };
-  const start = 300;
-
-  row.dispatchEvent(
-    new PointerEvent("pointerdown", { ...touch, clientX: start, clientY: 20 })
-  );
-  row.dispatchEvent(
-    new PointerEvent("pointermove", {
-      ...touch,
-      clientX: start - distance,
-      clientY: 22,
-    })
-  );
-  row.dispatchEvent(
-    new PointerEvent("pointerup", {
-      ...touch,
-      clientX: start - distance,
-      clientY: 22,
-    })
-  );
 };
 
 const group = (name: string) => page.getByRole("region", { name });
@@ -242,50 +224,6 @@ describe("the Notifications page", () => {
     });
   });
 
-  it("deletes one swiped to the left with a finger", async () => {
-    const sent = serve([newFriend("alice")]);
-    await renderPage();
-    await expect.element(item("@alice")).toBeVisible();
-
-    swipeLeft(item("@alice").element(), 150);
-
-    await vi.waitFor(() => {
-      expect(sent).toStrictEqual([
-        {
-          method: "DELETE",
-          path: `/api/notifications/${newFriend("alice").id}`,
-        },
-      ]);
-    });
-  });
-
-  it("slides one back when its delete fails after a swipe", async () => {
-    serve([newFriend("alice")], 500);
-    await renderPage();
-    const row = item("@alice");
-    await expect.element(row).toBeVisible();
-
-    swipeLeft(row.element(), 150);
-
-    await expect
-      .element(page.getByText("Could not update your Notifications."))
-      .toBeVisible();
-    await expect
-      .poll(() => row.element().getAttribute("style"))
-      .toContain("--swipe-x: 0px");
-  });
-
-  it("keeps one swiped too short, and opens nothing", async () => {
-    const sent = serve([newFriend("alice")]);
-    const router = await renderPage();
-    await expect.element(item("@alice")).toBeVisible();
-
-    swipeLeft(item("@alice").element(), 40);
-
-    expect(sent).toStrictEqual([]);
-    expect(router.state.location.pathname).toBe("/notifications");
-  });
-
   it("marks all read, and deletes all read", async () => {
     const sent = serve([newFriend("alice"), newFriend("bob", { read: true })]);
     await renderPage();
@@ -312,5 +250,22 @@ describe("the Notifications page", () => {
     await expect
       .element(page.getByRole("button", { name: "Delete all read" }))
       .toBeDisabled();
+  });
+
+  it("offers Mark all read and Delete all read in a menu on a phone", async () => {
+    const sent = serve([newFriend("alice"), newFriend("bob", { read: true })]);
+    await renderPage(PHONE);
+
+    await page.getByRole("button", { name: "Notification actions" }).click();
+    await page.getByRole("menuitem", { name: "Mark all read" }).click();
+    await page.getByRole("button", { name: "Notification actions" }).click();
+    await page.getByRole("menuitem", { name: "Delete all read" }).click();
+
+    await vi.waitFor(() => {
+      expect(sent).toStrictEqual([
+        { method: "POST", path: "/api/notifications/read-all" },
+        { method: "DELETE", path: "/api/notifications/read" },
+      ]);
+    });
   });
 });

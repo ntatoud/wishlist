@@ -1,6 +1,7 @@
 import {
   RiCheckDoubleLine,
   RiDeleteBinLine,
+  RiMoreLine,
   RiNotification3Line,
 } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
@@ -9,8 +10,9 @@ import { useId } from "react";
 
 import type { Notification } from "@zenvie/contracts/notifications/notification";
 import { m } from "@zenvie/i18n/messages";
-import { Button } from "@zenvie/ui/button";
+import { Button, buttonVariants } from "@zenvie/ui/button";
 import { ListCard } from "@zenvie/ui/list-card";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@zenvie/ui/menu";
 import { Skeleton } from "@zenvie/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
@@ -72,13 +74,9 @@ const NotificationGroup = ({
             key={notification.id}
             notification={notification}
             now={now}
-            onDelete={async () =>
-              await remove
-                .mutateAsync({ params: { id: notification.id } })
-                .then(() => true)
-                // The mutation's own `onError` tells the User.
-                .catch(() => false)
-            }
+            onDelete={() => {
+              remove.mutate({ params: { id: notification.id } });
+            }}
             onOpen={() => {
               if (!notification.read) {
                 markRead.mutate({ params: { id: notification.id } });
@@ -122,42 +120,80 @@ const NotificationList = ({
 };
 
 /**
- * Mark all read, and Delete all read: each greyed out with nothing to do. On a
- * phone, icons alone leave the title its width; a screen reader reads the
- * labels.
+ * Mark all read, and Delete all read, each greyed out with nothing to do: two
+ * labelled buttons from `sm`; on a phone, where they would crowd the title,
+ * the items of a menu.
  */
 const Actions = () => {
   const { data = [] } = useQuery(listOptions);
   const { markAllRead, removeRead } = useNotificationActions();
+  const noneUnread = data.every(({ read }) => read);
+  const noneRead = !data.some(({ read }) => read);
 
   return (
     <>
-      <Button
-        disabled={data.every(({ read }) => read)}
-        onClick={() => {
-          markAllRead.mutate({});
-        }}
-        size="sm"
-        variant="outline"
-      >
-        <RiCheckDoubleLine aria-hidden />
-        <span className="max-sm:sr-only">
+      <div className="flex gap-2 max-sm:hidden">
+        <Button
+          disabled={noneUnread}
+          onClick={() => {
+            markAllRead.mutate({});
+          }}
+          size="sm"
+          variant="outline"
+        >
+          <RiCheckDoubleLine aria-hidden />
           {m.notifications_mark_all_read()}
-        </span>
-      </Button>
-      <Button
-        disabled={!data.some(({ read }) => read)}
-        onClick={() => {
-          removeRead.mutate({});
-        }}
-        size="sm"
-        variant="outline"
-      >
-        <RiDeleteBinLine aria-hidden />
-        <span className="max-sm:sr-only">
+        </Button>
+        <Button
+          disabled={noneRead}
+          onClick={() => {
+            removeRead.mutate({});
+          }}
+          size="sm"
+          variant="outline"
+        >
+          <RiDeleteBinLine aria-hidden />
           {m.notifications_delete_all_read()}
-        </span>
-      </Button>
+        </Button>
+      </div>
+      <Menu>
+        <MenuTrigger
+          render={
+            <button
+              aria-label={m.notifications_actions()}
+              className={buttonVariants({
+                className: "sm:hidden",
+                size: "icon",
+                variant: "outline",
+              })}
+              type="button"
+            />
+          }
+        >
+          <RiMoreLine aria-hidden />
+        </MenuTrigger>
+        <MenuContent align="end">
+          <MenuItem
+            disabled={noneUnread}
+            onSelect={() => {
+              markAllRead.mutate({});
+            }}
+          >
+            <RiCheckDoubleLine aria-hidden />
+            {m.notifications_mark_all_read()}
+          </MenuItem>
+          <MenuItem
+            destructive
+            disabled={noneRead}
+            onSelect={() => {
+              removeRead.mutate({});
+            }}
+          >
+            <RiDeleteBinLine aria-hidden />
+            {m.notifications_delete_all_read()}
+          </MenuItem>
+        </MenuContent>
+      </Menu>
     </>
   );
 };

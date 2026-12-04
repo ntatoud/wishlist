@@ -60,11 +60,6 @@ body,
   height: var(--tab-bar-height);
 }
 
-/* A row swiped aside by `--swipe-x`, which the component sets as it follows the finger. */
-@utility swipe-offset {
-  transform: translateX(var(--swipe-x, 0));
-}
-
 /* The current tab's pill, in a track of `--tab-count` tabs with a padding and a gap of 1:
    one tab wide, it slides to `--tab-index`. */
 @utility tab-bar-indicator {

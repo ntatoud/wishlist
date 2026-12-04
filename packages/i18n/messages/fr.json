@@ -561,5 +561,6 @@
   "notifications_group_today": "Aujourd'hui",
   "notifications_group_yesterday": "Hier",
   "notifications_group_week": "7 derniers jours",
-  "notifications_group_earlier": "Plus tôt"
+  "notifications_group_earlier": "Plus tôt",
+  "notifications_actions": "Actions sur les notifications"
 }
