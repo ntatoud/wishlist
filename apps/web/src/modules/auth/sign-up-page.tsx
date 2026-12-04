@@ -1,39 +1,84 @@
-import { getRouteApi } from "@tanstack/react-router";
+import { Navigate } from "@tanstack/react-router";
 
 import { m } from "@zenvie/i18n/messages";
 
+import { BackButton } from "#/modules/app/back-button.tsx";
 import { DevSignIn, DEV_SIGN_IN_OFFERED } from "#/modules/auth/dev-sign-in.tsx";
-import { PrivacyNotice } from "#/modules/auth/privacy-notice.tsx";
 import { PublicPageHeader } from "#/modules/auth/public-page-header.tsx";
-import { SignUpForm } from "#/modules/auth/sign-up-form.tsx";
+import { SignUpCredentialsStep } from "#/modules/auth/sign-up-credentials-step.tsx";
+import { SignUpProfileStep } from "#/modules/auth/sign-up-profile-step.tsx";
+import { withStep } from "#/modules/auth/sign-up-search.ts";
 import { SwitchPageLink } from "#/modules/auth/switch-page-link.tsx";
+import { useSignUp } from "#/modules/auth/use-sign-up.ts";
 
-const route = getRouteApi("/_public/sign-up");
+// Both steps, each with its own title, share one grid cell, the one not shown
+// invisible: the column keeps the height of the taller, so the centred title
+// stays put between steps. And it stays mounted: a field that unmounts drops its errors, so the
+// email refused on step 2 would not show once back on step 1.
+const stepClass = (shown: boolean) =>
+  `col-start-1 row-start-1 flex flex-col gap-6 ${shown ? "" : "invisible"}`;
 
 /**
- * Sign-up: a visitor becomes a User, signed in, and lands on `redirect`. In
- * development, Dev sign-in offers the seeded Users below the form.
+ * Sign-up, in two steps (`step`): step 1 the email and password, step 2 the
+ * display name and Handle, then the one request. A visitor becomes a User,
+ * signed in, and lands on `redirect`. In development, Dev sign-in offers the
+ * seeded Users on step 1.
  */
-export const SignUpPage = () => {
-  const { redirect } = route.useSearch();
+export const SignUpPage = ({
+  redirect,
+  step,
+}: {
+  readonly redirect: string;
+  readonly step?: 2;
+}) => {
+  const signUp = useSignUp({ redirect, step });
 
   return (
     <>
-      <PublicPageHeader
-        title={m.auth_sign_up_title()}
-        description={m.auth_sign_up_description()}
-      />
-      <SignUpForm redirect={redirect} />
-      <SwitchPageLink
-        prompt={m.auth_sign_in_prompt()}
-        redirect={redirect}
-        to="/sign-in"
-      >
-        {m.auth_sign_in_link()}
-      </SwitchPageLink>
-      {/* Under Sign in, which stays next to the button it answers. */}
-      <PrivacyNotice />
-      {DEV_SIGN_IN_OFFERED && <DevSignIn redirect={redirect} />}
+      {signUp.showsStepOneInstead && (
+        <Navigate from="/sign-up" replace search={withStep(undefined)} to="." />
+      )}
+      <div className="grid">
+        <div
+          ref={signUp.stepOneRef}
+          className={stepClass(signUp.shownStep === 1)}
+        >
+          <PublicPageHeader
+            description={m.auth_sign_up_description()}
+            end={
+              DEV_SIGN_IN_OFFERED ? (
+                <DevSignIn redirect={redirect} />
+              ) : undefined
+            }
+            title={m.auth_sign_up_title()}
+          />
+          <SignUpCredentialsStep form={signUp.credentialsForm} />
+          <SwitchPageLink
+            prompt={m.auth_sign_in_prompt()}
+            redirect={redirect}
+            to="/sign-in"
+          >
+            {m.auth_sign_in_link()}
+          </SwitchPageLink>
+        </div>
+        <div className={stepClass(signUp.shownStep === 2)}>
+          <PublicPageHeader
+            description={m.auth_sign_up_profile_description()}
+            start={
+              // Step 2 follows step 1 in this tab: it goes back.
+              <BackButton
+                from="/sign-up"
+                label={m.common_back()}
+                search={withStep(undefined)}
+                to="."
+                withText
+              />
+            }
+            title={m.auth_sign_up_profile_title()}
+          />
+          <SignUpProfileStep form={signUp.profileForm} />
+        </div>
+      </div>
     </>
   );
 };

@@ -11,6 +11,13 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@zenvie/ui/combobox";
+import {
+  Popover,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@zenvie/ui/popover";
 import { toast } from "@zenvie/ui/toast";
 
 import { api } from "#/lib/api.ts";
@@ -47,7 +54,8 @@ const noUser: string | null = null;
 
 /**
  * Signs in as a User of `pnpm db:seed` in one click, where `DEV_SIGN_IN_OFFERED`.
- * Lands on `redirect`, `/` by default.
+ * Lands on `redirect`, `/` by default. Pages float it above their title
+ * (`PublicPageHeader`'s `end`): the page looks as it does without it.
  */
 export const DevSignIn = ({
   redirect = "/",
@@ -70,60 +78,62 @@ export const DevSignIn = ({
   };
 
   return (
-    <section
-      aria-labelledby="dev-sign-in"
-      className="flex flex-col gap-3 rounded-2xl border border-dashed p-4"
-    >
-      <h2 className="text-sm font-medium" id="dev-sign-in">
+    <Popover>
+      <PopoverTrigger render={<Button size="sm" variant="outline" />}>
         {m.auth_dev_sign_in_title()}
-      </h2>
-      <div className="flex flex-wrap gap-2">
-        {pinnedUsers.map((user) => (
-          <Button
-            disabled={devSignIn.isPending}
-            key={user.email}
-            onClick={async () => {
-              await signInAs(user.email);
-            }}
-            size="sm"
-            variant="outline"
-          >
-            {user.displayName}
-          </Button>
-        ))}
-      </div>
-      <Combobox
-        disabled={devSignIn.isPending}
-        onValueChange={(email) => {
-          if (email !== null) {
-            void signInAs(email);
-          }
-        }}
-        // Nothing stays chosen: choosing a User signs in as them.
-        value={noUser}
-      >
-        <ComboboxInput
-          aria-label={m.auth_dev_sign_in_other()}
-          className="w-full"
+      </PopoverTrigger>
+      <PopoverContent align="end" side="bottom">
+        <PopoverHeader>
+          <PopoverTitle>{m.auth_dev_sign_in_title()}</PopoverTitle>
+        </PopoverHeader>
+        <div className="flex flex-wrap gap-2">
+          {pinnedUsers.map((user) => (
+            <Button
+              disabled={devSignIn.isPending}
+              key={user.email}
+              onClick={async () => {
+                await signInAs(user.email);
+              }}
+              size="sm"
+              variant="outline"
+            >
+              {user.displayName}
+            </Button>
+          ))}
+        </div>
+        <Combobox
           disabled={devSignIn.isPending}
-          placeholder={m.auth_dev_sign_in_other()}
-          size="sm"
-        />
-        <ComboboxContent>
-          <ComboboxEmpty>{m.form_nothing_found()}</ComboboxEmpty>
-          <ComboboxList>
-            {otherUsers.map((user) => (
-              <ComboboxItem
-                key={user.email}
-                label={labelOf(user)}
-                value={user.email}
-              >
-                {labelOf(user)}
-              </ComboboxItem>
-            ))}
-          </ComboboxList>
-        </ComboboxContent>
-      </Combobox>
-    </section>
+          onValueChange={(email) => {
+            if (email !== null) {
+              void signInAs(email);
+            }
+          }}
+          // Nothing stays chosen: choosing a User signs in as them.
+          value={noUser}
+        >
+          <ComboboxInput
+            aria-label={m.auth_dev_sign_in_other()}
+            className="w-full"
+            disabled={devSignIn.isPending}
+            placeholder={m.auth_dev_sign_in_other()}
+            size="sm"
+          />
+          <ComboboxContent>
+            <ComboboxEmpty>{m.form_nothing_found()}</ComboboxEmpty>
+            <ComboboxList>
+              {otherUsers.map((user) => (
+                <ComboboxItem
+                  key={user.email}
+                  label={labelOf(user)}
+                  value={user.email}
+                >
+                  {labelOf(user)}
+                </ComboboxItem>
+              ))}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </PopoverContent>
+    </Popover>
   );
 };
