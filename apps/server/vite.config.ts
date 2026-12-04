@@ -20,6 +20,9 @@ export default defineConfig({
       "db:seed": {
         cache: false,
         command: "node --env-file-if-exists=../../.env src/seed-main.ts",
+        // The seed imports the auth module, which words emails with the
+        // generated catalog.
+        dependsOn: ["@zenvie/i18n#compile"],
       },
     },
   },

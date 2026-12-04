@@ -25,17 +25,10 @@ import { makeUserQueries } from "#/modules/auth/lib/queries.ts";
 import { isReservedHandle } from "#/modules/auth/lib/reserved-handles.ts";
 import { inTransaction } from "#/modules/database/index.ts";
 import { Emails, welcomeEmail } from "#/modules/emails/index.ts";
-import type { WelcomeRecipient } from "#/modules/emails/index.ts";
 
 type Queries = Effect.Success<typeof makeUserQueries>;
 
 type AuthClient = Effect.Success<typeof AppAuth>;
-
-/** Sends the Welcome email to a User Sign-up just created. */
-type SendWelcomeEmail = (
-  user: WelcomeRecipient,
-  language: Locale
-) => Effect.Effect<void>;
 
 const refuseUsedEmail = (queries: Queries, email: string) =>
   queries
@@ -68,9 +61,7 @@ const refuseUsed = (queries: Queries, input: typeof SignUpInput.Type) =>
 const signUp = Effect.fn("Users.signUp")(function* signUp(
   queries: Queries,
   auth: AuthClient,
-  sendWelcomeEmail: SendWelcomeEmail,
-  input: typeof SignUpInput.Type,
-  language: Locale
+  input: typeof SignUpInput.Type
 ) {
   yield* refuseUsed(queries, input);
 
@@ -104,8 +95,6 @@ const signUp = Effect.fn("Users.signUp")(function* signUp(
   yield* auth
     .signIn({ email: input.email, password: input.password })
     .pipe(Effect.orDie);
-
-  yield* sendWelcomeEmail(user, language);
 
   return SignedUpUser.make(user);
 });
@@ -343,16 +332,6 @@ export class Users extends Context.Service<
       const emails = yield* Emails;
       const appUrl = yield* AppUrl;
 
-      // The User exists by now: a failed or slow send is logged, and the
-      // Sign-up stands.
-      const sendWelcomeEmail: SendWelcomeEmail = (user, language) =>
-        emails.send(welcomeEmail(user, appUrl, language)).pipe(
-          Effect.tapError((notSent) =>
-            Effect.logWarning("Welcome email not sent", notSent)
-          ),
-          Effect.ignore
-        );
-
       return Users.of({
         changeDisplayName: (id, displayName) =>
           queries
@@ -369,7 +348,18 @@ export class Users extends Context.Service<
           ),
         signIn: (input) => signIn(queries, auth, input),
         signUp: (input, language) =>
-          signUp(queries, auth, sendWelcomeEmail, input, language),
+          signUp(queries, auth, input).pipe(
+            // The User exists by now: a failed or slow send is logged, and the
+            // Sign-up stands.
+            Effect.tap((user) =>
+              emails.send(welcomeEmail(user, appUrl, language)).pipe(
+                Effect.ignore({
+                  log: "Warn",
+                  message: "Welcome email not sent",
+                })
+              )
+            )
+          ),
       });
     })
   );

@@ -4,7 +4,7 @@ import type { Locale } from "@zenvie/i18n/runtime";
 import type { Email } from "#/modules/emails/lib/email.ts";
 
 /** Who a Welcome email goes to, and the names it greets them by. */
-export interface WelcomeRecipient {
+interface WelcomeRecipient {
   readonly email: string;
   readonly displayName: string;
   readonly handle: string;

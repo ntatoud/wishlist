@@ -63,22 +63,15 @@ export const TestEnv = ConfigProvider.layer(
   ConfigProvider.fromEnvRecord({ APP_URL: TEST_APP_URL })
 );
 
-/**
- * `Emails` that records each email in `sent` instead of sending it, or, when
- * `failing`, refuses each one as an SMTP server that is down would.
- */
-export const recordedEmails = (
-  options: { readonly failing?: boolean } = {}
-) => {
+/** `Emails` that records each email in `sent` instead of sending it. */
+export const recordedEmails = () => {
   const sent: Email[] = [];
 
   const layer = Layer.succeed(Emails, {
     send: (email) =>
-      options.failing === true
-        ? Effect.fail(new EmailNotSent({ cause: new Error("SMTP is down") }))
-        : Effect.sync(() => {
-            sent.push(email);
-          }),
+      Effect.sync(() => {
+        sent.push(email);
+      }),
   });
 
   return { layer, sent };
@@ -86,6 +79,12 @@ export const recordedEmails = (
 
 /** `Emails` for a test that reads none of them: each one is dropped. */
 export const TestEmails = recordedEmails().layer;
+
+/** `Emails` refusing each email, as an SMTP server that is down would. */
+export const FailingEmails = Layer.succeed(Emails, {
+  send: () =>
+    Effect.fail(new EmailNotSent({ cause: new Error("SMTP is down") })),
+});
 
 /** What the web app sends: its own origin, and the CSRF header of its client. */
 export const browserHeaders = {

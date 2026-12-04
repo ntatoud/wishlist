@@ -3,9 +3,11 @@ import { HttpRouter } from "effect/http";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { AppLayer } from "#/app.ts";
+import type { TestEmails } from "#/modules/testing/index.ts";
 import {
   browserHeaders,
   cookiesOf,
+  FailingEmails,
   lazyWebHandler,
   recordedEmails,
   signUpRequest,
@@ -16,10 +18,10 @@ import {
 
 const PASSWORD = "correct horse battery";
 
-const appWith = (emails: ReturnType<typeof recordedEmails>) =>
+const appWith = (emails: typeof TestEmails) =>
   lazyWebHandler(() =>
     HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv, emails.layer])),
+      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv, emails])),
       { disableLogger: true }
     )
   );
@@ -47,7 +49,7 @@ const getSession = (cookie: string): Request =>
 
 describe("the Welcome email at Sign-up", () => {
   const emails = recordedEmails();
-  const { handler, dispose } = appWith(emails);
+  const { handler, dispose } = appWith(emails.layer);
 
   afterAll(dispose);
 
@@ -96,7 +98,7 @@ describe("the Welcome email at Sign-up", () => {
 });
 
 describe("a Welcome email the transport refuses", () => {
-  const { handler, dispose } = appWith(recordedEmails({ failing: true }));
+  const { handler, dispose } = appWith(FailingEmails);
 
   afterAll(dispose);
 

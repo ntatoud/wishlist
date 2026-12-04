@@ -121,10 +121,17 @@ const LOCAL_SMTP_URL = "smtp://127.0.0.1:1025";
 
 const LOCAL_EMAIL_FROM = "Zenvie <noreply@zenvie.localhost>";
 
+const EmailFrom = Config.String("EMAIL_FROM");
+
+const SmtpUrl = Config.Redacted("SMTP_URL");
+
 /** The SMTP server the server sends emails through, and their sender. */
-const SmtpEnv = Config.all({
-  from: Config.String("EMAIL_FROM"),
-  url: Config.Redacted("SMTP_URL"),
+const SmtpEnv = Config.all({ from: EmailFrom, url: SmtpUrl });
+
+/** `SmtpEnv`, each variable defaulting to Mailpit on its own. */
+const LocalSmtpEnv = Config.all({
+  from: EmailFrom.pipe(Config.withDefault(LOCAL_EMAIL_FROM)),
+  url: SmtpUrl.pipe(Config.withDefault(Redacted.make(LOCAL_SMTP_URL))),
 });
 
 export type SmtpConfig = Config.Success<typeof SmtpEnv>;
@@ -136,22 +143,13 @@ export type SmtpConfig = Config.Success<typeof SmtpEnv>;
  * none, so its emails are only logged and never reach a real address.
  */
 export const smtpIn = (netlifyContext: string | undefined) => {
-  if (netlifyContext === "production") {
-    return SmtpEnv.pipe(Config.map(Option.some));
+  if (netlifyContext !== undefined && netlifyContext !== "production") {
+    return Config.succeed(Option.none<SmtpConfig>());
   }
 
-  if (netlifyContext === undefined) {
-    return Config.all({
-      from: Config.String("EMAIL_FROM").pipe(
-        Config.withDefault(LOCAL_EMAIL_FROM)
-      ),
-      url: Config.Redacted("SMTP_URL").pipe(
-        Config.withDefault(Redacted.make(LOCAL_SMTP_URL))
-      ),
-    }).pipe(Config.map(Option.some));
-  }
-
-  return Config.succeed(Option.none<SmtpConfig>());
+  return (netlifyContext === "production" ? SmtpEnv : LocalSmtpEnv).pipe(
+    Config.map(Option.some)
+  );
 };
 
 export const Smtp = smtpIn(globalThis.__NETLIFY_CONTEXT__);

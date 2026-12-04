@@ -34,12 +34,13 @@ export class Emails extends Context.Service<
       return Emails.of({
         send: (email) =>
           transport(email).pipe(
-            Effect.timeout(SEND_TIMEOUT),
-            Effect.mapError((failure) =>
-              failure instanceof EmailNotSent
-                ? failure
-                : new EmailNotSent({ cause: failure })
-            )
+            Effect.timeoutOrElse({
+              duration: SEND_TIMEOUT,
+              orElse: () =>
+                Effect.fail(
+                  new EmailNotSent({ cause: new Error("SMTP timed out") })
+                ),
+            })
           ),
       });
     })
