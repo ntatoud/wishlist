@@ -19,7 +19,6 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SwDotjsRouteImport } from './routes/sw[.]js'
 import { Route as WakingRouteImport } from './routes/waking'
 import { Route as AuthenticatedAppRouteRouteImport } from './routes/_authenticated/_app/route'
-import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as PublicSignInRouteImport } from './routes/_public/sign-in'
 import { Route as PublicSignUpRouteImport } from './routes/_public/sign-up'
@@ -30,6 +29,7 @@ import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAppSplatRouteImport } from './routes/_authenticated/_app/$'
 import { Route as AuthenticatedAppAccountRouteImport } from './routes/_authenticated/_app/account'
 import { Route as AuthenticatedAppAdminRouteRouteImport } from './routes/_authenticated/_app/admin/route'
+import { Route as AuthenticatedAppNotificationsRouteImport } from './routes/_authenticated/_app/notifications'
 import { Route as AuthenticatedAppReservedRouteImport } from './routes/_authenticated/_app/reserved'
 import { Route as OgImageChristmasChar123localeChar125DotpngRouteImport } from './routes/og-image.christmas.{$locale}[.]png'
 import { Route as AuthenticatedAppAdminIndexRouteImport } from './routes/_authenticated/_app/admin/index'
@@ -89,12 +89,6 @@ const AuthenticatedAppRouteRoute = AuthenticatedAppRouteRouteImport.update({
   id: '/_app',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedNotificationsRoute =
-  AuthenticatedNotificationsRouteImport.update({
-    id: '/notifications',
-    path: '/notifications',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
@@ -145,6 +139,12 @@ const AuthenticatedAppAdminRouteRoute =
   AuthenticatedAppAdminRouteRouteImport.update({
     id: '/admin',
     path: '/admin',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
+const AuthenticatedAppNotificationsRoute =
+  AuthenticatedAppNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
     getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
 const AuthenticatedAppReservedRoute =
@@ -223,7 +223,6 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sw.js': typeof SwDotjsRoute
   '/waking': typeof WakingRoute
-  '/notifications': typeof AuthenticatedNotificationsRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/sign-in': typeof PublicSignInRoute
   '/sign-up': typeof PublicSignUpRoute
@@ -233,6 +232,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAppAdminRouteRouteWithChildren
   '/$': typeof AuthenticatedAppSplatRoute
   '/account': typeof AuthenticatedAppAccountRoute
+  '/notifications': typeof AuthenticatedAppNotificationsRoute
   '/reserved': typeof AuthenticatedAppReservedRoute
   '/og-image/christmas/{$locale}.png': typeof OgImageChristmasChar123localeChar125DotpngRoute
   '/friends/$handle': typeof AuthenticatedAppFriendsHandleRouteRouteWithChildren
@@ -254,7 +254,6 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sw.js': typeof SwDotjsRoute
   '/waking': typeof WakingRoute
-  '/notifications': typeof AuthenticatedNotificationsRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/sign-in': typeof PublicSignInRoute
   '/sign-up': typeof PublicSignUpRoute
@@ -263,6 +262,7 @@ export interface FileRoutesByTo {
   '/og-image/{$locale}.png': typeof OgImageChar123localeChar125DotpngRoute
   '/$': typeof AuthenticatedAppSplatRoute
   '/account': typeof AuthenticatedAppAccountRoute
+  '/notifications': typeof AuthenticatedAppNotificationsRoute
   '/reserved': typeof AuthenticatedAppReservedRoute
   '/og-image/christmas/{$locale}.png': typeof OgImageChristmasChar123localeChar125DotpngRoute
   '/admin/feature-flags': typeof AuthenticatedAppAdminFeatureFlagsRoute
@@ -286,7 +286,6 @@ export interface FileRoutesById {
   '/sw.js': typeof SwDotjsRoute
   '/waking': typeof WakingRoute
   '/_authenticated/_app': typeof AuthenticatedAppRouteRouteWithChildren
-  '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/_public/sign-in': typeof PublicSignInRoute
   '/_public/sign-up': typeof PublicSignUpRoute
@@ -296,6 +295,7 @@ export interface FileRoutesById {
   '/_authenticated/_app/admin': typeof AuthenticatedAppAdminRouteRouteWithChildren
   '/_authenticated/_app/$': typeof AuthenticatedAppSplatRoute
   '/_authenticated/_app/account': typeof AuthenticatedAppAccountRoute
+  '/_authenticated/_app/notifications': typeof AuthenticatedAppNotificationsRoute
   '/_authenticated/_app/reserved': typeof AuthenticatedAppReservedRoute
   '/og-image/christmas/{$locale}.png': typeof OgImageChristmasChar123localeChar125DotpngRoute
   '/_authenticated/_app/': typeof AuthenticatedAppIndexRoute
@@ -320,7 +320,6 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sw.js'
     | '/waking'
-    | '/notifications'
     | '/welcome'
     | '/sign-in'
     | '/sign-up'
@@ -330,6 +329,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/$'
     | '/account'
+    | '/notifications'
     | '/reserved'
     | '/og-image/christmas/{$locale}.png'
     | '/friends/$handle'
@@ -351,7 +351,6 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sw.js'
     | '/waking'
-    | '/notifications'
     | '/welcome'
     | '/sign-in'
     | '/sign-up'
@@ -360,6 +359,7 @@ export interface FileRouteTypes {
     | '/og-image/{$locale}.png'
     | '/$'
     | '/account'
+    | '/notifications'
     | '/reserved'
     | '/og-image/christmas/{$locale}.png'
     | '/admin/feature-flags'
@@ -382,7 +382,6 @@ export interface FileRouteTypes {
     | '/sw.js'
     | '/waking'
     | '/_authenticated/_app'
-    | '/_authenticated/notifications'
     | '/_authenticated/welcome'
     | '/_public/sign-in'
     | '/_public/sign-up'
@@ -392,6 +391,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/admin'
     | '/_authenticated/_app/$'
     | '/_authenticated/_app/account'
+    | '/_authenticated/_app/notifications'
     | '/_authenticated/_app/reserved'
     | '/og-image/christmas/{$locale}.png'
     | '/_authenticated/_app/'
@@ -494,13 +494,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/notifications': {
-      id: '/_authenticated/notifications'
-      path: '/notifications'
-      fullPath: '/notifications'
-      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/welcome': {
       id: '/_authenticated/welcome'
       path: '/welcome'
@@ -569,6 +562,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAppAdminRouteRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/_app/notifications': {
+      id: '/_authenticated/_app/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedAppNotificationsRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
     '/_authenticated/_app/reserved': {
@@ -692,6 +692,7 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppAdminRouteRoute: typeof AuthenticatedAppAdminRouteRouteWithChildren
   AuthenticatedAppSplatRoute: typeof AuthenticatedAppSplatRoute
   AuthenticatedAppAccountRoute: typeof AuthenticatedAppAccountRoute
+  AuthenticatedAppNotificationsRoute: typeof AuthenticatedAppNotificationsRoute
   AuthenticatedAppReservedRoute: typeof AuthenticatedAppReservedRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
   AuthenticatedAppFriendsHandleRouteRoute: typeof AuthenticatedAppFriendsHandleRouteRouteWithChildren
@@ -704,6 +705,7 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppAdminRouteRoute: AuthenticatedAppAdminRouteRouteWithChildren,
   AuthenticatedAppSplatRoute: AuthenticatedAppSplatRoute,
   AuthenticatedAppAccountRoute: AuthenticatedAppAccountRoute,
+  AuthenticatedAppNotificationsRoute: AuthenticatedAppNotificationsRoute,
   AuthenticatedAppReservedRoute: AuthenticatedAppReservedRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
   AuthenticatedAppFriendsHandleRouteRoute:
@@ -720,13 +722,11 @@ const AuthenticatedAppRouteRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAppRouteRoute: typeof AuthenticatedAppRouteRouteWithChildren
-  AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAppRouteRoute: AuthenticatedAppRouteRouteWithChildren,
-  AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
 }
 

@@ -7,7 +7,7 @@ import { prefetchInBrowser } from "#/lib/prefetch-in-browser.ts";
 import { pageTitle } from "#/modules/app/page-title.ts";
 import { NotificationsPage } from "#/modules/notifications/notifications-page.tsx";
 
-export const Route = createFileRoute("/_authenticated/notifications")({
+export const Route = createFileRoute("/_authenticated/_app/notifications")({
   component: NotificationsPage,
   loader: ({ context }) => {
     prefetchInBrowser(
