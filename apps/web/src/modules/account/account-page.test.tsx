@@ -56,7 +56,7 @@ describe("the Account page, its Language", () => {
     await renderAccountPage();
 
     await expect
-      .element(page.getByRole("heading", { name: "Account" }))
+      .element(page.getByRole("heading", { level: 1, name: "Account" }))
       .toBeVisible();
     await expect
       .element(page.getByRole("radio", { name: "English" }))
@@ -75,7 +75,7 @@ describe("the Account page, its Language", () => {
     await page.getByRole("radio", { name: "Français" }).click();
 
     await expect
-      .element(page.getByRole("heading", { name: "Compte" }))
+      .element(page.getByRole("heading", { level: 1, name: "Compte" }))
       .toBeVisible();
     await expect
       .element(page.getByRole("radiogroup", { name: "Langue" }))
@@ -83,6 +83,79 @@ describe("the Account page, its Language", () => {
     await expect
       .element(page.getByRole("radio", { name: "Français" }))
       .toBeChecked();
+  });
+});
+
+/** The row labels of the section titled `title`, in the order shown. */
+const rowsOf = (title: string) =>
+  page
+    .getByRole("region", { exact: true, name: title })
+    .getByRole("paragraph")
+    .elements()
+    .filter((paragraph) =>
+      paragraph.matches("[data-slot=field] > div:first-child > p:first-child")
+    )
+    .map((paragraph) => paragraph.textContent);
+
+/** Each section of the page, by its heading, with its row labels, in the order shown. */
+const sections = () =>
+  page
+    .getByRole("heading", { level: 2 })
+    .elements()
+    .map((heading) => {
+      const title = heading.textContent;
+
+      return { rows: rowsOf(title), title };
+    });
+
+describe("the Account page, its sections", () => {
+  it("groups the rows in five sections, Sign out and Delete last", async () => {
+    await renderAccountPage();
+
+    await expect
+      .element(page.getByRole("heading", { level: 2, name: "Profile" }))
+      .toBeVisible();
+    expect(sections()).toStrictEqual([
+      {
+        rows: ["Profile picture", "Display name", "Handle", "Email"],
+        title: "Profile",
+      },
+      { rows: ["Language", "Color mode"], title: "Preferences" },
+      { rows: ["Install the app", "Send feedback"], title: "App" },
+      { rows: ["Download my data"], title: "Privacy & data" },
+      { rows: ["Sign out", "Delete my account"], title: "Account" },
+    ]);
+  });
+
+  it("shows Admin in App to an Admin only", async () => {
+    await renderAccountPage({ ...ada, role: "admin" });
+
+    await expect
+      .element(page.getByRole("link", { name: "Admin" }))
+      .toBeVisible();
+    expect(rowsOf("App")).toStrictEqual([
+      "Install the app",
+      "Send feedback",
+      "Admin",
+    ]);
+  });
+
+  it("titles the new sections in French", async () => {
+    await renderAccountPage();
+
+    await page.getByRole("radio", { name: "Français" }).click();
+
+    await expect
+      .element(
+        page.getByRole("heading", {
+          level: 2,
+          name: "Confidentialité et données",
+        })
+      )
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("heading", { level: 2, name: "Compte" }))
+      .toBeVisible();
   });
 });
 

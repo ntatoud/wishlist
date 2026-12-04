@@ -24,10 +24,9 @@ import { AppVersion } from "#/modules/version/app-version.tsx";
 const valueClassName = "text-muted-foreground text-sm break-all";
 
 /**
- * Who is signed in, with Change on their Profile picture, Edit on their display name and their Handle, the Language and the Color mode, Admin for an Admin
- * (a phone has no avatar menu), Install the app, Send feedback, Sign out, the Data export,
- * deleting oneself, and the legal links next to the version of the deploy at
- * the very bottom.
+ * Who is signed in (Profile), the Language and the Color mode (Preferences), Install the app, Send feedback and Admin
+ * for an Admin, as a phone has no avatar menu (App), the Data export (Privacy & data), then Sign out and deleting
+ * oneself apart, in red (Account), and the legal links next to the version of the deploy at the very bottom.
  */
 export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
   <div className="flex flex-col gap-6">
@@ -50,6 +49,8 @@ export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
         </AccountSetting>
       </AccountSection>
       <AccountSection title={m.account_app_title()}>
+        <InstallAppSetting />
+        <SendFeedbackSetting />
         <WithRole role="admin" user={user}>
           <AccountSetting label={m.app_admin()}>
             <Link
@@ -62,12 +63,14 @@ export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
             </Link>
           </AccountSetting>
         </WithRole>
-        <InstallAppSetting />
-        <SendFeedbackSetting />
+      </AccountSection>
+      <AccountSection title={m.account_privacy_title()}>
+        <DataExportSetting />
+      </AccountSection>
+      <AccountSection danger title={m.account_danger_title()}>
         <AccountSetting label={m.auth_sign_out()}>
           <SignOutButton />
         </AccountSetting>
-        <DataExportSetting />
         <DeleteMeSetting handle={user.handle} />
       </AccountSection>
     </div>

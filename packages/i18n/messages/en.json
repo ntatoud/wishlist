@@ -200,6 +200,8 @@
   "account_profile_title": "Profile",
   "account_preferences_title": "Preferences",
   "account_app_title": "App",
+  "account_privacy_title": "Privacy & data",
+  "account_danger_title": "Account",
   "account_admin_open": "Open",
   "account_install_description": "Open Zenvie from your home screen, like any other app.",
   "account_display_name_edit": "Edit",
