@@ -2,7 +2,7 @@
   "$schema": "./node_modules/fallow/schema.json",
   // Files no import reaches, run by a script or read by a tool outside production.
   "supportEntry": [
-    // `vpr callers` runs it: the symbols a PR's Callers section lists.
+    // `vpr callers` runs it: a PR's Callers section.
     "factory/callers.ts",
     // `vpr tolerated` runs it, in `static`: the suppressions against `tolerated.ts`.
     "scripts/check-tolerated.ts",

@@ -1,6 +1,7 @@
 #!/bin/sh
-# Rebuilds this worktree's graphify code graph (graphify-out/, read by the
-# graphify MCP server, see AGENTS.md "Code graph") in the background.
+# Rebuilds this worktree's graphify code graph (graphify-out/, read by
+# `vpr callers` and the graphify MCP server, see AGENTS.md "Code graph") in the
+# background.
 # Called by the post-checkout, post-merge and post-rewrite hooks with the hook
 # name first, and by `prepare` with no argument, which covers a new worktree.
 # Does nothing where graphify isn't installed (CI, other machines).
