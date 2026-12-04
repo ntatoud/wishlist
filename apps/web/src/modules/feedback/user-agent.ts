@@ -38,27 +38,34 @@ const iosVersion = /(?:iPhone|CPU) OS (?<version>\d+(?:_\d+)*)/u;
 
 const androidVersion = /Android (?<version>[\d.]+)/u;
 
+/** The name of the OS when `pattern` matches, without a version. */
+const named =
+  (pattern: string, name: string) =>
+  (userAgent: string): string | undefined =>
+    userAgent.includes(pattern) ? name : undefined;
+
 /**
- * Each OS by what names it. Windows and macOS froze the version they send
- * (Windows 11 says `Windows NT 10.0`), so none is given for them.
+ * Each OS's reader, most specific first: its name and version when the user
+ * agent names it. Windows and macOS froze the version they send (Windows 11
+ * says `Windows NT 10.0`), so none is given for them.
  */
-const systems: readonly (readonly [
-  (userAgent: string) => boolean,
-  (userAgent: string) => string,
-])[] = [
-  [
-    (userAgent) => iosVersion.test(userAgent),
-    (userAgent) =>
-      `iOS ${iosVersion.exec(userAgent)?.groups?.version?.replaceAll("_", ".")}`,
-  ],
-  [
-    (userAgent) => androidVersion.test(userAgent),
-    (userAgent) => `Android ${androidVersion.exec(userAgent)?.groups?.version}`,
-  ],
-  [(userAgent) => userAgent.includes("Windows"), () => "Windows"],
-  [(userAgent) => userAgent.includes("CrOS"), () => "ChromeOS"],
-  [(userAgent) => userAgent.includes("Macintosh"), () => "macOS"],
-  [(userAgent) => userAgent.includes("Linux"), () => "Linux"],
+const systems: readonly ((userAgent: string) => string | undefined)[] = [
+  (userAgent) => {
+    const version = iosVersion.exec(userAgent)?.groups?.version;
+
+    return version === undefined
+      ? undefined
+      : `iOS ${version.replaceAll("_", ".")}`;
+  },
+  (userAgent) => {
+    const version = androidVersion.exec(userAgent)?.groups?.version;
+
+    return version === undefined ? undefined : `Android ${version}`;
+  },
+  named("Windows", "Windows"),
+  named("CrOS", "ChromeOS"),
+  named("Macintosh", "macOS"),
+  named("Linux", "Linux"),
 ];
 
 const readOs = (userAgent: string, touchPoints: number): string => {
@@ -66,9 +73,15 @@ const readOs = (userAgent: string, touchPoints: number): string => {
     return "iPadOS";
   }
 
-  const system = systems.find(([matches]) => matches(userAgent));
+  for (const read of systems) {
+    const os = read(userAgent);
 
-  return system === undefined ? UNKNOWN : system[1](userAgent);
+    if (os !== undefined) {
+      return os;
+    }
+  }
+
+  return UNKNOWN;
 };
 
 // A phone's browser says `Mobile`; an Android tablet's does not.
