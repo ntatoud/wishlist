@@ -71,9 +71,12 @@ const NewFriendRow = Schema.Struct({
   updatedAt: Schema.DateTimeUtcFromDate,
 });
 
-const Owned = Schema.Struct({ id: Schema.String, userId: Schema.String });
+const OwnedNotification = Schema.Struct({
+  id: Schema.String,
+  userId: Schema.String,
+});
 
-const Left = Schema.Struct({
+const NewNotification = Schema.Struct({
   kind: NotificationKind,
   subjectId: Schema.String,
   userId: Schema.String,
@@ -88,7 +91,7 @@ export const makeNotificationsQueries = Effect.gen(
     // An unread one of the same kind and subject is moved to the top, never
     // repeated; a read one stays as it is, and a new one joins it.
     const leave = SqlSchema.void({
-      Request: Left,
+      Request: NewNotification,
       execute: (notification) =>
         execute(
           db
@@ -142,7 +145,7 @@ export const makeNotificationsQueries = Effect.gen(
     });
 
     const markRead = SqlSchema.findOneOption({
-      Request: Owned,
+      Request: OwnedNotification,
       Result: Schema.Struct({ id: Schema.String }),
       execute: ({ id, userId }) =>
         execute(
@@ -169,7 +172,7 @@ export const makeNotificationsQueries = Effect.gen(
     });
 
     const remove = SqlSchema.findOneOption({
-      Request: Owned,
+      Request: OwnedNotification,
       Result: Schema.Struct({ id: Schema.String }),
       execute: ({ id, userId }) =>
         execute(
@@ -195,14 +198,14 @@ export const makeNotificationsQueries = Effect.gen(
     return {
       deleteExpiredAndHidden: (userId: string) =>
         deleteExpiredAndHidden(userId).pipe(Effect.orDie),
-      leave: (notification: typeof Left.Type) =>
+      leave: (notification: typeof NewNotification.Type) =>
         leave(notification).pipe(Effect.orDie),
       listNewFriends: (userId: string) =>
         listNewFriends(userId).pipe(Effect.orDie),
       markAllRead: (userId: string) => markAllRead(userId).pipe(Effect.orDie),
-      markRead: (owned: typeof Owned.Type) =>
+      markRead: (owned: typeof OwnedNotification.Type) =>
         markRead(owned).pipe(Effect.map(Option.isSome), Effect.orDie),
-      remove: (owned: typeof Owned.Type) =>
+      remove: (owned: typeof OwnedNotification.Type) =>
         remove(owned).pipe(Effect.map(Option.isSome), Effect.orDie),
       removeRead: (userId: string) => removeRead(userId).pipe(Effect.orDie),
       // The filter of the list, without its deletes.
