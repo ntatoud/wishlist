@@ -79,7 +79,6 @@ const Wishes = ({
   if (wishes.length === 0) {
     return (
       <EmptyState
-        className="border"
         description={m.friends_wishlist_no_wishes_description({ name })}
         icon={<RiGiftLine aria-hidden />}
         title={m.friends_wishlist_no_wishes_title()}

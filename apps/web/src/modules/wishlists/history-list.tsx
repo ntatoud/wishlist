@@ -25,7 +25,6 @@ const HistoryPending = () => (
 
 const NoHistory = () => (
   <EmptyState
-    className="border"
     description={m.wishes_history_empty_description()}
     icon={<RiArchiveLine aria-hidden />}
     title={m.wishes_history_empty_title()}

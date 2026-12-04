@@ -36,7 +36,6 @@ const listOptions = api.notifications.list.queryOptions();
 
 const NoNotifications = () => (
   <EmptyState
-    className="border"
     description={m.notifications_empty_description()}
     icon={<RiNotification3Line aria-hidden />}
     title={m.notifications_empty_title()}

@@ -30,7 +30,6 @@ const NoWishes = ({ onAdd }: { readonly onAdd: () => Promise<void> }) => (
         {m.wishes_add()}
       </Button>
     }
-    className="border"
     description={m.wishes_empty_description()}
     icon={<RiGiftLine aria-hidden />}
     title={m.wishes_empty_title()}

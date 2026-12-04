@@ -32,7 +32,6 @@ type Data = typeof FriendWishlistList.Type;
 // Whether hidden ones exist stays unsaid: an Audience must not leak.
 const NoWishlists = ({ name }: { readonly name: string }) => (
   <EmptyState
-    className="border"
     description={m.friends_wishlists_empty_description({ name })}
     icon={<RiGiftLine aria-hidden />}
     title={m.friends_wishlists_empty_title()}

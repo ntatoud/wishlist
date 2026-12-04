@@ -26,7 +26,6 @@ const MESSAGES = {
 const NoFriends = () => (
   <EmptyState
     action={<InviteShare variant="default" />}
-    className="border"
     description={m.friends_empty_description()}
     icon={<RiGroupLine aria-hidden />}
     title={m.friends_empty_title()}
