@@ -25,6 +25,7 @@ import { makeUserQueries } from "#/modules/auth/lib/queries.ts";
 import { isReservedHandle } from "#/modules/auth/lib/reserved-handles.ts";
 import { inTransaction } from "#/modules/database/index.ts";
 import { Emails, welcomeEmail } from "#/modules/emails/index.ts";
+import type { WelcomeRecipient } from "#/modules/emails/index.ts";
 
 type Queries = Effect.Success<typeof makeUserQueries>;
 
@@ -47,7 +48,7 @@ interface SignUpContext {
 // a failed or slow send is logged and the Sign-up stands.
 const sendWelcomeEmail = (
   context: SignUpContext,
-  user: Parameters<typeof welcomeEmail>[0],
+  user: WelcomeRecipient,
   language: Locale
 ) =>
   context.emails.send(welcomeEmail(user, context.appUrl, language)).pipe(

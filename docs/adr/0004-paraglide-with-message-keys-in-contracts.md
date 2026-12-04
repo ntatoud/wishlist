@@ -1,5 +1,7 @@
 # Translations are compiled by Paraglide, and contracts carry message keys, not text
 
+Amended for emails by ADR 0015: the server words the emails it sends with the catalog.
+
 The app speaks English (the base locale) and French. Every user-facing string lives in one catalog, `packages/i18n`, compiled by Paraglide JS into typed message functions: a missing key or a wrong parameter fails the type check, and each locale ships only its own messages. The schemas in `packages/contracts` keep their checks but name a catalog key and its parameters (`validation_email_too_long`, `{ max }`) instead of an English sentence; `resolveMessage` of `packages/i18n` words it in the active locale. Only `packages/contracts` and the server stay text-free: the server fails with tagged structs (ADR 0002) that the web app turns into messages. `packages/ui` and `packages/form` call the catalog like the app does, for the words they say on their own (a Close button, a password toggle) and to word a check's key.
 
 ## Considered Options

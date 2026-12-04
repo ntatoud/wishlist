@@ -12,3 +12,5 @@ export type { Email } from "#/modules/emails/lib/email.ts";
 export { requestLanguage } from "#/modules/emails/lib/language.ts";
 
 export { welcomeEmail } from "#/modules/emails/lib/welcome.ts";
+
+export type { WelcomeRecipient } from "#/modules/emails/lib/welcome.ts";

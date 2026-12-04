@@ -3,13 +3,16 @@ import type { Locale } from "@zenvie/i18n/runtime";
 
 import type { Email } from "#/modules/emails/lib/email.ts";
 
+/** Who a Welcome email goes to, and the names it greets them by. */
+export interface WelcomeRecipient {
+  readonly email: string;
+  readonly displayName: string;
+  readonly handle: string;
+}
+
 /** The Welcome email a User receives once Sign-up created them. */
 export const welcomeEmail = (
-  user: {
-    readonly email: string;
-    readonly displayName: string;
-    readonly handle: string;
-  },
+  user: WelcomeRecipient,
   appUrl: URL,
   language: Locale
 ): Email => ({
