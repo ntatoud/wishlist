@@ -56,11 +56,16 @@ const stubSignUp = (answer: Answer) => {
   return sent;
 };
 
-/** `/sign-up` as the app declares it, and `/home` to land on. */
+/** `/sign-up` as the app declares it, and `/home` and `/welcome` to land on. */
 const renderSignUp = async ({
   answer = "created",
+  landing,
   url = "/sign-up?redirect=%2Fhome",
-}: { readonly answer?: Answer; readonly url?: string } = {}) => {
+}: {
+  readonly answer?: Answer;
+  readonly landing?: string;
+  readonly url?: string;
+} = {}) => {
   const sent = stubSignUp(answer);
   const rootRoute = createRootRoute();
 
@@ -68,7 +73,7 @@ const renderSignUp = async ({
     // Room above, as PublicLayout's header gives: Back and Dev sign-in float over the title.
     component: () => (
       <div className="pt-16">
-        <SignUpPage {...signUp.useSearch()} />
+        <SignUpPage {...signUp.useSearch()} landing={landing} />
       </div>
     ),
     getParentRoute: () => rootRoute,
@@ -83,9 +88,15 @@ const renderSignUp = async ({
     path: "/home",
   });
 
+  const welcome = createRoute({
+    component: () => <p>Tour</p>,
+    getParentRoute: () => rootRoute,
+    path: "/welcome",
+  });
+
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: [url] }),
-    routeTree: rootRoute.addChildren([signUp, home]),
+    routeTree: rootRoute.addChildren([signUp, home, welcome]),
   });
 
   // Strict, as the app runs in development: it unmounts and mounts again.
@@ -285,6 +296,18 @@ describe("Sign-up, its request", () => {
         password: "correct horse battery",
       },
     ]);
+  });
+
+  it("lands on landing instead, when given one", async () => {
+    const { router } = await renderSignUp({
+      landing: "/welcome?redirect=%2Fhome",
+    });
+
+    await fillStepOne();
+    await fillStepTwo();
+
+    await expect.element(page.getByText("Tour")).toBeVisible();
+    expect(router.state.location.href).toBe("/welcome?redirect=%2Fhome");
   });
 
   it("brings back step 1 with the error on the email when it is already used", async () => {

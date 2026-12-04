@@ -18,6 +18,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SwDotjsRouteImport } from './routes/sw[.]js'
 import { Route as WakingRouteImport } from './routes/waking'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedSplatRouteImport } from './routes/_authenticated/$'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
@@ -80,6 +81,11 @@ const SwDotjsRoute = SwDotjsRouteImport.update({
 const WakingRoute = WakingRouteImport.update({
   id: '/waking',
   path: '/waking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sw.js': typeof SwDotjsRoute
   '/waking': typeof WakingRoute
+  '/welcome': typeof WelcomeRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/$': typeof AuthenticatedSplatRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -230,6 +237,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sw.js': typeof SwDotjsRoute
   '/waking': typeof WakingRoute
+  '/welcome': typeof WelcomeRoute
   '/$': typeof AuthenticatedSplatRoute
   '/account': typeof AuthenticatedAccountRoute
   '/reserved': typeof AuthenticatedReservedRoute
@@ -259,6 +267,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sw.js': typeof SwDotjsRoute
   '/waking': typeof WakingRoute
+  '/welcome': typeof WelcomeRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/$': typeof AuthenticatedSplatRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
@@ -291,6 +300,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sw.js'
     | '/waking'
+    | '/welcome'
     | '/admin'
     | '/$'
     | '/account'
@@ -320,6 +330,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sw.js'
     | '/waking'
+    | '/welcome'
     | '/$'
     | '/account'
     | '/reserved'
@@ -348,6 +359,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sw.js'
     | '/waking'
+    | '/welcome'
     | '/_authenticated/admin'
     | '/_authenticated/$'
     | '/_authenticated/account'
@@ -380,6 +392,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SwDotjsRoute: typeof SwDotjsRoute
   WakingRoute: typeof WakingRoute
+  WelcomeRoute: typeof WelcomeRoute
   ApiSplatRoute: typeof ApiSplatRoute
   InviteTokenRoute: typeof InviteTokenRoute
   OgImageChar123localeChar125DotpngRoute: typeof OgImageChar123localeChar125DotpngRoute
@@ -449,6 +462,13 @@ declare module '@tanstack/react-router' {
       path: '/waking'
       fullPath: '/waking'
       preLoaderRoute: typeof WakingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/': {
@@ -681,6 +701,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SwDotjsRoute: SwDotjsRoute,
   WakingRoute: WakingRoute,
+  WelcomeRoute: WelcomeRoute,
   ApiSplatRoute: ApiSplatRoute,
   InviteTokenRoute: InviteTokenRoute,
   OgImageChar123localeChar125DotpngRoute:

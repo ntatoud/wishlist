@@ -37,6 +37,10 @@ const FLAG_TEXTS = {
     description: m.admin_feature_flags_christmas_theme_description,
     label: m.admin_feature_flags_christmas_theme_label,
   },
+  tour: {
+    description: m.admin_feature_flags_tour_description,
+    label: m.admin_feature_flags_tour_label,
+  },
 } as const satisfies Record<
   typeof FeatureFlag.Type,
   { readonly description: () => string; readonly label: () => string }

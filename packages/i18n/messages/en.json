@@ -516,5 +516,20 @@
   "email_welcome_intro": "Welcome to Zenvie! Your handle is @{handle}: your friends find you with it.",
   "email_welcome_cta": "Start your first Wishlist",
   "email_welcome_signoff": "The Zenvie team",
-  "email_wordmark": "Zenvie"
+  "email_wordmark": "Zenvie",
+  "tour_title": "Welcome",
+  "tour_skip": "Skip",
+  "tour_next": "Next",
+  "tour_done": "Done",
+  "tour_progress": "{current} of {total}",
+  "tour_wishlists_title": "A Wishlist for every occasion",
+  "tour_wishlists_description": "Gather the Wishes you would love to receive: for a birthday, for Christmas, or just because.",
+  "tour_friends_title": "Friends, and who sees what",
+  "tour_friends_description": "Send your Invite link to make Friends. Circles let you choose which of them see each Wishlist.",
+  "tour_reservations_title": "Surprises stay surprises",
+  "tour_reservations_description": "Friends reserve the Wishes they will give, so no gift comes twice. You never see who reserved what.",
+  "tour_secret_wishes_title": "Secret Wishes",
+  "tour_secret_wishes_description": "Know what a Friend wants without having listed it? Add it to their Wishlist as a Secret Wish: they never learn it exists.",
+  "admin_feature_flags_tour_label": "Tour",
+  "admin_feature_flags_tour_description": "Offers a short walk through the app at /welcome, right after Sign-up."
 }
