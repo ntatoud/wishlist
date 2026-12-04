@@ -13,6 +13,7 @@ import {
   signUpUser,
   TestDatabase,
   TestEnv,
+  TestEmails,
 } from "#/modules/testing/index.ts";
 import type { TestUser as User } from "#/modules/testing/index.ts";
 
@@ -36,7 +37,7 @@ const UNKNOWN_ID = "0190a0a0-0000-7000-8000-000000000000";
 
 const { handler, dispose } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
-    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv, TestEmails])),
     { disableLogger: true }
   )
 );

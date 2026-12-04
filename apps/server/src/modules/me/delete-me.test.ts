@@ -19,6 +19,7 @@ import {
   TestDatabase,
   TestEnv,
   reservationSeenBy,
+  TestEmails,
 } from "#/modules/testing/index.ts";
 import type { TestUser } from "#/modules/testing/index.ts";
 
@@ -32,7 +33,7 @@ const decodeFriends = Schema.decodeUnknownSync(
 
 const { handler, dispose } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
-    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv, TestEmails])),
     { disableLogger: true }
   )
 );
@@ -244,7 +245,7 @@ describe("deleting oneself, without a Session", () => {
 
 const { handler: seededHandler, dispose: disposeSeeded } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
-    AppLayer.pipe(Layer.provide([SeededDatabase, TestEnv])),
+    AppLayer.pipe(Layer.provide([SeededDatabase, TestEnv, TestEmails])),
     { disableLogger: true }
   )
 );

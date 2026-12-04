@@ -16,6 +16,7 @@ import {
   signUpUser,
   TestDatabase,
   TestEnv,
+  TestEmails,
 } from "#/modules/testing/index.ts";
 import type { TestUser } from "#/modules/testing/index.ts";
 
@@ -37,7 +38,7 @@ const post = (path: string, cookie?: string): Request =>
 
 const { handler, dispose } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
-    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+    AppLayer.pipe(Layer.provide([TestDatabase, TestEnv, TestEmails])),
     { disableLogger: true }
   )
 );

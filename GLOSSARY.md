@@ -46,6 +46,14 @@ _Avoid_: registration, register
 
 _French_: inscription, s'inscrire
 
+## Welcome email
+
+The email a User receives once, right after their Sign-up, in the Language of that Sign-up. It greets them by display name, reminds them of their Handle and links to the app. A Sign-up stands even when it cannot be sent.
+
+_Avoid_: confirmation email, verification email
+
+_French_: email de bienvenue
+
 ## Sign-in
 
 Starting a Session by proving who you are with your email and password. Emails are compared without regard to letter case.

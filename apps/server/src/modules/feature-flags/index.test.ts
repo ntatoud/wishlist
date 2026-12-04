@@ -20,6 +20,7 @@ import {
   signInRequest,
   TEST_APP_URL,
   TestEnv,
+  TestEmails,
 } from "#/modules/testing/index.ts";
 
 const list = (): Request => new Request(`${TEST_APP_URL}/api/feature-flags`);
@@ -40,7 +41,7 @@ const set = (name: string, enabled: boolean, cookie?: string): Request => {
 
 const { handler, dispose } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
-    AppLayer.pipe(Layer.provide([SeededDatabase, TestEnv])),
+    AppLayer.pipe(Layer.provide([SeededDatabase, TestEnv, TestEmails])),
     { disableLogger: true }
   )
 );
@@ -145,7 +146,7 @@ describe("an endpoint behind a Feature flag", () => {
   const flagged = lazyWebHandler(() =>
     HttpRouter.toWebHandler(
       Layer.mergeAll(AppLayer, FlaggedRoutes).pipe(
-        Layer.provide([SeededDatabase, TestEnv])
+        Layer.provide([SeededDatabase, TestEnv, TestEmails])
       ),
       { disableLogger: true }
     )

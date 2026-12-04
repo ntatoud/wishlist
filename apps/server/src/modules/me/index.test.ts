@@ -14,6 +14,7 @@ import {
   TEST_APP_URL,
   TestDatabase,
   TestEnv,
+  TestEmails,
 } from "#/modules/testing/index.ts";
 
 const decodeUser = Schema.decodeUnknownSync(Schema.toCodecJson(SignedUpUser));
@@ -28,7 +29,7 @@ const me = (cookie?: string): Request =>
 describe("/api/me", () => {
   const { handler, dispose } = lazyWebHandler(() =>
     HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv, TestEmails])),
       { disableLogger: true }
     )
   );

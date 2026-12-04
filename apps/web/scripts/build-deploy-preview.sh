@@ -23,5 +23,8 @@ fi
 PREVIEW_DATABASE_URL=$(neon connection-string "$branch" --pooled)
 export PREVIEW_DATABASE_URL
 
+# The seed signs up the dev Users through the auth module, which imports the
+# compiled catalog (src/paraglide is generated, not committed).
+pnpm --dir packages/i18n run compile
 node apps/server/src/reset-preview-main.ts
 pnpm --dir apps/web exec vp build

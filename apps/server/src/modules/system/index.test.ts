@@ -9,12 +9,13 @@ import {
   lazyWebHandler,
   TestDatabase,
   TestEnv,
+  TestEmails,
 } from "#/modules/testing/index.ts";
 
 describe("/api", () => {
   const { handler, dispose } = lazyWebHandler(() =>
     HttpRouter.toWebHandler(
-      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])),
+      AppLayer.pipe(Layer.provide([TestDatabase, TestEnv, TestEmails])),
       {
         disableLogger: true,
       }

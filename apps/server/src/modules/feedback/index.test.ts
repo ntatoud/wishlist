@@ -13,6 +13,7 @@ import {
   signUpUser,
   TestDatabase,
   TestEnv,
+  TestEmails,
 } from "#/modules/testing/index.ts";
 import type { TestUser as User } from "#/modules/testing/index.ts";
 
@@ -54,7 +55,13 @@ const CapturedLogs = Logger.layer([
 const { handler, dispose } = lazyWebHandler(() =>
   HttpRouter.toWebHandler(
     AppLayer.pipe(
-      Layer.provide([TestDatabase, TestEnv, ShiftedClock, CapturedLogs])
+      Layer.provide([
+        TestDatabase,
+        TestEnv,
+        TestEmails,
+        ShiftedClock,
+        CapturedLogs,
+      ])
     ),
     { disableLogger: true }
   )

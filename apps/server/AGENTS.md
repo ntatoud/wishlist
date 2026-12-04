@@ -21,7 +21,7 @@ To add one, copy `src/modules/wishlists`:
 2. `lib/service.ts`: the service and its queries. A `SqlError` is a defect (`Effect.orDie`) unless the contract declares an error for it; decode rows with `SqlSchema`. Keep the queries in the service while it only runs them. Once it holds logic of its own (a transaction, a rule checked before a write, a call to another module), move the queries to `lib/queries.ts`.
 3. `lib/handlers.ts`: one handler per endpoint, calling the service. An endpoint of a feature behind a Feature flag declares `FeatureOff` with status 404 and its handler starts with `FeatureFlags.requireOn` (ADR 0008).
 4. `index.ts`: export `<Name>Module`, the handlers with the service's Layer provided, and add it to `ApiRoutes` in `src/app.ts`.
-5. `index.test.ts`: through `lazyWebHandler(() => HttpRouter.toWebHandler(AppLayer.pipe(Layer.provide([TestDatabase, TestEnv])), { disableLogger: true }))` with plain `Request`s. `toWebHandler` alone builds its PGlite database as soon as the describe block is collected, so every block of a file boots at once and its first test can time out. Test the module at its endpoints, never its `lib/`.
+5. `index.test.ts`: through `lazyWebHandler(() => HttpRouter.toWebHandler(AppLayer.pipe(Layer.provide([TestDatabase, TestEnv, TestEmails])), { disableLogger: true }))` with plain `Request`s. `toWebHandler` alone builds its PGlite database as soon as the describe block is collected, so every block of a file boots at once and its first test can time out. Test the module at its endpoints, never its `lib/`. `AppLayer` needs `Emails`: `TestEmails` drops each email, `recordedEmails()` keeps them for a test to read.
 
 ## Database
 

@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
 import { ConfigProvider, Effect, Option, Redacted } from "effect";
 
-import { databaseUrlIn, devToolsIn, githubAppIn } from "#/env.ts";
+import { databaseUrlIn, devToolsIn, githubAppIn, smtpIn } from "#/env.ts";
 
 const databaseUrlFrom = (
   previewDatabaseUrl: string | undefined,
@@ -120,6 +120,71 @@ describe("the GitHub App", () => {
       const error = yield* Effect.flip(githubAppFrom("production", {}));
 
       assert.include(error.message, "GITHUB_APP_ID");
+    })
+  );
+});
+
+const smtpFrom = (
+  netlifyContext: string | undefined,
+  env: Record<string, string>
+) =>
+  smtpIn(netlifyContext).pipe(
+    Effect.map(
+      Option.map(({ from, url }) => ({ from, url: Redacted.value(url) }))
+    ),
+    Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnvRecord(env)))
+  );
+
+const SMTP = {
+  EMAIL_FROM: "Zenvie <noreply@zenvie.example>",
+  SMTP_URL: "smtps://user:secret@smtp.example:465",
+};
+
+describe("the SMTP server", () => {
+  it.effect("is read in production", () =>
+    Effect.gen(function* inProduction() {
+      assert.deepStrictEqual(
+        Option.getOrThrow(yield* smtpFrom("production", SMTP)),
+        { from: SMTP.EMAIL_FROM, url: SMTP.SMTP_URL }
+      );
+    })
+  );
+
+  it.effect("names a variable production lacks", () =>
+    Effect.gen(function* namesVariable() {
+      const withoutUrl = yield* Effect.flip(
+        smtpFrom("production", { EMAIL_FROM: SMTP.EMAIL_FROM })
+      );
+
+      const withoutFrom = yield* Effect.flip(
+        smtpFrom("production", { SMTP_URL: SMTP.SMTP_URL })
+      );
+
+      assert.include(withoutUrl.message, "SMTP_URL");
+      assert.include(withoutFrom.message, "EMAIL_FROM");
+    })
+  );
+
+  it.effect("is Mailpit locally, unless set", () =>
+    Effect.gen(function* locally() {
+      assert.deepStrictEqual(
+        Option.getOrThrow(yield* smtpFrom(undefined, {})),
+        {
+          from: "Zenvie <noreply@zenvie.localhost>",
+          url: "smtp://127.0.0.1:1025",
+        }
+      );
+      assert.deepStrictEqual(
+        Option.getOrThrow(yield* smtpFrom(undefined, SMTP)),
+        { from: SMTP.EMAIL_FROM, url: SMTP.SMTP_URL }
+      );
+    })
+  );
+
+  it.effect("is none in a Deploy Preview, even with the variables", () =>
+    Effect.gen(function* inDeployPreview() {
+      assert.isTrue(Option.isNone(yield* smtpFrom("deploy-preview", {})));
+      assert.isTrue(Option.isNone(yield* smtpFrom("deploy-preview", SMTP)));
     })
   );
 });

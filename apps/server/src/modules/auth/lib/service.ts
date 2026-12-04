@@ -16,13 +16,15 @@ import { SignedUpUser } from "@zenvie/contracts/auth/sign-up";
 import type { SignUpInput } from "@zenvie/contracts/auth/sign-up";
 import { WrongPassword } from "@zenvie/contracts/auth/wrong-password";
 import { HandleAlreadyUsed } from "@zenvie/contracts/users/handle";
+import type { Locale } from "@zenvie/i18n/runtime";
 
-import { DevTools } from "#/env.ts";
+import { AppUrl, DevTools } from "#/env.ts";
 import { AppAuth } from "#/modules/auth/lib/auth.ts";
 import { makeDataExportQueries } from "#/modules/auth/lib/data-export.ts";
 import { makeUserQueries } from "#/modules/auth/lib/queries.ts";
 import { isReservedHandle } from "#/modules/auth/lib/reserved-handles.ts";
 import { inTransaction } from "#/modules/database/index.ts";
+import { Emails, welcomeEmail } from "#/modules/emails/index.ts";
 
 type Queries = Effect.Success<typeof makeUserQueries>;
 
@@ -253,7 +255,8 @@ const devSignIn = Effect.fn("Users.devSignIn")(function* devSignIn(
  * email and the Handle first, and after registering looks for the User it
  * asked for, by the id it handed to the registration; the unique email and
  * Handle are the backstop of a race. A reserved Handle is refused as a used
- * one.
+ * one. The new User then receives the Welcome email, in the Language of the
+ * Sign-up request.
  *
  * Sign-in takes an email or a Handle: yielded signs in by email alone, so a
  * Handle is first read as its User's email. Every refusal is the same
@@ -278,7 +281,8 @@ export class Users extends Context.Service<
   Users,
   {
     readonly signUp: (
-      input: typeof SignUpInput.Type
+      input: typeof SignUpInput.Type,
+      language: Locale
     ) => Effect.Effect<
       SignedUpUser,
       typeof EmailAlreadyUsed.Type | typeof HandleAlreadyUsed.Type,
@@ -325,6 +329,9 @@ export class Users extends Context.Service<
       const sql = yield* SqlClient.SqlClient;
       const dataExport = yield* makeDataExportQueries;
 
+      const emails = yield* Emails;
+      const appUrl = yield* AppUrl;
+
       return Users.of({
         changeDisplayName: (id, displayName) =>
           queries
@@ -340,7 +347,19 @@ export class Users extends Context.Service<
             Effect.withSpan("Users.exportMyData")
           ),
         signIn: (input) => signIn(queries, auth, input),
-        signUp: (input) => signUp(queries, auth, input),
+        signUp: (input, language) =>
+          signUp(queries, auth, input).pipe(
+            // The User exists by now: a failed or slow send is logged, and the
+            // Sign-up stands.
+            Effect.tap((user) =>
+              emails.send(welcomeEmail(user, appUrl, language)).pipe(
+                Effect.ignore({
+                  log: "Warn",
+                  message: "Welcome email not sent",
+                })
+              )
+            )
+          ),
       });
     })
   );
