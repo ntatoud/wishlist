@@ -24,9 +24,12 @@ const getCurrentUser = createServerFn({ method: "GET" }).handler(
 
 /**
  * The current User, read once per router: the root route's `beforeLoad` puts
- * it in the router context as `currentUser`.
+ * it in the router context as `currentUser`. Kept for good: no component
+ * observes it, so the default `gcTime` would drop it five minutes after the
+ * read, and the next navigation would wait on the server to read it again.
  */
 export const currentUserQueryOptions = queryOptions({
+  gcTime: Number.POSITIVE_INFINITY,
   queryFn: async () => await getCurrentUser(),
   queryKey: ["currentUser"],
 });

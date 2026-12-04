@@ -1,8 +1,11 @@
 /**
  * The database.
  *
- * - `Database`: Postgres at DATABASE_URL, every pending migration applied.
- *   Fails with `DatabaseUnreachable` when it cannot connect.
+ * - `Database`: Postgres at DATABASE_URL, as the server uses it: it runs no
+ *   migration, the build does (ADR 0014).
+ * - `MigratedDatabase`: Postgres at DATABASE_URL, every pending migration
+ *   applied, for the build and the scripts. Fails with `DatabaseUnreachable`
+ *   when it cannot connect.
  * - `db`: the Kysely query builder, typed by the schema. Run its queries with
  *   `executor` from `@wishlist/effect-kysely/kysely`.
  * - `migrate`: applies every pending migration on the SqlClient in context,
@@ -22,6 +25,7 @@
 export {
   Database,
   DatabaseUnreachable,
+  MigratedDatabase,
 } from "#/modules/database/lib/client.ts";
 
 export { db } from "#/modules/database/lib/db.ts";

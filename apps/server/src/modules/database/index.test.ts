@@ -5,9 +5,9 @@ import { ConfigProvider, Duration, Effect, Layer } from "effect";
 import { SqlClient } from "effect/sql";
 
 import {
-  Database,
   DatabaseUnreachable,
   migrate,
+  MigratedDatabase,
 } from "#/modules/database/index.ts";
 import { EmptyDatabase } from "#/modules/testing/index.ts";
 
@@ -98,7 +98,7 @@ const checksHandle = Effect.gen(function* checksHandle() {
 }).pipe(Effect.provide(EmptyDatabase));
 
 const failsUnreachable = Effect.gen(function* failsUnreachable() {
-  const error = yield* Layer.build(Database).pipe(
+  const error = yield* Layer.build(MigratedDatabase).pipe(
     Effect.scoped,
     Effect.provide(
       ConfigProvider.layer(

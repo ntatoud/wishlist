@@ -16,7 +16,7 @@ Vite+ monorepo (pnpm workspaces).
 
 ```sh
 vp install        # install dependencies
-vpr dev           # start the web app through portless (see below)
+vpr dev           # migrate the database, then start the web app through portless (see below)
 vp check          # format check, lint (with Effect rules), type-aware lint
 vpr typecheck     # tsrs type check in every workspace
 vp run -r test    # tests in every workspace
@@ -42,7 +42,7 @@ vpr db:gen                        # migrate, then regenerate the schema types (d
 vpr db:down                       # stop Postgres (the data volume is kept)
 ```
 
-The server runs pending migrations when it handles its first request. To add a table:
+The server never migrates its database: `vpr dev` does before it starts, and the production build before it builds (ADR 0014). To add a table:
 
 1. Add `apps/server/src/modules/database/lib/migrations/<NNNN>-<name>.ts`, exporting an Effect that builds the schema with `postgres().schema` and `executor`.
 2. Register it in `apps/server/src/modules/database/lib/migrations.ts` under `<NNNN>_<name>` (listed by hand: the server is bundled into the web app, so the files are not read at runtime).

@@ -3,7 +3,7 @@ import { Effect } from "effect";
 
 import { DEV_USER_PASSWORD } from "@wishlist/contracts/auth/dev-sign-in";
 
-import { Database } from "#/modules/database/index.ts";
+import { MigratedDatabase } from "#/modules/database/index.ts";
 import { seed } from "#/seed.ts";
 
 // Seeds DATABASE_URL, migrated first, then exits.
@@ -14,6 +14,6 @@ NodeRuntime.runMain(
         `Database seeded; the dev Users' password: ${DEV_USER_PASSWORD}`
       )
     ),
-    Effect.provide(Database)
+    Effect.provide(MigratedDatabase)
   )
 );
