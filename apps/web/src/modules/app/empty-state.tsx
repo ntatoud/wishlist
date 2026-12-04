@@ -34,7 +34,7 @@ export const EmptyState = ({
   readonly icon: ReactNode;
   readonly title: string;
 }) => (
-  <Empty className={`border-primary/20 ${className ?? ""}`}>
+  <Empty className={className}>
     <EmptyHeader className="gap-2">
       <div className="relative isolate mb-4">
         <div className="bg-logo-bow/25 absolute inset-0 -z-10 scale-150 rounded-full blur-xl" />

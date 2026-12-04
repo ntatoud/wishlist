@@ -71,7 +71,7 @@ const loadingCases = <Loaded, Failure>({
 /** `children`, under the alert of a failed refresh when `message` names one. */
 const Refreshed = ({
   children,
-  className = "flex flex-col gap-4",
+  className = "flex flex-1 flex-col gap-4",
   error,
   message,
 }: {

@@ -67,7 +67,6 @@ const NoWishlists = ({ onCreate }: { readonly onCreate: () => void }) => (
         {m.wishlists_create()}
       </Button>
     }
-    className="border"
     description={m.wishlists_empty_description()}
     icon={<RiGiftLine aria-hidden />}
     title={m.wishlists_empty_title()}

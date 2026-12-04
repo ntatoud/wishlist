@@ -1,17 +1,21 @@
 import { RiBookmarkLine } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
 
 import { m } from "@zenvie/i18n/messages";
-import { matchListQuery } from "@zenvie/ui-state";
-import { ListCard } from "@zenvie/ui/list-card";
 import { Skeleton } from "@zenvie/ui/skeleton";
 
 import { api } from "#/lib/api.ts";
 import { EmptyState } from "#/modules/app/empty-state.tsx";
+import { ListSkeleton } from "#/modules/app/list-skeleton.tsx";
 import { PageHeader } from "#/modules/app/page-header.tsx";
-import { RefreshFailedAlert } from "#/modules/app/refresh-failed-alert.tsx";
-import { RetryAlert } from "#/modules/app/retry-alert.tsx";
+import { ListQueryStates } from "#/modules/app/query-states.tsx";
+import type { QueryMessages } from "#/modules/app/query-states.tsx";
 import { ReservedGroup } from "#/modules/reserved/reserved-group.tsx";
+
+const MESSAGES = {
+  loadFailed: m.reserved_load_failed,
+  loading: m.reserved_loading,
+  refreshFailed: m.reserved_refresh_failed,
+} satisfies QueryMessages;
 
 const SKELETON_ROWS = [0, 1] as const;
 
@@ -23,71 +27,36 @@ const NothingReserved = () => (
   />
 );
 
-/** My Reservations on my Friends' Wishlists, one group per Friend. */
-const ReservedList = () => {
-  const reserved = useQuery(api.wishlists.reserved.queryOptions());
+const ReservedSkeleton = () => (
+  <div aria-hidden="true" className="flex flex-col gap-3">
+    <Skeleton className="h-6 w-24 rounded-full" />
+    <ListSkeleton
+      rowClassName="flex h-20 flex-col justify-center gap-2 p-3"
+      rows={SKELETON_ROWS}
+    >
+      <Skeleton className="h-4 w-2/3 rounded-full" />
+      <Skeleton className="h-3 w-1/3 rounded-full" />
+    </ListSkeleton>
+  </div>
+);
 
-  const retry = async () => {
-    await reserved.refetch();
-  };
-
-  return matchListQuery(reserved, {
-    Empty: ({ refreshError }) => (
-      <>
-        <RefreshFailedAlert
-          error={refreshError}
-          message={m.reserved_refresh_failed()}
-        />
-        <NothingReserved />
-      </>
-    ),
-    Error: () => (
-      <RetryAlert
-        isRetrying={reserved.isFetching}
-        message={m.reserved_load_failed()}
-        onRetry={retry}
-      />
-    ),
-    // The skeletons are hidden from a screen reader, which hears the status instead.
-    Pending: () => (
-      <>
-        <output className="sr-only">{m.reserved_loading()}</output>
-        <div aria-hidden="true" className="flex flex-col gap-3">
-          <Skeleton className="h-6 w-24 rounded-full" />
-          <ListCard>
-            {SKELETON_ROWS.map((row) => (
-              <li
-                className="flex h-20 flex-col justify-center gap-2 p-3"
-                key={row}
-              >
-                <Skeleton className="h-4 w-2/3 rounded-full" />
-                <Skeleton className="h-3 w-1/3 rounded-full" />
-              </li>
-            ))}
-          </ListCard>
-        </div>
-      </>
-    ),
-    Success: ({ data, refreshError }) => (
-      <>
-        <RefreshFailedAlert
-          error={refreshError}
-          message={m.reserved_refresh_failed()}
-        />
-        <div className="flex flex-col gap-6">
-          {data.map((group) => (
-            <ReservedGroup group={group} key={group.owner.id} />
-          ))}
-        </div>
-      </>
-    ),
-  });
-};
-
-/** The Wishes the User reserved on their Friends' Wishlists. */
+/** The Wishes the User reserved on their Friends' Wishlists, one group per Friend. */
 export const ReservedPage = () => (
   <div className="flex flex-1 flex-col gap-6">
     <PageHeader title={m.reserved_title()} />
-    <ReservedList />
+    <ListQueryStates
+      empty={<NothingReserved />}
+      messages={MESSAGES}
+      options={api.wishlists.reserved.queryOptions()}
+      skeleton={<ReservedSkeleton />}
+    >
+      {(groups) => (
+        <div className="flex flex-col gap-6">
+          {groups.map((group) => (
+            <ReservedGroup group={group} key={group.owner.id} />
+          ))}
+        </div>
+      )}
+    </ListQueryStates>
   </div>
 );
