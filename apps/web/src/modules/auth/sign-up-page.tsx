@@ -2,6 +2,7 @@ import { Navigate } from "@tanstack/react-router";
 
 import { m } from "@zenvie/i18n/messages";
 
+import { BackButton } from "#/modules/app/back-button.tsx";
 import { DevSignIn, DEV_SIGN_IN_OFFERED } from "#/modules/auth/dev-sign-in.tsx";
 import { PublicPageHeader } from "#/modules/auth/public-page-header.tsx";
 import { SignUpCredentialsStep } from "#/modules/auth/sign-up-credentials-step.tsx";
@@ -28,6 +29,12 @@ export const SignUpPage = ({
 }) => {
   const signUp = useSignUp({ redirect, step });
 
+  // Step 2 comes only after step 1 in this page: the arrow goes back in history.
+  const back =
+    signUp.shownStep === 2 ? (
+      <BackButton label={m.common_back()} search={{ redirect }} to="/sign-up" />
+    ) : undefined;
+
   return (
     <>
       {signUp.showsStepOneInstead && (
@@ -39,6 +46,7 @@ export const SignUpPage = ({
         />
       )}
       <PublicPageHeader
+        back={back}
         title={m.auth_sign_up_title()}
         description={m.auth_sign_up_description()}
       />

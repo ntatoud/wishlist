@@ -186,7 +186,7 @@ describe("Sign-up, between its steps", () => {
     await renderSignUp();
 
     await fillStepOne();
-    await page.getByRole("button", { name: "Back" }).click();
+    await page.getByRole("link", { name: "Back" }).click();
 
     await expect
       .element(page.getByLabelText("Email"))
