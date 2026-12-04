@@ -74,7 +74,6 @@ export const useSignUp = ({
 
   const toStep = async (to: 2 | undefined) => {
     await navigate({
-
       search: (previous) => ({ ...previous, step: to }),
       to: ".",
     });

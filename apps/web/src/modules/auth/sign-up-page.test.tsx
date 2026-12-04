@@ -130,7 +130,9 @@ describe("Sign-up, step 1", () => {
     await expect
       .element(page.getByText("Password must be at least 12 characters."))
       .toBeVisible();
-    expect({ ...router.state.location.search }).toStrictEqual({ redirect: "/home" });
+    expect({ ...router.state.location.search }).toStrictEqual({
+      redirect: "/home",
+    });
     expect(sent).toHaveLength(0);
   });
 
@@ -233,7 +235,9 @@ describe("Sign-up, its request", () => {
     await expect
       .element(page.getByLabelText("Email"))
       .toHaveAttribute("aria-invalid", "true");
-    expect({ ...router.state.location.search }).toStrictEqual({ redirect: "/home" });
+    expect({ ...router.state.location.search }).toStrictEqual({
+      redirect: "/home",
+    });
   });
 
   it("stays on step 2 with the error on the Handle when it is already used", async () => {
