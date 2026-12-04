@@ -1,18 +1,18 @@
+import { RiCheckLine, RiSubtractLine } from "@remixicon/react";
 import {
   Checkbox as CheckboxPrimitive,
   CheckboxGroup as CheckboxGroupPrimitive,
   CheckboxIndicator,
 } from "@ui-sdk/react/checkbox";
 import { cn } from "cn";
-import { CheckIcon, MinusIcon } from "lucide-react";
 import type { ComponentProps, ReactElement } from "react";
 
 function indicatorIcon(indeterminate: boolean): ReactElement {
   if (indeterminate) {
-    return <MinusIcon aria-hidden="true" />;
+    return <RiSubtractLine aria-hidden="true" data-icon="dash" />;
   }
 
-  return <CheckIcon aria-hidden="true" />;
+  return <RiCheckLine aria-hidden="true" data-icon="check" />;
 }
 
 function Checkbox({

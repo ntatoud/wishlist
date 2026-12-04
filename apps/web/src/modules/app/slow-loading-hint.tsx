@@ -1,4 +1,4 @@
-import { LoaderCircleIcon } from "lucide-react";
+import { RiLoader4Line } from "@remixicon/react";
 import { useEffect, useState } from "react";
 
 import { m } from "@zenvie/i18n/messages";
@@ -29,7 +29,7 @@ export const SlowLoadingHint = () => {
 
   return (
     <p className="text-muted-foreground motion-safe:animate-rise flex items-center gap-2 text-sm">
-      <LoaderCircleIcon aria-hidden="true" className="size-4 animate-spin" />
+      <RiLoader4Line aria-hidden="true" className="size-4 animate-spin" />
       {m.app_slow_loading()}
     </p>
   );

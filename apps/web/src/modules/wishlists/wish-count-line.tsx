@@ -1,4 +1,4 @@
-import { GiftIcon } from "lucide-react";
+import { RiGiftLine } from "@remixicon/react";
 
 import { m } from "@zenvie/i18n/messages";
 
@@ -17,7 +17,7 @@ const wishCount = (count: number): string => {
 /** How many Wishes a Wishlist holds, on its row in a list of Wishlists. */
 export const WishCountLine = ({ count }: { readonly count: number }) => (
   <span className="flex items-center gap-1.5">
-    <GiftIcon aria-hidden className="size-3.5 shrink-0" />
+    <RiGiftLine aria-hidden className="size-3.5 shrink-0" />
     {wishCount(count)}
   </span>
 );

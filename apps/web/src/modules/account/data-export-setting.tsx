@@ -1,4 +1,4 @@
-import { DownloadIcon } from "lucide-react";
+import { RiDownloadLine } from "@remixicon/react";
 
 import { DataExportInput } from "@zenvie/contracts/auth/data-export";
 import { schemaFormOptions, useAppForm } from "@zenvie/form";
@@ -51,7 +51,7 @@ export const DataExportSetting = () => {
         }}
         variant="outline"
       >
-        <DownloadIcon aria-hidden data-icon="inline-start" />
+        <RiDownloadLine aria-hidden data-icon="inline-start" />
         {m.account_export_open()}
       </Button>
       <ResponsiveDialog

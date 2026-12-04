@@ -1,5 +1,6 @@
 "use client";
 
+import { RiArrowDownSLine, RiCheckLine } from "@remixicon/react";
 import {
   SelectContent as SelectContentPrimitive,
   SelectGroupLabel as SelectGroupLabelPrimitive,
@@ -12,7 +13,6 @@ import {
 import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 
 function SelectValue({
@@ -64,7 +64,7 @@ function SelectTrigger({
       {...props}
     >
       {children}
-      <ChevronDownIcon
+      <RiArrowDownSLine
         aria-hidden="true"
         className="text-muted-foreground pointer-events-none size-4"
       />
@@ -120,7 +120,7 @@ function SelectItem<Value = string>({
     >
       {children}
       <SelectItemIndicator className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
-        <CheckIcon />
+        <RiCheckLine />
       </SelectItemIndicator>
     </SelectItemPrimitive>
   );

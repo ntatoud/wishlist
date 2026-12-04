@@ -1,6 +1,6 @@
+import { RiGiftLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 import type { Option } from "effect";
-import { GiftIcon } from "lucide-react";
 import { useId } from "react";
 
 import type {
@@ -81,7 +81,7 @@ const Wishes = ({
       <EmptyState
         className="border"
         description={m.friends_wishlist_no_wishes_description({ name })}
-        icon={<GiftIcon aria-hidden />}
+        icon={<RiGiftLine aria-hidden />}
         title={m.friends_wishlist_no_wishes_title()}
       />
     );

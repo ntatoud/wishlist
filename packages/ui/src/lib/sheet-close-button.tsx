@@ -1,5 +1,5 @@
+import { RiCloseLine } from "@remixicon/react";
 import { DrawerClose } from "@ui-sdk/react/drawer";
-import { XIcon } from "lucide-react";
 import type { ReactElement } from "react";
 
 import { m } from "@zenvie/i18n/messages";
@@ -16,7 +16,7 @@ export function SheetCloseButton(): ReactElement {
         />
       }
     >
-      <XIcon />
+      <RiCloseLine />
       <span className="sr-only">{m.ui_close()}</span>
     </DrawerClose>
   );

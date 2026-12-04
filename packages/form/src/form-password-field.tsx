@@ -1,4 +1,4 @@
-import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { RiEyeLine, RiEyeOffLine } from "@remixicon/react";
 import type { ComponentProps, ReactElement } from "react";
 
 import { m } from "@zenvie/i18n/messages";
@@ -13,10 +13,10 @@ import { useFieldControl } from "#/use-field-control.ts";
 
 function visibilityIcon(state: { readonly visible: boolean }): ReactElement {
   if (state.visible) {
-    return <EyeOffIcon aria-hidden="true" />;
+    return <RiEyeOffLine aria-hidden="true" />;
   }
 
-  return <EyeIcon aria-hidden="true" />;
+  return <RiEyeLine aria-hidden="true" />;
 }
 
 /** The toggle keeps its name, "Show password", and says whether the password shows by being pressed. */

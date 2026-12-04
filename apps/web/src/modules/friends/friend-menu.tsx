@@ -1,4 +1,4 @@
-import { CircleDashedIcon, EllipsisIcon, UserMinusIcon } from "lucide-react";
+import { RiCircleLine, RiMoreLine, RiUserUnfollowLine } from "@remixicon/react";
 
 import { m } from "@zenvie/i18n/messages";
 import { useAlertDialogController } from "@zenvie/ui/alert-dialog";
@@ -51,16 +51,16 @@ export const FriendMenu = ({
             />
           }
         >
-          <EllipsisIcon aria-hidden />
+          <RiMoreLine aria-hidden />
         </MenuTrigger>
         <MenuContent align="end" alignOffset={edge ? DOTS_INSET : 0}>
           <MenuItem onSelect={async () => await circles.open()}>
-            <CircleDashedIcon aria-hidden />
+            <RiCircleLine aria-hidden />
             {m.friends_circles()}
           </MenuItem>
           <MenuSeparator />
           <MenuItem destructive onSelect={async () => await remove.open()}>
-            <UserMinusIcon aria-hidden />
+            <RiUserUnfollowLine aria-hidden />
             {m.friends_remove()}
           </MenuItem>
         </MenuContent>

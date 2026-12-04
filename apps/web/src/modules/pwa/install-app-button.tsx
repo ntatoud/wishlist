@@ -1,4 +1,4 @@
-import { DownloadIcon } from "lucide-react";
+import { RiDownloadLine } from "@remixicon/react";
 
 import { m } from "@zenvie/i18n/messages";
 import { Button } from "@zenvie/ui/button";
@@ -45,7 +45,7 @@ export const InstallAppButton = () => {
         }}
         variant="outline"
       >
-        <DownloadIcon aria-hidden data-icon="inline-start" />
+        <RiDownloadLine aria-hidden data-icon="inline-start" />
         {m.pwa_install()}
       </Button>
       <ResponsiveDialog controller={steps}>

@@ -1,5 +1,5 @@
+import { RiDeleteBinLine, RiDownloadLine } from "@remixicon/react";
 import { Schema } from "effect";
-import { DownloadIcon, TrashIcon } from "lucide-react";
 import { useRef } from "react";
 
 import { DeleteMeInput } from "@zenvie/contracts/auth/delete-me";
@@ -141,7 +141,7 @@ const DownloadMyDataButton = ({
         type="button"
         variant="outline"
       >
-        <DownloadIcon aria-hidden data-icon="inline-start" />
+        <RiDownloadLine aria-hidden data-icon="inline-start" />
         {m.account_delete_download()}
       </Button>
     )}
@@ -201,7 +201,7 @@ export const DeleteMeSetting = ({ handle }: { readonly handle: string }) => {
         }}
         variant="destructive"
       >
-        <TrashIcon aria-hidden data-icon="inline-start" />
+        <RiDeleteBinLine aria-hidden data-icon="inline-start" />
         {m.account_delete_open()}
       </Button>
       <ResponsiveDialog

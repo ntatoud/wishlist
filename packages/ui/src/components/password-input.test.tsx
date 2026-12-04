@@ -1,4 +1,4 @@
-import { EyeIcon } from "lucide-react";
+import { RiEyeLine } from "@remixicon/react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import type { Locator } from "vite-plus/test/browser";
@@ -18,7 +18,7 @@ async function setup(): Promise<RenderResult> {
     <PasswordInput>
       <PasswordInputControl aria-label="Password" />
       <PasswordInputToggle aria-label="Show password">
-        <EyeIcon aria-hidden="true" />
+        <RiEyeLine aria-hidden="true" />
       </PasswordInputToggle>
     </PasswordInput>
   );

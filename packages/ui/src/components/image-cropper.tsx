@@ -1,5 +1,6 @@
 "use client";
 
+import { RiZoomInLine, RiZoomOutLine } from "@remixicon/react";
 import {
   ImageCropper as ImageCropperPrimitive,
   ImageCropperImage,
@@ -8,7 +9,6 @@ import {
   ImageCropperZoom,
 } from "@ui-sdk/react/image-cropper";
 import { cn } from "cn";
-import { ZoomInIcon, ZoomOutIcon } from "lucide-react";
 import type { CSSProperties, ReactElement } from "react";
 
 import { m } from "@zenvie/i18n/messages";
@@ -89,12 +89,12 @@ function ImageCropper({
             />
           </ImageCropperViewport>
           <div className="text-muted-foreground flex items-center gap-3">
-            <ZoomOutIcon aria-hidden className="size-4 shrink-0" />
+            <RiZoomOutLine aria-hidden className="size-4 shrink-0" />
             <ImageCropperZoom
               aria-label={m.ui_zoom()}
               className="accent-primary h-1.5 w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             />
-            <ZoomInIcon aria-hidden className="size-4 shrink-0" />
+            <RiZoomInLine aria-hidden className="size-4 shrink-0" />
           </div>
         </>
       )}

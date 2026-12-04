@@ -1,5 +1,5 @@
+import { RiArrowDownSLine, RiCloseLine } from "@remixicon/react";
 import { ComboboxClear, ComboboxTrigger } from "@ui-sdk/react/combobox";
-import { ChevronDownIcon, XIcon } from "lucide-react";
 import type { ReactElement } from "react";
 
 import { m } from "@zenvie/i18n/messages";
@@ -23,7 +23,7 @@ export function ComboboxInputButtons({
           aria-label={m.ui_clear()}
           disabled={disabled}
         >
-          <XIcon aria-hidden="true" />
+          <RiCloseLine aria-hidden="true" />
         </ComboboxClear>
       )}
       {showTrigger && !showClear && (
@@ -32,7 +32,7 @@ export function ComboboxInputButtons({
           aria-label={m.ui_show_options()}
           disabled={disabled}
         >
-          <ChevronDownIcon
+          <RiArrowDownSLine
             aria-hidden="true"
             className="text-muted-foreground"
           />

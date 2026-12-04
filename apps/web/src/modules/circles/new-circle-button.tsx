@@ -1,4 +1,4 @@
-import { PlusIcon } from "lucide-react";
+import { RiAddLine } from "@remixicon/react";
 
 import { useMutation } from "@zenvie/effect-query/use-mutation";
 import { m } from "@zenvie/i18n/messages";
@@ -32,7 +32,7 @@ export const NewCircleButton = ({
         size="sm"
         variant={variant}
       >
-        <PlusIcon aria-hidden />
+        <RiAddLine aria-hidden />
         {m.circles_new()}
       </Button>
       <CircleNameDialog

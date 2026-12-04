@@ -1,5 +1,5 @@
+import { RiArrowRightLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRightIcon } from "lucide-react";
 
 import type { User } from "@zenvie/contracts/auth/current-user";
 import { m } from "@zenvie/i18n/messages";
@@ -59,7 +59,7 @@ export const AccountPage = ({ user }: { readonly user: typeof User.Type }) => (
               to="/admin"
             >
               {m.account_admin_open()}
-              <ArrowRightIcon aria-hidden className="size-4" />
+              <RiArrowRightLine aria-hidden className="size-4" />
             </Link>
           </AccountSetting>
         </WithRole>

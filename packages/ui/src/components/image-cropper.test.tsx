@@ -269,15 +269,9 @@ describe("the ImageCropper", () => {
     const onAreaChange = vi.fn<OnAreaChange>();
     await setup(onAreaChange, "rtl");
 
-    const zoomOut = elementOf(
-      SVGElement,
-      document.querySelector(".lucide-zoom-out")
-    );
-
-    const zoomIn = elementOf(
-      SVGElement,
-      document.querySelector(".lucide-zoom-in")
-    );
+    const slider = zoom().element();
+    const zoomOut = elementOf(SVGElement, slider.previousElementSibling);
+    const zoomIn = elementOf(SVGElement, slider.nextElementSibling);
 
     expect(zoomIn.getBoundingClientRect().right).toBeLessThan(
       zoomOut.getBoundingClientRect().left

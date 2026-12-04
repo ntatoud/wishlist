@@ -1,5 +1,5 @@
+import { RiAddLine, RiCalendarLine } from "@remixicon/react";
 import { DateTime } from "effect";
-import { CalendarIcon, PlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { isPastOn } from "@zenvie/contracts/wishlists/wishlist";
@@ -16,7 +16,7 @@ import { WishlistMenu } from "#/modules/wishlists/wishlist-menu.tsx";
 /** The event date, marked past once it has passed. */
 const EventDateLine = ({ eventDate }: { readonly eventDate: string }) => (
   <span className="flex items-center gap-1.5">
-    <CalendarIcon aria-hidden className="size-3.5" />
+    <RiCalendarLine aria-hidden className="size-3.5" />
     <time dateTime={eventDate}>{formatDay(eventDate)}</time>
     {isPastOn(eventDate, DateTime.formatIsoDateUtc(DateTime.nowUnsafe())) ? (
       <Badge variant="secondary">{m.wishlists_past()}</Badge>
@@ -43,7 +43,7 @@ export const OwnedWishlistHeader = ({
       <>
         <WishlistMenu wishlist={wishlist} />
         <Button className="hidden md:inline-flex" onClick={onAdd}>
-          <PlusIcon aria-hidden data-icon="inline-start" />
+          <RiAddLine aria-hidden data-icon="inline-start" />
           {m.wishes_add()}
         </Button>
       </>

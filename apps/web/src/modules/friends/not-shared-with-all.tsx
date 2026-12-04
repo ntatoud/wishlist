@@ -1,5 +1,5 @@
+import { RiLockLine } from "@remixicon/react";
 import { cn } from "cn";
-import { LockIcon } from "lucide-react";
 
 import { m } from "@zenvie/i18n/messages";
 
@@ -19,7 +19,7 @@ export const NotSharedWithAll = ({
   <span
     className={cn("text-muted-foreground flex items-center gap-1.5", className)}
   >
-    <LockIcon aria-hidden className="size-3.5 shrink-0" />
+    <RiLockLine aria-hidden className="size-3.5 shrink-0" />
     {m.friends_wishlist_not_shared_with_all({ name })}
   </span>
 );

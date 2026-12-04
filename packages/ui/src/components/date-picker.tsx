@@ -1,6 +1,12 @@
 "use client";
 
 import {
+  RiArrowLeftSLine,
+  RiArrowRightSLine,
+  RiCalendarLine,
+  RiCloseLine,
+} from "@remixicon/react";
+import {
   CalendarDay,
   CalendarGrid,
   CalendarHeading,
@@ -17,12 +23,6 @@ import {
   DatePickerInput,
   DatePickerTrigger,
 } from "@ui-sdk/react/date-picker";
-import {
-  CalendarIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  XIcon,
-} from "lucide-react";
 import { useEffect, useEffectEvent, useState } from "react";
 import type { ComponentProps, ReactElement } from "react";
 
@@ -153,13 +153,13 @@ function DatePicker({
                 className="data-empty:hidden"
                 aria-label={m.ui_clear_date()}
               >
-                <XIcon aria-hidden="true" />
+                <RiCloseLine aria-hidden="true" />
               </DatePickerClear>
               <DatePickerTrigger
                 render={<InputGroupButton variant="ghost" size="icon-xs" />}
                 aria-label={m.ui_choose_date()}
               >
-                <CalendarIcon
+                <RiCalendarLine
                   aria-hidden="true"
                   className="text-muted-foreground"
                 />
@@ -177,7 +177,7 @@ function DatePicker({
                 render={<Button variant="ghost" size="icon-sm" />}
                 aria-label={m.ui_previous_month()}
               >
-                <ChevronLeftIcon aria-hidden="true" />
+                <RiArrowLeftSLine aria-hidden="true" />
               </CalendarPrevious>
               {/* Hidden, but kept: screen readers hear the month change through it. */}
               <CalendarHeading className="sr-only" />
@@ -195,7 +195,7 @@ function DatePicker({
                 render={<Button variant="ghost" size="icon-sm" />}
                 aria-label={m.ui_next_month()}
               >
-                <ChevronRightIcon aria-hidden="true" />
+                <RiArrowRightSLine aria-hidden="true" />
               </CalendarNext>
             </div>
             <CalendarGrid className="border-collapse">

@@ -1,5 +1,5 @@
+import { RiAddLine, RiArrowRightSLine, RiGiftLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
-import { ChevronRightIcon, GiftIcon, PlusIcon } from "lucide-react";
 
 import type { ListedWishlist } from "@zenvie/contracts/wishlists/listed-wishlist";
 import { formatDay } from "@zenvie/i18n/format";
@@ -47,7 +47,7 @@ const WishlistItem = ({ wishlist }: { readonly wishlist: ListedWishlist }) => (
           <AudienceLine audience={wishlist.audience} />
         </span>
       </span>
-      <ChevronRightIcon
+      <RiArrowRightSLine
         aria-hidden
         className="text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
       />
@@ -59,13 +59,13 @@ const NoWishlists = ({ onCreate }: { readonly onCreate: () => void }) => (
   <EmptyState
     action={
       <Button onClick={onCreate}>
-        <PlusIcon aria-hidden data-icon="inline-start" />
+        <RiAddLine aria-hidden data-icon="inline-start" />
         {m.wishlists_create()}
       </Button>
     }
     className="border"
     description={m.wishlists_empty_description()}
-    icon={<GiftIcon aria-hidden />}
+    icon={<RiGiftLine aria-hidden />}
     title={m.wishlists_empty_title()}
   />
 );

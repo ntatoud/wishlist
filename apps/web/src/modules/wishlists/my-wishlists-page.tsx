@@ -1,5 +1,5 @@
+import { RiAddLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
-import { PlusIcon } from "lucide-react";
 
 import { m } from "@zenvie/i18n/messages";
 import { Button } from "@zenvie/ui/button";
@@ -32,7 +32,7 @@ export const MyWishlistsPage = () => {
         action={
           hasWishlists ? (
             <Button onClick={openCreate}>
-              <PlusIcon aria-hidden data-icon="inline-start" />
+              <RiAddLine aria-hidden data-icon="inline-start" />
               {m.wishlists_create()}
             </Button>
           ) : undefined

@@ -1,5 +1,5 @@
+import { RiArrowRightSLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
-import { ChevronRightIcon } from "lucide-react";
 import { useId } from "react";
 
 import type { ReservedGroup as Group } from "@zenvie/contracts/wishlists/reserved";
@@ -26,7 +26,7 @@ export const ReservedGroup = ({
           to="/friends/$handle"
         >
           {owner.displayName}
-          <ChevronRightIcon
+          <RiArrowRightSLine
             aria-hidden
             className="text-muted-foreground size-4"
           />

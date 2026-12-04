@@ -1,4 +1,4 @@
-import { GiftIcon } from "lucide-react";
+import { RiGiftLine } from "@remixicon/react";
 import { useState } from "react";
 
 /**
@@ -27,7 +27,7 @@ export const WishImage = ({ url }: { readonly url: string | null }) => {
           src={url}
         />
       ) : (
-        <GiftIcon aria-hidden className="size-8 opacity-40" />
+        <RiGiftLine aria-hidden className="size-8 opacity-40" />
       )}
     </span>
   );

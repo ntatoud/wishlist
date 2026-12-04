@@ -1,5 +1,5 @@
+import { RiUserForbidLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
-import { UserXIcon } from "lucide-react";
 
 import { m } from "@zenvie/i18n/messages";
 import { buttonVariants } from "@zenvie/ui/button";
@@ -16,7 +16,7 @@ export const NotAFriend = () => (
     }
     className="flex-1"
     description={m.friends_wishlist_not_found_description()}
-    icon={<UserXIcon aria-hidden />}
+    icon={<RiUserForbidLine aria-hidden />}
     title={m.friends_wishlist_not_found_title()}
   />
 );

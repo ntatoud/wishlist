@@ -1,14 +1,14 @@
+import {
+  RiFileCopyLine,
+  RiMessage2Line,
+  RiMoreLine,
+  RiRefreshLine,
+  RiShareLine,
+} from "@remixicon/react";
+import type { RemixiconComponentType } from "@remixicon/react";
 import { useMutation } from "@tanstack/react-query";
 import { useRouteContext } from "@tanstack/react-router";
 import { Effect, Schema } from "effect";
-import {
-  CopyIcon,
-  EllipsisIcon,
-  MessageSquareIcon,
-  RefreshCwIcon,
-  Share2Icon,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -190,7 +190,7 @@ const LinkRow = ({
         variant="ghost"
       >
         <span className="truncate font-mono text-xs">{url}</span>
-        <CopyIcon aria-hidden />
+        <RiFileCopyLine aria-hidden />
       </Button>
       <Button
         aria-label={m.friends_invite_regenerate_label()}
@@ -198,7 +198,7 @@ const LinkRow = ({
         size="icon-sm"
         variant="ghost"
       >
-        <RefreshCwIcon aria-hidden />
+        <RiRefreshLine aria-hidden />
       </Button>
     </div>
   );
@@ -211,7 +211,7 @@ const BrandIcon = ({ icon }: { readonly icon: SimpleIcon }) => (
   </svg>
 );
 
-const lucideIcon = (Icon: LucideIcon) => <Icon aria-hidden />;
+const iconOf = (Icon: RemixiconComponentType) => <Icon aria-hidden />;
 
 const targets: Record<ShareTarget, { icon: ReactNode; label: () => string }> = {
   facebook: {
@@ -219,7 +219,7 @@ const targets: Record<ShareTarget, { icon: ReactNode; label: () => string }> = {
     label: m.friends_invite_send_facebook,
   },
   sms: {
-    icon: lucideIcon(MessageSquareIcon),
+    icon: iconOf(RiMessage2Line),
     label: m.friends_invite_send_sms,
   },
   telegram: {
@@ -304,7 +304,7 @@ const ShareTargets = ({
           variant="ghost"
         >
           <TileIcon>
-            <EllipsisIcon aria-hidden />
+            <RiMoreLine aria-hidden />
           </TileIcon>
           {m.friends_invite_send_more()}
         </Button>
@@ -398,7 +398,7 @@ export const InviteShare = ({
         size="sm"
         variant={variant}
       >
-        <Share2Icon aria-hidden />
+        <RiShareLine aria-hidden />
         {m.friends_share()}
       </Button>
       <ResponsiveDialog controller={sharing}>

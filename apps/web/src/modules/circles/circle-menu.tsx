@@ -1,4 +1,4 @@
-import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { RiDeleteBinLine, RiMoreLine, RiPencilLine } from "@remixicon/react";
 
 import type { Circle } from "@zenvie/contracts/circles/circle";
 import { useMutation } from "@zenvie/effect-query/use-mutation";
@@ -43,16 +43,16 @@ export const CircleMenu = ({ circle }: { readonly circle: Circle }) => {
             />
           }
         >
-          <EllipsisIcon aria-hidden />
+          <RiMoreLine aria-hidden />
         </MenuTrigger>
         <MenuContent align="end">
           <MenuItem onSelect={async () => await rename.open()}>
-            <PencilIcon aria-hidden />
+            <RiPencilLine aria-hidden />
             {m.circles_rename()}
           </MenuItem>
           <MenuSeparator />
           <MenuItem destructive onSelect={async () => await remove.open()}>
-            <Trash2Icon aria-hidden />
+            <RiDeleteBinLine aria-hidden />
             {m.circles_delete()}
           </MenuItem>
         </MenuContent>

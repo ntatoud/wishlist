@@ -1,4 +1,4 @@
-import { Link2OffIcon } from "lucide-react";
+import { RiLinkUnlinkM } from "@remixicon/react";
 
 import { m } from "@zenvie/i18n/messages";
 
@@ -11,7 +11,7 @@ export const InviteNotFoundPage = () => (
     <DeadEnd
       back={m.app_not_found_back()}
       description={m.invite_dead_description()}
-      icon={<Link2OffIcon aria-hidden />}
+      icon={<RiLinkUnlinkM aria-hidden />}
       title={m.invite_dead_title()}
     />
   </PublicLayout>

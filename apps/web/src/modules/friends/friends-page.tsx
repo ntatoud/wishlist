@@ -1,5 +1,5 @@
+import { RiCircleLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
-import { CircleDashedIcon } from "lucide-react";
 
 import { m } from "@zenvie/i18n/messages";
 import { buttonVariants } from "@zenvie/ui/button";
@@ -21,7 +21,7 @@ export const FriendsPage = () => (
             className={buttonVariants({ size: "sm", variant: "outline" })}
             to="/friends/circles"
           >
-            <CircleDashedIcon aria-hidden />
+            <RiCircleLine aria-hidden />
             {m.circles_title()}
           </Link>
           <InviteShare />

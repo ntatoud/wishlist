@@ -1,11 +1,11 @@
 import {
-  CalendarIcon,
-  CoinsIcon,
-  EllipsisIcon,
-  PencilIcon,
-  Trash2Icon,
-  UsersIcon,
-} from "lucide-react";
+  RiCalendarLine,
+  RiCoinsLine,
+  RiDeleteBinLine,
+  RiGroupLine,
+  RiMoreLine,
+  RiPencilLine,
+} from "@remixicon/react";
 
 import type { Wishlist } from "@zenvie/contracts/wishlists/wishlist";
 import { m } from "@zenvie/i18n/messages";
@@ -60,28 +60,28 @@ export const WishlistMenu = ({ wishlist }: { readonly wishlist: Wishlist }) => {
             />
           }
         >
-          <EllipsisIcon aria-hidden />
+          <RiMoreLine aria-hidden />
         </MenuTrigger>
         <MenuContent align="end" alignOffset={DOTS_INSET}>
           <MenuItem onSelect={async () => await rename.open()}>
-            <PencilIcon aria-hidden />
+            <RiPencilLine aria-hidden />
             {m.wishlists_rename()}
           </MenuItem>
           <MenuItem onSelect={async () => await eventDate.open()}>
-            <CalendarIcon aria-hidden />
+            <RiCalendarLine aria-hidden />
             {m.wishlists_event_date()}
           </MenuItem>
           <MenuItem onSelect={async () => await currency.open()}>
-            <CoinsIcon aria-hidden />
+            <RiCoinsLine aria-hidden />
             {m.wishlists_change_currency()}
           </MenuItem>
           <MenuItem onSelect={async () => await audience.open()}>
-            <UsersIcon aria-hidden />
+            <RiGroupLine aria-hidden />
             {m.wishlists_audience_label()}
           </MenuItem>
           <MenuSeparator />
           <MenuItem destructive onSelect={async () => await remove.open()}>
-            <Trash2Icon aria-hidden />
+            <RiDeleteBinLine aria-hidden />
             {m.wishlists_delete()}
           </MenuItem>
         </MenuContent>

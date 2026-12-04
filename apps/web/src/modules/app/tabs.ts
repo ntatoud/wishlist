@@ -1,4 +1,9 @@
-import { BookmarkCheckIcon, GiftIcon, UserIcon, UsersIcon } from "lucide-react";
+import {
+  RiBookmarkLine,
+  RiGiftLine,
+  RiGroupLine,
+  RiUserLine,
+} from "@remixicon/react";
 
 import { m } from "@zenvie/i18n/messages";
 
@@ -10,19 +15,19 @@ import { m } from "@zenvie/i18n/messages";
  */
 export const PAGE_TABS = [
   {
-    icon: GiftIcon,
+    icon: RiGiftLine,
     label: m.app_tab_my_wishlists,
     to: "/",
     under: "/wishlists",
   },
   {
-    icon: UsersIcon,
+    icon: RiGroupLine,
     label: m.app_tab_friends,
     to: "/friends",
     under: "/friends",
   },
   {
-    icon: BookmarkCheckIcon,
+    icon: RiBookmarkLine,
     label: m.app_tab_reserved,
     to: "/reserved",
     under: "/reserved",
@@ -31,7 +36,7 @@ export const PAGE_TABS = [
 
 /** A tab on a phone only, which shows the User's mark: from `md`, the avatar menu leads to Account. */
 export const ACCOUNT_TAB = {
-  icon: UserIcon,
+  icon: RiUserLine,
   label: m.app_tab_account,
   to: "/account",
   under: "/account",

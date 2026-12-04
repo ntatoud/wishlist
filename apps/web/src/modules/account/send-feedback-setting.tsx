@@ -1,4 +1,4 @@
-import { MessageSquareIcon } from "lucide-react";
+import { RiMessage2Line } from "@remixicon/react";
 
 import { m } from "@zenvie/i18n/messages";
 import { Button } from "@zenvie/ui/button";
@@ -17,7 +17,7 @@ export const SendFeedbackSetting = () => {
       label={m.feedback_title()}
     >
       <Button onClick={async () => await send.open()} variant="outline">
-        <MessageSquareIcon aria-hidden />
+        <RiMessage2Line aria-hidden />
         {m.feedback_open()}
       </Button>
       <FeedbackDialog controller={send} />
