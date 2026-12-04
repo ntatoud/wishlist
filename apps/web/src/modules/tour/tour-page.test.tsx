@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -45,7 +46,10 @@ const renderTour = async () => {
 
   await render(
     <StrictMode>
-      <RouterProvider router={router} />
+      {/* The scenes are the app's own cards, which hold their mutations. */}
+      <QueryClientProvider client={new QueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
     </StrictMode>
   );
 

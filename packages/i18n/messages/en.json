@@ -540,10 +540,8 @@
   "tour_sample_friend_lea": "Léa",
   "tour_sample_friend_tom": "Tom",
   "tour_sample_friend_ines": "Inès",
-  "tour_sample_circle": "Family",
-  "tour_sample_invite_link": "zenvie.app/invite/…",
-  "tour_sample_audience": "{wishlist}: seen by {circle} only",
   "tour_sample_friends_see": "Your Friends see",
   "tour_sample_you_see": "You see",
-  "tour_sample_friend_wishlist": "{name}'s Wishlist"
+  "tour_sample_reservation_comment": "Going halves with Tom",
+  "tour_sample_wish_vinyl": "Vinyl record"
 }
